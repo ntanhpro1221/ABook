@@ -1,5 +1,26 @@
 # Test report
 
+## 2026-11-27 — Experimental native VieNeu segment batches
+
+Added opt-in same-voice/length-bucket prefetch through infer_batch, with item/chunk RNG streams,
+independent SDK retry seeds, per-chunk frame ceilings and the existing serial atomic WAV/QA/session claims.
+The default segment_batch_size=1 retains the legacy route. GPU numerical parity and throughput are unmeasured.
+
+CPU-only fake-engine validation: 311 related tests passed across two invocations; all tests/:
+14651 passed, 313 skipped, 16 failed across a checkpointed prefix and tail.
+The tail took 1862.762 s; prefix-only timing was not collected. The node-ID union covers all current tests.
+Full-run candidate/perceptual failures came from settings-free test harnesses; after updating them,
+all 26 candidate/perceptual tests passed. UI failures came from missing local rolldown/parseAst;
+after linking the unchanged parent node_modules, all 47 parity tests and the raw build gate passed.
+Product code stayed unchanged; the full suite
+was not repeated after the fixture-only fix. Model-dependent modules were skipped by the external runner.
+30 new tests include real SQLite/WAV claim/reopen, partial failure and retry-after-EOS RNG isolation.
+Compileall and benchmark parse/dry-run passed. No VieNeu/ASR or GPU inference was run.
+One preexisting Windows OneCore integration test synthesized speech before the no-model guard was extended;
+this violated the run constraint and is explicitly documented in the external report.
+
+Quality implementation hash: cc5448a5595d17d8a5f0b3628debcadfe046113a68215a0a7b13d6ee463c2045 -> a246058aeaa9423e9b94236061214708d85a729df83bebbb036d0feec7930eb8.
+
 ## 26-11-2026 — deterministic retry and chapter assembly reuse (`dev/speed2`)
 
 Finalized repair exhaustion now stores an input fingerprint in the same QA transaction as

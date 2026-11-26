@@ -240,6 +240,61 @@ worker that dies is noticed within a poll; this only catches one that hangs aliv
 TTS_POOL_JOIN_SECONDS = 60.0
 
 
+def native_batch_limit(settings: dict[str, Any], snapshot: Any, *, scale: float = 1.0) -> int:
+    """Bound an experimental single-model batch; unknown memory means one item.
+
+    Allowances are configurable planning margins pending GPU measurements. Always
+    reserve a cold model as well, so loading after a governor unload stays bounded.
+    The existing governor and OOM recovery remain the authority on whether to run.
+    """
+    import math
+
+    cfg = settings["tts"]
+    ceiling = min(8, max(1, int(cfg.get("segment_batch_size", 1))))
+    free_vram = getattr(snapshot, "gpu_free_mb", None)
+    free_ram = getattr(snapshot, "free_ram_gb", None)
+    if free_vram is None or free_vram <= 0 or free_ram is None or free_ram <= 0:
+        return 1
+    vram = float(free_vram)
+    total = getattr(snapshot, "gpu_total_mb", None)
+    if total:
+        vram = min(vram, float(total) - TTS_POOL_FOREGROUND_RESERVE_MB)
+    by_vram = int(max(0, vram - float(cfg.get("segment_batch_base_vram_mb", 2048)))
+                  // float(cfg.get("segment_batch_item_vram_mb", 512)))
+    floor = float(settings.get("resources", {}).get("min_free_ram_gb", 3.5))
+    by_ram = int(max(0, float(free_ram) - floor - float(cfg.get("segment_batch_base_ram_gb", 3.0)))
+                 // float(cfg.get("segment_batch_item_ram_gb", 0.25)))
+    scaled = max(1, math.floor(ceiling * max(0.0, min(1.0, scale))))
+    return max(1, min(ceiling, scaled, by_vram, by_ram))
+
+
+class NativeSynthesis:
+    """Pool-compatible inline prefetch with one coordinator and no worker processes."""
+
+    def __init__(self, coordinator: Any, resources: Any, settings: dict[str, Any], gate: Any) -> None:
+        self.coordinator, self.resources, self.settings, self.gate = coordinator, resources, settings, gate
+        self.scale = 1.0
+
+    def start(self) -> None:
+        pass
+
+    def close(self) -> None:
+        pass
+
+    def restart(self) -> None:
+        self.coordinator.forget_pronunciations()
+
+    def _before_batch(self) -> None:
+        decision = self.gate()
+        self.scale = float(getattr(decision, "gpu_batch_scale", 1.0))
+
+    def synthesize_many(self, jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return self.coordinator.synthesize_many(
+            jobs, before_batch=self._before_batch,
+            limit=lambda: native_batch_limit(self.settings, self.resources.snapshot(), scale=self.scale),
+        )
+
+
 def _run_bounded(action: Any, seconds: float) -> bool:
     """Run action on a helper thread; True if it finished within the time."""
     done = threading.Event()

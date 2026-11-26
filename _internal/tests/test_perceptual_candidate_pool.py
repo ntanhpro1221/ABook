@@ -60,6 +60,7 @@ class _Pipeline:
     """Only the collaborators _prefetch_candidate_batch actually touches."""
 
     def __init__(self, pool: Any) -> None:
+        self.settings = {"tts": {"segment_batch_size": 1}}
         self._pool = pool
         self._tts_pool_failed = False
         self.logged: list[str] = []

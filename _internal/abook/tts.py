@@ -7,6 +7,7 @@ import os
 import random
 import re
 import unicodedata
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
@@ -732,6 +733,11 @@ class VieNeuEngine(EngineAdapter):
                 ).reshape(-1)
         except Exception as exc:  # noqa: BLE001
             raise AudioQualityError(str(exc)) from exc
+    def generate_many(self, takes: list[_PreparedTake]) -> list[np.ndarray]:
+        self.load()
+        from .vieneu_batch import infer_seeded_batch
+
+        return infer_seeded_batch(self.tts, takes, self.voice_for_profile(takes[0].profile))
 
 
 # Đo 04-10 (ZeroTTS, câu 4 giây, máy dev đang bận ~50 % CPU): 4 luồng RTF 1,2-1,9; 8 luồng 1,4-2,0; 16 luồng 3,6-3,8 -
@@ -904,6 +910,18 @@ ENGINE_ADAPTERS: dict[str, type[EngineAdapter]] = {
 # `keep_engine` của dây chuyền (`_resource_gate`, `unload_idle_models`): đang thu thì giữ MỌI máy đọc đã nạp - một cuốn
 # có thể dùng giọng của nhiều máy trong cùng một chương.
 KEEP_TTS_ENGINES = "tts"
+
+
+@dataclass
+class _PreparedTake:
+    profile: Any
+    seed: int
+    spoken_row: dict[str, Any]
+    voice_constants: Any
+    vocalization_delivery_profile: str | None
+    sampling: dict[str, Any]
+    engine: EngineAdapter
+    speed_factor: float
 
 
 class TTSCoordinator:
@@ -1511,6 +1529,119 @@ class TTSCoordinator:
         engines = sorted({adapter.label for adapter in self.engines.values() if adapter.tts is not None})
         self.log(f"Đã xác minh {len(profiles)} voice profile đã khóa ({', '.join(engines)}).")
 
+    def _prepare_take(
+        self, row: Any, seed_salt: str = "", *, repair_short_utterance: bool = False,
+        delivery_mode: str = DELIVERY_PRIMARY,
+        pronunciation_delivery_variant: str = PRONUNCIATION_DELIVERY_LOCKED,
+    ) -> _PreparedTake:
+        profile = self._voice_profile_for_row(row)
+        seed = self.generation_seed(row, seed_salt)
+        normalized_pronunciation_variant = str(
+            pronunciation_delivery_variant
+        ).strip().casefold()
+        if normalized_pronunciation_variant not in PRONUNCIATION_DELIVERY_VARIANTS:
+            raise ValueError("Unsupported pronunciation delivery variant")
+        spoken_row = self._spoken_row(
+            row,
+            pronunciation_delivery_variant=normalized_pronunciation_variant,
+        )
+        # Trước ngân sách sinh và trước độ to: cả hai cần biết giọng nào (bản ghi trong bảng
+        # cân bằng giọng). Giọng chưa đo thì LỖI ở đây, không thu bằng 1,0.
+        voice_constants = voice_balance.constants_for_profile(profile)
+        spoken_row[VOICE_BALANCE_FIELD] = voice_constants.key
+        vocalization_delivery_profile = (
+            HA_VOCALIZATION_DELIVERY_PROFILE
+            if is_standalone_ha_gasp(str(row["text"]))
+            else None
+        )
+        sampling = vieneu_sampling_for_segment(
+            spoken_row,
+            self.settings,
+            repair_short_utterance=repair_short_utterance,
+            delivery_mode=delivery_mode,
+            vocalization_delivery_profile=vocalization_delivery_profile,
+        )
+        engine = self.engine_for_profile(profile)
+        # Máy tự đọc theo tốc độ (`native_tempo`) nhận tham số tốc độ của nó (`engine_speed` của bảng, nhân `x`) ở đây; bản
+        # ghi của nó có r = 1 nên WSOLA bên dưới không kéo thêm.
+        speed_factor = voice_balance.tempo(voice_constants)
+        return _PreparedTake(profile, seed, spoken_row, voice_constants,
+                             vocalization_delivery_profile, sampling, engine, speed_factor)
+
+    def synthesize_many(
+        self, jobs: list[dict[str, Any]], *, limit: Callable[[], int],
+        before_batch: Callable[[], None],
+    ) -> list[dict[str, Any]]:
+        """Pure prefetch: no SQLite writes; the serial pipeline still owns every claim.
+
+        Only first takes are offered by the pipeline. Unclaimed WAVs are never completion
+        evidence on resume. Failed items return to the existing per-item retry/session path.
+        """
+        prepared: dict[int, _PreparedTake] = {}
+        results: dict[int, dict[str, Any]] = {}
+        groups: dict[tuple[Any, ...], list[int]] = {}
+        bucket = max(1, int(self.settings["tts"].get("segment_batch_bucket_chars", 64)))
+        for index, job in enumerate(jobs):
+            try:
+                take = self._prepare_take(job["row"], job.get("seed_salt", ""),
+                    **{key: value for key, value in job.get("kwargs", {}).items()
+                       if key in {"repair_short_utterance", "delivery_mode", "pronunciation_delivery_variant"}})
+                prepared[index] = take
+                key = (take.engine.name, str(take.profile["preset_name"]),
+                       str(take.spoken_row["speaker"]) == "NARRATOR",
+                       tuple(sorted((key, value) for key, value in take.sampling.items()
+                                    if key != "max_new_frames")),
+                       len(take.spoken_row["text"]) // bucket)
+                groups.setdefault(key, []).append(index)
+            except Exception as exc:
+                results[index] = {"stable_id": job["row"]["stable_id"], "error": str(exc)}
+
+        def finish(index: int, audio: Any = None) -> None:
+            job = jobs[index]
+            try:
+                checksum, metrics, seed = self.synthesize_atomic(
+                    job["row"], Path(job["output"]), job.get("seed_salt", ""),
+                    **job.get("kwargs", {}), _prepared=prepared[index], _generated_audio=audio,
+                )
+                results[index] = dict(stable_id=job["row"]["stable_id"],
+                                      checksum=checksum, metrics=metrics, seed=seed)
+            except Exception as exc:
+                results[index] = {"stable_id": job["row"]["stable_id"], "error": str(exc)}
+
+        for indices in groups.values():
+            offset = 0
+            while offset < len(indices):
+                before_batch()
+                size = max(1, min(8, int(limit())))
+                selected = indices[offset:offset + size]
+                offset += len(selected)
+                takes = [prepared[i] for i in selected]
+                engine = takes[0].engine
+                if not isinstance(engine, VieNeuEngine):
+                    for index in selected:
+                        before_batch()
+                        finish(index)
+                    continue
+                try:
+                    audio = engine.generate_many(takes)
+                    if len(audio) != len(selected):
+                        raise ValueError("VieNeu batch result count mismatch")
+                except Exception as exc:
+                    self.log(f"VieNeu batch declined; retrying items individually: {exc}")
+                    self.release_inference_cache()
+                    audio = [None] * len(selected)
+                for index, wave in zip(selected, audio):
+                    # Empty/nonfinite/per-item errors fall back without discarding peers.
+                    try:
+                        array = np.asarray(wave, dtype=np.float32).reshape(-1)
+                        valid = wave is not None and array.size > 0 and bool(np.isfinite(array).all())
+                    except (TypeError, ValueError):
+                        valid = False
+                    if not valid:
+                        before_batch()
+                    finish(index, array if valid else None)
+        return [results[index] for index in range(len(jobs))]
+
     def synthesize_atomic(
         self,
         row: Any,
@@ -1522,47 +1653,25 @@ class TTSCoordinator:
         pronunciation_delivery_variant: str = PRONUNCIATION_DELIVERY_LOCKED,
         measure_word_break: bool = True,
         keep_rejected: bool = False,
+        _prepared: _PreparedTake | None = None,
+        _generated_audio: Any = None,
     ) -> tuple[str, dict[str, Any], int]:
         # `keep_rejected`: only a caller that ranks and cleans up refused takes (the
         # pipeline's take session) asks for an edge- or clip-refused take to be kept on disk
         # as SignalRejectedTake; a preview or probe gets the plain refusal and no file.
         try:
-            profile = self._voice_profile_for_row(row)
-            seed = self.generation_seed(row, seed_salt)
-            normalized_pronunciation_variant = str(
-                pronunciation_delivery_variant
-            ).strip().casefold()
-            if normalized_pronunciation_variant not in PRONUNCIATION_DELIVERY_VARIANTS:
-                raise ValueError("Unsupported pronunciation delivery variant")
-            spoken_row = self._spoken_row(
-                row,
-                pronunciation_delivery_variant=normalized_pronunciation_variant,
-            )
-            # Trước ngân sách sinh và trước độ to: cả hai cần biết giọng nào (bản ghi trong bảng
-            # cân bằng giọng). Giọng chưa đo thì LỖI ở đây, không thu bằng 1,0.
-            voice_constants = voice_balance.constants_for_profile(profile)
-            spoken_row[VOICE_BALANCE_FIELD] = voice_constants.key
-            vocalization_delivery_profile = (
-                HA_VOCALIZATION_DELIVERY_PROFILE
-                if is_standalone_ha_gasp(str(row["text"]))
-                else None
-            )
-            sampling = vieneu_sampling_for_segment(
-                spoken_row,
-                self.settings,
-                repair_short_utterance=repair_short_utterance,
+            take = _prepared or self._prepare_take(
+                row, seed_salt, repair_short_utterance=repair_short_utterance,
                 delivery_mode=delivery_mode,
-                vocalization_delivery_profile=vocalization_delivery_profile,
+                pronunciation_delivery_variant=pronunciation_delivery_variant,
             )
-            engine = self.engine_for_profile(profile)
-            # Máy tự đọc theo tốc độ (`native_tempo`) nhận tham số tốc độ của nó (`engine_speed` của bảng, nhân `x`) ở đây; bản
-            # ghi của nó có r = 1 nên WSOLA bên dưới không kéo thêm.
-            speed_factor = voice_balance.tempo(voice_constants)
-            audio = engine.generate_one(
-                spoken_row,
-                profile,
-                seed,
-                sampling=sampling,
+            profile, seed, spoken_row = take.profile, take.seed, take.spoken_row
+            voice_constants = take.voice_constants
+            vocalization_delivery_profile = take.vocalization_delivery_profile
+            sampling, engine, speed_factor = take.sampling, take.engine, take.speed_factor
+            normalized_pronunciation_variant = str(pronunciation_delivery_variant).strip().casefold()
+            audio = _generated_audio if _generated_audio is not None else engine.generate_one(
+                spoken_row, profile, seed, sampling=sampling,
                 **({"speed": voice_balance.engine_speed(voice_constants)} if engine.native_tempo else {}),
             )
             audio = resample_audio(audio, engine.sample_rate, self.sample_rate)

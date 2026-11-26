@@ -57,6 +57,15 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "fatal_failure_streak": 3,
         "max_segment_chars": 340,
         "batch_size": 12,
+        # Native cross-segment batching is opt-in until GPU quality/throughput validation.
+        # 1 preserves the existing infer()/process-pool route.
+        "segment_batch_size": 1,
+        "segment_batch_bucket_chars": 64,
+        # Conservative planning allowances, not measured peak-memory guarantees.
+        "segment_batch_item_vram_mb": 512,
+        "segment_batch_item_ram_gb": 0.25,
+        "segment_batch_base_vram_mb": 2048,
+        "segment_batch_base_ram_gb": 3.0,
         # Worker processes that synthesize ahead of the committing loop. Three measured
         # 2.16x and took the GPU from 23% to 90%; five bought 1.3% more for 7318 of 8151
         # MiB, leaving nothing for the foreground. 0 or 1 keeps synthesis inline.
@@ -540,6 +549,16 @@ def validate_settings(settings: dict[str, Any]) -> None:
         raise ValueError("tts.max_segment_chars must be at least 50")
     if int(tts.get("max_retries", 0)) < 1 or int(tts.get("batch_size", 0)) < 1:
         raise ValueError("TTS retry and batch settings must be positive")
+    if not 1 <= int(tts.get("segment_batch_size", 1)) <= 8:
+        raise ValueError("tts.segment_batch_size must be between 1 and 8")
+    for key, default in (("segment_batch_bucket_chars", 64),
+                         ("segment_batch_item_vram_mb", 512),
+                         ("segment_batch_item_ram_gb", 0.25),
+                         ("segment_batch_base_vram_mb", 2048),
+                         ("segment_batch_base_ram_gb", 3.0)):
+        value = float(tts.get(key, default))
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"tts.{key} must be finite and positive")
     if int(tts.get("fatal_failure_streak", 0)) < 1:
         raise ValueError("tts.fatal_failure_streak must be positive")
     if tts.get("failure_policy") != "retry_split_fail":

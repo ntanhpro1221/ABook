@@ -4997,6 +4997,18 @@ class BookPipeline:
         feature, and the sequential path it replaces is the one everything else was proven
         against.
         """
+        if int(self.settings["tts"].get("segment_batch_size", 1)) > 1:
+            # One resident model; never combine native batching with process copies.
+            from .tts_pool import NativeSynthesis
+
+            if self._tts_pool_failed:
+                return None
+            if self._tts_pool is None:
+                self._tts_pool = NativeSynthesis(
+                    self.tts, self.resources, self.settings,
+                    lambda: self._resource_gate("native TTS batch", keep_engine="vieneu"),
+                )
+            return self._tts_pool
         ceiling = int(self.settings["tts"].get("parallel_workers", 0))
         if ceiling < 2:
             return None
@@ -5126,7 +5138,7 @@ class BookPipeline:
             and str(candidate["generation_strategy"]) != GENERATION_STRATEGY_SPLIT
             and str(candidate["postprocess_profile"]) == POSTPROCESS_PROFILE_NONE
         ]
-        if len(eligible) < TTS_POOL_MIN_BATCH:
+        if len(eligible) < TTS_POOL_MIN_BATCH and int(self.settings["tts"].get("segment_batch_size", 1)) == 1:
             return {}
         pool = self._synthesis_pool()
         if pool is None:
@@ -5160,6 +5172,8 @@ class BookPipeline:
             )
         try:
             results = pool.synthesize_many(jobs)
+        except (PipelineStopped, CriticalResourceStop):
+            raise
         except Exception as exc:  # noqa: BLE001
             self._tts_pool_failed = True
             self._close_synthesis_pool()
@@ -5192,7 +5206,7 @@ class BookPipeline:
         speculating on it here would mean generating audio for a repair strategy nobody has
         chosen yet.
         """
-        if len(rows) < TTS_POOL_MIN_BATCH:
+        if len(rows) < TTS_POOL_MIN_BATCH and int(self.settings["tts"].get("segment_batch_size", 1)) == 1:
             # Spawning three workers to share two segments buys nothing and holds
             # three times the VRAM; see TTS_POOL_MIN_BATCH.
             return {}
@@ -5213,6 +5227,8 @@ class BookPipeline:
         ]
         try:
             results = pool.synthesize_many(jobs)
+        except (PipelineStopped, CriticalResourceStop):
+            raise
         except Exception as exc:  # noqa: BLE001
             # A broken pool must not break the book. Drop it, record why, and let the
             # committing loop synthesize this batch inline as it always could.

@@ -711,6 +711,15 @@ cli create --profile high_quality  →  scripts/run_book_job.py <project-root>
 
 ## Throughput
 
+- Experimental native VieNeu batching is opt-in through `tts.segment_batch_size` (1 by default; maximum 8).
+  It replaces process prefetch with one coordinator, groups by preset, narrator style, sampling
+  and materialized-text length bucket; frame ceilings remain per chunk, and leaves per-item atomic WAV, take sessions, ASR and candidate claims unchanged.
+  `vieneu_batch.py` uses private per-chunk torch generators and an instance-local copy of the eager SDK serving wrapper;
+  fused/global-RNG graphs are disabled on this path. GPU numeric/quality/throughput parity has not been measured.
+  The global-RNG restriction below still applies to the legacy `infer()` route. Do not enable native batches for
+  production without GPU A/B validation; fixed item seeds do not establish cross-shape floating-point byte equality.
+
+
 Đo ngày 2026-08-31 trong lúc chạy thật: GPU **14–18%**, VRAM **1,30/8,15 GB**, CPU **0,8/32 core**, đĩa
 **99% idle**. Không tài nguyên nào bão hoà, mà vẫn mất ~6,7s cho ~7,4s audio. Nguyên nhân là VieNeu decode
 **tự hồi quy từng frame**, tức latency-bound — thêm CPU hay đĩa không giúp gì.
