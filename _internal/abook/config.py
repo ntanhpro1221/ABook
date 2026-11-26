@@ -244,8 +244,6 @@ PROFILE_OVERRIDES: dict[str, dict[str, Any]] = {
             "batch_segments": 5,
             "low_confidence_threshold": 0.65,
             "low_confidence_policy": "fail",
-            "director_critic_enabled": True,
-            "director_critic_required": True,
         },
         "asr": {"min_words": 1, "min_similarity": 0.78, "max_wer": 0.30, "repair_rounds": 5},
         # 8 workers of 2 threads measured 3.68x over the single-process loop on 32 cores,
@@ -495,11 +493,6 @@ def validate_settings(settings: dict[str, Any]) -> None:
         not analysis.get("enabled") or not analysis.get("required")
     ):
         raise ValueError("high_quality requires enabled mandatory book analysis")
-    if settings.get("quality_profile") == "high_quality" and (
-        not analysis.get("director_critic_enabled")
-        or not analysis.get("director_critic_required")
-    ):
-        raise ValueError("high_quality requires the mandatory analysis director critic")
     if (
         settings.get("quality_profile") == "high_quality"
         and analysis.get("low_confidence_policy") != "fail"

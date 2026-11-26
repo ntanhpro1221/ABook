@@ -6861,11 +6861,9 @@ def _adjudicate_director_critic(
         corrected = {
             field: verdict[field] for field in DIRECTOR_DELIVERY_FIELDS
         }
-        # The critic's opinion on a field that moves the audio by at most a fraction of a
-        # decibel is taken and not argued with. Treating it as a mismatch is what ended a
-        # real run: a singleton batch spent all three attempts on one line's `intensity`
-        # and there was nothing left to split. The critic's value still wins - it simply
-        # stops being a reason to ask the model again.
+        # Nonblocking delivery differences remain in the audit evidence but do not
+        # trigger a generator retry. The commit envelope keeps the generator's delivery;
+        # accepted critic evidence can only adjust confidence, not apply verdict delivery.
         deltas = [
             f"{field}:{candidate[field]}->{corrected[field]}"
             for field in DIRECTOR_DELIVERY_FIELDS
@@ -9112,6 +9110,8 @@ class OllamaBookAnalyzer:
         required = bool(self.settings.get("enabled", True) and self.settings.get("required", True))
         director_critic_enabled = bool(self.settings.get("director_critic_enabled", False))
         director_critic_required = bool(self.settings.get("director_critic_required", False))
+        # The durable critic ledger is required only for high-quality opt-in review.
+        # Without it, host validation and the atomic row/state checkpoint still apply.
         ledger_required = self.quality_profile == "high_quality" and director_critic_enabled
         ledger_available = self._analysis_ledger_enabled()
         if ledger_required and not ledger_available:

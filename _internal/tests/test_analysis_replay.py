@@ -34,8 +34,23 @@ from abook.analysis import (
     analysis_request_hash,
 )
 from abook.config import build_settings
+
+
+
 from abook.database import ProjectDB, canonical_analysis_critic_source_anchors
 from abook.io_utils import sha256_text
+
+def critic_settings(profile="high_quality", overrides=None):
+    """Exercise the existing opt-in critic contract in this legacy review suite."""
+    import copy
+
+    options = copy.deepcopy(overrides or {})
+    if profile == "high_quality":
+        analysis = options.setdefault("analysis", {})
+        analysis.setdefault("director_critic_enabled", True)
+        analysis.setdefault("director_critic_required", True)
+    return build_settings(profile, overrides=options)
+
 
 DIGEST = "sha256:replay-test-digest"
 
@@ -253,7 +268,7 @@ class FakeOllama:
 
             @staticmethod
             def json() -> dict[str, Any]:
-                return {"models": [{"name": str(build_settings()["analysis"]["model"]), "digest": DIGEST}]}
+                return {"models": [{"name": str(critic_settings()["analysis"]["model"]), "digest": DIGEST}]}
 
         return Tags()
 
@@ -400,7 +415,7 @@ def _resume_and_compare(
 
 
 def test_the_baseline_exercises_every_path_it_claims_to(tmp_path: Path) -> None:
-    baseline = _baseline(tmp_path, build_settings())
+    baseline = _baseline(tmp_path, critic_settings())
     roles = [baseline["roles"][request_hash] for request_hash in baseline["completed"]]
     assert roles.count("director_critic") > baseline["batches"], "a critic retry or rejection happened"
     assert roles.count("generator") > baseline["batches"], "a generator retry happened"
@@ -411,7 +426,7 @@ def test_the_baseline_exercises_every_path_it_claims_to(tmp_path: Path) -> None:
 
 
 def test_a_stop_after_every_batch_resumes_into_the_same_book(tmp_path: Path) -> None:
-    settings = build_settings()
+    settings = critic_settings()
     baseline = _baseline(tmp_path, settings)
     for stop_after in range(1, baseline["batches"]):
         _resume_and_compare(
@@ -426,7 +441,7 @@ def _nth_request_of(baseline: dict[str, Any], role: str, predicate: Callable[[in
 
 @pytest.mark.parametrize("which", [0, 3])
 def test_a_stop_inside_a_critic_call_reuses_the_same_attempt_and_seed(tmp_path: Path, which: int) -> None:
-    settings = build_settings()
+    settings = critic_settings()
     baseline = _baseline(tmp_path, settings)
     target = _nth_request_of(baseline, "director_critic", lambda index: index == which)[0]
     reopened = _resume_and_compare(tmp_path / "resumed", settings, baseline, stop_on_request=target)
@@ -439,7 +454,7 @@ def test_a_stop_inside_a_critic_call_reuses_the_same_attempt_and_seed(tmp_path: 
 
 def test_a_stop_inside_every_critic_call_of_the_book(tmp_path: Path) -> None:
     """Including the one that gets rejected and the one whose first verdict is garbled."""
-    settings = build_settings()
+    settings = critic_settings()
     baseline = _baseline(tmp_path, settings)
     critics = _nth_request_of(baseline, "director_critic", lambda _index: True)
     for index, target in enumerate(critics):
@@ -447,7 +462,7 @@ def test_a_stop_inside_every_critic_call_of_the_book(tmp_path: Path) -> None:
 
 
 def test_a_stop_between_generator_attempts_rewalks_them_from_the_ledger(tmp_path: Path) -> None:
-    settings = build_settings()
+    settings = critic_settings()
     baseline = _baseline(tmp_path, settings)
     generators = [h for h in baseline["completed"] if baseline["roles"][h] == "generator"]
     # Every generator request that is not its batch's first attempt is a mid-batch stop point.
@@ -460,14 +475,14 @@ def test_a_stop_between_generator_attempts_rewalks_them_from_the_ledger(tmp_path
 
 def test_the_balanced_profile_resumes_into_the_same_book_too(tmp_path: Path) -> None:
     """No director critic: the batch commit is the row update plus the checkpoint, atomically."""
-    settings = build_settings("balanced")
+    settings = critic_settings("balanced")
     baseline = _baseline(tmp_path, settings)
     assert baseline["batches"] >= 2
     _resume_and_compare(tmp_path / "resumed", settings, baseline, stop_after_batches=1)
 
 
 def test_a_replayed_answer_is_announced_and_never_asks_the_model(tmp_path: Path) -> None:
-    settings = build_settings()
+    settings = critic_settings()
     baseline = _baseline(tmp_path, settings)
     generators = [h for h in baseline["completed"] if baseline["roles"][h] == "generator"]
     target = next(

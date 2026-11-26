@@ -125,8 +125,17 @@ Bảng trên đo tốc độ sinh token. Đây là thời gian thật của cả
 **2,08×** - trùng khít với mức tăng tốc sinh token, tức sinh token đúng là nút cổ chai chứ
 không phải một trong nhiều chi phí. Chiếu ra 194 batch: **132 phút → 63 phút**.
 
-Thời gian mỗi batch (19,6s) lớn hơn thời gian Ollama mỗi yêu cầu (9,6s) vì high_quality bật
-`director_critic_enabled`, tức hai yêu cầu mỗi batch, cộng phần việc của host.
+Ở phép đo alpha.28 lịch sử, thời gian mỗi batch (19,6s) lớn hơn thời gian Ollama mỗi yêu cầu
+(9,6s) vì lúc đó high_quality bật `director_critic_enabled`: hai yêu cầu mỗi batch cộng host.
+Nhánh dev/speed4 bỏ mặc định ấy: batch hợp lệ dùng một lượt generator; critic chỉ chạy khi opt-in.
+Không suy thời gian chạy mới bằng cách chia đôi số đo cũ.
+
+Bằng chứng speed3: `abook-analyzer:v5`, ABook 0.4.177, phase2b cut3, 328 đoạn/66 batch:
+critic đổi dữ liệu được lưu: 0/328 đoạn; hai đề nghị intensity 1→0 không được áp.
+328/328 rationale trùng một câu. Critic tốn 771,539 giây, 62,33% thời gian hai lượt LLM,
+25,60% main cả dây chuyền. Đây là số lịch sử, chưa phải benchmark sau sửa hoặc kết luận accuracy.
+Nguồn: `scratchpad/codex/speed3/result-details.md` trong phiên
+`eba3e3d6-08dd-4ad9-8ba0-dc9003c54c4a` (báo cáo ngoài repo, không chép văn bản truyện).
 
 Nạp prompt cũng nhanh lên, 3.441 → 5.065 tok/s (1,47×), dù đó không phải nửa chiếm thời
 gian. Prompt lớn nhất qua 70 yêu cầu là 3.744 token, tức 52% khung 7.168 - còn dư rộng.

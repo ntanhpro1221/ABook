@@ -2133,7 +2133,7 @@ bằng interpreter `.venv` rõ ràng; sau toàn bộ run/probe `OpenWith.exe` gi
   deterministic và có fingerprint stage riêng. DB tính lại và từ chối note/personality/marker không canonical khi allocate,
   reopen, direct update và commit. Character registry không còn dùng prose delivery làm personality hay marker legacy làm
   quyền điều khiển identity, và speaker repair không sao chép note lân cận;
-- high-quality director critic chạy lượt self-review thứ hai mà không thấy confidence/notes/personality của generator;
+- high-quality director critic (opt-in từ dev/speed4) chạy lượt self-review thứ hai mà không thấy confidence/notes/personality của generator;
   content generator confidence dưới floor bị feedback typed và retry trước mọi critic/ledger allocation; schema/prompt mang
   floor ở batch không có heading, còn batch hỗn hợp giữ schema floor `0` để proposal confidence thô của heading vẫn tới host.
   Contract critic khóa cả floor/cap và evidence policy. Singleton có target dài 1..240 ký tự dùng
@@ -3083,3 +3083,20 @@ Android 12+ stores the app's selected night mode for the next system splash. It 
 ## 0.4.173 integration: gate 10 red rows
 
 Gate 10 (c58ae71d8) had four red rows. Public paths: the Qt SDK installer rewrote a hard-coded Qt CI prefix that the 6.11.3 archives do not contain (.prl files already use `$$[QT_INSTALL_LIBS]`, qtbase ships no .pc); .pc files are now relocated from the `prefix=` each one declares. Flakiness: the scanner treated `"\n".join(found)` as a one-second join because `found = True` elsewhere in the module; string joins and booleans are no longer thread timeouts, baseline unchanged. Sheet geometry (64 findings, studio-precast/studio-script at 400 px): Radix Dialog returns focus to the Trigger with a plain focus(), scrolling main by 43 px on close; Sheet now focuses its Trigger with preventScroll (vitest red on the old source). "Did not settle within 2 s" and the real-player "occluded by undefined" at 1080 px came with no UI change since gate 9: the probe's settle budget is now 120 rendered frames instead of 2 s of wall time (vitest with 700 ms frames red on the old probe), and the real-player run waits for the book page to settle before locating its play button. Partial gate on ce30cc5ab: sheet-geometry 2 passed, gallery-inspect 218 stories, 0 findings, 0 errors; public-paths PASS; related pytest 131 passed. No threshold was widened and no retry added. Quality implementation hash `6d5817d28678d2f85dcc3c8f5158638907a6f9f463bdb8e1a83b3c46c9a68fa8` before and after.
+
+
+## dev/speed4 — high_quality Director critic opt-in (27/11/2026)
+
+- Mặc định high_quality không bật/không bắt critic; bật tay vẫn giữ nguyên protocol/ledger.
+  Schema, host validation, low_confidence_policy=fail, speaker pass và ASR QA không đổi.
+- Chương giả lập 11 đoạn/3 batch: 3 generator request, 0 critic; bật opt-in thêm đúng 3 critic.
+  Reopen không request lại. Schema sai, confidence thấp và host contradiction đều bị chặn.
+- Test liên quan: 1235 passed, 0 failed. Toàn bộ tests:
+  14926 passed, 2 failed, 0 errors, 19 skipped, 298 warnings.
+  Lỗi full: public-path guard thấy artifact/script tạm và báo cáo parity UI chưa sinh lại.
+  Đã chuyển artifact ra ngoài repo, sinh lại báo cáo parity; rerun guard + hai parity checks:
+  3 passed, 0 failed; không sửa luật guard hay code sản phẩm để né kiểm tra.
+- UI catalog, compileall abook/tests/scripts, lint E9/F63/F7/F82 và git diff --check qua.
+  AST analysis.py trùng base: chỉ sửa chú thích, không đổi hành vi critic opt-in.
+- Không LLM/GPU thật; không nâng dependency Python, không phát hành. Chi phí lịch sử speed3
+  được dẫn trong ANALYSIS_DISAGREEMENT_POLICY.md và VRAM_AND_CONTEXT.md, không phải benchmark mới.

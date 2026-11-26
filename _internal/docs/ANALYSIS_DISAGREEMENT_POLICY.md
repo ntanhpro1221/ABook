@@ -1,5 +1,25 @@
 # Khi phản biện đạo diễn và bộ phân tích không đồng ý với nhau
 
+## Nhánh dev/speed4 — critic chỉ bật khi chọn (27/11/2026)
+
+`high_quality` mặc định không bật và không bắt buộc Director critic, giống `balanced`.
+Mặc định này áp dụng khi tạo settings mới; settings đã khóa của sách cũ không bị sửa.
+Mỗi batch hợp lệ chỉ có một request generator; retry do schema/host/confidence vẫn có thể thêm request.
+Schema, validation host, `low_confidence_policy=fail`, lượt người nói và ASR QA giữ nguyên.
+Bật `analysis.director_critic_enabled=true` để dùng lại critic; có thể chọn thêm
+`director_critic_required=true` để bắt buộc evidence. Khi đã bật, protocol/gate/ledger và
+hành vi bất đồng cũ giữ nguyên. Verdict delivery không được copy vào commit envelope;
+critic có thể hạ confidence hoặc gây generator retry khi bác candidate.
+
+Bằng chứng speed3: `abook-analyzer:v5`, ABook 0.4.177, phase2b cut3, 328 đoạn/66 batch:
+critic đổi dữ liệu được lưu: 0/328 đoạn; hai đề nghị intensity 1→0 không được áp.
+328/328 rationale trùng một câu. Critic tốn 771,539 giây, 62,33% thời gian hai lượt LLM,
+25,60% main cả dây chuyền. Đây là số lịch sử, chưa phải benchmark sau sửa hoặc kết luận accuracy.
+Nguồn: `scratchpad/codex/speed3/result-details.md` trong phiên
+`eba3e3d6-08dd-4ad9-8ba0-dc9003c54c4a` (báo cáo ngoài repo, không chép văn bản truyện).
+
+Phần mô tả critic bên dưới áp dụng cho chế độ opt-in hoặc lịch sử trước speed4.
+
 ## Quyết định của chủ nhân (05/09/2026)
 
 Hỏi trực tiếp, chủ nhân chọn: **lấy cách đọc của model, gắn cảnh báo, để tai người nghe

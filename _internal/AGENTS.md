@@ -510,7 +510,10 @@ Không đổi sang phân tích cuốn chiếu nếu người dùng chưa thay đ
   vẫn phải lưu và `intensity/pace/speaker/volume` không được che. Không delta được host suy là agreement; mọi delta chưa được
   lock bao phủ hoặc đổi giữa hai giá trị đều được host cho phép phải fail-closed. Chỉ cần một verdict trong payload critic sai
   protocol thì toàn payload là `critic_invalid` và retry nguyên durable candidate, không lưu nửa batch thành rejected evidence.
-- Profile `high_quality` bắt buộc chạy một lượt director critic thứ hai trên candidate analysis bất biến. Critic không
+- Từ dev/speed4, profile `high_quality` mặc định không bật/không bắt buộc Director critic, như `balanced`.
+  Schema, validation host, low_confidence_policy=fail, speaker pass và ASR QA vẫn bắt buộc theo contract hiện có.
+  Khi opt-in `director_critic_enabled=true`, critic chạy lượt thứ hai trên candidate analysis bất biến. Các invariant
+  critic/ledger trong tài liệu này áp dụng khi đã bật critic; không yêu cầu evidence/critic ledger khi critic tắt. Critic không
   được thấy confidence, notes hoặc personality tự chấm của generator; response phải có đúng schema, đúng một verdict
   cho mọi ID và khớp chính xác candidate hash. Critic dùng cùng model chỉ là self-review có tương quan, không phải model
   độc lập, nên không bao giờ được vượt qua semantic gate tất định. Field delta chỉ có thể thành pass qua structural lock,
@@ -573,7 +576,7 @@ Không đổi sang phân tích cuốn chiếu nếu người dùng chưa thay đ
 - Batch được critic chấp nhận, event evidence và pronunciation proposal đã validate phải commit trong cùng một transaction
   SQLite với CAS trên ID, source hash và trạng thái segment. Crash không được để lại batch analyzed thiếu event hoặc thiếu
   pronunciation; retry critic/schema giữ nguyên candidate hash, còn singleton persistent failure phải dừng hữu hạn.
-- Candidate analysis high-quality phải có hai identity tách biệt: hash projection delivery mà critic nhìn thấy và hash
+- Candidate analysis high-quality có bật critic phải có hai identity tách biệt: hash projection delivery mà critic nhìn thấy và hash
   acceptance envelope đầy đủ gồm source, metadata, confidence và pronunciation. Intent critic phải được reserve bền trước
   HTTP; mọi attempt, generator contract và kết quả phải re-hash khi đọc. Crash sau reserve tiêu attempt hiện tại, crash sau
   `critic_accepted` phải commit lại đúng envelope mà không gọi model, còn candidate projection lặp lại không được reset budget.
