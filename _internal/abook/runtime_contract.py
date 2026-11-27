@@ -137,6 +137,9 @@ CRITICAL_RUNTIME_DISTRIBUTIONS: dict[str, tuple[str, str]] = {
     "ctranslate2": ("ctranslate2", "4.9.0"),
     "faster-whisper": ("faster_whisper", "1.2.1"),
     "brotli": ("brotli", "1.2.1"),
+    # Cache locking and path selection must match the measured Studio environment.
+    "filelock": ("filelock", "4.3.1"),
+    "platformdirs": ("platformdirs", "4.14.8"),
     # Same silent class: sea-g2p decides the pronunciation of locked names.
     "sea-g2p": ("sea_g2p", "0.10.0"),
 }
