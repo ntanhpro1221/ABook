@@ -1697,6 +1697,7 @@ class BookPipeline:
             "repairable": bool(result.get("repairable", False)),
             "severe": bool(result.get("severe", False)),
             "decode_mode": decode_mode,
+            "decode_provenance": result.get("decode_provenance"),
             "context_mode": normalized_context_mode,
             "requested_repeat_count": requested_repeat_count,
             "effective_repeat_count": effective_repeat_count,
@@ -6571,6 +6572,19 @@ class BookPipeline:
         expected_text, locked_name_anchors = self._spoken_text_and_anchors(item)
         voice_region = self.tts.voice_region_for_row(item) if hasattr(self.tts, "voice_region_for_row") else ""
         wav_path = self._book_file(item["wav_path"]) if item["wav_path"] else Path("")  # chưa có WAV: như trước, không phải file
+        if isinstance(verifier, WhisperVerifier):
+            voice_provider = getattr(self.tts, "locked_voice_provenance", None)
+            verifier._decode_cache_scope = {
+                "policy_hash": self.quality_policy_hash,
+                "signal": self._segment_signal_provenance(item),
+                "variant": item.get("pronunciation_delivery_variant"),
+                "voice_profile_id": item.get("voice_profile_id"),
+                "locked_voice": dict(voice_provider(item)) if callable(voice_provider) else None,
+                "anchors": locked_name_anchors, "voice_region": voice_region,
+                "generation_seed": item.get("generation_seed"),
+                "candidate_id": item.get("segment_candidate_id"),
+                "delivery_mode": delivery_mode,
+            }
         direct = verifier.verify(
             expected_text,
             wav_path,
@@ -6618,6 +6632,12 @@ class BookPipeline:
                     max_wer=float(self.settings["asr"]["max_wer"]),
                     voice_region=voice_region,
                 )
+                if collapsed_repeated is not None and repeated_raw.get("decode_provenance"):
+                    collapsed_repeated["decode_provenance"] = {
+                        **repeated_raw["decode_provenance"],
+                        "independent_decode": False,
+                        "derived_from_context": "repeat3",
+                    }
                 if (
                     collapsed_repeated is not None
                     and _asr_verdict(collapsed_repeated) == ASR_PASS

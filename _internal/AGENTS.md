@@ -711,6 +711,19 @@ cli create --profile high_quality  →  scripts/run_book_job.py <project-root>
 
 ## Throughput
 
+- CLI retry returns exit 5 with `outcome=noop`, `reset=[]`, `count=0` when nothing was reset.
+  Callers must inspect `resume_required`; false means the terminal retry receipt is current.
+  CLI run/resume and supervisor launch reject that receipt before creating a worker/run.
+  Any durable DB input/evidence or locked settings/override/source change invalidates it.
+  Pending listener requests, unfinished chapters/segments/candidates and changed settings
+  cannot be sealed as no work. Failed and warning verdicts remain unchanged.
+- ASR memoizes at most 128 successful decode results per loaded verifier in memory, keyed
+  by effective waveform/options/model identity, artifact, text/context and locked QA scope.
+  Every role still evaluates QA and records evidence. `decode_provenance` records the
+  request hash, effective options, source decode ID, cache hit and independence flag.
+  Reused confirmation evidence is not an independent decode; distinct requests still decode.
+  Exceptions are never cached. Unload/restart discards the memo and resume decodes afresh.
+
 - `analysis.right_size_context` (default true) sizes requests for the pinned Qwen analyzer/speaker pair
   from local token counts plus the existing output reservation and a 10%/256-token margin.
   Analyzer requests use a 5120-token floor, speaker requests 4096; oversized prompts grow the window.

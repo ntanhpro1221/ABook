@@ -8118,6 +8118,93 @@ class ProjectDB:
                 raise KeyError(f"Unknown segment id: {segment_id}")
             return self._segment_retry_is_exhausted_conn(conn, segment)
 
+    @staticmethod
+    def _retry_noop_fingerprint_conn(conn: sqlite3.Connection, root: Path) -> str:
+        """Conservative receipt: any durable input/evidence change reopens launch."""
+        from .quality_policy import quality_implementation_hash
+
+        digest = hashlib.sha256(quality_implementation_hash().encode("ascii"))
+        tables = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        ).fetchall()
+        for table in tables:
+            name = str(table[0])
+            if name == "runtime_events":
+                continue  # Observability is not new work; the receipt itself lives here.
+            quoted = '"' + name.replace('"', '""') + '"'
+            digest.update(name.encode("utf-8"))
+            for row in conn.execute(f"SELECT * FROM {quoted} ORDER BY rowid"):
+                digest.update(json.dumps(tuple(row), ensure_ascii=False, default=str).encode("utf-8"))
+                digest.update(b"\n")
+        for name in ("book_settings.json", "overrides.json"):
+            path = root / name
+            digest.update(name.encode("ascii"))
+            digest.update(path.read_bytes() if path.exists() else b"absent")
+        from .book_paths import inside
+        from .io_utils import sha256_file
+
+        for row in conn.execute("SELECT input_path FROM chapters ORDER BY id"):
+            digest.update(sha256_file(inside(root, str(row[0]))).encode("ascii"))
+        return digest.hexdigest()
+
+    def record_retry_noop(self) -> bool:
+        """Record only a terminal, exhausted retry; unfinished work must still resume."""
+        with self.transaction() as conn:
+            initial_fingerprint = self._retry_noop_fingerprint_conn(conn, self.path.parent)
+            from .listener_overrides import read_overrides
+            from .webui.store import receipt_stamp
+
+            from .config import load_settings_raw, settings_hash
+
+            book = conn.execute("SELECT settings_json,settings_hash,status FROM book LIMIT 1").fetchone()
+            if (book is None or settings_hash(load_settings_raw(self.path.parent / "book_settings.json")) != book[1]
+                    or settings_hash(json.loads(book[0])) != book[1]):
+                return False
+            overrides = read_overrides(self.path.parent)
+            receipts = {(str(r[0]), str(r[1])): (float(r[2]), str(r[3])) for r in conn.execute(
+                "SELECT section,key,requested_at,payload_sha256 FROM listener_override_receipts")}
+            for section in ("pronunciations", "speakers", "lines", "voices", "retakes", "cast_undos"):
+                entries = overrides.get(section)
+                for key, entry in (entries.items() if isinstance(entries, dict) else ()):
+                    if isinstance(entry, dict) and receipts.get((section, str(key))) != receipt_stamp(entry):
+                        return False
+            if conn.execute("SELECT 1 FROM chapters WHERE status NOT IN ('completed','warning','failed') LIMIT 1").fetchone():
+                return False
+            if conn.execute("SELECT 1 FROM segments WHERE status NOT IN ('verified','warning','failed') LIMIT 1").fetchone():
+                return False
+            if conn.execute("SELECT 1 FROM segment_candidates WHERE state NOT IN ('dual_failed','invalid','promoted') LIMIT 1").fetchone():
+                return False
+            failed = conn.execute("SELECT * FROM segments WHERE status='failed'").fetchall()
+            if not all(self._segment_retry_is_exhausted_conn(conn, row) for row in failed):
+                return False
+            if not failed and str(book[2]) != "completed":
+                return False
+            fingerprint = self._retry_noop_fingerprint_conn(conn, self.path.parent)
+            if fingerprint != initial_fingerprint:
+                return False  # An atomic external edit arrived during the eligibility check.
+            conn.execute(
+                "INSERT INTO runtime_events(timestamp,level,code,message,details_json) VALUES (?,?,?,?,?)",
+                (time.time(), "info", "RETRY_NOOP", "Retry reset no segments; no new work", json.dumps({"fingerprint": fingerprint})),
+            )
+            return True
+
+    @classmethod
+    def retry_noop_is_current(cls, path: Path) -> bool:
+        """Read-only preflight, before creating a supervisor, worker or run row."""
+        conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+        try:
+            conn.execute("PRAGMA query_only=ON")
+            validate_project_schema(conn)
+            conn.execute("BEGIN")
+            row = conn.execute("SELECT details_json FROM runtime_events WHERE code='RETRY_NOOP' ORDER BY id DESC LIMIT 1").fetchone()
+            return bool(row and json.loads(row[0]).get("fingerprint") == cls._retry_noop_fingerprint_conn(conn, path.parent))
+        except (sqlite3.DatabaseError, RuntimeError, ValueError, OSError):
+            # An invalid/older project still goes through the normal worker bootstrap
+            # gate. An unreadable receipt can never authorize skipping that gate.
+            return False
+        finally:
+            conn.close()
+
     def retry_failed_segments(
         self,
         reason: str,

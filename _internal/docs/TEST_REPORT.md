@@ -3171,3 +3171,41 @@ Gate 10 (c58ae71d8) had four red rows. Public paths: the Qt SDK installer rewrot
 - Quality implementation hash: 4003c680ef6467e2016a749f2dc9cc79798f9deb27d4301ab045d2d543dd2175 -> 2f8cb522e2802bf328ffb528c524101f27df5e116bb3b818437b69bd101f44c8.
   Project DB SHA remained 00247cb0fd442ee0649feedf84bd42e5d6909cefa25788cf47f7126059a27941.
   These checks do not establish byte-identical model answers or measured GPU speedups.
+
+
+## 2026-11-27 — Exhausted retry launch guard and effective ASR decode reuse
+
+CLI retry now returns exit 5 with `outcome=noop`, `reset=[]`, `count=0` and
+`resume_required` when no segments were reset. A terminal no-work receipt binds
+the durable database snapshot, locked settings, listener overrides, sources and
+implementation hash. CLI foreground/background resume and the supervisor reject
+a current receipt before creating a worker/run. Pending work, edits arriving
+during the check and any changed input/candidate invalidate it. Failed and warning
+verdicts and their candidate/quality evidence remain intact.
+
+WhisperVerifier keeps at most 128 successful transcript/timeline results for the
+same loaded model and effective waveform/options/text/context/policy/provenance
+request. Every primary/confirmation invocation still evaluates QA and records its
+own evidence. Hits carry their source decode ID and `independent_decode=false`;
+collapsed repeat evidence preserves its derived lineage. Different searches still
+decode independently. Exceptions are not cached; unload/restart discards the memo.
+
+Final related invocation: **1089 passed, 0 failed,
+0 errors, 0 skipped, 205.905 seconds**.
+It includes all database safety, mocked pipeline, background runner, retry, ASR,
+recovery, quality policy and runtime overlap tests. The 38 new tests cover launch
+suppression, fresh input/candidate admission, individual cache-key invalidation,
+verdict parity with/without cache, lineage, exceptions, unload and SQLite reopen.
+An existing Unicode source-count assertion was replaced by fake-engine behavior
+checks through SQLite/hash, including hits. An external fixture supplies only the
+missing fake speaker/unload lifecycle in two pre-existing no-analysis pipeline
+tests; their assertions are unchanged and real model/network guards stay active.
+
+No full suite, GPU, real model, Windows speech, downloads, or performance benchmark
+was run. Quality/scoring/search/anchor AST checks match the parent. Changed Python
+files compile and `git diff --check` passes. The full per-invocation evidence,
+guard harness and reports are outside Git under scratchpad/codex/speed12.
+
+Implementation hash: `2f8cb522e2802bf328ffb528c524101f27df5e116bb3b818437b69bd101f44c8` -> `0d3552dec0ffc34c693bc1222c3e0f0fa0b36c991856d4391b15b735474eaa89` (79 registered files).
+The final invocation's start/end hashes both equal the latter. This is a dev
+branch change; existing project policy gates have not been bypassed.

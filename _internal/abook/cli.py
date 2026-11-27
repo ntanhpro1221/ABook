@@ -55,6 +55,7 @@ EXIT_RUNTIME_ERROR = 1
 EXIT_USAGE = 2
 EXIT_VALIDATION_FAILED = 3
 EXIT_TEST_FAILED = 4
+EXIT_NO_WORK = 5
 EXIT_INTERRUPTED = 130
 
 DEFAULT_RANGE_SUFFIX = ".txt"
@@ -892,11 +893,19 @@ def _command_create(args: argparse.Namespace) -> CommandResult:
 
 def _command_run(args: argparse.Namespace) -> CommandResult:
     paths = _existing_project_paths(args.project_root)
+    if ProjectDB.retry_noop_is_current(paths.db):
+        return CommandResult(data={"outcome": "noop", "resume_required": False,
+                                   "project_root": str(paths.root)}, exit_code=EXIT_NO_WORK,
+                             error="No new work since the exhausted retry; failed verdicts are unchanged")
     if args.foreground:
         return run_project_foreground(paths.root, echo=not args.json)
-    from .background_runner import start_background
+    from .background_runner import BackgroundNoWork, start_background
 
-    status = start_background(paths.root, startup_timeout=float(args.startup_timeout))
+    try:
+        status = start_background(paths.root, startup_timeout=float(args.startup_timeout))
+    except BackgroundNoWork as exc:
+        return CommandResult(data={"outcome": "noop", "resume_required": False,
+                                   "project_root": str(paths.root)}, exit_code=EXIT_NO_WORK, error=str(exc))
     return CommandResult(
         data={
             "mode": "background",
@@ -965,15 +974,13 @@ def _command_retry(args: argparse.Namespace) -> CommandResult:
     )
     if not reset:
         return CommandResult(
-            data={"segment": stable_id, "reset": []},
-            exit_code=EXIT_USAGE,
-            error=(
-                "Không có segment nào đang ở trạng thái failed để thử lại"
-                if stable_id is None
-                else "Segment đó không ở trạng thái failed"
-            ),
+            data={"segment": stable_id, "reset": [], "count": 0, "outcome": "noop",
+                  "resume_required": not database.record_retry_noop()},
+            exit_code=EXIT_NO_WORK,
+            error="No failed segments were eligible for reset; unchanged exhausted inputs retain their verdicts",
         )
-    return CommandResult(data={"reset": reset, "count": len(reset)}, exit_code=EXIT_OK)
+    return CommandResult(data={"reset": reset, "count": len(reset), "outcome": "reset",
+                               "resume_required": True}, exit_code=EXIT_OK)
 
 
 def _command_accept(args: argparse.Namespace) -> CommandResult:
