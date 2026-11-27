@@ -30,7 +30,7 @@ Quality implementation hash: a246058aeaa9423e9b94236061214708d85a729df83bebbb036
 
 Added opt-in same-voice/length-bucket prefetch through infer_batch, with item/chunk RNG streams,
 independent SDK retry seeds, per-chunk frame ceilings and the existing serial atomic WAV/QA/session claims.
-The default segment_batch_size=1 retains the legacy route. GPU numerical parity and throughput are unmeasured.
+The default segment_batch_size=1 retains the single-item route. GPU numerical parity and throughput are unmeasured.
 
 CPU-only fake-engine validation: 311 related tests passed across two invocations; all tests/:
 14651 passed, 313 skipped, 16 failed across a checkpointed prefix and tail.
@@ -3209,3 +3209,13 @@ guard harness and reports are outside Git under scratchpad/codex/speed12.
 Implementation hash: `2f8cb522e2802bf328ffb528c524101f27df5e116bb3b818437b69bd101f44c8` -> `0d3552dec0ffc34c693bc1222c3e0f0fa0b36c991856d4391b15b735474eaa89` (79 registered files).
 The final invocation's start/end hashes both equal the latter. This is a dev
 branch change; existing project policy gates have not been bypassed.
+
+## Retry receipt artifact regression coverage
+
+Synthetic fake-engine tests cover sequential and overlapping encoder failure, reopen and chapter
+continuation without new TTS or ASR, missing or changed MP3/WAV bytes (including candidate takes),
+and absent publication evidence. CLI and both supervisor preflights yield to recovery when audio changes.
+Receipt tests require published output evidence before asserting a no-work launch.
+
+Validation on the frozen implementation: 12 new regressions failed before the fix; 50 related tests passed after it. The completed full tests/ invocation recorded 14769 passed, 2 failed, 0 errors and 314 skipped in 4486.701s. Partial external-runner attempts are excluded. Guarded CPU-only logs, XML and any failure diagnoses are retained outside Git in the task artifacts.
+Implementation hash: `75cbb58e579d3b8a695ae5fffad69a7d7c4dff9c00cc8f2e1da7603c00d6bb97`. Valid-receipt preflight median: 0.388s over 332 synthetic WAVs (103.9 MB), scaled to cut3 inventory; original cut3 WAV files were absent.

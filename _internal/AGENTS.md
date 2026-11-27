@@ -716,7 +716,10 @@ cli create --profile high_quality  →  scripts/run_book_job.py <project-root>
   CLI run/resume and supervisor launch reject that receipt before creating a worker/run.
   Any durable DB input/evidence or locked settings/override/source change invalidates it.
   Pending listener requests, unfinished chapters/segments/candidates and changed settings
-  cannot be sealed as no work. Failed and warning verdicts remain unchanged.
+  cannot be sealed as no work. Every chapter needs a verified MP3 artifact and matching current-policy
+  chapter evidence. Both receipt creation and launch preflight hash current MP3 bytes and all referenced
+  committed segment/candidate WAVs; missing or changed audio yields to recovery and assembly.
+  Exhausted repairs do not finish assembly. Failed and warning verdicts remain unchanged.
 - ASR memoizes at most 128 successful decode results per loaded verifier in memory, keyed
   by effective waveform/options/model identity, artifact, text/context and locked QA scope.
   Every role still evaluates QA and records evidence. `decode_provenance` records the
@@ -753,7 +756,7 @@ cli create --profile high_quality  →  scripts/run_book_job.py <project-root>
   and materialized-text length bucket; frame ceilings remain per chunk, and leaves per-item atomic WAV, take sessions, ASR and candidate claims unchanged.
   `vieneu_batch.py` uses private per-chunk torch generators and an instance-local copy of the eager SDK serving wrapper;
   fused/global-RNG graphs are disabled on this path. GPU numeric/quality/throughput parity has not been measured.
-  The global-RNG restriction below still applies to the legacy `infer()` route. Do not enable native batches for
+  The global-RNG restriction below still applies to the single-item `infer()` route. Do not enable native batches for
   production without GPU A/B validation; fixed item seeds do not establish cross-shape floating-point byte equality.
 
 

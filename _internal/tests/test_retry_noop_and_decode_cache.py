@@ -18,8 +18,12 @@ from tests.test_speed2_reuse import _exhausted
 
 
 def _terminal(tmp_path):
-    pipeline, chapter, row, _, _ = _exhausted(tmp_path)
-    pipeline.db.update_chapter_status(int(chapter['id']), 'failed', 'Needs review')
+    from unittest.mock import patch
+    from tests.test_runtime_overlap import fake_encode
+    pipeline, chapter, row, _, _ = _exhausted(tmp_path, source_text='Test!')
+    with patch.object(pipeline, '_grant_machine_acceptances', lambda _: None), patch(
+            'abook.pipeline.assemble_chapter_atomic_with_metrics', fake_encode):
+        pipeline._publish_verified_chapter(chapter)
     return pipeline, row
 
 

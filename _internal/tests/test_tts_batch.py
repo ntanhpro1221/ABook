@@ -165,7 +165,7 @@ def test_seed_and_per_item_content_keys_ignore_batch_size_and_order(tmp_path):
         assert {r['stable_id']: (r['seed'], r['checksum']) for r in results} == keys
 
 
-def test_batch_one_preserves_legacy_dispatch():
+def test_batch_one_preserves_single_item_dispatch():
     pipeline = object.__new__(BookPipeline)
     pipeline.settings = {'tts': {'segment_batch_size': 1, 'parallel_workers': 1}}
     assert pipeline._synthesis_pool() is None

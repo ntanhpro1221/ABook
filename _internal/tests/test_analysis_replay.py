@@ -41,7 +41,7 @@ from abook.database import ProjectDB, canonical_analysis_critic_source_anchors
 from abook.io_utils import sha256_text
 
 def critic_settings(profile="high_quality", overrides=None):
-    """Exercise the existing opt-in critic contract in this legacy review suite."""
+    """Exercise the existing opt-in critic contract in this critic-enabled review suite."""
     import copy
 
     options = copy.deepcopy(overrides or {})

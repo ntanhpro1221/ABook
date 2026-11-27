@@ -8147,8 +8147,66 @@ class ProjectDB:
             digest.update(sha256_file(inside(root, str(row[0]))).encode("ascii"))
         return digest.hexdigest()
 
+    @staticmethod
+    def _retry_noop_artifacts_valid_conn(conn: sqlite3.Connection, root: Path) -> bool:
+        """Rehash published outputs and referenced takes before declaring no work.
+
+        Exhausting segment repairs does not finish chapter assembly. Publication
+        evidence may retain a failed QA verdict, but must bind the current MP3.
+        Hash memoization is local to this check, never shared across launches.
+        """
+        from .book_paths import inside
+        from .io_utils import sha256_file
+        from .quality_policy import CHAPTER_QUALITY_STAGE
+
+        hashes: dict[Path, str] = {}
+
+        def matches(stored_path: Any, expected: Any) -> bool:
+            if not stored_path or not expected:
+                return False
+            path = inside(root, str(stored_path))
+            if path not in hashes:
+                hashes[path] = sha256_file(path)
+            return hashes[path] == str(expected)
+
+        try:
+            chapters = conn.execute(
+                "SELECT id,chapter_index,status,output_mp3 FROM chapters ORDER BY id"
+            ).fetchall()
+            if not chapters:
+                return False
+            for chapter_id, index, status, output in chapters:
+                if status not in ('completed', 'warning'):
+                    return False
+                artifact = conn.execute(
+                    "SELECT path,sha256,verified FROM artifacts WHERE artifact_key=? AND kind='chapter_mp3'",
+                    (f"chapter_mp3:{index}",),
+                ).fetchone()
+                if (artifact is None or not artifact[2] or str(artifact[0]) != str(output)
+                        or not matches(output, artifact[1])):
+                    return False
+                check = conn.execute(
+                    "SELECT artifact_sha256 FROM quality_checks WHERE scope=? AND stage=? AND chapter_id=? "
+                    "AND policy_hash=(SELECT policy_hash FROM quality_policies WHERE active=1) ORDER BY id DESC LIMIT 1",
+                    (QUALITY_SCOPE_CHAPTER, CHAPTER_QUALITY_STAGE, chapter_id),
+                ).fetchone()
+                if check is None or check[0] != artifact[1]:
+                    return False
+            # Every current segment needs a committed take. Completed candidate takes
+            # are evidence too; an allocated path without a checksum is not a take yet.
+            references = list(conn.execute("SELECT wav_path,wav_sha256 FROM segments"))
+            references.extend(conn.execute(
+                "SELECT wav_path,wav_sha256 FROM segment_candidates WHERE wav_sha256 IS NOT NULL"
+            ))
+            references.extend((path, checksum) for path, checksum in conn.execute(
+                "SELECT path,sha256 FROM artifacts"
+            ) if Path(str(path)).suffix.casefold() == '.wav')
+            return bool(references) and all(matches(path, checksum) for path, checksum in references)
+        except (OSError, RuntimeError, ValueError):
+            return False  # Recovery must see missing, corrupt or unsafe references.
+
     def record_retry_noop(self) -> bool:
-        """Record only a terminal, exhausted retry; unfinished work must still resume."""
+        """Record only an exhausted retry with all chapter outputs still published."""
         with self.transaction() as conn:
             initial_fingerprint = self._retry_noop_fingerprint_conn(conn, self.path.parent)
             from .listener_overrides import read_overrides
@@ -8179,6 +8237,8 @@ class ProjectDB:
                 return False
             if not failed and str(book[2]) != "completed":
                 return False
+            if not self._retry_noop_artifacts_valid_conn(conn, self.path.parent):
+                return False
             fingerprint = self._retry_noop_fingerprint_conn(conn, self.path.parent)
             if fingerprint != initial_fingerprint:
                 return False  # An atomic external edit arrived during the eligibility check.
@@ -8197,7 +8257,8 @@ class ProjectDB:
             validate_project_schema(conn)
             conn.execute("BEGIN")
             row = conn.execute("SELECT details_json FROM runtime_events WHERE code='RETRY_NOOP' ORDER BY id DESC LIMIT 1").fetchone()
-            return bool(row and json.loads(row[0]).get("fingerprint") == cls._retry_noop_fingerprint_conn(conn, path.parent))
+            return bool(row and json.loads(row[0]).get("fingerprint") == cls._retry_noop_fingerprint_conn(conn, path.parent)
+                        and cls._retry_noop_artifacts_valid_conn(conn, path.parent))
         except (sqlite3.DatabaseError, RuntimeError, ValueError, OSError):
             # An invalid/older project still goes through the normal worker bootstrap
             # gate. An unreadable receipt can never authorize skipping that gate.
@@ -8224,7 +8285,7 @@ class ProjectDB:
 
         Exhaustion is bound to policy, text/readings, voice, seed and settings. An unchanged
         retry keeps the failed verdict, incumbent audio and candidate/decode evidence.
-        Returns only segments actually reset; unspent failures retain the legacy retry path.
+        Returns only segments actually reset; unspent failures retain the regular retry path.
         """
         with self.transaction() as conn:
             if stable_id:
