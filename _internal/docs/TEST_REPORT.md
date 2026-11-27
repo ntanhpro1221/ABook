@@ -2,12 +2,15 @@
 
 ## 2026-11-27 — deps179, kiểm trước bộ full
 
-- Venv riêng, 6 gói nâng; runtime/setup/chữ ký/TLS: **150 passed**, 147,20 s.
+- Venv riêng, cuối lượt giữ 5 gói nâng; runtime/setup/chữ ký/TLS: **150 passed**, 147,20 s.
 - FFmpeg/assembly/range/setup/runtime/lock: **168 passed**, 124,99 s.
 - Audit release gate sau hai sửa lint không đổi hành vi: **153 passed**, 26,50 s.
 - FFmpeg Windows 7.1/9.0.2: **15/15** cặp PCM tổng hợp encode/concat/resample trùng, atempo cũng trùng; container đổi byte.
 - Tiếp tục full-check: FFmpeg 9.0.2 từ chối `-vsync 0` trong công cụ đo video UI; thay cả hai lệnh bằng
   `-fps_mode passthrough`. Bộ wheel/video/occurrence G2P kiểm lại: **41 passed, 0 failed/error**, 33,92 s.
+- Sau đó full-check phát hiện 9.0.2 nhận nhầm WAV stereo gần ngược pha tự sinh là MPEG-TS; 7.1 đọc được cùng file.
+  Hoàn lại imageio-ffmpeg về **0.6.0** và giữ bằng chứng lần thử thất bại ngoài repo; ma trận 15/15 không đủ nhận 0.8.1.
+  Kiểm lại xuất nhạc/runtime/startup/lock/freeze/video sau hoàn lại: **60 passed, 0 failed/error**, 71,91 s.
 - Ruff: 3.582 trước nâng; 3.570 ngay sau nâng (14 finding bỏ, 2 thêm); sửa 2 finding mới còn **3.568 cảnh báo/905 file**.
   **Lint toàn repo chưa sạch**, không thêm ignore/exclude/noqa.
 - Full pytest/vitest/Qt còn chờ kết thúc gate 3 rel178 và heavy_slot `deps179`; chưa dùng kết quả cây rel178 thay cho cây này.

@@ -133,7 +133,7 @@ def test_one_click_startup_contract() -> None:
         "scipy==1.17.1",
         "soundfile==0.14.0",
         "pyloudnorm==0.2.0",
-        "imageio-ffmpeg==0.8.1",
+        "imageio-ffmpeg==0.6.0",
         "openai-whisper==20250625",
         "faster-whisper==1.2.1",
         "ctranslate2==4.9.0",

@@ -141,7 +141,7 @@ CRITICAL_RUNTIME_DISTRIBUTIONS: dict[str, tuple[str, str]] = {
     "filelock": ("filelock", "4.3.1"),
     "platformdirs": ("platformdirs", "4.14.8"),
     # The bundled encoder participates in chapter output even when model pins are unchanged.
-    "imageio-ffmpeg": ("imageio_ffmpeg", "0.8.1"),
+    "imageio-ffmpeg": ("imageio_ffmpeg", "0.6.0"),
     # Same silent class: sea-g2p decides the pronunciation of locked names.
     "sea-g2p": ("sea_g2p", "0.10.0"),
 }

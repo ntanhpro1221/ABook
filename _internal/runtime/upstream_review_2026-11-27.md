@@ -30,7 +30,7 @@ không phải chứng nhận không có lỗ hổng trong mọi thư viện C/C+
 |---|---|---|---|
 | setuptools | 81.0.0 -> 84.2.1 | a, bị chặn | Giữ 81.0.0: torch 2.11.0 yêu cầu `<82` |
 | PySide6 | 6.11.3 -> 6.12.0 | b, cấu trúc wheel đổi | Giữ; không coi đổi WebEngine/Pdf thành wheel riêng là bản vá nhỏ đã chứng minh an toàn |
-| imageio-ffmpeg | 0.6.0 -> 0.8.1 | b, cần đo codec | Nâng sau đo PCM tổng hợp và bộ mã hoá/ghép; giới hạn phép đo ghi bên dưới |
+| imageio-ffmpeg | 0.6.0 -> 0.8.1 | b, chưa đạt kiểm âm thanh | Giữ 0.6.0: full-check phát hiện 9.0.2 nhận nhầm WAV tổng hợp hợp lệ là MPEG-TS; hoàn lại lần nâng thử |
 | ctranslate2 | 4.9.0 -> 4.9.1 | b, ASR | Giữ; Lead xếp phép đo transcript CPU/GPU |
 | torch | 2.11.0+cu128 -> 2.15.0 | a/b, số học/ABI | Giữ, không chạm GPU |
 | torchaudio | 2.11.0+cu128 -> 2.11.1 | b, ABI | Giữ cùng nhóm torch |
@@ -72,7 +72,7 @@ không phải chứng nhận không có lỗ hổng trong mọi thư viện C/C+
 - Nguồn: [release notes](https://doc.qt.io/qtforpython-6/release_notes/pyside6_release_notes.html),
   [metadata](https://pypi.org/pypi/PySide6/6.12.0/json).
 
-### imageio-ffmpeg 0.6.0 -> 0.8.1 (b, đo rồi nâng)
+### imageio-ffmpeg 0.6.0 -> 0.8.1 (b, đo rồi giữ 0.6.0)
 - 0.8.0 chuyển sang binary upstream; 0.8.1 chọn binary theo kiến trúc interpreter Windows. Không liệt kê CVE wrapper.
   Binary x64 đo được: FFmpeg **7.1 -> 9.0.2**. Không suy ra bộ codec mới giữ byte từ việc wrapper API không đổi.
 - Ảnh hưởng: mã hoá/ghép MP3, decode kiểm toàn chương và các bộ lọc âm thanh. Không đổi model/phân vai.
@@ -86,8 +86,18 @@ không phải chứng nhận không có lỗ hổng trong mọi thư viện C/C+
   giữ timestamp/frame nguồn theo [tài liệu FFmpeg](https://ffmpeg.org/ffmpeg.html#Advanced-options).
   Bộ kiểm wheel/video/occurrence G2P sau sửa: **41 passed, 0 failed/error**; không thêm nhánh tương thích cũ.
   Mã hoá/ghép audio không dùng tuỳ chọn video này; quality implementation hash không đổi thêm.
+- **Quyết định cuối: giữ 0.6.0, hoàn lại lần nâng thử.** Full pytest sau sửa venv phát hiện thêm một WAV stereo
+  gần ngược pha tự sinh trong `test_export_music`: 7.1 đọc được, 9.0.2 nhận nhầm là MPEG-TS và báo không tìm được codec.
+  So trực tiếp cùng file tái hiện khác biệt ở cả decode một/hai kênh; 7.1 cho -10,9 LUFS stereo và -36,5 LUFS folded,
+  9.0.2 trả lỗi trước đo. Vì vậy không tạo sidecar bù mono và bài xuất nhạc thất bại.
+  Ma trận 15/15 trước đó vẫn đúng cho các tín hiệu đã đo nhưng chưa bao phủ ca này; không dùng nó để nhận bản nâng.
+  Chỉ giữ 5 gói nâng còn lại; không sửa thuật toán/mức âm lượng hoặc nới test để nhận binary mới.
+  Sau hoàn lại: **60 passed, 0 failed/error** ở bộ xuất nhạc/runtime/startup/lock/freeze/video, 71,91 s;
+  bài stereo gần ngược pha từng lỗi đã qua. Lock chỉ đổi lại imageio-ffmpeg, Studio requirements sinh lại chính thức.
 - **Cách kiểm:** mở rộng tín hiệu tổng hợp nhiều rate/kênh, ghép + encode + full decode; chạy test_audio_io, tempo/âm lượng/chapter liên quan.
   So PCM bằng decoder cố định; kiểm sample count, rate, channel, peak/RMS và thời gian. Có mẫu PCM đổi thì ghi rõ và không gọi là byte-identical.
+  Thêm vào kế hoạch đo ngoài repo các cặp stereo cùng/khác/gần ngược pha và container autodetection;
+  yêu cầu decode thành công, sidecar bù mono và mức trộn đúng trước khi nhận lại 0.8.1/binary sửa lỗi.
 - Nguồn: [0.8.0](https://github.com/imageio/imageio-ffmpeg/releases/tag/v0.8.0),
   [0.8.1](https://github.com/imageio/imageio-ffmpeg/releases/tag/v0.8.1), [wheel metadata](https://pypi.org/pypi/imageio-ffmpeg/0.8.1/json).
 
