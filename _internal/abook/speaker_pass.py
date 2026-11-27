@@ -150,6 +150,22 @@ class TokenCounter:
         return len(self._tok.encode(_template(system, user), add_special_tokens=False).ids)
 
 
+def request_context_window(counter: TokenCounter | None, system: str, user: str,
+                           reserved: int, configured: int, *, minimum: int = 4096) -> int:
+    """Size Qwen requests without changing text or the caller's output allowance.
+
+    The pinned tokenizer counts the complete chat template. Keep 10% (at least
+    256 tokens) for template/backend differences, then round up to 1024 tokens.
+    Without a local tokenizer, the UTF-8 byte bound can only enlarge the configured
+    window: Qwen's byte-level BPE cannot require more tokens than input bytes.
+    """
+    prompt_tokens = (counter.count(system, user) if counter is not None
+                     else len(_template(system, user).encode("utf-8")))
+    needed = prompt_tokens + max(0, reserved) + max(256, (prompt_tokens + 9) // 10)
+    minimum = max(4096, minimum) if counter is not None else max(4096, minimum, configured)
+    return max(minimum, ((needed + 1023) // 1024) * 1024)
+
+
 # --------------------------------------------------------------------------------------------------------------------
 # Đoạn của chương
 # --------------------------------------------------------------------------------------------------------------------
@@ -520,6 +536,7 @@ class SpeakerPass:
         self.runtime_root = Path(runtime_root or os.environ.get("ABOOK_RUNTIME") or Path(__file__).resolve().parents[1] / "runtime")
         self._tokenizer_fetch = tokenizer_fetch
         self._counter: TokenCounter | None = None
+        self.right_size_context = analysis.get("right_size_context", True)
         self._digest = ""
         self._stop: Callable[[], bool] = lambda: False
 
@@ -618,6 +635,9 @@ class SpeakerPass:
         )
 
         payload = chat_payload(self.model, user)
+        if self.right_size_context and self.analysis_model in PAIRED_SPEAKER_MODELS and self.model == PAIRED_SPEAKER_MODELS[self.analysis_model]:
+            payload["options"]["num_ctx"] = request_context_window(
+                self._counter, SYSTEM_PQ, user, OPTIONS["num_predict"], OPTIONS["num_ctx"])
         last: BaseException | None = None
         for revival in range(SERVER_REVIVALS + 1):
             for attempt in range(OLLAMA_TRANSPORT_RECONNECT_ATTEMPTS + 1):

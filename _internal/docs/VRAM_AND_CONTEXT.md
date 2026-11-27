@@ -1,5 +1,33 @@
 # VRAM, num_ctx, và chỗ chậm nhất của pha phân tích
 
+## Local prompt sizing (dev/speed10, 2026-11-27; no GPU measurement)
+
+For the pinned analyzer v5 / speaker v2 Qwen pair, `analysis.right_size_context=true`
+now counts the complete chat template with the locally pinned tokenizer before sending
+each request. The existing output reservation is computed first and retained unchanged.
+The context covers prompt + reserved output + max(256, ceil(prompt / 10)), rounded up
+to 1024 tokens. Analyzer requests have a 5120-token floor to avoid repeated 4096/5120
+reloads; speaker requests have a 4096-token floor. Larger prompts grow the window.
+Without the local tokenizer, a UTF-8 byte upper bound only enlarges the configured
+window; sizing never downloads a tokenizer. Other models retain their configured path.
+Set `analysis.right_size_context=false` to use the configured `analysis.num_ctx` exactly
+(and the measured speaker context of 16384). The setting does not change prompt bytes.
+
+Offline cut3 replay reproduced 159150 generator tokens across 66 calls and 282852
+speaker tokens across 124 calls. Every default system/user prompt and output schema
+matched the pre-change baseline. Context changed from 7168 to 5120 for generator and
+16384 to 4096 for speaker; minimum space after prompt + output was 884 and 673 tokens.
+These are token-capacity measurements, not RAM/VRAM or speed measurements.
+
+`analysis.prompt_layout_v1=false` is a separate, default-off generator experiment.
+It removes exact adjacent context copies through text references and puts stable
+instructions/confidence first. It reduced the replayed input to 148787 tokens, but
+changes the layout learned by analyzer v5 and requires GPU A/B validation. Speaker
+prompts/block cuts and analyzer raw-slot priming are preserved. Neither changed context
+nor byte-identical prompts establish identical model answers; compare kind/speaker on GPU.
+
+The measurements below describe older models and runtime versions.
+
 ## Máy đang hết VRAM (đo 2026-09-03, trong lúc alpha.26 chạy)
 
 ```

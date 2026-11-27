@@ -29,6 +29,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "retry_policy_version": "adaptive_seeded_v2",
         "retry_temperatures": [0.1, 0.2, 0.3],
         "num_ctx": 16384,
+        # Local, pinned token counts only; does not change any prompt bytes.
+        "right_size_context": True,
+        # Changes the input layout learned by analyzer v5: GPU A/B required.
+        "prompt_layout_v1": False,
         "batch_segments": 28,
         "batch_chars": 6200,
         "max_retries": 3,
@@ -446,6 +450,9 @@ def validate_settings(settings: dict[str, Any]) -> None:
             + ", ".join(sorted(missing_retry_settings))
         )
     parsed_url = urlparse(str(analysis.get("base_url", "")))
+    for key, default in (("right_size_context", True), ("prompt_layout_v1", False)):
+        if not isinstance(analysis.get(key, default), bool):
+            raise ValueError(f"analysis.{key} must be a boolean")
     if parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname:
         raise ValueError("analysis.base_url must be a valid HTTP(S) URL")
     hostname = parsed_url.hostname.casefold()

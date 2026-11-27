@@ -711,6 +711,17 @@ cli create --profile high_quality  →  scripts/run_book_job.py <project-root>
 
 ## Throughput
 
+- `analysis.right_size_context` (default true) sizes requests for the pinned Qwen analyzer/speaker pair
+  from local token counts plus the existing output reservation and a 10%/256-token margin.
+  Analyzer requests use a 5120-token floor, speaker requests 4096; oversized prompts grow the window.
+  Missing local tokenizer only permits a conservative UTF-8 byte bound to enlarge the configured window;
+  there is no tokenizer download in analyzer sizing. False retains configured request contexts.
+  Prompt bytes, output schemas, speaker block cuts and analyzer raw-slot priming remain unchanged.
+- `analysis.prompt_layout_v1` is a separate experiment, default false. Only its generator route replaces
+  exact adjacent context copies with references to batch text and moves stable instructions/confidence
+  before changing source state. It changes the input layout learned by analyzer v5 and needs GPU A/B
+  validation before enabling. Both flags are locked settings and part of the analysis fingerprint.
+
 - `tts.retain_candidate_engine` keeps the current engines and synthesis pool between candidate
   rounds only when ASR's sampled runtime RAM/VRAM footprint fits above the governor's floors.
   Unknown memory retains the exclusive phase handoff. Foreground pressure, low memory,

@@ -3147,3 +3147,27 @@ Gate 10 (c58ae71d8) had four red rows. Public paths: the Qt SDK installer rewrot
   AST analysis.py trùng base: chỉ sửa chú thích, không đổi hành vi critic opt-in.
 - Không LLM/GPU thật; không nâng dependency Python, không phát hành. Chi phí lịch sử speed3
   được dẫn trong ANALYSIS_DISAGREEMENT_POLICY.md và VRAM_AND_CONTEXT.md, không phải benchmark mới.
+
+
+## speed10: offline prompt fidelity and request contexts (2026-11-27)
+
+- Related suite: 739 passed, 0 failed, 0 errors, 0 skipped in 215.114 seconds.
+  This is one final invocation, not a sum of reruns. No full suite while release gate 2 is active.
+- Cut3 read-only SQLite replay: all 66 generator + 124 speaker prompts and output schemas
+  match the pre-change baseline when prompt_layout_v1 is false. The local pinned Qwen
+  tokenizer reproduces all generator native counts and the speaker full-prompt aggregate.
+- Default request contexts: analyzer 5120 (previously 7168), speaker 4096 (previously 16384).
+  Every replayed request covers the full prompt, unchanged output reserve and safety margin.
+  Raw analyzer slot priming, speaker block cuts and prompt bytes remain unchanged.
+- Default-off prompt_layout_v1 reduces generator input from 159150 to 148787 tokens by
+  referencing exact adjacent copies and moving stable instructions/confidence first.
+  This changes the trained input layout and requires GPU quality/performance A/B validation.
+- Initial focused run: 107 pass / 1 fail (old fixed-ctx assertion, updated for both settings).
+  Initial related run: 652 pass / 2 fail (offline guard blocked owned HTTP fixtures).
+  Harness correction: 104 pass / 0 fail; final suite is independently recorded above.
+- Model constructors and real network/Ollama connections were blocked. Only the owned
+  test_analysis_model_choice HTTP fixture address/port was allowed. No GPU, model inference,
+  tokenizer download or real Ollama request. Future A/B runner exercised with 380 fake calls.
+- Quality implementation hash: 4003c680ef6467e2016a749f2dc9cc79798f9deb27d4301ab045d2d543dd2175 -> 2f8cb522e2802bf328ffb528c524101f27df5e116bb3b818437b69bd101f44c8.
+  Project DB SHA remained 00247cb0fd442ee0649feedf84bd42e5d6909cefa25788cf47f7126059a27941.
+  These checks do not establish byte-identical model answers or measured GPU speedups.
