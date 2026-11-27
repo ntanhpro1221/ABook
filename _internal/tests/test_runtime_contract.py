@@ -101,7 +101,7 @@ def test_critical_dependency_checks_import_modules_and_lock_utmos_source(monkeyp
     }
 
 
-@pytest.mark.parametrize("name", ["ctranslate2", "faster-whisper", "brotli", "filelock", "platformdirs"])
+@pytest.mark.parametrize("name", ["ctranslate2", "faster-whisper", "brotli", "filelock", "platformdirs", "imageio-ffmpeg"])
 def test_installed_asr_and_support_version_drift_is_rejected(monkeypatch, name):
     expected = runtime_contract.CRITICAL_RUNTIME_DISTRIBUTIONS[name][1]
     monkeypatch.setattr(runtime_contract.importlib.metadata, "distribution", lambda _: FakeDistribution("0.0.0"))

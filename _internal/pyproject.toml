@@ -15,7 +15,7 @@ dependencies = [
   "scipy==1.17.1",
   "soundfile==0.14.0",
   "pyloudnorm==0.2.0",
-  "imageio-ffmpeg==0.6.0",
+  "imageio-ffmpeg==0.8.1",
   "openai-whisper==20250625",
   # The ASR engine asr.engine selects. faster-whisper runs the same large-v3-turbo weights
   # through CTranslate2; alpha.43 measured it at about 2.25x on the ASR phase with 98.4%
