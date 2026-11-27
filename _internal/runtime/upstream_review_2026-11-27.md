@@ -81,6 +81,11 @@ không phải chứng nhận không có lỗ hổng trong mọi thư viện C/C+
   Kích thước PCM MP3 96.000 byte, atempo 76.798 byte. Ma trận sine/noise/impulse tổng hợp mở rộng có **15/15 cặp PCM trùng**:
   8/16/24 kHz mono, 44,1/48 kHz stereo; mỗi cấu hình encode, ghép hai đoạn và resample+volume, full-decode sạch.
   Đây là chứng cứ tổng hợp có giới hạn, không phải mọi bản thu/ngưỡng âm lượng.
+- Full-check continuation phát hiện công cụ đo video UI còn dùng `-vsync 0`, bị binary 9.0.2 từ chối
+  (`Unrecognized option 'vsync'`). Đổi cả đường decode frame và showinfo sang `-fps_mode passthrough`,
+  giữ timestamp/frame nguồn theo [tài liệu FFmpeg](https://ffmpeg.org/ffmpeg.html#Advanced-options).
+  Bộ kiểm wheel/video/occurrence G2P sau sửa: **41 passed, 0 failed/error**; không thêm nhánh tương thích cũ.
+  Mã hoá/ghép audio không dùng tuỳ chọn video này; quality implementation hash không đổi thêm.
 - **Cách kiểm:** mở rộng tín hiệu tổng hợp nhiều rate/kênh, ghép + encode + full decode; chạy test_audio_io, tempo/âm lượng/chapter liên quan.
   So PCM bằng decoder cố định; kiểm sample count, rate, channel, peak/RMS và thời gian. Có mẫu PCM đổi thì ghi rõ và không gọi là byte-identical.
 - Nguồn: [0.8.0](https://github.com/imageio/imageio-ffmpeg/releases/tag/v0.8.0),

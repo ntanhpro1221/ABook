@@ -94,7 +94,7 @@ sequences a page replacement.
 Run `scripts/audit_navigation_frames.py manifest.json --output metrics.json`
 with the production venv and `-X utf8`. Manifest coordinates are original video
 pixels, and frame numbers are zero-based decoded frames. The decoder disables
-ffmpeg frame synchronisation (`-vsync 0`) and verifies the count against showinfo
+ffmpeg frame synchronisation (`-fps_mode passthrough`) and verifies the count against showinfo
 presentation timestamps; average FPS is not a frame-selection clock for Android
 screenrecord's VFR output.
 
