@@ -8198,9 +8198,26 @@ class ProjectDB:
             references.extend(conn.execute(
                 "SELECT wav_path,wav_sha256 FROM segment_candidates WHERE wav_sha256 IS NOT NULL"
             ))
-            references.extend((path, checksum) for path, checksum in conn.execute(
-                "SELECT path,sha256 FROM artifacts"
-            ) if Path(str(path)).suffix.casefold() == '.wav')
+            for path, checksum, kind, metadata in conn.execute(
+                "SELECT path,sha256,kind,metadata_json FROM artifacts"
+            ):
+                if kind == 'take_session':
+                    # This row reserves a chunk path; it is not an audio artifact.
+                    # Closed calls keep no replay inputs. Open calls still owe work.
+                    session = json.loads(str(metadata or '{}'))
+                    if not isinstance(session, dict) or session.get('state') != 'closed':
+                        return False
+                elif kind == 'word_break_candidate':
+                    reservation = json.loads(str(metadata or '{}'))
+                    if not isinstance(reservation, dict):
+                        return False
+                    if reservation.get('state') == 'failed' and not checksum:
+                        continue  # A terminal attempt never produced committed audio.
+                    if reservation.get('state') != 'complete':
+                        return False
+                    references.append((path, checksum))
+                elif Path(str(path)).suffix.casefold() == '.wav':
+                    references.append((path, checksum))
             return bool(references) and all(matches(path, checksum) for path, checksum in references)
         except (OSError, RuntimeError, ValueError):
             return False  # Recovery must see missing, corrupt or unsafe references.

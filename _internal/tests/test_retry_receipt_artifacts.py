@@ -136,3 +136,33 @@ def test_terminal_status_without_publication_evidence_cannot_seal_receipt(tmp_pa
             conn.execute("UPDATE quality_checks SET artifact_sha256='wrong' WHERE scope='chapter'")
     assert _retry(pipeline).data['resume_required'] is True
     assert not ProjectDB.retry_noop_is_current(pipeline.db.path)
+
+
+@pytest.mark.parametrize('state', ['closed', 'open'])
+def test_take_session_reservations_are_not_committed_audio_artifacts(tmp_path, monkeypatch, state):
+    pipeline, _, row, _ = _fixture(tmp_path, monkeypatch, publish=True)
+    # Production keeps a closed journal at the reserved chunk path with no SHA.
+    # The segment's committed WAV supplies its audio evidence independently.
+    pipeline._write_take_session(row, {'state': state, 'snapshot': None, 'attempts': {}})
+    assert _retry(pipeline).data['resume_required'] is (state == 'open')
+    assert ProjectDB.retry_noop_is_current(pipeline.db.path) is (state == 'closed')
+
+
+@pytest.mark.parametrize('state', ['reserved', 'failed', 'complete'])
+def test_word_break_reservations_require_only_committed_audio(tmp_path, monkeypatch, state):
+    pipeline, _, row, _ = _fixture(tmp_path, monkeypatch, publish=True)
+    path = pipeline.paths.work / 'synthetic-word-break.wav'
+    pipeline.db.register_artifact(artifact_key='synthetic-word-break', kind='word_break_candidate',
+        path=path, sha256=None, verified=False, metadata={'state': 'reserved'})
+    if state == 'complete':
+        path.write_bytes(Path(pipeline.db.get_segment(int(row['id']))['wav_path']).read_bytes())
+        pipeline.db.finish_word_break_retry('synthetic-word-break', checksum=sha256_file(path), result={})
+    elif state == 'failed':
+        pipeline.db.finish_word_break_retry('synthetic-word-break', result={})
+    assert _retry(pipeline).data['resume_required'] is (state == 'reserved')
+    assert ProjectDB.retry_noop_is_current(pipeline.db.path) is (state != 'reserved')
+    if state == 'complete':
+        content = bytearray(path.read_bytes())
+        content[-1] ^= 1
+        path.write_bytes(content)
+        assert not ProjectDB.retry_noop_is_current(pipeline.db.path)

@@ -3215,7 +3215,7 @@ branch change; existing project policy gates have not been bypassed.
 Synthetic fake-engine tests cover sequential and overlapping encoder failure, reopen and chapter
 continuation without new TTS or ASR, missing or changed MP3/WAV bytes (including candidate takes),
 and absent publication evidence. CLI and both supervisor preflights yield to recovery when audio changes.
-Receipt tests require published output evidence before asserting a no-work launch.
+Receipt tests require published output evidence before asserting a no-work launch. Closed take-session reservations are not audio artifacts; an open session still requires continuation.
 
-Validation on the frozen implementation: 12 new regressions failed before the fix; 50 related tests passed after it. The completed full tests/ invocation recorded 14769 passed, 2 failed, 0 errors and 314 skipped in 4486.701s. Partial external-runner attempts are excluded. Guarded CPU-only logs, XML and any failure diagnoses are retained outside Git in the task artifacts.
-Implementation hash: `75cbb58e579d3b8a695ae5fffad69a7d7c4dff9c00cc8f2e1da7603c00d6bb97`. Valid-receipt preflight median: 0.388s over 332 synthetic WAVs (103.9 MB), scaled to cut3 inventory; original cut3 WAV files were absent.
+Validation on the frozen implementation: 12 new regressions failed before the fix; 50 related tests passed after it. The completed full tests/ invocation recorded 14774 passed, 0 failed, 0 errors and 316 skipped in 3889.699s. Partial external-runner attempts are excluded. Guarded CPU-only logs, XML and any failure diagnoses are retained outside Git in the task artifacts.
+Implementation hash: `1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939`. Valid-receipt preflight median: 0.430s over 332 synthetic WAVs (103.9 MB), scaled to cut3 inventory; original cut3 WAV files were absent.
