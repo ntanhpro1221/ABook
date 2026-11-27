@@ -188,12 +188,14 @@ không phải chứng nhận không có lỗ hổng trong mọi thư viện C/C+
 - Nguồn: [changelog](https://docs.pytest.org/en/stable/changelog.html#pytest-9-2-0-2026-10-27).
 
 ### ruff 0.16.10 -> 0.17.6 (c, nâng; nợ lint nền)
-- 0.17 có đổi default rule set/Unicode 17, binary ký mã; 0.17.6 sửa phát hiện F823 và các false positive/fix.
+- 0.17 đổi default rule set/Unicode 17, binary ký mã; 0.17.6 sửa F823 và các false positive/fix.
   Không thấy CVE trong metadata/release. Chỉ ảnh hưởng công cụ dev.
-- **Cách kiểm:** cùng lệnh `ruff check <toàn repo> --output-format json` bằng binary cũ/mới trên cây nguyên gốc:
-  **3.582 -> 3.570 lỗi**, **905 file** ở bản mới. Không phải lỗi mới do đổi pin. Không thêm ignore/exclude/noqa để có màu xanh giả.
-  JSON đầy đủ ở CX; dọn hàng trăm file là một thay đổi riêng, có thể chạm file khoá/âm thanh/nhãn.
-- **Quyết:** nhận bản công cụ mới, nhưng **yêu cầu lint toàn repo sạch CHƯA đạt** cho tới khi dọn nợ nền.
+- **Cách kiểm:** cùng lệnh `ruff check <toàn repo> --output-format json` bằng binary cũ/mới trên cùng cây trước sửa:
+  **3.582 -> 3.570 cảnh báo**. So từng path/vị trí/code sau chuẩn hoá separator Windows: **14 bỏ, 2 thêm**.
+  Hai mục mới là UTC alias trong script benchmark và gộp `if` lồng ở script audit gate.
+  Đã sửa hai mục, không đổi thuật toán audio/nhãn; **153 test release gate qua**. Lượt lint sau sửa còn **3.568 cảnh báo/905 file**.
+- Không thêm ignore/exclude/noqa để che nợ. JSON đầy đủ ở CX. Dọn hàng trăm file còn lại là thay đổi riêng cần chốt phạm vi.
+- **Quyết:** nhận công cụ mới và xử lý hai finding mới; **yêu cầu lint toàn repo sạch CHƯA đạt** vì nợ nền còn 3.568 mục.
 - Nguồn: [0.17.0](https://github.com/astral-sh/ruff/releases/tag/0.17.0),
   [0.17.6](https://github.com/astral-sh/ruff/releases/tag/0.17.6).
 
@@ -288,4 +290,11 @@ việc nặng giữ heavy_slot tên `deps179`, nguồn AC và RAM trống >=6 Gi
 - Hash sau nhóm nâng: `f7d0dd6e30181a2d521ae97c48316335037d7b3f8d9f2d0312c63421bfdbaf25`.
   Hash đổi là đúng trên nhánh dev; không thêm đường tương thích hoặc sửa dự án đang có.
 - **Full pytest, vitest, Qt và leak scan cuối chưa có kết quả tại thời điểm ghi mục này**; cập nhật sau khi gate 3 kết thúc.
-- **Lint toàn repo chưa sạch**: không che 3.570 lỗi nền bằng ignore/exclude và chưa dọn diện rộng vào thay đổi phụ thuộc.
+- **Lint toàn repo chưa sạch**: không che 3.568 lỗi nền bằng ignore/exclude và chưa dọn diện rộng vào thay đổi phụ thuộc.
+
+### Bổ sung kiểm lint và nhánh còn tương thích
+- PyPI release files (bỏ prerelease/yanked): cao nhất dưới 82 của setuptools là **81.0.0**, dưới 2 của hub là **1.33.0**,
+  dưới 6.12 của PySide6 là **6.11.3**. Không có bản vá nhánh thấp hơn bị bỏ sót.
+- `lint-delta.json`: đối chiếu ban đầu phải chuẩn hoá slash/backslash; phép so path thô đầu tiên không có giá trị,
+  đã ghi đính chính trong PROGRESS. Kết quả đúng: 14 finding bỏ, 2 finding thêm; hai finding thêm đã sửa.
+- `gate-tests.xml`: **153 passed / 0 failed / 0 error**, 26,50 s. Không có thay đổi ở bộ suy luận/âm thanh/nhãn.

@@ -1,5 +1,17 @@
 # Test report
 
+## 2026-11-27 — deps179, kiểm trước bộ full
+
+- Venv riêng, 6 gói nâng; runtime/setup/chữ ký/TLS: **150 passed**, 147,20 s.
+- FFmpeg/assembly/range/setup/runtime/lock: **168 passed**, 124,99 s.
+- Audit release gate sau hai sửa lint không đổi hành vi: **153 passed**, 26,50 s.
+- FFmpeg Windows 7.1/9.0.2: **15/15** cặp PCM tổng hợp encode/concat/resample trùng, atempo cũng trùng; container đổi byte.
+- Ruff: 3.582 trước nâng; 3.570 ngay sau nâng (14 finding bỏ, 2 thêm); sửa 2 finding mới còn **3.568 cảnh báo/905 file**.
+  **Lint toàn repo chưa sạch**, không thêm ignore/exclude/noqa.
+- Full pytest/vitest/Qt còn chờ kết thúc gate 3 rel178 và heavy_slot `deps179`; chưa dùng kết quả cây rel178 thay cho cây này.
+- Một warning anyio CallSpec2 deprecation dưới pytest 9.2; không có failed/error trong ba bộ trên.
+- Chi tiết và nguồn: [bản soát](../runtime/upstream_review_2026-11-27.md), [phụ thuộc](DEPENDENCIES.md).
+
 ## 26-11-2026 — deterministic retry and chapter assembly reuse (`dev/speed2`)
 
 Finalized repair exhaustion now stores an input fingerprint in the same QA transaction as

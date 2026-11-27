@@ -220,7 +220,7 @@ Gốc `be07d0b64` đã có brotli 1.2.1, setuptools 81.0.0, CT2 4.9.0 và PySide
 - Python 3.11.9 chặn numpy 2.5.5, scipy 1.18.1, librosa 1.0.1 (đều yêu cầu >=3.12); giữ các ghim hiện có.
 - Venv và node_modules riêng; Studio requirements sinh bằng script chính thức, lock chỉ đổi sáu gói định trước.
   Full pytest/vitest/Qt chờ kết thúc gate 3 rel178, giữ heavy_slot `deps179`.
-- **Yêu cầu lint toàn repo sạch chưa đạt**: cùng cây, ruff cũ 3.582 lỗi, mới 3.570 lỗi/905 file.
+- **Yêu cầu lint toàn repo sạch chưa đạt**: cùng cây, ruff cũ 3.582 lỗi, mới 3.570 cảnh báo, sửa 2 finding mới còn **3.568 cảnh báo/905 file** (153 test audit gate qua).
   Không thêm ignore/exclude để che nợ nền, không trộn dọn hàng trăm file vào việc nâng an toàn.
 
 ## Vì sao không nâng cấp bừa

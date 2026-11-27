@@ -818,9 +818,9 @@ def worker(name: str, confirm_hash: str | None = None) -> dict:
                     lines = [line for line in lines if line != declaration]
                 if any(terms.search(line) for line in lines):
                     problems.append(relative)
-            elif name == "forbidden-terms" and path.suffix.lower() in {".md", ".txt", ".json", ".toml"}:
-                if any(terms.search(line) for line in source_lines(path, comparison["base"])):
-                    prose_mentions.append(relative)
+            elif (name == "forbidden-terms" and path.suffix.lower() in {".md", ".txt", ".json", ".toml"}
+                  and any(terms.search(line) for line in source_lines(path, comparison["base"]))):
+                prose_mentions.append(relative)
         require(not problems, f"{name}: cần duyệt " + ", ".join(problems))
         return {"counts": {"files": len(files), "findings": 0, "prose_mentions": len(prose_mentions)},
                 "range": comparison, "explicitly_empty_range": not files and comparison["commits"] == 0,
