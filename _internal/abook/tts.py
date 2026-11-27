@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import gc
+import functools
+import time
 import hashlib
 import math
 import os
@@ -376,6 +378,26 @@ class EngineAdapter:
         self.sample_rate = int(settings["tts"]["sample_rate"])
         self.voices: list[str] = []
 
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        load = cls.__dict__.get("load")
+        if load is None:
+            return
+
+        @functools.wraps(load)
+        def measured_load(self):
+            if self.tts is not None:
+                return load(self)
+            started = time.monotonic()
+            try:
+                return load(self)
+            finally:
+                self.log(f"TTS_LIFECYCLE pid={os.getpid()} engine={self.name} action=load "
+                         f"reason=lazy_or_pool_warmup ready={self.tts is not None} "
+                         f"seconds={time.monotonic() - started:.6f}")
+
+        cls.load = measured_load
+
     def load(self) -> None:
         raise NotImplementedError
 
@@ -385,6 +407,8 @@ class EngineAdapter:
         self.voices = []
         if not had_model:
             return
+        self.log(f"TTS_LIFECYCLE pid={os.getpid()} engine={self.name} action=unload "
+                 f"reason={getattr(self, '_unload_reason', 'adapter_release')}")
         self.release_inference_cache()
         trim_process_working_set()
 
@@ -785,6 +809,7 @@ class ZeroTTSEngine(EngineAdapter):
         Gọi giữa hai câu, TRƯỚC khi đặt hạt giống (lúc nạp, warmup có thể bốc số ngẫu nhiên của numpy)."""
         if self.tts is None or not self.RECYCLE_AFTER_CALLS or self._calls < self.RECYCLE_AFTER_CALLS:
             return False
+        self._unload_reason = "onnx_session_recycle"
         self.unload()
         self.load()
         return True
@@ -972,8 +997,9 @@ class TTSCoordinator:
                            | {VieNeuEngine.name}):
             self.engine(name).load()
 
-    def unload_all(self) -> None:
+    def unload_all(self, reason: str = "coordinator_release") -> None:
         for adapter in self.engines.values():
+            adapter._unload_reason = reason
             adapter.unload()
 
     def release_inference_cache(self) -> None:

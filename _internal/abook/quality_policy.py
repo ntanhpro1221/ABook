@@ -128,6 +128,7 @@ QUALITY_IMPLEMENTATION_FILES = (
     "text_processing.py",
     "tts.py",
     "tts_pool.py",
+    "runtime_overlap.py",
     "vieneu_batch.py",
     "teller_voice.py",
     "tts_contract.py",

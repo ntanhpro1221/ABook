@@ -2238,6 +2238,23 @@ class WhisperVerifier:
         return True
 
     def load(self) -> bool:
+        if not self.settings.get("enabled", True) or self.model is not None:
+            return self._load()
+        from .runtime_overlap import ModelMemoryProbe
+        import time
+
+        self.memory_footprint = ModelMemoryProbe(self.device.startswith("cuda"))
+        self.memory_footprint.start()
+        started = time.monotonic()
+        try:
+            return self._load()
+        finally:
+            self.log(f"ASR_LIFECYCLE action=load reason=decode ready={self.model is not None} "
+                     f"seconds={time.monotonic() - started:.6f}")
+            if self.model is None:
+                self.memory_footprint.stop()
+
+    def _load(self) -> bool:
         if not self.settings.get("enabled", True):
             return False
         if self.model is not None:
@@ -2288,8 +2305,15 @@ class WhisperVerifier:
             return False
 
     def unload(self) -> None:
+        probe = getattr(self, "memory_footprint", None)
+        if probe is not None:
+            probe.stop()
         had_model = self.model is not None
         self.model = None
+        if had_model:
+            self.log("ASR_LIFECYCLE action=unload reason=phase_or_governor "
+                     f"ram_gb={getattr(probe, 'ram_gb', 0.0):.6f} "
+                     f"vram_mb={getattr(probe, 'vram_mb', None)}")
         if not had_model:
             return
         gc.collect()
@@ -2598,6 +2622,9 @@ class WhisperVerifier:
             )
         except Exception as exc:  # noqa: BLE001
             self.log(f"Whisper inference lỗi cho {wav_path.name}: {exc}")
+            from .tts import is_transient_tts_memory_error
+            if is_transient_tts_memory_error(exc):
+                raise
             if self.settings.get("required", False) or self.settings.get("failure_policy") == "fail":
                 raise
             return {

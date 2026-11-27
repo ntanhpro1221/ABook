@@ -68,7 +68,9 @@ class _Pipeline:
     def _synthesis_pool(self) -> Any:
         return self._pool
 
-    def _close_synthesis_pool(self) -> None:
+    _finish_chapter_assembly = BookPipeline._finish_chapter_assembly
+
+    def _close_synthesis_pool(self, reason="test") -> None:
         self._pool = None
 
     def log(self, message: str) -> None:

@@ -71,6 +71,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         # MiB, leaving nothing for the foreground. 0 or 1 keeps synthesis inline.
         # See docs/THROUGHPUT.md.
         "parallel_workers": 3,
+        # Keep models between candidate rounds only after runtime memory evidence.
+        "retain_candidate_engine": True,
+        # One CPU chapter assembly may overlap the following chapter's recording.
+        "overlap_chapter_assembly": True,
         # How many segments to hand the pool at once. Pausing, stopping and the resource
         # gate are checked between batches rather than between segments, so this is the
         # granularity at which the run can yield - small multiples of the worker count keep
@@ -580,6 +584,10 @@ def validate_settings(settings: dict[str, Any]) -> None:
         raise ValueError("tts.pace_chars_per_second must contain increasing bounds")
     if int(tts.get("rate_check_min_chars", 0)) < 1:
         raise ValueError("tts.rate_check_min_chars must be positive")
+
+    for key in ("retain_candidate_engine", "overlap_chapter_assembly"):
+        if not isinstance(tts.get(key, True), bool):
+            raise ValueError(f"tts.{key} must be a boolean")
 
     asr = settings.get("asr", {})
     if int(asr.get("repair_rounds", 0)) < 0 or int(asr.get("beam_size", 0)) < 1:

@@ -33,7 +33,7 @@ import + natural sort TXT
 → character registry theo speaker name + pronunciation
 → khóa voice mapping/preset/seed/settings
 → unload LLM
-→ từng chapter: TTS → unload TTS → Whisper → repair → FFmpeg verify
+→ từng chapter: TTS → measured memory handoff → Whisper → repair → CPU FFmpeg verify (may overlap next chapter)
 → chapter MP3
 → reports + M3U8
 ```
@@ -710,6 +710,19 @@ cli create --profile high_quality  →  scripts/run_book_job.py <project-root>
 - Iterate bằng project nhỏ (2–3 chapter) để có audio nhanh, chỉ mở rộng phạm vi khi chất lượng đã ổn.
 
 ## Throughput
+
+- `tts.retain_candidate_engine` keeps the current engines and synthesis pool between candidate
+  rounds only when ASR's sampled runtime RAM/VRAM footprint fits above the governor's floors.
+  Unknown memory retains the exclusive phase handoff. Foreground pressure, low memory,
+  pause/battery and teardown release model/pool residency at safe boundaries. Lifecycle logs
+  include reasons, process IDs and lazy-load seconds, including worker loads returned to the parent.
+- `tts.overlap_chapter_assembly` allows one CPU assembly after all segment/candidate work is
+  terminal. Its helper receives detached file/settings snapshots and never opens SQLite.
+  Only the parent rechecks manifest, rows and output SHA and publishes QA/artifact/status.
+  Changed listener edits drain the helper before mutating inputs. Stop joins unclaimed work;
+  resume rebuilds without trusting orphan outputs. RAM pressure or TTS worker loss disables
+  overlap; cold pool sizing drains assembly before sacrificing workers. Both switches can be
+  disabled in locked settings for a new book; encoder/QA policy and seed inputs are unchanged.
 
 - Experimental native VieNeu batching is opt-in through `tts.segment_batch_size` (1 by default; maximum 8).
   It replaces process prefetch with one coordinator, groups by preset, narrator style, sampling

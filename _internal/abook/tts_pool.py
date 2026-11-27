@@ -316,6 +316,7 @@ def _terminate_bounded(pool: Any) -> None:
 
 
 _COORDINATOR: list[Any] = []
+_LIFECYCLE: list[str] = []
 
 
 def _worker_init(settings: dict[str, Any], database_path: str) -> None:
@@ -330,7 +331,7 @@ def _worker_init(settings: dict[str, Any], database_path: str) -> None:
     coordinator = TTSCoordinator(
         settings,
         ReadOnlyVoiceDB(Path(database_path)),
-        lambda _message: None,
+        lambda message: _LIFECYCLE.append(message) if "TTS_LIFECYCLE" in message else None,
     )
     # Mọi máy đọc mà giọng của cuốn cần, không chỉ VieNeu: người nghe có thể đã chọn giọng máy khác cho một nhân vật.
     coordinator.load_engines_for_book()
@@ -338,6 +339,13 @@ def _worker_init(settings: dict[str, Any], database_path: str) -> None:
 
 
 def _worker_job(payload: dict[str, Any]) -> dict[str, Any]:
+    result = _worker_job_impl(payload)
+    result["lifecycle"] = list(_LIFECYCLE)
+    _LIFECYCLE.clear()
+    return result
+
+
+def _worker_job_impl(payload: dict[str, Any]) -> dict[str, Any]:
     """Synthesize one segment, or report why it could not be synthesized.
 
     Failures are returned rather than raised so one bad segment cannot take the pool down
@@ -395,11 +403,13 @@ class SynthesisPool:
         self.settings = settings
         self.database_path = Path(database_path)
         self.workers = int(workers)
+        self.log = lambda _message: None
         self._pool: Any = None
 
     def start(self) -> None:
         if self._pool is not None:
             return
+        self.log(f"TTS_POOL_LIFECYCLE action=start reason=start_or_restart workers={self.workers}")
         context = mp.get_context("spawn")
         self._pool = context.Pool(
             processes=self.workers,
@@ -411,6 +421,7 @@ class SynthesisPool:
         pool, self._pool = self._pool, None
         if pool is None:
             return
+        self.log(f"TTS_POOL_LIFECYCLE action=unload_workers reason=close_or_restart workers={self.workers}")
         # close()+join() waits for every submitted task; a task a dead worker took with it
         # never finishes, so a plain join() would hang the caller exactly where the batch did.
         def finish() -> None:

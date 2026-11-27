@@ -1,5 +1,31 @@
 # Test report
 
+## 2026-11-27 — TTS residency and overlapping chapter assembly
+
+Retain engines/pools between repair rounds only when measured ASR RAM/VRAM fits the
+governor floors. Resource pressure still releases them. One CPU assembly may overlap
+the next chapter; only the parent validates inputs/output and commits SQLite state.
+Locked boolean switches can disable either optimization for a new book.
+
+The completed guarded full invocation reported 14,701 passed, 314 skipped and one
+external-harness failure in word timing (3,801.659 s). The same test failed on detached
+speed6 (2660dee42): its optional local ONNX model was blocked by the no-model guard.
+A narrowly scoped external synthetic aligner now runs the unchanged cache-promotion
+assertions: four spread entries become four synthetic CTC entries, then all four are
+reused. The real ONNX constructor remains blocked. Baseline and speed7 reruns pass.
+Product bytes stayed frozen; the full invocation was not repeated after this guard fix.
+The final expanded word-timing/ASR/pipeline/resource suite passed 959 tests with
+6 explicit model-dependent skips and no failures/errors (156.591 s).
+All 34 new runtime tests passed, including fake engine residency, governor release,
+parent-only claims, stop/reopen, stale inputs and RAM/pool fallback. Synthetic PCM
+through real FFmpeg yielded identical 49,608-byte MP3s sequentially and with overlap:
+SHA-256 56fc1641574d8eaad26480dc4decd2dfd2f9c434def383bf1e7f874ad109e9ce.
+Compileall and diff checks passed. Real models, GPU and Windows speech were guarded
+before execution; model throughput and peak memory remain unmeasured.
+
+Quality implementation hash: a246058aeaa9423e9b94236061214708d85a729df83bebbb036d0feec7930eb8
+-> 4003c680ef6467e2016a749f2dc9cc79798f9deb27d4301ab045d2d543dd2175.
+
 ## 2026-11-27 — Experimental native VieNeu segment batches
 
 Added opt-in same-voice/length-bucket prefetch through infer_batch, with item/chunk RNG streams,
