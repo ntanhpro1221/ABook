@@ -1,5 +1,40 @@
 # Test report
 
+## 2026-11-28 — CPU package I/O
+
+Package export reuses the chapter content hash checked by coverage during the
+current export. The writer still hashes the bytes it writes and rejects changes
+before replacing the previous package. Stored entries use 1 MiB blocks; compressed
+entries retain their original block size and byte stream. Decode validation,
+atomic replacement, fsync, and cancellation at 8 MiB remain in place.
+
+Seven regression tests cover ZIP and full-package byte parity, hash reuse,
+same-size/same-timestamp mutation, missing files, invalidation on a later export,
+and cancellation. All passed. The related package, repack, series, source-change,
+and cancellation suite originally passed 121 tests. After rebasing onto the final
+retry-receipt work (0b76ca43f), the expanded related suite passed 176 tests with no
+failures or skips in 105.395 s.
+Compileall passed for the application, tests, and scripts. The full CPU-only suite
+passed 14,781 tests with no failures or errors and 316 explicit skips in
+3460.304 s. It ran after the release gate completed and acquired a shared
+heavy-work slot with at least 6 GiB free RAM. Real models, GPU, Windows speech,
+device commands, and Ollama connections were guarded; this was not an unguarded
+model integration run. Interrupted attempts were excluded. A private Node
+dependency directory was renamed to node_modules for sibling native-package
+resolution; its lock and native binary hashes were unchanged, and all UI parity
+and string tests passed before this complete rerun.
+
+Three frozen-clock exports preserved the complete package SHA-256, and all eleven
+report/output files preserved their hashes. The quality implementation hash is
+unchanged. Three alternating pairs of isolated 55 MB writer measurements improved the
+median from 0.120563 s to 0.078257 s; paired complete exports were noisy and did not establish a wall-time
+improvement. Report and recovery measurements on the historical copy are limited
+by previously removed WAV files. No audio, quality decision, or segment state was
+changed. This branch was rebased onto completed retry-receipt commit 0b76ca43f
+before final validation. Twelve final-base exports and twelve sets of eleven report
+files also matched byte for byte. The final-base quality implementation hash before
+and after this patch is 1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939.
+
 ## 2026-11-27 — TTS residency and overlapping chapter assembly
 
 Retain engines/pools between repair rounds only when measured ASR RAM/VRAM fits the

@@ -471,13 +471,24 @@ def pack(project_root: Path, out: Path | None = None, *, producer: str = "ABook"
     book, files = listening_layer(project_root, music_track, progress)
     with contextlib.closing(store.connect(project_root)) as connection:
         recorded = connection.execute("SELECT COUNT(*) FROM segments WHERE status NOT IN ('pending','analyzed') OR COALESCE(wav_sha256,'')<>''").fetchone()[0]
+    coverage_checked = False
     if recorded or any(c.get("file") for c in book["chapters"]) or store.summarize(project_root).get("phase") == "done":
         try:
             audio_coverage.project(project_root, book, files, partial=partial)
+            coverage_checked = True
         except ValueError as exc:
             raise BookFileError(str(exc)) from exc
     out = Path(out) if out is not None else project_root / "output" / default_name(book["title"])
-    sealed = seal(book, files, out, producer=producer, version=package_version(book), progress=progress)
+    # Coverage has just checked these chapter bytes against the durable manifest.
+    # Reuse that content hash only for this export; write_entries hashes the bytes
+    # again while writing and rejects changes before the atomic replacement.
+    known = {
+        chapter["file"]: {"size": files[chapter["file"]].stat().st_size, "sha256": chapter["sha256"]}
+        for chapter in book["chapters"]
+        if chapter.get("file") in files and isinstance(files[chapter["file"]], Path)
+        and coverage_checked
+    }
+    sealed = seal(book, files, out, producer=producer, version=package_version(book), known=known, progress=progress)
     from .export_jobs import remember_export
     with BookFile(sealed) as opened:
         prints = opened.chapter_prints
@@ -837,13 +848,16 @@ def write_entries(archive: zipfile.ZipFile, files: dict[str, Path | bytes], *, o
         source = files[name]
         stored = name.lower().endswith(stored_suffixes)
         if isinstance(source, Path) and (during is not None or expected is not None):
-            # Đúng việc `ZipFile.write` làm (cùng ZipInfo, cùng khối 8 KiB) nhưng có điểm kiểm giữa chừng.
+            # Keep compressed entries on the standard writer's block size for
+            # byte parity. Stored entries can use larger blocks without changing
+            # their bytes, metadata, checksum, or cancellation boundary.
             info = zipfile.ZipInfo.from_file(source, name)
             info.compress_type = zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED
             copied = reported = 0
             digest = hashlib.sha256() if expected is not None else None
+            block_size = _CHUNK if stored else 8192
             with source.open("rb") as handle, archive.open(info, "w") as sink:
-                while chunk := handle.read(8192):
+                while chunk := handle.read(block_size):
                     sink.write(chunk)
                     copied += len(chunk)
                     if digest is not None:
