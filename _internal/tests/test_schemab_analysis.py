@@ -238,6 +238,69 @@ def test_unmarked_v5_still_calls_opted_in_critic(monkeypatch):
     assert len(calls) == len(db.updated) == 1
 
 
+@pytest.mark.parametrize("size", [1, 3])
+def test_v5_critic_request_matches_pre_schema_baseline_bytes(monkeypatch, size):
+    settings = build_settings(overrides={"analysis": {
+        "director_critic_enabled": True, "director_critic_required": True}})
+    analyzer = a.OllamaBookAnalyzer(settings, SourceDB(), lambda _: None)
+    analyzer._model_digest = "sha256:fake"
+    monkeypatch.setattr(analyzer, "_verify_locked_model_digest", lambda _: None)
+    sent = []
+    monkeypatch.setattr(analyzer, "_stream_json_response", lambda request, **kwargs: sent.append(request) or {})
+    rows = source_rows()[:size]
+    target = b.decode({"s": [{"i": i, "k": "narration"} for i in range(size)]})
+    for row, item in zip(rows, target["segments"]):
+        item["id"] = row["stable_id"]
+    validated = a._validate(rows, target)
+    analyzer._request_director_critic(rows, validated, original_context=a._original_neighbor_context(rows))
+    snapshots = json.loads((FIXTURES / "v5_critic_requests.sha256.json").read_text("utf-8"))
+    request_bytes = (json.dumps(sent[0], ensure_ascii=False) + "\n").encode("utf-8")
+    assert hashlib.sha256(request_bytes).hexdigest() == snapshots[str(size)]
+
+
+@pytest.mark.parametrize("enabled,required", [(True, True), (True, False), (False, True)])
+def test_b_critic_settings_have_one_effective_policy(monkeypatch, enabled, required):
+    from abook.config import settings_hash
+    from abook.quality_policy import build_quality_policy
+
+    mark_b(monkeypatch)
+    off = build_settings()
+    requested = build_settings(overrides={"analysis": {
+        "director_critic_enabled": enabled, "director_critic_required": required}})
+    assert settings_hash(requested) == settings_hash(off)
+    assert build_quality_policy(requested) == build_quality_policy(off)
+    assert a._analysis_policy_fingerprint(requested["analysis"], None) == a._analysis_policy_fingerprint(off["analysis"], None)
+
+
+def test_critic_capability_changes_v5_policy_fingerprint(monkeypatch):
+    settings = build_settings()["analysis"]
+    supported = a._analysis_policy_fingerprint(settings, None)
+    monkeypatch.setitem(PUBLISHED_MODELS, MODEL, replace(PUBLISHED_MODELS[MODEL], director_critic_supported=False))
+    assert a._analysis_policy_fingerprint(settings, None) != supported
+
+
+@pytest.mark.parametrize("profile", ["balanced", "high_quality"])
+def test_b_disabled_critic_completes_with_production_database(monkeypatch, tmp_path, profile):
+    from test_analysis_required import production_analysis_db
+
+    mark_b(monkeypatch)
+    settings = build_settings()
+    settings["quality_profile"] = profile
+    settings["analysis"].update(director_critic_enabled=True, director_critic_required=True)
+    db = production_analysis_db(tmp_path)
+    analyzer = a.OllamaBookAnalyzer(settings, db, lambda _: None)
+    analyzer._model_digest = "sha256:fake"
+    monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
+    monkeypatch.setattr(analyzer, "_verify_locked_model_digest", lambda _: None)
+    monkeypatch.setattr(analyzer, "_request_director_critic", lambda *args, **kwargs: pytest.fail("critic requested"))
+    analyzer.session = Ollama([{"s": [{"i": 0, "k": "narration"}]}])
+    analyzer.analyze_all(lambda: False)
+    assert len(analyzer.session.requests) == 1
+    assert all(row["status"] != "pending" for row in db.list_segments())
+    assert analyzer.settings["director_critic_enabled"] is False
+    assert analyzer.settings["director_critic_required"] is False
+
+
 def test_b_ledger_keeps_original_wire_bytes_and_replay_decodes_again(monkeypatch):
     mark_b(monkeypatch)
 

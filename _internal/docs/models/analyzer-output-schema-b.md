@@ -43,6 +43,20 @@ omitted on the wire and restored as an empty string to satisfy the v5 schema.
 `encode()` canonicalizes narration identity, fixes segment confidence,
 and drops pronunciation reason when building compact training targets.
 
+The encoder accepts normalized v5 fields. Extra training annotations such as
+`speaker_alt`, `speaker_preferred` and `alt_reason` have no B representation and
+are omitted. A round trip preserves the supported fields, rather than those
+annotations. Exclude annotated rows when preparing ordinary B training targets.
+
+Run `scripts/audit_schemab_targets.py INPUT --output REPORT` with the app package
+on the Python path to check private JSONL targets. It reads generator rows with a
+`format`, including annotated rows, and independently counts normalized round
+trips, supported-field round trips, validity against the app's B batch schema,
+and decoded validity against each row's original v5 schema. The report contains
+counts, file hashes and file/line IDs with fixed error codes only. It never emits
+target values or validator messages. Exit 1 means at least one row failed a
+check; missing annotation support is reported as a round-trip mismatch.
+
 After strict decoding, the existing v5 validation, attribution repair, speaker
 locks and confidence gates run as before. A malformed B answer raises
 `SchemaBError` and follows the same retry/exhaustion path as malformed v5 JSON.
@@ -51,3 +65,7 @@ again. Speaker logprobs use the original B token offsets. The model digest,
 policy fingerprint, codec and registry implementation hashes bind the format
 outside the response. Existing v5 request bytes and policy fingerprint are pinned
 by fixtures captured from the baseline implementation.
+Singleton and multi-row v5 critic request hashes are also pinned to the same
+pre-schema baseline. CPU tests exercise no-critic completion with a production
+database under both quality profiles and confirm that enabled/required settings
+resolve to the same effective settings hash, quality policy and fingerprint.

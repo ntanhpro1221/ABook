@@ -1,5 +1,13 @@
 # Test report
 
+## 2026-11-28 — Schema B supplemental verification
+
+The schema B tests pin v5 critic request bytes for singleton and multi-row
+batches, exercise no-critic completion against a production database in both
+quality profiles, and verify effective settings/policy equivalence. The target
+auditor tests count unsupported annotations and continue through malformed rows
+without emitting target values. Private corpus results are kept outside Git.
+
 ## 2026-11-28 — Model-selected compact analyzer schema B
 
 Added strict B encode/decode, enum-derived Ollama grammar and output instructions,
