@@ -29,6 +29,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "retry_policy_version": "adaptive_seeded_v2",
         "retry_temperatures": [0.1, 0.2, 0.3],
         "num_ctx": 16384,
+        # Local, pinned token counts only; does not change any prompt bytes.
+        "right_size_context": True,
+        # Changes the input layout learned by analyzer v5: GPU A/B required.
+        "prompt_layout_v1": False,
         "batch_segments": 28,
         "batch_chars": 6200,
         "max_retries": 3,
@@ -57,11 +61,24 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "fatal_failure_streak": 3,
         "max_segment_chars": 340,
         "batch_size": 12,
+        # Native cross-segment batching is opt-in until GPU quality/throughput validation.
+        # 1 preserves the existing infer()/process-pool route.
+        "segment_batch_size": 1,
+        "segment_batch_bucket_chars": 64,
+        # Conservative planning allowances, not measured peak-memory guarantees.
+        "segment_batch_item_vram_mb": 512,
+        "segment_batch_item_ram_gb": 0.25,
+        "segment_batch_base_vram_mb": 2048,
+        "segment_batch_base_ram_gb": 3.0,
         # Worker processes that synthesize ahead of the committing loop. Three measured
         # 2.16x and took the GPU from 23% to 90%; five bought 1.3% more for 7318 of 8151
         # MiB, leaving nothing for the foreground. 0 or 1 keeps synthesis inline.
         # See docs/THROUGHPUT.md.
         "parallel_workers": 3,
+        # Keep models between candidate rounds only after runtime memory evidence.
+        "retain_candidate_engine": True,
+        # One CPU chapter assembly may overlap the following chapter's recording.
+        "overlap_chapter_assembly": True,
         # How many segments to hand the pool at once. Pausing, stopping and the resource
         # gate are checked between batches rather than between segments, so this is the
         # granularity at which the run can yield - small multiples of the worker count keep
@@ -244,8 +261,6 @@ PROFILE_OVERRIDES: dict[str, dict[str, Any]] = {
             "batch_segments": 5,
             "low_confidence_threshold": 0.65,
             "low_confidence_policy": "fail",
-            "director_critic_enabled": True,
-            "director_critic_required": True,
         },
         "asr": {"min_words": 1, "min_similarity": 0.78, "max_wer": 0.30, "repair_rounds": 5},
         # 8 workers of 2 threads measured 3.68x over the single-process loop on 32 cores,
@@ -435,6 +450,9 @@ def validate_settings(settings: dict[str, Any]) -> None:
             + ", ".join(sorted(missing_retry_settings))
         )
     parsed_url = urlparse(str(analysis.get("base_url", "")))
+    for key, default in (("right_size_context", True), ("prompt_layout_v1", False)):
+        if not isinstance(analysis.get(key, default), bool):
+            raise ValueError(f"analysis.{key} must be a boolean")
     if parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname:
         raise ValueError("analysis.base_url must be a valid HTTP(S) URL")
     hostname = parsed_url.hostname.casefold()
@@ -495,11 +513,6 @@ def validate_settings(settings: dict[str, Any]) -> None:
         not analysis.get("enabled") or not analysis.get("required")
     ):
         raise ValueError("high_quality requires enabled mandatory book analysis")
-    if settings.get("quality_profile") == "high_quality" and (
-        not analysis.get("director_critic_enabled")
-        or not analysis.get("director_critic_required")
-    ):
-        raise ValueError("high_quality requires the mandatory analysis director critic")
     if (
         settings.get("quality_profile") == "high_quality"
         and analysis.get("low_confidence_policy") != "fail"
@@ -547,6 +560,16 @@ def validate_settings(settings: dict[str, Any]) -> None:
         raise ValueError("tts.max_segment_chars must be at least 50")
     if int(tts.get("max_retries", 0)) < 1 or int(tts.get("batch_size", 0)) < 1:
         raise ValueError("TTS retry and batch settings must be positive")
+    if not 1 <= int(tts.get("segment_batch_size", 1)) <= 8:
+        raise ValueError("tts.segment_batch_size must be between 1 and 8")
+    for key, default in (("segment_batch_bucket_chars", 64),
+                         ("segment_batch_item_vram_mb", 512),
+                         ("segment_batch_item_ram_gb", 0.25),
+                         ("segment_batch_base_vram_mb", 2048),
+                         ("segment_batch_base_ram_gb", 3.0)):
+        value = float(tts.get(key, default))
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"tts.{key} must be finite and positive")
     if int(tts.get("fatal_failure_streak", 0)) < 1:
         raise ValueError("tts.fatal_failure_streak must be positive")
     if tts.get("failure_policy") != "retry_split_fail":
@@ -568,6 +591,10 @@ def validate_settings(settings: dict[str, Any]) -> None:
         raise ValueError("tts.pace_chars_per_second must contain increasing bounds")
     if int(tts.get("rate_check_min_chars", 0)) < 1:
         raise ValueError("tts.rate_check_min_chars must be positive")
+
+    for key in ("retain_candidate_engine", "overlap_chapter_assembly"):
+        if not isinstance(tts.get(key, True), bool):
+            raise ValueError(f"tts.{key} must be a boolean")
 
     asr = settings.get("asr", {})
     if int(asr.get("repair_rounds", 0)) < 0 or int(asr.get("beam_size", 0)) < 1:

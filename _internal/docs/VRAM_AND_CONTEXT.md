@@ -1,5 +1,33 @@
 # VRAM, num_ctx, và chỗ chậm nhất của pha phân tích
 
+## Local prompt sizing (dev/speed10, 2026-11-27; no GPU measurement)
+
+For the pinned analyzer v5 / speaker v2 Qwen pair, `analysis.right_size_context=true`
+now counts the complete chat template with the locally pinned tokenizer before sending
+each request. The existing output reservation is computed first and retained unchanged.
+The context covers prompt + reserved output + max(256, ceil(prompt / 10)), rounded up
+to 1024 tokens. Analyzer requests have a 5120-token floor to avoid repeated 4096/5120
+reloads; speaker requests have a 4096-token floor. Larger prompts grow the window.
+Without the local tokenizer, a UTF-8 byte upper bound only enlarges the configured
+window; sizing never downloads a tokenizer. Other models retain their configured path.
+Set `analysis.right_size_context=false` to use the configured `analysis.num_ctx` exactly
+(and the measured speaker context of 16384). The setting does not change prompt bytes.
+
+Offline cut3 replay reproduced 159150 generator tokens across 66 calls and 282852
+speaker tokens across 124 calls. Every default system/user prompt and output schema
+matched the pre-change baseline. Context changed from 7168 to 5120 for generator and
+16384 to 4096 for speaker; minimum space after prompt + output was 884 and 673 tokens.
+These are token-capacity measurements, not RAM/VRAM or speed measurements.
+
+`analysis.prompt_layout_v1=false` is a separate, default-off generator experiment.
+It removes exact adjacent context copies through text references and puts stable
+instructions/confidence first. It reduced the replayed input to 148787 tokens, but
+changes the layout learned by analyzer v5 and requires GPU A/B validation. Speaker
+prompts/block cuts and analyzer raw-slot priming are preserved. Neither changed context
+nor byte-identical prompts establish identical model answers; compare kind/speaker on GPU.
+
+The measurements below describe older models and runtime versions.
+
 ## Máy đang hết VRAM (đo 2026-09-03, trong lúc alpha.26 chạy)
 
 ```
@@ -125,8 +153,17 @@ Bảng trên đo tốc độ sinh token. Đây là thời gian thật của cả
 **2,08×** - trùng khít với mức tăng tốc sinh token, tức sinh token đúng là nút cổ chai chứ
 không phải một trong nhiều chi phí. Chiếu ra 194 batch: **132 phút → 63 phút**.
 
-Thời gian mỗi batch (19,6s) lớn hơn thời gian Ollama mỗi yêu cầu (9,6s) vì high_quality bật
-`director_critic_enabled`, tức hai yêu cầu mỗi batch, cộng phần việc của host.
+Ở phép đo alpha.28 lịch sử, thời gian mỗi batch (19,6s) lớn hơn thời gian Ollama mỗi yêu cầu
+(9,6s) vì lúc đó high_quality bật `director_critic_enabled`: hai yêu cầu mỗi batch cộng host.
+Nhánh dev/speed4 bỏ mặc định ấy: batch hợp lệ dùng một lượt generator; critic chỉ chạy khi opt-in.
+Không suy thời gian chạy mới bằng cách chia đôi số đo cũ.
+
+Bằng chứng speed3: `abook-analyzer:v5`, ABook 0.4.177, phase2b cut3, 328 đoạn/66 batch:
+critic đổi dữ liệu được lưu: 0/328 đoạn; hai đề nghị intensity 1→0 không được áp.
+328/328 rationale trùng một câu. Critic tốn 771,539 giây, 62,33% thời gian hai lượt LLM,
+25,60% main cả dây chuyền. Đây là số lịch sử, chưa phải benchmark sau sửa hoặc kết luận accuracy.
+Nguồn: `scratchpad/codex/speed3/result-details.md` trong phiên
+`eba3e3d6-08dd-4ad9-8ba0-dc9003c54c4a` (báo cáo ngoài repo, không chép văn bản truyện).
 
 Nạp prompt cũng nhanh lên, 3.441 → 5.065 tok/s (1,47×), dù đó không phải nửa chiếm thời
 gian. Prompt lớn nhất qua 70 yêu cầu là 3.744 token, tức 52% khung 7.168 - còn dư rộng.

@@ -11,7 +11,7 @@ from typing import Any, Callable
 
 import numpy as np
 
-from .io_utils import strip_lone_surrogates
+from .io_utils import sha256_file, strip_lone_surrogates
 from .runtime_contract import relocated_model_path
 import soundfile as sf
 
@@ -2187,6 +2187,10 @@ class WhisperVerifier:
         if self.engine not in {"openai", "faster"}:
             raise ValueError("asr.engine must be openai or faster")
         self._last_transcription_timeline_impossible = False
+        self._decode_cache = {}
+        self._decode_cache_scope = {}
+        self._last_decode_provenance = {}
+        self.decode_cache_enabled = True
 
     def _load_faster(self) -> bool:
         """Load the CTranslate2 runtime, importing torch first on purpose.
@@ -2238,6 +2242,23 @@ class WhisperVerifier:
         return True
 
     def load(self) -> bool:
+        if not self.settings.get("enabled", True) or self.model is not None:
+            return self._load()
+        from .runtime_overlap import ModelMemoryProbe
+        import time
+
+        self.memory_footprint = ModelMemoryProbe(self.device.startswith("cuda"))
+        self.memory_footprint.start()
+        started = time.monotonic()
+        try:
+            return self._load()
+        finally:
+            self.log(f"ASR_LIFECYCLE action=load reason=decode ready={self.model is not None} "
+                     f"seconds={time.monotonic() - started:.6f}")
+            if self.model is None:
+                self.memory_footprint.stop()
+
+    def _load(self) -> bool:
         if not self.settings.get("enabled", True):
             return False
         if self.model is not None:
@@ -2288,8 +2309,16 @@ class WhisperVerifier:
             return False
 
     def unload(self) -> None:
+        probe = getattr(self, "memory_footprint", None)
+        if probe is not None:
+            probe.stop()
         had_model = self.model is not None
         self.model = None
+        self._decode_cache.clear()
+        if had_model:
+            self.log("ASR_LIFECYCLE action=unload reason=phase_or_governor "
+                     f"ram_gb={getattr(probe, 'ram_gb', 0.0):.6f} "
+                     f"vram_mb={getattr(probe, 'vram_mb', None)}")
         if not had_model:
             return
         gc.collect()
@@ -2322,6 +2351,44 @@ class WhisperVerifier:
         }
         if not confirmation and duration_seconds > self._beam_minimum_seconds():
             decode_options["beam_size"] = int(self.settings.get("beam_size", 5))
+        import hashlib
+        import json
+
+        effective = dict(decode_options)
+        if self.engine == "faster":
+            effective = {key: effective[key] for key in
+                         ("language", "task", "temperature", "condition_on_previous_text")}
+            effective["beam_size"] = int(decode_options.get("beam_size", 1))
+        request = {
+            "version": 1, "audio_sha256": hashlib.sha256(audio.tobytes()).hexdigest(),
+            "shape": audio.shape, "dtype": str(audio.dtype), "sample_rate": WHISPER_SAMPLE_RATE,
+            "duration": duration_seconds, "options": effective, "engine": self.engine,
+            "device": self.device, "model_instance": id(self.model),
+            "settings": self.settings, "scope": self._decode_cache_scope,
+        }
+        key = hashlib.sha256(json.dumps(request, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+        # Cache belongs to this loaded model object. Holding it prevents Python id reuse.
+        entry = self._decode_cache.get(key) if self.decode_cache_enabled else None
+        if entry is not None and entry[0] is self.model:
+            self._last_transcription_timeline_impossible = entry[2]
+            self._last_decode_provenance = {"request_sha256": key, "cache_hit": True,
+                                            "independent_decode": False, "source_decode_id": entry[3],
+                                            "effective_options": effective}
+            return entry[1]
+        from uuid import uuid4
+
+        decode_id = uuid4().hex
+        self._last_decode_provenance = {"request_sha256": key, "cache_hit": False,
+                                        "independent_decode": True, "source_decode_id": decode_id,
+                                        "effective_options": effective}
+        transcript = self._decode_uncached(audio, duration_seconds, decode_options)
+        if self.decode_cache_enabled:
+            if len(self._decode_cache) >= 128:
+                self._decode_cache.pop(next(iter(self._decode_cache)))
+            self._decode_cache[key] = (self.model, transcript, self._last_transcription_timeline_impossible, decode_id)
+        return transcript
+
+    def _decode_uncached(self, audio, duration_seconds, decode_options):
         if self.engine == "faster":
             # Dọn ở **cả hai** nhánh engine, tại chỗ transcript ra đời. `transcribe()` không
             # phải nơi duy nhất gọi hàm này - còn một chỗ nữa ở nhánh lặp câu ngắn - nên bọc
@@ -2395,6 +2462,7 @@ class WhisperVerifier:
         return float(self.settings.get("beam_minimum_seconds", BEAM_MINIMUM_SECONDS))
 
     def transcribe(self, path: Path, *, confirmation: bool = False) -> str:
+        self._decode_cache_scope["artifact_sha256"] = sha256_file(path)
         audio = load_audio_for_whisper(path)
         try:
             duration_seconds = float(sf.info(path).duration)
@@ -2508,6 +2576,8 @@ class WhisperVerifier:
         *,
         confirmation: bool = False,
     ) -> dict[str, Any]:
+        self._last_decode_provenance = {}
+        self._decode_cache_scope = {**self._decode_cache_scope, "expected": expected, "context": "repeat3"}
         if not self.can_verify_repeated_short(expected):
             raise ValueError("Repeated short-context ASR only supports one to five words")
         if not self.load():
@@ -2521,6 +2591,7 @@ class WhisperVerifier:
                 "repairable": False,
                 "severe": False,
             }
+        self._decode_cache_scope["artifact_sha256"] = sha256_file(wav_path)
         audio = load_audio_for_whisper(wav_path)
         gap = np.zeros(
             int(round(WHISPER_SAMPLE_RATE * SHORT_CONTEXT_GAP_SECONDS)),
@@ -2545,6 +2616,7 @@ class WhisperVerifier:
         )
         if result["passed"]:
             result["reason"] = "ASR_REPEATED_SHORT_PASS"
+        result["decode_provenance"] = dict(self._last_decode_provenance)
         return result
 
     def verify(
@@ -2554,6 +2626,8 @@ class WhisperVerifier:
         *,
         confirmation: bool = False,
     ) -> dict[str, Any]:
+        self._last_decode_provenance = {}
+        self._decode_cache_scope = {**self._decode_cache_scope, "expected": expected, "context": "direct"}
         normalized_expected = normalize_transcript(expected)
         word_count = len(normalized_expected.split())
         if not normalized_expected:
@@ -2598,6 +2672,9 @@ class WhisperVerifier:
             )
         except Exception as exc:  # noqa: BLE001
             self.log(f"Whisper inference lỗi cho {wav_path.name}: {exc}")
+            from .tts import is_transient_tts_memory_error
+            if is_transient_tts_memory_error(exc):
+                raise
             if self.settings.get("required", False) or self.settings.get("failure_policy") == "fail":
                 raise
             return {
@@ -2614,4 +2691,6 @@ class WhisperVerifier:
             duration_seconds = float(sf.info(wav_path).duration)
         except (RuntimeError, TypeError, ValueError):
             duration_seconds = 0.0
-        return self._evaluate_transcript(expected, transcript, duration_seconds)
+        result = self._evaluate_transcript(expected, transcript, duration_seconds)
+        result["decode_provenance"] = dict(self._last_decode_provenance)
+        return result

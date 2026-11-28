@@ -56,8 +56,9 @@ def _row(index: int):
     return {"id": index, "stable_id": f"c00001_s{index:07d}", "seq": index, "text": "xin chào"}
 
 
-def _prefetch_with(pairs) -> _CapturingPool:
+def _prefetch_with(pairs, *, batch_size: int = 1) -> _CapturingPool:
     pipeline = object.__new__(BookPipeline)
+    pipeline.settings = {"tts": {"segment_batch_size": batch_size}}
     pool = _CapturingPool()
     pipeline._synthesis_pool = lambda: pool
     BookPipeline._prefetch_candidate_batch(pipeline, pairs)
@@ -121,6 +122,7 @@ def test_a_batch_below_the_minimum_never_starts_a_pool() -> None:
     """TTS_POOL_MIN_BATCH is measured: two segments gained nothing and held 3291 MiB."""
     started = []
     pipeline = object.__new__(BookPipeline)
+    pipeline.settings = {"tts": {"segment_batch_size": 1}}
     pipeline._synthesis_pool = lambda: started.append(1) or _CapturingPool()
     result = BookPipeline._prefetch_candidate_batch(
         pipeline,
@@ -128,6 +130,17 @@ def test_a_batch_below_the_minimum_never_starts_a_pool() -> None:
     )
     assert result == {}
     assert not started, "a pool must not be built for a batch too small to benefit"
+
+
+@pytest.mark.parametrize("batch_size", [2, 4, 8])
+def test_native_small_batches_preserve_each_candidate_salt(batch_size: int) -> None:
+    pairs = [(_row(0), _candidate(1, PRONUNCIATION_DELIVERY_LOCKED)),
+             (_row(1), _candidate(2, PRONUNCIATION_DELIVERY_SOURCE))]
+    pool = _prefetch_with(pairs, batch_size=batch_size)
+    assert [job["seed_salt"] for job in pool.jobs] == [
+        BookPipeline._segment_candidate_seed_salt(1, 0, PRONUNCIATION_DELIVERY_LOCKED),
+        BookPipeline._segment_candidate_seed_salt(2, 0, PRONUNCIATION_DELIVERY_SOURCE),
+    ]
 
 
 @pytest.mark.parametrize("variant", VARIANTS)

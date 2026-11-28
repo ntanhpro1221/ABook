@@ -57,6 +57,10 @@ class BackgroundStartError(RuntimeError):
     pass
 
 
+class BackgroundNoWork(BackgroundStartError):
+    """An unchanged exhausted retry cannot create a new run."""
+
+
 class BackgroundIdentityError(RuntimeError):
     pass
 
@@ -702,6 +706,10 @@ def start_background(
             raise BackgroundAlreadyRunning(
                 f"Project đã có background supervisor: {previous_status.supervisor_pid or 'đang khởi động'}"
             )
+        from .database import ProjectDB
+
+        if ProjectDB.retry_noop_is_current(paths.project_root / "project.sqlite3"):
+            raise BackgroundNoWork("No new work since retry; failed verdicts are unchanged")
         _clear_stale_control_files(paths, previous_status)
         _write_launching_state(paths, instance_id)
         _append_log(paths, f"LAUNCH instance={instance_id} project={paths.project_root}")
@@ -1012,6 +1020,10 @@ def run_supervisor(
 ) -> int:
     """Run the foreground supervisor. Only the detached module entrypoint calls this in production."""
     paths = BackgroundPaths.for_project(project_root)
+    from .database import ProjectDB
+
+    if ProjectDB.retry_noop_is_current(paths.project_root / "project.sqlite3"):
+        return 5  # Same no-work exit contract as CLI; do not create worker/run/state.
     paths.ensure_root()
     supervisor_lock = _MetadataFileLock(
         paths.supervisor_lock,

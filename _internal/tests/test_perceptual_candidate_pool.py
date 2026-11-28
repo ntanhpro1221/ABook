@@ -60,6 +60,7 @@ class _Pipeline:
     """Only the collaborators _prefetch_candidate_batch actually touches."""
 
     def __init__(self, pool: Any) -> None:
+        self.settings = {"tts": {"segment_batch_size": 1}}
         self._pool = pool
         self._tts_pool_failed = False
         self.logged: list[str] = []
@@ -67,7 +68,9 @@ class _Pipeline:
     def _synthesis_pool(self) -> Any:
         return self._pool
 
-    def _close_synthesis_pool(self) -> None:
+    _finish_chapter_assembly = BookPipeline._finish_chapter_assembly
+
+    def _close_synthesis_pool(self, reason="test") -> None:
         self._pool = None
 
     def log(self, message: str) -> None:

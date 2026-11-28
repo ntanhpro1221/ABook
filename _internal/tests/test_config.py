@@ -29,8 +29,8 @@ def test_unattended_safety_defaults() -> None:
     assert settings["perceptual_qa"]["enabled"] is False
 
     high_quality = build_settings("high_quality")
-    assert high_quality["analysis"]["director_critic_enabled"] is True
-    assert high_quality["analysis"]["director_critic_required"] is True
+    assert high_quality["analysis"]["director_critic_enabled"] is False
+    assert high_quality["analysis"]["director_critic_required"] is False
     assert high_quality["analysis"]["director_confidence_cap"] == 0.95
     assert high_quality["analysis"]["low_confidence_policy"] == "fail"
     assert high_quality["analysis"]["batch_segments"] == 5
@@ -149,8 +149,8 @@ def test_high_quality_requires_mandatory_analysis() -> None:
     with pytest.raises(ValueError, match="mandatory book analysis"):
         build_settings(overrides={"analysis": {"enabled": False, "required": False}})
 
-    with pytest.raises(ValueError, match="analysis director critic"):
-        build_settings(overrides={"analysis": {"director_critic_enabled": False}})
+    settings = build_settings(overrides={"analysis": {"director_critic_enabled": False}})
+    assert settings["analysis"]["director_critic_required"] is False
 
     with pytest.raises(ValueError, match="low_confidence_policy=fail"):
         build_settings(overrides={"analysis": {"low_confidence_policy": "auto_with_warning"}})

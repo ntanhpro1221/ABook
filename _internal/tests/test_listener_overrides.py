@@ -232,6 +232,7 @@ class _Pipeline(BookPipeline):
         self.logs: list[str] = []
         self.processed: list[int] = []
         self._on_chapter = on_chapter
+        self._tts_pool = None
 
     def log(self, message: str) -> None:
         self.logs.append(message)

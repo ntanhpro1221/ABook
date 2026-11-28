@@ -20,8 +20,9 @@ from tests.test_pipeline_mock import (
 )
 
 
-def _exhausted(tmp_path):
-    pipeline, chapter, row = _short_tts_pipeline(tmp_path, repair_rounds=2)
+def _exhausted(tmp_path, *, source_text=None):
+    options = {} if source_text is None else {"source_text": source_text}
+    pipeline, chapter, row = _short_tts_pipeline(tmp_path, repair_rounds=2, **options)
     endpoint = {"duration": 0.96, "generation_ceiling_hit": 1.0,
                 "generation_endpoint_active": 1.0, "trailing_rms": 0.05}
     _checkpoint_short_ceiling_incumbent(pipeline, row)

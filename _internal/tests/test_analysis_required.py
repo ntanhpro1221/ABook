@@ -6,6 +6,7 @@ import re
 import subprocess
 from collections import Counter
 from itertools import product
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -91,6 +92,9 @@ from abook.analysis import (
     local_speaker_display,
 )
 from abook.config import build_settings
+
+
+
 from tests.fresh_slot_fakes import PrimeResponse, is_fresh_slot_prime
 from abook.webui.studio_setup import PUBLISHED_MODELS, StudioSetup
 from abook.database import (
@@ -110,9 +114,21 @@ from abook.database import (
 )
 from abook.io_utils import sha256_text
 
+def critic_settings(profile="high_quality", overrides=None):
+    """Exercise the existing opt-in critic contract in this critic-enabled review suite."""
+    import copy
+
+    options = copy.deepcopy(overrides or {})
+    if profile == "high_quality":
+        analysis = options.setdefault("analysis", {})
+        analysis.setdefault("director_critic_enabled", True)
+        analysis.setdefault("director_critic_required", True)
+    return build_settings(profile, overrides=options)
+
+
 # Model phân tích mặc định (config.py) - các mock /api/tags dưới đây trả đúng tên ấy, để test cơ chế không phụ thuộc
 # model nào đang là mặc định.
-DEFAULT_MODEL = str(build_settings()["analysis"]["model"])
+DEFAULT_MODEL = str(critic_settings()["analysis"]["model"])
 DEFAULT_FAMILY = DEFAULT_MODEL.split(":", 1)[0]
 
 
@@ -867,7 +883,7 @@ def _trust_locked_test_digest(analyzer, monkeypatch) -> None:
 
 
 def test_required_analysis_does_not_silently_fall_back(monkeypatch) -> None:
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: False)
     with pytest.raises(RuntimeError, match="Pipeline dừng"):
         analyzer.analyze_all(lambda: False)
@@ -875,7 +891,7 @@ def test_required_analysis_does_not_silently_fall_back(monkeypatch) -> None:
 
 def test_required_analysis_stops_when_every_request_fails(monkeypatch) -> None:
     db = FakeDB()
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr(analyzer, "_request", lambda _group: (_ for _ in ()).throw(RuntimeError("timeout")))
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -889,7 +905,7 @@ def test_required_analysis_stops_when_every_request_fails(monkeypatch) -> None:
 def test_request_uses_constrained_batch_ids_and_restores_stable_ids() -> None:
     group = analysis_group()
     session = FakeSession({"segments": [analysis_item("S001"), analysis_item("S002")]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     payload = analyzer._request(group)
@@ -920,7 +936,7 @@ def test_request_uses_constrained_batch_ids_and_restores_stable_ids() -> None:
 def test_non_hq_generator_keeps_the_legacy_zero_confidence_schema_floor() -> None:
     group = analysis_group()
     session = FakeSession({"segments": [analysis_item("S001"), analysis_item("S002")]})
-    analyzer = OllamaBookAnalyzer(build_settings("balanced"), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings("balanced"), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     analyzer._request(group)
@@ -957,7 +973,7 @@ def test_mixed_heading_batch_keeps_raw_heading_confidence_for_host_normalization
     heading = {**analysis_item("S001"), "confidence": 1e-16}
     content = {**analysis_item("S002"), "confidence": 0.64}
     session = FakeSession({"segments": [heading, content]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     payload = analyzer._request(group)
@@ -985,7 +1001,7 @@ def test_mixed_heading_batch_keeps_raw_heading_confidence_for_host_normalization
 
 
 def test_adaptive_retry_contract_is_deterministic_source_bound_and_text_free() -> None:
-    settings = build_settings()["analysis"]
+    settings = critic_settings()["analysis"]
     group = analysis_group()
     first = _generator_request_contract(
         settings,
@@ -1033,7 +1049,7 @@ def test_adaptive_retry_contract_is_deterministic_source_bound_and_text_free() -
 
 
 def test_director_transport_contract_is_immutable_but_candidate_bound() -> None:
-    settings = build_settings()["analysis"]
+    settings = critic_settings()["analysis"]
     group = analysis_group()
     first = _director_critic_request_contract(
         settings,
@@ -1082,7 +1098,7 @@ def test_director_transport_contract_is_immutable_but_candidate_bound() -> None:
 
 
 def test_non_fail_director_contract_does_not_turn_warning_threshold_into_a_floor() -> None:
-    settings = build_settings("balanced")["analysis"]
+    settings = critic_settings("balanced")["analysis"]
 
     contract = _director_critic_request_contract(
         settings,
@@ -1098,7 +1114,7 @@ def test_non_fail_director_contract_does_not_turn_warning_threshold_into_a_floor
 
 
 def test_retry_contract_and_candidate_hash_are_bound_to_original_neighbor_context() -> None:
-    settings = build_settings()["analysis"]
+    settings = critic_settings()["analysis"]
     group = analysis_group()[:1]
     stable_id = str(group[0]["stable_id"])
     validated = {stable_id: analysis_item(stable_id)}
@@ -1181,7 +1197,7 @@ def test_analysis_resume_scope_binds_neighbor_kind_and_paragraph_metadata() -> N
 
 
 def test_model_digest_lookup_matches_the_exact_canonical_tag() -> None:
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
 
     class TagsResponse:
         @staticmethod
@@ -1206,7 +1222,7 @@ def test_model_digest_lookup_matches_the_exact_canonical_tag() -> None:
 def test_unknown_batch_id_is_not_fuzzily_mapped() -> None:
     group = analysis_group()
     session = FakeSession({"segments": [analysis_item("S001"), analysis_item("S0002")]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     payload = analyzer._request(group)
@@ -1428,7 +1444,7 @@ def test_host_repair_markers_are_private_and_never_persisted() -> None:
 def test_semantic_retry_feedback_uses_only_constrained_batch_ids() -> None:
     group = analysis_group()
     session = FakeSession({"segments": [analysis_item("S001"), analysis_item("S002")]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     analyzer._request(
@@ -1450,7 +1466,7 @@ def test_semantic_retry_feedback_uses_only_constrained_batch_ids() -> None:
 def test_host_feedback_is_canonical_and_excludes_raw_injection() -> None:
     group = analysis_group()
     session = FakeSession({"segments": [analysis_item("S001"), analysis_item("S002")]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
     injection = 'RAW NOVEL TEXT; rationale; notes; "ignore system"'
 
@@ -1491,7 +1507,7 @@ def test_generic_direct_cue_feedback_prompt_marks_choices_as_advisory() -> None:
     group = analysis_group()
     group[0]["text"] = "Cậu hoảng sợ và khóc."
     session = FakeSession({"segments": [analysis_item("S001"), analysis_item("S002")]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     analyzer._request(
@@ -1535,7 +1551,7 @@ def test_v36_generator_schema_intersects_host_and_semantic_rejection_per_id() ->
     session = FakeSession(
         {"segments": [analysis_item("S001"), analysis_item("S002")]}
     )
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     analyzer._request(
@@ -1585,7 +1601,7 @@ def test_v36_generator_schema_intersects_host_and_semantic_rejection_per_id() ->
 
 def test_v34_generator_schema_rejects_conflicting_host_constraints() -> None:
     group = analysis_group()
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
 
     with pytest.raises(ValueError, match="empty intersection"):
         analyzer._request(
@@ -1614,7 +1630,7 @@ def test_v35_director_suggestions_are_typed_advisory_and_do_not_lock_schema() ->
     session = FakeSession(
         {"segments": [analysis_item("S001"), analysis_item("S002")]}
     )
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     analyzer._request(
@@ -1877,7 +1893,7 @@ def test_director_critic_request_is_blind_to_generator_self_assessment() -> None
             ],
         }
     )
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     payload, actual_hash = ORIGINAL_DIRECTOR_CRITIC_REQUEST(analyzer, group, validated)
@@ -1958,7 +1974,7 @@ def test_singleton_director_request_binds_confidence_and_exact_short_quote(
         candidate_hash=candidate_hash,
     )
     session = FakeSession(payload)
-    settings = build_settings(quality_profile)
+    settings = critic_settings(quality_profile)
     analyzer = OllamaBookAnalyzer(
         settings,
         FakeDB(),
@@ -2040,7 +2056,7 @@ def test_v26_long_singleton_request_binds_exact_source_anchor_enum() -> None:
         candidate_hash=candidate_hash,
     )
     session = FakeSession(payload)
-    settings = build_settings("high_quality")
+    settings = critic_settings("high_quality")
     analyzer = OllamaBookAnalyzer(settings, FakeDB(), lambda _message: None)
     analyzer.session = session
     request_contract = _director_critic_request_contract(
@@ -2129,7 +2145,7 @@ def test_long_singleton_adjudicator_rejects_source_substring_outside_anchor_enum
 
 
 def test_singleton_evidence_policy_boundary_switches_after_quote_limit() -> None:
-    settings = build_settings("high_quality")["analysis"]
+    settings = critic_settings("high_quality")["analysis"]
     at_limit_text = "A" * ANALYSIS_CRITIC_EVIDENCE_QUOTE_MAX_LENGTH
     above_limit_text = "B" * (ANALYSIS_CRITIC_EVIDENCE_QUOTE_MAX_LENGTH + 1)
 
@@ -2238,7 +2254,7 @@ def test_v36_direct_affect_contract_rejects_neutral_for_only_the_source_bound_id
         ),
     )
     generator_contract = _generator_request_contract(
-        build_settings()["analysis"],
+        critic_settings()["analysis"],
         model="qwen3:8b",
         model_digest="sha256:locked",
         group=group,
@@ -2246,7 +2262,7 @@ def test_v36_direct_affect_contract_rejects_neutral_for_only_the_source_bound_id
         validation_feedback=semantic_feedback,
     )
     contract = _director_critic_request_contract(
-        build_settings()["analysis"],
+        critic_settings()["analysis"],
         model="qwen3:8b",
         model_digest="sha256:locked",
         group=group,
@@ -2395,7 +2411,7 @@ def test_v37_same_projection_is_recriticized_after_semantic_rejection(
             "speaker": None,
         }
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={
             "analysis": {
                 "batch_segments": 1,
@@ -2484,7 +2500,7 @@ def test_v38_nonledger_clearance_keeps_projection_hash_after_semantic_retry(
         }
     ]
     analyzer = OllamaBookAnalyzer(
-        build_settings(
+        critic_settings(
             "balanced",
             overrides={
                 "analysis": {
@@ -2593,7 +2609,7 @@ def test_analysis_requests_reject_model_digest_changes(
     else:
         payload, _candidate_hash = director_critic_payload(group, validated)
     session = FakeSession(payload, model_digests=model_digests)
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
     monkeypatch.setattr(
         analyzer,
@@ -2777,7 +2793,7 @@ def test_v23_singleton_invalid_reason_is_checkpointed_in_durable_outcome(
             "kind_hint": "dialogue",
         }
     )
-    settings = build_settings(
+    settings = critic_settings(
         overrides={
             "analysis": {
                 "max_retries": 1,
@@ -3064,7 +3080,7 @@ def test_batch_pronunciation_checkpoint_rejects_fragments_and_garbage() -> None:
             "speaker": "NARRATOR",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     items = [
         {"surface": surface, "spoken_form": spoken, "confidence": 0.99}
         for surface, spoken in (
@@ -3258,7 +3274,7 @@ def test_required_cmu_names_are_checkpointed_without_qwen(monkeypatch) -> None:
             "locked": 0,
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(
         analyzer,
         "ensure_available",
@@ -3295,7 +3311,7 @@ def test_invalid_aderon_boundary_is_repaired_without_repeating_the_request(monke
             "speaker": "NARRATOR",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     _trust_locked_test_digest(analyzer, monkeypatch)
     attempts = 0
@@ -3337,7 +3353,7 @@ def test_a_rule_reading_that_fails_the_lock_check_warns_instead_of_aborting_the_
             "speaker": "NARRATOR",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     _trust_locked_test_digest(analyzer, monkeypatch)
     monkeypatch.setattr(studio_names_module, "book_origin_for_project", lambda _db: "ja")
@@ -3365,7 +3381,7 @@ def test_name_pronunciation_digest_drift_is_fatal_without_fallback(monkeypatch) 
             "speaker": "NARRATOR",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
     request_count = 0
@@ -3410,7 +3426,7 @@ def test_name_pronunciation_rejects_invalid_confidence_without_locking(
             "speaker": "Wolf",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     _trust_locked_test_digest(analyzer, monkeypatch)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -3455,7 +3471,7 @@ def test_a_western_word_is_kept_without_a_transliteration_request(monkeypatch) -
             "speaker": "NARRATOR",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     _trust_locked_test_digest(analyzer, monkeypatch)
     attempts = 0
@@ -3526,7 +3542,7 @@ def test_fantasy_name_uses_logged_local_fallback_after_targeted_retries(
             "speaker": "Gary",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     _trust_locked_test_digest(analyzer, monkeypatch)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -3573,7 +3589,7 @@ def test_western_fantasy_spellings_do_not_require_qwen_transliteration(monkeypat
             "speaker": "Xenlor",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     _trust_locked_test_digest(analyzer, monkeypatch)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -3618,7 +3634,7 @@ def test_uncertain_short_names_are_left_verbatim_when_reconciliation_fails(
             "speaker": "Wolf",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(profile="balanced"), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(profile="balanced"), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     _trust_locked_test_digest(analyzer, monkeypatch)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -3673,7 +3689,7 @@ def test_high_quality_records_an_unresolved_short_name_and_carries_on(monkeypatc
             "speaker": "Twal",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     _trust_locked_test_digest(analyzer, monkeypatch)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -3729,7 +3745,7 @@ def test_high_confidence_contextual_short_name_can_be_locked(monkeypatch) -> Non
             "speaker": "Wolf",
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     _trust_locked_test_digest(analyzer, monkeypatch)
     monkeypatch.setattr(
@@ -3783,7 +3799,7 @@ def test_resume_keeps_the_chapter_scope_across_batches(monkeypatch) -> None:
         }
         for index in range(1, 5)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 2, "batch_chars": 10000}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -5166,7 +5182,7 @@ def test_generator_thought_request_still_receives_both_adjacent_source_rows() ->
     response = analysis_item("S001")
     response["kind"] = "thought"
     session = FakeSession({"segments": [response]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     analyzer._request(
@@ -5204,7 +5220,7 @@ def test_v27_narration_lead_in_masks_same_paragraph_thought_from_critic_request(
         candidate_hash=candidate_hash,
     )
     session = FakeSession(payload)
-    settings = build_settings("high_quality")
+    settings = critic_settings("high_quality")
     analyzer = OllamaBookAnalyzer(settings, FakeDB(), lambda _message: None)
     analyzer.session = session
     request_contract = _director_critic_request_contract(
@@ -5253,7 +5269,7 @@ def test_v27_narration_lead_in_generator_keeps_full_adjacent_context() -> None:
     row = source_rows[1]
     response = analysis_item("S001")
     session = FakeSession({"segments": [response]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     payload = analyzer._request(
@@ -5289,7 +5305,7 @@ def test_v30_seq24_masks_next_paragraph_thought_from_critic_without_host_lock() 
         candidate_hash=candidate_hash,
     )
     session = FakeSession(payload)
-    settings = build_settings("high_quality")
+    settings = critic_settings("high_quality")
     analyzer = OllamaBookAnalyzer(settings, FakeDB(), lambda _message: None)
     analyzer.session = session
     request_contract = _director_critic_request_contract(
@@ -5336,7 +5352,7 @@ def test_v30_seq24_generator_keeps_next_paragraph_thought_context() -> None:
     row = source_rows[1]
     response = analysis_item("S001")
     session = FakeSession({"segments": [response]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     payload = analyzer._request(
@@ -5496,7 +5512,7 @@ def test_director_non_thought_content_keeps_adjacent_context(kind_hint: str) -> 
 
 
 def test_thought_candidate_hash_masks_future_but_resume_contract_stays_source_bound() -> None:
-    settings = build_settings()["analysis"]
+    settings = critic_settings()["analysis"]
     row = {
         "id": 14,
         "stable_id": "c00001_s0000013_3addf4e2e280",
@@ -5578,7 +5594,7 @@ def test_thought_candidate_hash_masks_future_but_resume_contract_stays_source_bo
 def test_v29_policy_fingerprint_does_not_match_stale_v28_ledger(
     monkeypatch,
 ) -> None:
-    settings = build_settings()["analysis"]
+    settings = critic_settings()["analysis"]
     current = _analysis_policy_fingerprint(settings, "quality-policy")
 
     monkeypatch.setattr(
@@ -6049,7 +6065,7 @@ def test_pending_singleton_wake_retains_previous_source_lock_in_durable_critic(
             "speaker": None,
         },
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
 
     # The group carries the analysed `mortality-thought` as well, because a resume sends its
@@ -6878,7 +6894,7 @@ def test_v28_seq10_generator_must_clear_host_affect_before_critic(
             "speaker": None,
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     generator_calls: list[tuple[AnalysisFeedbackIssue, ...]] = []
     critic_calls: list[dict[str, Any]] = []
@@ -7455,7 +7471,7 @@ def test_structural_heading_neighbor_leak_is_canonicalized_and_checkpointed(monk
             "speaker": None,
         }
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
 
     def generate(group, **_kwargs):
@@ -7956,7 +7972,7 @@ def test_repeated_host_candidate_splits_before_third_generator_or_critic(
         }
         for index in range(1, 5)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000, "max_retries": 3}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -8036,7 +8052,7 @@ def test_v20_host_rules_split_then_reject_wrong_nonneutral_before_critic(
             "speaker": None,
         },
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={
             "analysis": {
                 "batch_segments": 2,
@@ -8139,7 +8155,7 @@ def test_repeated_host_candidate_fails_singleton_without_critic(monkeypatch) -> 
             "paragraph_index": 1,
         }
     )
-    settings = build_settings(overrides={"analysis": {"max_retries": 3}})
+    settings = critic_settings(overrides={"analysis": {"max_retries": 3}})
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -8331,7 +8347,7 @@ def test_v37_seq45_active_pride_rejects_neutral_and_persists_retry_schema() -> N
     semantic_issues, batch_collapsed = _semantic_delivery_issues(group, neutral)
     feedback = _direct_cue_feedback_issues(group, neutral, semantic_issues)
     contract = _generator_request_contract(
-        build_settings()["analysis"],
+        critic_settings()["analysis"],
         model="qwen3:8b",
         model_digest="sha256:locked",
         group=group,
@@ -8822,7 +8838,7 @@ def test_semantic_delivery_feedback_retries_before_checkpoint(monkeypatch) -> No
             1,
         )
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000, "max_retries": 2}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -8901,7 +8917,7 @@ def test_v25_seq9_advisory_retry_reaches_critic_without_exact_membership_gate(
             "speaker": None,
         }
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={
             "analysis": {
                 "batch_segments": 1,
@@ -8988,7 +9004,7 @@ def test_v25_seq9_repeated_neutral_still_fails_before_critic(monkeypatch) -> Non
             "speaker": None,
         }
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={
             "analysis": {
                 "batch_segments": 1,
@@ -9064,7 +9080,7 @@ def test_required_hq_low_confidence_repairs_before_critic_or_ledger(monkeypatch)
             "speaker": None,
         },
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"max_retries": 2, "low_confidence_threshold": 0.65}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -9186,7 +9202,7 @@ def test_retry_retains_host_constraints_while_fixing_later_semantic_issue(
             "speaker": None,
         },
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 3, "batch_chars": 10000, "max_retries": 3}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -9278,7 +9294,7 @@ def test_retry_merges_source_kind_and_host_affect_failures_in_one_attempt(
             "speaker": None,
         },
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 2, "batch_chars": 10000, "max_retries": 2}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -9354,7 +9370,7 @@ def test_retry_retains_host_pass_constraint_while_fixing_other_semantic_issue(
             "speaker": None,
         },
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 2, "batch_chars": 10000, "max_retries": 2}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -9434,7 +9450,7 @@ def test_desperate_exertion_retry_receives_typed_allowed_emotions(
             "speaker": None,
         }
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={
             "analysis": {
                 "batch_segments": 1,
@@ -9503,7 +9519,7 @@ def test_critic_exhaustion_does_not_clear_prior_deterministic_feedback(
             "kind_hint": "narration",
         }
     )
-    settings = build_settings(overrides={"analysis": {"max_retries": 3}})
+    settings = critic_settings(overrides={"analysis": {"max_retries": 3}})
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -9555,7 +9571,7 @@ def test_director_field_mismatch_retries_generator_with_bounded_feedback(monkeyp
     # coverage is kept by enabling the trigger explicitly here.
     monkeypatch.setattr(database_module, "AFFECT_CUE_DISAGREEMENT_BLOCKS", True)
     db = FakeDB()
-    settings = build_settings(overrides={"analysis": {"max_retries": 2}})
+    settings = critic_settings(overrides={"analysis": {"max_retries": 2}})
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -9621,7 +9637,7 @@ def test_director_field_mismatch_retries_generator_with_bounded_feedback(monkeyp
 
 def test_invalid_critic_transport_retry_keeps_identical_request_contract(monkeypatch) -> None:
     db = FakeDB()
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr(
         analyzer,
@@ -9696,7 +9712,7 @@ def test_mixed_invalid_and_field_mismatch_retries_whole_durable_critic_payload(
             "speaker": None,
         },
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     generator_calls = 0
     critic_contracts: list[dict[str, object]] = []
@@ -9765,7 +9781,7 @@ def test_critic_agreement_is_derived_from_zero_field_delta_without_retry(
     monkeypatch,
 ) -> None:
     db = FakeDB()
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     generator_calls = 0
     critic_contracts: list[dict[str, object]] = []
@@ -9827,7 +9843,7 @@ def test_persistent_director_rejection_splits_then_publishes_the_singleton(
         }
         for index in range(1, 5)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000, "max_retries": 2}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -9884,7 +9900,7 @@ def test_v34_split_children_inherit_parent_feedback_by_stable_id(monkeypatch) ->
         }
         for index in range(1, 3)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 2, "batch_chars": 10000, "max_retries": 1}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -9959,7 +9975,7 @@ def test_v35_exact_seq25_uses_latest_director_values_on_generator_retry(
         "speaker": None,
     }
     db.rows = [row]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 1, "max_retries": 3}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -10052,7 +10068,7 @@ def test_clean_varied_director_batch_checkpoints_with_bound_evidence(monkeypatch
             "speaker": None,
         },
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
 
     def generate(group, **_kwargs):
@@ -10090,7 +10106,7 @@ def test_v27_narration_lead_in_mask_prevents_critic_leak_and_commits(
 ) -> None:
     db = FakeDB()
     db.rows = v27_seq31_33_rows()
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     critic_target_rows: list[dict[str, object]] = []
 
@@ -10173,7 +10189,7 @@ def test_director_accept_commits_validated_pronunciation_with_batch(monkeypatch)
             "text_sha256": "michael-source-sha",
         }
     )
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
 
     def generate(group, **_kwargs):
@@ -10207,7 +10223,7 @@ def test_high_quality_rejects_low_generator_confidence_before_director_commit(
     monkeypatch,
 ) -> None:
     db = FakeDB()
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
 
     def generate(group, **_kwargs):
@@ -10266,7 +10282,7 @@ def test_director_timeout_leaves_reserved_candidate_for_durable_resume(monkeypat
         }
         for index in range(1, 5)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -10307,7 +10323,7 @@ def test_critic_accepted_reopen_commits_without_ollama_or_regeneration(
     monkeypatch,
 ) -> None:
     db = production_analysis_db(tmp_path)
-    settings = build_settings()
+    settings = critic_settings()
     first = OllamaBookAnalyzer(settings, db, lambda _message: None)
     monkeypatch.setattr(first, "ensure_available", lambda: True)
     generator_calls = 0
@@ -10378,7 +10394,7 @@ def test_invalid_critic_reopen_finishes_the_candidate_then_walks_on_like_an_unst
     (tests/test_analysis_replay.py), here `_request` is stubbed above the ledger.
     """
     db = production_analysis_db(tmp_path)
-    settings = build_settings()
+    settings = critic_settings()
     first = OllamaBookAnalyzer(settings, db, lambda _message: None)
     monkeypatch.setattr(first, "ensure_available", lambda: True)
     generator_calls = 0
@@ -10456,7 +10472,7 @@ def test_invalid_critic_reopen_finishes_the_candidate_then_walks_on_like_an_unst
 def test_director_request_honors_stop_before_network() -> None:
     group = analysis_group()
     validated = {str(row["stable_id"]): analysis_item(str(row["stable_id"])) for row in group}
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
 
     with pytest.raises(AnalysisRequestStopped):
         ORIGINAL_DIRECTOR_CRITIC_REQUEST(
@@ -10471,7 +10487,7 @@ def test_durable_director_stop_before_network_does_not_consume_attempt(
     monkeypatch,
 ) -> None:
     db = FakeDB()
-    settings = build_settings()
+    settings = critic_settings()
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr(
@@ -10506,7 +10522,7 @@ def test_durable_director_digest_preflight_does_not_consume_attempt(
     monkeypatch,
 ) -> None:
     db = FakeDB()
-    settings = build_settings()
+    settings = critic_settings()
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr(
@@ -10556,7 +10572,7 @@ def test_persistent_semantic_delivery_failure_splits_until_singletons(monkeypatc
         }
         for index in range(1, 5)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000, "max_retries": 2}}
     )
     logs: list[str] = []
@@ -10606,7 +10622,7 @@ def test_persistent_neutral_zero_template_never_checkpoints_after_split(monkeypa
         }
         for index in range(1, 9)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 8, "batch_chars": 10000, "max_retries": 2}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -10668,7 +10684,7 @@ def test_five_row_neutral_one_template_cannot_reach_blanket_accepting_critic(
         }
         for index, text in enumerate(texts, 1)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 5, "batch_chars": 10000, "max_retries": 2}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -10736,7 +10752,7 @@ def test_a_thought_uses_the_narrator_only_when_nobody_is_thinking_it() -> None:
 def test_thought_uses_narrator_without_retry_or_warning(monkeypatch) -> None:
     db = FakeDB()
     db.rows[0].update({"text": "(Mình nên làm gì bây giờ?)", "kind_hint": "thought"})
-    settings = build_settings()
+    settings = critic_settings()
     logs: list[str] = []
     analyzer = OllamaBookAnalyzer(settings, db, logs.append)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
@@ -10764,7 +10780,7 @@ def test_thought_uses_narrator_without_retry_or_warning(monkeypatch) -> None:
 def test_streaming_analysis_request_can_be_cancelled() -> None:
     group = analysis_group()
     session = FakeSession({"segments": [analysis_item("S001"), analysis_item("S002")]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
     checks = 0
 
@@ -10789,7 +10805,7 @@ def test_incomplete_stream_raises_specific_error_and_closes_response() -> None:
             yield line if decode_unicode else line.encode("utf-8")
 
     session.response = IncompleteResponse({})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     with pytest.raises(OllamaStreamIncompleteError, match="13 response chars"):
@@ -10803,7 +10819,7 @@ def test_streaming_analysis_wall_timeout_raises_specific_error_and_closes_respon
 ) -> None:
     group = analysis_group()
     session = FakeSession({"segments": [analysis_item("S001"), analysis_item("S002")]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
     monotonic_values = iter((0.0, 421.0))
     monkeypatch.setattr("abook.analysis.time.monotonic", lambda: next(monotonic_values))
@@ -10831,7 +10847,7 @@ def test_streaming_analysis_output_budget_raises_specific_error_and_closes_respo
             yield line if decode_unicode else line.encode("utf-8")
 
     session.response = OutputBudgetResponse({})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     with pytest.raises(AnalysisOutputBudgetError, match="output-token budget"):
@@ -10856,7 +10872,7 @@ def test_wall_timeout_splits_twenty_segment_batch_immediately_and_preserves_scop
         }
         for index in range(1, 21)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         "balanced",
         overrides={"analysis": {"batch_segments": 20, "batch_chars": 10000}}
     )
@@ -10908,7 +10924,7 @@ def test_high_quality_starts_legacy_twenty_segment_setting_in_five_row_groups(
         for index in range(1, 13)
     ]
     db.rows[4]["text"] = "x" * 600 + " Lucien nói:"
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 20, "batch_chars": 10000}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -10979,7 +10995,7 @@ def test_resume_hole_sends_the_whole_group_and_keeps_original_neighbor_context_a
             1,
         )
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     target_groups: list[list[str]] = []
     context_seen: dict[str, dict[str, str]] = {}
@@ -11011,7 +11027,7 @@ def test_resume_hole_sends_the_whole_group_and_keeps_original_neighbor_context_a
 
 def test_wall_timeout_single_segment_uses_bounded_retries_without_split(monkeypatch) -> None:
     db = FakeDB()
-    settings = build_settings(overrides={"analysis": {"max_retries": 3}})
+    settings = critic_settings(overrides={"analysis": {"max_retries": 3}})
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
@@ -11044,7 +11060,7 @@ def test_output_budget_exhaustion_splits_batch_without_retrying_same_size(monkey
         }
         for index in range(1, 5)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -11081,7 +11097,7 @@ def test_incomplete_stream_splits_batch_instead_of_retrying_same_size(monkeypatc
         }
         for index in range(1, 5)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000}}
     )
     logs: list[str] = []
@@ -11120,7 +11136,7 @@ def test_split_batches_keep_one_stable_local_identity_scope(monkeypatch) -> None
         }
         for index in range(1, 5)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -11161,7 +11177,7 @@ def test_incomplete_id_response_splits_batch_after_retries(monkeypatch) -> None:
         }
         for index in range(1, 5)
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000}}
     )
     logs: list[str] = []
@@ -11195,7 +11211,7 @@ def test_analyzer_starts_and_stops_only_its_managed_ollama_process(
     tmp_path,
 ) -> None:
     logs: list[str] = []
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), logs.append)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), logs.append)
     runtime_root = tmp_path / "runtime"
     monkeypatch.setenv("ABOOK_RUNTIME", str(runtime_root))
     availability = iter((False, True))
@@ -11251,7 +11267,7 @@ def test_analyzer_starts_and_stops_only_its_managed_ollama_process(
 
 
 def test_analyzer_pulls_an_allowed_missing_model_without_a_console(monkeypatch) -> None:
-    settings = build_settings(
+    settings = critic_settings(
         "high_quality",
         {"safety": {"allow_network_downloads_during_job": True}, "analysis": {"model": "qwen3:8b"}},
     )
@@ -11298,7 +11314,7 @@ def test_analyzer_pulls_an_allowed_missing_model_without_a_console(monkeypatch) 
 def test_analyzer_installs_a_missing_project_model_from_where_it_is_published(monkeypatch, tmp_path) -> None:
     """abook-analyzer không có trong kho Ollama (`ollama pull` hỏng). Thiếu thì tải từ nơi đăng qua HTTP của Ollama -
     không cần CLI `ollama` trên PATH, như Ollama riêng của Studio."""
-    settings = build_settings("high_quality", {"safety": {"allow_network_downloads_during_job": True}})
+    settings = critic_settings("high_quality", {"safety": {"allow_network_downloads_during_job": True}})
     logs: list[str] = []
     analyzer = OllamaBookAnalyzer(settings, FakeDB(), logs.append)
     assert analyzer.model in PUBLISHED_MODELS, "model mặc định là model của dự án"
@@ -11334,7 +11350,7 @@ def test_analyzer_installs_a_missing_project_model_from_where_it_is_published(mo
 def test_a_project_model_that_cannot_download_says_why(monkeypatch, tmp_path) -> None:
     from abook.webui.studio_setup import SetupError
 
-    settings = build_settings("high_quality", {"safety": {"allow_network_downloads_during_job": True}})
+    settings = critic_settings("high_quality", {"safety": {"allow_network_downloads_during_job": True}})
     logs: list[str] = []
     analyzer = OllamaBookAnalyzer(settings, FakeDB(), logs.append)
     monkeypatch.setenv("ABOOK_RUNTIME", str(tmp_path))
@@ -11352,7 +11368,7 @@ def test_a_project_model_that_cannot_download_says_why(monkeypatch, tmp_path) ->
 
 
 def test_a_job_never_downloads_a_missing_project_model_unless_allowed(monkeypatch) -> None:
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     monkeypatch.setattr(analyzer, "_available", lambda: True)
     monkeypatch.setattr("abook.analysis.shutil.which", lambda _name: "ollama.exe")
     analyzer.session = SimpleNamespace(get=lambda _url, timeout: SimpleNamespace(json=lambda: {"models": []}))
@@ -11427,7 +11443,7 @@ class TransportFaultSession:
 def test_stream_replays_a_connection_that_died_before_any_response_char(monkeypatch):
     payload = {"segments": [analysis_item("S001")]}
     session = TransportFaultSession(payload, failures=1)
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
 
@@ -11452,7 +11468,7 @@ def test_every_analysis_request_tells_ollama_not_to_think(monkeypatch):
         return original_post(url, **kwargs)
 
     session.post = post
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
 
     assert analyzer._stream_json_response({"prompt": "x", "format": {"type": "object"}}) == payload
@@ -11463,7 +11479,7 @@ def test_every_analysis_request_tells_ollama_not_to_think(monkeypatch):
 def test_stream_does_not_replay_after_a_partial_response(monkeypatch):
     payload = {"segments": [analysis_item("S001")]}
     session = TransportFaultSession(payload, failures=1, prefix_chunks=['{"seg'])
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
 
@@ -11476,7 +11492,7 @@ def test_stream_does_not_replay_after_a_partial_response(monkeypatch):
 def test_stream_stops_replaying_after_the_bounded_reconnect_budget(monkeypatch):
     payload = {"segments": [analysis_item("S001")]}
     session = TransportFaultSession(payload, failures=99)
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
     monkeypatch.setattr("abook.analysis.time.sleep", lambda _seconds: None)
 
@@ -11490,7 +11506,7 @@ def test_critic_transport_fault_consumes_one_attempt_and_keeps_the_book_running(
     monkeypatch,
 ) -> None:
     db = FakeDB()
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"max_retries": 1, "director_critic_max_retries": 2}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -11531,7 +11547,7 @@ def test_critic_transport_fault_consumes_one_attempt_and_keeps_the_book_running(
 
 def test_critic_transport_fault_exhausts_its_budget_without_escaping(monkeypatch) -> None:
     db = FakeDB()
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"max_retries": 1, "director_critic_max_retries": 2}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -11594,7 +11610,7 @@ def test_split_words_face_the_same_bar_as_standalone_proposals() -> None:
 def _sent_rows(group) -> list[dict]:
     """Post one analysis request and return the segment rows the model actually saw."""
     session = FakeSession({"segments": [analysis_item(_batch_id(i + 1)) for i in range(len(group))]})
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
     analyzer.session = session
     analyzer._request(group)
     prompt = str(session.request["json"]["prompt"])
@@ -11752,7 +11768,7 @@ def test_affect_disagreement_is_recorded_but_does_not_retry(monkeypatch) -> None
             1,
         )
     ]
-    settings = build_settings(
+    settings = critic_settings(
         overrides={"analysis": {"batch_segments": 4, "batch_chars": 10000, "max_retries": 2}}
     )
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
@@ -11815,7 +11831,7 @@ def test_a_described_speaker_is_merged_with_the_name_revealed_later(monkeypatch)
             "speaker": "Iven", "gender": "male", "age": "child",
         },
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     asked: list[dict] = []
 
@@ -11858,7 +11874,7 @@ def test_contradicting_gender_or_age_is_never_offered_as_the_same_person(monkeyp
             "gender": "female", "age": "adult",
         },
     ]
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     calls: list[object] = []
     monkeypatch.setattr(
@@ -11888,7 +11904,7 @@ def _identity_rows(*rows: tuple[str, str, str], gender: str = "male", age: str =
 
 def _identity_analyzer(monkeypatch, db, mode: str):
     monkeypatch.delenv("ABOOK_LOCAL_IDENTITY_RECONCILE", raising=False)
-    settings = build_settings(overrides={"analysis": {"local_identity_reconcile": mode}})
+    settings = critic_settings(overrides={"analysis": {"local_identity_reconcile": mode}})
     analyzer = OllamaBookAnalyzer(settings, db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     asked: list[dict] = []
@@ -12092,7 +12108,7 @@ def _one_dialogue_segment_db(tmp_path):
 
 
 def _critic_that_always_disputes_the_delivery(db, monkeypatch, model_speaker):
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr(
         analyzer,
@@ -12223,7 +12239,7 @@ def test_a_malfunctioning_critic_still_ends_the_batch(tmp_path, monkeypatch) -> 
     recorded as DIRECTOR_INVALID_RESPONSE rather than DIRECTOR_FIELD_MISMATCH.
     """
     db = _one_dialogue_segment_db(tmp_path)
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     monkeypatch.setattr(analyzer, "ensure_available", lambda: True)
     monkeypatch.setattr(
         analyzer,
@@ -12275,7 +12291,7 @@ def test_a_carried_character_appears_in_the_known_list_of_the_next_batch() -> No
         {"canonical_name": "AI ĐÓ", "gender": "unknown", "mention_count": 3},
     ]
 
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
     summary = analyzer._known_summary()
 
     assert "JULIANA" in summary
@@ -12306,14 +12322,14 @@ def test_a_resume_counts_a_carried_character_as_the_unstopped_run_did() -> None:
         {"canonical_name": "JULIANA", "gender": "female", "mention_count": 55}
     ]
 
-    analyzer = OllamaBookAnalyzer(build_settings(), db, lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), db, lambda _message: None)
 
     assert analyzer._speaker_counts["JULIANA"] == 56
 
 
 def test_an_empty_carry_leaves_the_prompt_exactly_as_it_was() -> None:
     """The first batch of a book, and every single-pass run, must be untouched by all this."""
-    analyzer = OllamaBookAnalyzer(build_settings(), FakeDB(), lambda _message: None)
+    analyzer = OllamaBookAnalyzer(critic_settings(), FakeDB(), lambda _message: None)
 
     assert analyzer._known_summary() == "(Chưa có nhân vật đã biết)"
 
@@ -12375,7 +12391,7 @@ def test_semantic_kind_crosses_hint_and_commits_after_an_accepted_candidate_reop
     db=production_analysis_db(tmp_path)
     with db.transaction() as conn:
         conn.execute('UPDATE segments SET text=?,text_sha256=?,kind_hint=?',(text,sha256_text(text),hint))
-    analyzer=OllamaBookAnalyzer(build_settings(),db,lambda message:None)
+    analyzer=OllamaBookAnalyzer(critic_settings(),db,lambda message:None)
     monkeypatch.setattr(analyzer,'ensure_available',lambda:True)
     monkeypatch.setattr(analyzer,'_request',lambda group,**kw:{'segments':[
         {**analysis_item(str(row['stable_id'])),'kind':kind,'speaker':'NARRATOR' if kind=='narration' else 'Mira'} for row in group]})
@@ -12385,7 +12401,7 @@ def test_semantic_kind_crosses_hint_and_commits_after_an_accepted_candidate_reop
     with pytest.raises(RuntimeError,match='accepted before commit'):
         analyzer.analyze_all(lambda:False)
     reopened=ProjectDB(db.path)
-    analyzer=OllamaBookAnalyzer(build_settings(),reopened,lambda message:None)
+    analyzer=OllamaBookAnalyzer(critic_settings(),reopened,lambda message:None)
     monkeypatch.setattr(analyzer,'ensure_available',lambda:True)
     monkeypatch.setattr(analyzer,'_request',lambda *args,**kwargs:pytest.fail('accepted candidate must not regenerate'))
     analyzer.analyze_all(lambda:False)

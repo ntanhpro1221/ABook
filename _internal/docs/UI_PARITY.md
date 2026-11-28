@@ -778,7 +778,7 @@ Nhãn ngắn (<= 6 chữ) không có (theo khoá lỏng) ở phía kia - kể c�
 | kết thúc bằng dấu chấm `.` | 1164 / 6783 | 437 / 2354 |
 | kết thúc bằng `!` | 0 / 6783 | 0 / 2354 |
 | kết thúc bằng `:` | 90 / 6783 | 6 / 2354 |
-| dấu thanh kiểu cũ `oà oá uý` | 533 / 6783 | 225 / 2354 |
+| dấu thanh kiểu cũ `oà oá uý` | 534 / 6783 | 225 / 2354 |
 | dấu thanh kiểu mới `òa óa úy` | 1 / 6783 | 0 / 2354 |
 | số thập phân dấu phẩy `1,5` | 2 / 6783 | 0 / 2354 |
 | số thập phân dấu chấm `1.5` | 0 / 6783 | 0 / 2354 |

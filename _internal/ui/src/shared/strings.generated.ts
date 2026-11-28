@@ -2681,7 +2681,7 @@ export const S = {
   s_quyen_99cc1029: "quyển",
   s_quyen_dieu_khien_e895c2b8: "Quyền điều khiển",
   s_r_8c257489: "R",
-  s_ra_lai_cam_xuc_tung_cau_mot_lan_nua_5d40fd1d: "Rà lại cảm xúc từng câu một lần nữa",
+  s_ra_lai_cam_xuc_tung_cau_mot_lan_nua_5d40fd1d: "Phân tích từng đoạn, kiểm tra đầu ra",
   s_ram_dinh_0_mb_077d5736: (p0: unknown) => "RAM đỉnh " + String(p0) + " MB",
   s_rat_manh_bef32ca9: "Rất mạnh",
   s_rat_ngan_co_the_la_bia_trang_ban_quyen_6d1fe6d0: "rất ngắn - có thể là bìa / trang bản quyền",

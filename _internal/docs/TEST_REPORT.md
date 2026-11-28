@@ -16,6 +16,87 @@
 - Full pytest/vitest/Qt còn chờ kết thúc gate 3 rel178 và heavy_slot `deps179`; chưa dùng kết quả cây rel178 thay cho cây này.
 - Một warning anyio CallSpec2 deprecation dưới pytest 9.2; không có failed/error trong ba bộ trên.
 - Chi tiết và nguồn: [bản soát](../runtime/upstream_review_2026-11-27.md), [phụ thuộc](DEPENDENCIES.md).
+## 2026-11-28 — CPU package I/O
+
+Package export reuses the chapter content hash checked by coverage during the
+current export. The writer still hashes the bytes it writes and rejects changes
+before replacing the previous package. Stored entries use 1 MiB blocks; compressed
+entries retain their original block size and byte stream. Decode validation,
+atomic replacement, fsync, and cancellation at 8 MiB remain in place.
+
+Seven regression tests cover ZIP and full-package byte parity, hash reuse,
+same-size/same-timestamp mutation, missing files, invalidation on a later export,
+and cancellation. All passed. The related package, repack, series, source-change,
+and cancellation suite originally passed 121 tests. After rebasing onto the final
+retry-receipt work (0b76ca43f), the expanded related suite passed 176 tests with no
+failures or skips in 105.395 s.
+Compileall passed for the application, tests, and scripts. The full CPU-only suite
+passed 14,781 tests with no failures or errors and 316 explicit skips in
+3460.304 s. It ran after the release gate completed and acquired a shared
+heavy-work slot with at least 6 GiB free RAM. Real models, GPU, Windows speech,
+device commands, and Ollama connections were guarded; this was not an unguarded
+model integration run. Interrupted attempts were excluded. A private Node
+dependency directory was renamed to node_modules for sibling native-package
+resolution; its lock and native binary hashes were unchanged, and all UI parity
+and string tests passed before this complete rerun.
+
+Three frozen-clock exports preserved the complete package SHA-256, and all eleven
+report/output files preserved their hashes. The quality implementation hash is
+unchanged. Three alternating pairs of isolated 55 MB writer measurements improved the
+median from 0.120563 s to 0.078257 s; paired complete exports were noisy and did not establish a wall-time
+improvement. Report and recovery measurements on the historical copy are limited
+by previously removed WAV files. No audio, quality decision, or segment state was
+changed. This branch was rebased onto completed retry-receipt commit 0b76ca43f
+before final validation. Twelve final-base exports and twelve sets of eleven report
+files also matched byte for byte. The final-base quality implementation hash before
+and after this patch is 1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939.
+
+## 2026-11-27 — TTS residency and overlapping chapter assembly
+
+Retain engines/pools between repair rounds only when measured ASR RAM/VRAM fits the
+governor floors. Resource pressure still releases them. One CPU assembly may overlap
+the next chapter; only the parent validates inputs/output and commits SQLite state.
+Locked boolean switches can disable either optimization for a new book.
+
+The completed guarded full invocation reported 14,701 passed, 314 skipped and one
+external-harness failure in word timing (3,801.659 s). The same test failed on detached
+speed6 (2660dee42): its optional local ONNX model was blocked by the no-model guard.
+A narrowly scoped external synthetic aligner now runs the unchanged cache-promotion
+assertions: four spread entries become four synthetic CTC entries, then all four are
+reused. The real ONNX constructor remains blocked. Baseline and speed7 reruns pass.
+Product bytes stayed frozen; the full invocation was not repeated after this guard fix.
+The final expanded word-timing/ASR/pipeline/resource suite passed 959 tests with
+6 explicit model-dependent skips and no failures/errors (156.591 s).
+All 34 new runtime tests passed, including fake engine residency, governor release,
+parent-only claims, stop/reopen, stale inputs and RAM/pool fallback. Synthetic PCM
+through real FFmpeg yielded identical 49,608-byte MP3s sequentially and with overlap:
+SHA-256 56fc1641574d8eaad26480dc4decd2dfd2f9c434def383bf1e7f874ad109e9ce.
+Compileall and diff checks passed. Real models, GPU and Windows speech were guarded
+before execution; model throughput and peak memory remain unmeasured.
+
+Quality implementation hash: a246058aeaa9423e9b94236061214708d85a729df83bebbb036d0feec7930eb8
+-> 4003c680ef6467e2016a749f2dc9cc79798f9deb27d4301ab045d2d543dd2175.
+
+## 2026-11-27 — Experimental native VieNeu segment batches
+
+Added opt-in same-voice/length-bucket prefetch through infer_batch, with item/chunk RNG streams,
+independent SDK retry seeds, per-chunk frame ceilings and the existing serial atomic WAV/QA/session claims.
+The default segment_batch_size=1 retains the single-item route. GPU numerical parity and throughput are unmeasured.
+
+CPU-only fake-engine validation: 311 related tests passed across two invocations; all tests/:
+14651 passed, 313 skipped, 16 failed across a checkpointed prefix and tail.
+The tail took 1862.762 s; prefix-only timing was not collected. The node-ID union covers all current tests.
+Full-run candidate/perceptual failures came from settings-free test harnesses; after updating them,
+all 26 candidate/perceptual tests passed. UI failures came from missing local rolldown/parseAst;
+after linking the unchanged parent node_modules, all 47 parity tests and the raw build gate passed.
+Product code stayed unchanged; the full suite
+was not repeated after the fixture-only fix. Model-dependent modules were skipped by the external runner.
+30 new tests include real SQLite/WAV claim/reopen, partial failure and retry-after-EOS RNG isolation.
+Compileall and benchmark parse/dry-run passed. No VieNeu/ASR or GPU inference was run.
+One preexisting Windows OneCore integration test synthesized speech before the no-model guard was extended;
+this violated the run constraint and is explicitly documented in the external report.
+
+Quality implementation hash: cc5448a5595d17d8a5f0b3628debcadfe046113a68215a0a7b13d6ee463c2045 -> a246058aeaa9423e9b94236061214708d85a729df83bebbb036d0feec7930eb8.
 
 ## 26-11-2026 — deterministic retry and chapter assembly reuse (`dev/speed2`)
 
@@ -2150,7 +2231,7 @@ bằng interpreter `.venv` rõ ràng; sau toàn bộ run/probe `OpenWith.exe` gi
   deterministic và có fingerprint stage riêng. DB tính lại và từ chối note/personality/marker không canonical khi allocate,
   reopen, direct update và commit. Character registry không còn dùng prose delivery làm personality hay marker legacy làm
   quyền điều khiển identity, và speaker repair không sao chép note lân cận;
-- high-quality director critic chạy lượt self-review thứ hai mà không thấy confidence/notes/personality của generator;
+- high-quality director critic (opt-in từ dev/speed4) chạy lượt self-review thứ hai mà không thấy confidence/notes/personality của generator;
   content generator confidence dưới floor bị feedback typed và retry trước mọi critic/ledger allocation; schema/prompt mang
   floor ở batch không có heading, còn batch hỗn hợp giữ schema floor `0` để proposal confidence thô của heading vẫn tới host.
   Contract critic khóa cả floor/cap và evidence policy. Singleton có target dài 1..240 ký tự dùng
@@ -3100,3 +3181,92 @@ Android 12+ stores the app's selected night mode for the next system splash. It 
 ## 0.4.173 integration: gate 10 red rows
 
 Gate 10 (c58ae71d8) had four red rows. Public paths: the Qt SDK installer rewrote a hard-coded Qt CI prefix that the 6.11.3 archives do not contain (.prl files already use `$$[QT_INSTALL_LIBS]`, qtbase ships no .pc); .pc files are now relocated from the `prefix=` each one declares. Flakiness: the scanner treated `"\n".join(found)` as a one-second join because `found = True` elsewhere in the module; string joins and booleans are no longer thread timeouts, baseline unchanged. Sheet geometry (64 findings, studio-precast/studio-script at 400 px): Radix Dialog returns focus to the Trigger with a plain focus(), scrolling main by 43 px on close; Sheet now focuses its Trigger with preventScroll (vitest red on the old source). "Did not settle within 2 s" and the real-player "occluded by undefined" at 1080 px came with no UI change since gate 9: the probe's settle budget is now 120 rendered frames instead of 2 s of wall time (vitest with 700 ms frames red on the old probe), and the real-player run waits for the book page to settle before locating its play button. Partial gate on ce30cc5ab: sheet-geometry 2 passed, gallery-inspect 218 stories, 0 findings, 0 errors; public-paths PASS; related pytest 131 passed. No threshold was widened and no retry added. Quality implementation hash `6d5817d28678d2f85dcc3c8f5158638907a6f9f463bdb8e1a83b3c46c9a68fa8` before and after.
+
+
+## dev/speed4 — high_quality Director critic opt-in (27/11/2026)
+
+- Mặc định high_quality không bật/không bắt critic; bật tay vẫn giữ nguyên protocol/ledger.
+  Schema, host validation, low_confidence_policy=fail, speaker pass và ASR QA không đổi.
+- Chương giả lập 11 đoạn/3 batch: 3 generator request, 0 critic; bật opt-in thêm đúng 3 critic.
+  Reopen không request lại. Schema sai, confidence thấp và host contradiction đều bị chặn.
+- Test liên quan: 1235 passed, 0 failed. Toàn bộ tests:
+  14926 passed, 2 failed, 0 errors, 19 skipped, 298 warnings.
+  Lỗi full: public-path guard thấy artifact/script tạm và báo cáo parity UI chưa sinh lại.
+  Đã chuyển artifact ra ngoài repo, sinh lại báo cáo parity; rerun guard + hai parity checks:
+  3 passed, 0 failed; không sửa luật guard hay code sản phẩm để né kiểm tra.
+- UI catalog, compileall abook/tests/scripts, lint E9/F63/F7/F82 và git diff --check qua.
+  AST analysis.py trùng base: chỉ sửa chú thích, không đổi hành vi critic opt-in.
+- Không LLM/GPU thật; không nâng dependency Python, không phát hành. Chi phí lịch sử speed3
+  được dẫn trong ANALYSIS_DISAGREEMENT_POLICY.md và VRAM_AND_CONTEXT.md, không phải benchmark mới.
+
+
+## speed10: offline prompt fidelity and request contexts (2026-11-27)
+
+- Related suite: 739 passed, 0 failed, 0 errors, 0 skipped in 215.114 seconds.
+  This is one final invocation, not a sum of reruns. No full suite while release gate 2 is active.
+- Cut3 read-only SQLite replay: all 66 generator + 124 speaker prompts and output schemas
+  match the pre-change baseline when prompt_layout_v1 is false. The local pinned Qwen
+  tokenizer reproduces all generator native counts and the speaker full-prompt aggregate.
+- Default request contexts: analyzer 5120 (previously 7168), speaker 4096 (previously 16384).
+  Every replayed request covers the full prompt, unchanged output reserve and safety margin.
+  Raw analyzer slot priming, speaker block cuts and prompt bytes remain unchanged.
+- Default-off prompt_layout_v1 reduces generator input from 159150 to 148787 tokens by
+  referencing exact adjacent copies and moving stable instructions/confidence first.
+  This changes the trained input layout and requires GPU quality/performance A/B validation.
+- Initial focused run: 107 pass / 1 fail (old fixed-ctx assertion, updated for both settings).
+  Initial related run: 652 pass / 2 fail (offline guard blocked owned HTTP fixtures).
+  Harness correction: 104 pass / 0 fail; final suite is independently recorded above.
+- Model constructors and real network/Ollama connections were blocked. Only the owned
+  test_analysis_model_choice HTTP fixture address/port was allowed. No GPU, model inference,
+  tokenizer download or real Ollama request. Future A/B runner exercised with 380 fake calls.
+- Quality implementation hash: 4003c680ef6467e2016a749f2dc9cc79798f9deb27d4301ab045d2d543dd2175 -> 2f8cb522e2802bf328ffb528c524101f27df5e116bb3b818437b69bd101f44c8.
+  Project DB SHA remained 00247cb0fd442ee0649feedf84bd42e5d6909cefa25788cf47f7126059a27941.
+  These checks do not establish byte-identical model answers or measured GPU speedups.
+
+
+## 2026-11-27 — Exhausted retry launch guard and effective ASR decode reuse
+
+CLI retry now returns exit 5 with `outcome=noop`, `reset=[]`, `count=0` and
+`resume_required` when no segments were reset. A terminal no-work receipt binds
+the durable database snapshot, locked settings, listener overrides, sources and
+implementation hash. CLI foreground/background resume and the supervisor reject
+a current receipt before creating a worker/run. Pending work, edits arriving
+during the check and any changed input/candidate invalidate it. Failed and warning
+verdicts and their candidate/quality evidence remain intact.
+
+WhisperVerifier keeps at most 128 successful transcript/timeline results for the
+same loaded model and effective waveform/options/text/context/policy/provenance
+request. Every primary/confirmation invocation still evaluates QA and records its
+own evidence. Hits carry their source decode ID and `independent_decode=false`;
+collapsed repeat evidence preserves its derived lineage. Different searches still
+decode independently. Exceptions are not cached; unload/restart discards the memo.
+
+Final related invocation: **1089 passed, 0 failed,
+0 errors, 0 skipped, 205.905 seconds**.
+It includes all database safety, mocked pipeline, background runner, retry, ASR,
+recovery, quality policy and runtime overlap tests. The 38 new tests cover launch
+suppression, fresh input/candidate admission, individual cache-key invalidation,
+verdict parity with/without cache, lineage, exceptions, unload and SQLite reopen.
+An existing Unicode source-count assertion was replaced by fake-engine behavior
+checks through SQLite/hash, including hits. An external fixture supplies only the
+missing fake speaker/unload lifecycle in two pre-existing no-analysis pipeline
+tests; their assertions are unchanged and real model/network guards stay active.
+
+No full suite, GPU, real model, Windows speech, downloads, or performance benchmark
+was run. Quality/scoring/search/anchor AST checks match the parent. Changed Python
+files compile and `git diff --check` passes. The full per-invocation evidence,
+guard harness and reports are outside Git under scratchpad/codex/speed12.
+
+Implementation hash: `2f8cb522e2802bf328ffb528c524101f27df5e116bb3b818437b69bd101f44c8` -> `0d3552dec0ffc34c693bc1222c3e0f0fa0b36c991856d4391b15b735474eaa89` (79 registered files).
+The final invocation's start/end hashes both equal the latter. This is a dev
+branch change; existing project policy gates have not been bypassed.
+
+## Retry receipt artifact regression coverage
+
+Synthetic fake-engine tests cover sequential and overlapping encoder failure, reopen and chapter
+continuation without new TTS or ASR, missing or changed MP3/WAV bytes (including candidate takes),
+and absent publication evidence. CLI and both supervisor preflights yield to recovery when audio changes.
+Receipt tests require published output evidence before asserting a no-work launch. Closed take-session reservations are not audio artifacts; an open session still requires continuation.
+
+Validation on the frozen implementation: 12 new regressions failed before the fix; 50 related tests passed after it. The completed full tests/ invocation recorded 14774 passed, 0 failed, 0 errors and 316 skipped in 3889.699s. Partial external-runner attempts are excluded. Guarded CPU-only logs, XML and any failure diagnoses are retained outside Git in the task artifacts.
+Implementation hash: `1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939`. Valid-receipt preflight median: 0.430s over 332 synthetic WAVs (103.9 MB), scaled to cut3 inventory; original cut3 WAV files were absent.

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import copy
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import inspect
 import json
 import logging
+import math
 import os
 import threading
 import time
@@ -572,6 +574,10 @@ class BookPipeline:
             if self.stop_requested():
                 raise PipelineStopped("Stop requested")
             if not announced:
+                self._release_tts("pause_or_battery")
+                verifier = getattr(self, "_active_verifier", None)
+                if verifier is not None:
+                    verifier.unload()
                 paused_at = time.monotonic()
                 book = self.db.book()
                 resume_status = str(book["status"])
@@ -623,7 +629,7 @@ class BookPipeline:
                     except Exception as exc:  # noqa: BLE001
                         self.log(f"Thu hồi model đang hoạt động gặp lỗi: {exc}")
                 try:
-                    self.tts.unload_all()
+                    self._release_tts(f"critical RAM at {checkpoint}")
                 except Exception as exc:  # noqa: BLE001
                     self.log(f"Thu hồi model TTS/cache gặp lỗi: {exc}")
                 time.sleep(CRITICAL_RAM_RECOVERY_WAIT_SECONDS)
@@ -669,18 +675,15 @@ class BookPipeline:
                     )
                 raise CriticalResourceStop(decision.reason)
             if decision.unload_idle_models:
+                self.log(f"TTS_GOVERNOR checkpoint={checkpoint} reason={decision.reason}")
+                self._release_tts(f"governor at {checkpoint}: {decision.reason}")
                 active_resource_blocked = (
                     (require_gpu and not decision.allow_new_gpu_batch)
                     or (require_cpu_io and not decision.allow_cpu_heavy_work)
                 )
                 if active_resource_blocked and release_active is not None:
                     release_active()
-                elif decision.allow_new_gpu_batch:
-                    self.tts.unload_idle_models(keep_engine=keep_engine)
-                else:
-                    # At this point the previous inference already committed. Release even the active
-                    # engine so a foreground renderer/game can reclaim VRAM without killing CUDA mid-kernel.
-                    self.tts.unload_all()
+            self._poll_chapter_assembly(snapshot, decision)
             gpu_ok = (not require_gpu) or decision.allow_new_gpu_batch
             cpu_ok = (not require_cpu_io) or decision.allow_cpu_heavy_work
             if gpu_ok and cpu_ok:
@@ -775,8 +778,7 @@ class BookPipeline:
 
         Returns True when there is room to try again, False when the wait ran out.
         """
-        self._close_synthesis_pool()
-        self.tts.unload_all()
+        self._release_tts(f"memory recovery at {where}")
         try:
             import torch
 
@@ -1151,7 +1153,6 @@ class BookPipeline:
         self._state("running", "Đang xác minh các giọng đã khóa.")
         self._resource_gate("xác minh preset VieNeu", keep_engine="vieneu")
         self.tts.prepare_voice_presets()
-        self.tts.unload_idle_models()
         self.db.update_book(status=BookStatus.SYNTHESIZING.value, stage="chapter_synthesis")
 
         verifier = WhisperVerifier(self.settings, self.log)
@@ -1160,7 +1161,7 @@ class BookPipeline:
         finally:
             verifier.unload()
             self.perceptual_qa.unload()
-            self.tts.unload_all()
+            self._release_tts("book_teardown")
             self._safe_export_reports(incremental=True)
 
         self._finalize_book()
@@ -1250,6 +1251,25 @@ class BookPipeline:
                 self.log(f"Không đóng gói được file sách: {exc}")
 
     def _process_all_chapters(self, verifier: WhisperVerifier) -> None:
+        # One helper thread performs CPU/file work; only this calling thread owns DB writes.
+        self._assembly_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="chapter-assembly")
+        self._assembly_pending = None
+        self._assembly_disabled = False
+        self._active_verifier = verifier
+        try:
+            self._process_all_chapters_serial_owner(verifier)
+            self._finish_chapter_assembly()
+        finally:
+            # Stop leaves an unclaimed MP3, never a falsely committed chapter. Waiting
+            # here prevents a late worker from racing recovery in the next invocation.
+            self._assembly_executor.shutdown(wait=True, cancel_futures=True)
+            self._assembly_pending = None
+            self._assembly_executor = None
+            self._assembly_has_next = False
+            self._active_verifier = None
+            self._close_synthesis_pool("chapter_loop_teardown")
+
+    def _process_all_chapters_serial_owner(self, verifier: WhisperVerifier) -> None:
         chapters = self.db.list_chapters()
         while chapters:
             # Chương đã qua ở vòng này (hay ở lần chạy trước) mà một cách đọc mới vừa đặt lại câu của nó.
@@ -1266,6 +1286,7 @@ class BookPipeline:
                         row for row in self.db.list_chapters() if int(row["id"]) == int(chapter["id"])
                     )
                 try:
+                    self._assembly_has_next = chapter_no < len(chapters)
                     self._process_chapter(chapter, verifier)
                 except AudioQualityError as exc:
                     self._record_chapter_quality_failure(chapter, exc)
@@ -1278,6 +1299,7 @@ class BookPipeline:
                 self._safe_export_reports(incremental=True)
             # Ranh giới kết thúc: yêu cầu lưu trong lúc thu chương cuối chưa ai đọc (chỉ đọc TRƯỚC mỗi chương). Áp ở đây, rồi
             # chương bị đặt lại thu lại ở vòng sau - sách không chốt hoàn tất khi còn yêu cầu đã nằm đó chưa áp.
+            self._finish_chapter_assembly()
             revisit |= self._apply_listener_overrides()
             chapters = [row for row in self.db.list_chapters() if int(row["id"]) in revisit]
 
@@ -1299,6 +1321,10 @@ class BookPipeline:
         if not self.db.casting_is_finalized():
             return set()
         overrides = read_overrides(self.paths.root)
+        pending = getattr(self, "_assembly_pending", None)
+        if pending is not None and overrides != pending["overrides"]:
+            # Under edit_turn: no changed reading/voice may mutate a worker's inputs.
+            self._finish_chapter_assembly()
         # Biên nhận (database.listener_receipts): lần quét đầu bật việc đếm "chờ áp dụng" theo biên nhận thay vì theo mốc thời gian.
         self.db.mark_listener_sweep()
         receipts = self.db.listener_receipts()
@@ -1450,6 +1476,7 @@ class BookPipeline:
             entries = overrides.get(section)
             for key in (entries if isinstance(entries, dict) else ()):
                 self._acknowledge(section, str(key), overrides, receipts)
+        self._applied_listener_overrides = copy.deepcopy(overrides)
         return reset_chapters
 
     def _acknowledging(self, section: str, requests: list[Any], key_of: Callable[[Any], str],
@@ -1670,6 +1697,7 @@ class BookPipeline:
             "repairable": bool(result.get("repairable", False)),
             "severe": bool(result.get("severe", False)),
             "decode_mode": decode_mode,
+            "decode_provenance": result.get("decode_provenance"),
             "context_mode": normalized_context_mode,
             "requested_repeat_count": requested_repeat_count,
             "effective_repeat_count": effective_repeat_count,
@@ -1961,6 +1989,8 @@ class BookPipeline:
         prefetched_score: float | None = None,
     ) -> dict[str, Any]:
         perceptual_uses_gpu = self._perceptual_qa_uses_gpu()
+        if perceptual_uses_gpu:
+            self._release_tts("perceptual_GPU_memory_unprofiled")
         self._resource_gate(
             gate_label,
             release_active=self.perceptual_qa.unload,
@@ -2645,7 +2675,7 @@ class BookPipeline:
                     self._resource_gate(
                         f"candidate perceptual chapter {chapter['chapter_index']} "
                         f"segment {segment['seq']}",
-                        keep_engine=None,
+                        keep_engine="tts",
                     )
                     self._process_segment_candidate(
                         segment,
@@ -2658,13 +2688,12 @@ class BookPipeline:
                     self._progress(label, index, len(generation_jobs))
                 # Each worker holds a VieNeu copy and the scoring that follows needs the
                 # VRAM, the same reason the clarity loop closes the pool here.
-                self._close_synthesis_pool()
-                self.tts.unload_all()
+                self._prepare_asr_phase(verifier, "candidate verification")
                 progressed = True
                 continue
 
             if beam_jobs or greedy_jobs:
-                self.tts.unload_all()
+                self._prepare_asr_phase(verifier, "candidate decode")
                 decode_jobs = [
                     *[(False, item, candidate) for item, candidate in beam_jobs],
                     *[(True, item, candidate) for item, candidate in greedy_jobs],
@@ -3511,8 +3540,7 @@ class BookPipeline:
         # Stage 2: release TTS VRAM before loading Whisper, then verify the whole chapter.
         # The pool holds a VieNeu copy per worker, so it must go too - otherwise Whisper
         # would be loading alongside three models this stage has finished with.
-        self._close_synthesis_pool()
-        self.tts.unload_all()
+        self._prepare_asr_phase(verifier, "chapter verification")
         self.db.update_chapter_status(chapter_id, ChapterStatus.VERIFYING.value)
         self._verify_chapter_audio(
             chapter,
@@ -3542,6 +3570,7 @@ class BookPipeline:
         hành, đặt lại thành `signal_passed` rồi gọi Whisper - đo 18:25 2026-09-11. Cùng một
         thân hàm, không chép: cổng nào thêm sau này thì cả hai người gọi cùng đi qua.
         """
+        self._finish_chapter_assembly()
         chapter_id = int(chapter["id"])
         output = self._book_file(chapter["output_mp3"])
         # Sau mọi đường thu lại, trước mọi cổng chặn: đây là chỗ duy nhất "hết ngân sách
@@ -3571,6 +3600,8 @@ class BookPipeline:
         )
         assembly_label = f"Ghép và kiểm tra MP3 chapter {chapter['chapter_index']}"
         self._progress(assembly_label)
+        if self._queue_chapter_assembly(chapter, rows, wavs, manifest):
+            return
         assembly = assemble_chapter_atomic_with_metrics(
             wavs,
             output,
@@ -3578,7 +3609,7 @@ class BookPipeline:
             title=str(chapter["title"]),
             book_title=str(self.db.book()["title"]),
             track=int(chapter["chapter_index"]),
-            work_dir=self.paths.work / "silence",
+            work_dir=self.paths.work / "silence" / f"chapter_{chapter_id:05d}",
             retain_for_review=True,
         )
         # Never attach a cache key to an output if an input changed during assembly.
@@ -3586,6 +3617,88 @@ class BookPipeline:
         self._register_chapter_assembly(
             chapter, assembly, rows, assembly_manifest=manifest if after == manifest else None,
         )
+
+    def _queue_chapter_assembly(self, chapter, rows, wavs, manifest) -> bool:
+        if (getattr(self, "_assembly_executor", None) is None
+                or not getattr(self, "_assembly_has_next", False)
+                or getattr(self, "_assembly_disabled", False)
+                or getattr(self, "_tts_pool_failed", False)
+                or not self.settings.get("tts", {}).get("overlap_chapter_assembly", True)):
+            return False
+        terminal = {SegmentStatus.VERIFIED.value, SegmentStatus.WARNING.value, SegmentStatus.FAILED.value}
+        if any(row["status"] not in terminal or self._owed_take_session(row) is not None for row in rows):
+            return False
+        for row in rows:
+            if any(candidate["state"] in {"generating", "signal_passed", "beam_recorded", "dual_passed"}
+                   for candidate in self.db.list_segment_candidates(segment_id=int(row["id"]))):
+                return False
+        snapshot = self.resources.snapshot(force=True)
+        decision = self.resources.decide(snapshot)
+        floor = float(self.settings["resources"]["min_free_ram_gb"])
+        # Audio QA materializes PCM and limiter work arrays. Reserve 24 float32
+        # buffers plus 512 MiB for Python/FFmpeg; a planning bound, not a benchmark.
+        frames = sum(sf.info(path).frames + max(0, pause) * int(self.settings["tts"]["sample_rate"]) / 1000
+                     for path, pause in wavs)
+        reserve = 0.5 + frames * 4 * 24 / 1024**3
+        ceiling = int(self.settings["tts"].get("parallel_workers", 0))
+        if getattr(self, "_tts_pool", None) is None:
+            if int(self.settings["tts"].get("segment_batch_size", 1)) > 1 or ceiling < 2:
+                reserve += float(self.settings["tts"].get("segment_batch_base_ram_gb", 3.0))
+            else:
+                reserve += ceiling * TTS_WORKER_RAM_GB
+        if (not decision.allow_cpu_heavy_work or not decision.allow_new_gpu_batch
+                or decision.critical or not math.isfinite(snapshot.free_ram_gb)
+                or snapshot.free_ram_gb < floor + reserve):
+            self.log(f"CHAPTER_OVERLAP disabled reason=RAM_or_governor free_gb={snapshot.free_ram_gb} reserve_gb={reserve:.3f}")
+            return False
+        from .runtime_overlap import assemble_snapshot
+
+        chapter = dict(chapter)
+        future = self._assembly_executor.submit(
+            assemble_snapshot, list(wavs), self._book_file(chapter["output_mp3"]), copy.deepcopy(self.settings),
+            str(chapter["title"]), str(self.db.book()["title"]), int(chapter["chapter_index"]),
+            self.paths.work / "silence" / f"chapter_{int(chapter['id']):05d}",
+        )
+        self._assembly_pending = dict(future=future, chapter=chapter, rows=[dict(row) for row in rows],
+                                      wavs=list(wavs), manifest=manifest,
+                                      overrides=copy.deepcopy(getattr(self, "_applied_listener_overrides", {})))
+        self.log(f"CHAPTER_OVERLAP started chapter={chapter['chapter_index']} reserve_gb={reserve:.3f}")
+        return True
+
+    def _poll_chapter_assembly(self, snapshot, decision) -> None:
+        pending = getattr(self, "_assembly_pending", None)
+        if pending is None:
+            return
+        floor = float(self.settings["resources"]["min_free_ram_gb"])
+        if (pending["future"].done() or snapshot.free_ram_gb <= floor
+                or not decision.allow_cpu_heavy_work or getattr(self, "_tts_pool_failed", False)):
+            if not pending["future"].done():
+                self._assembly_disabled = True
+                self.log("CHAPTER_OVERLAP draining reason=RAM_or_governor_or_pool_failure")
+            self._finish_chapter_assembly()
+
+    def _finish_chapter_assembly(self) -> None:
+        pending = getattr(self, "_assembly_pending", None)
+        if pending is None:
+            return
+        while not pending["future"].done():
+            self._wait_pause_or_stop()
+            time.sleep(0.1)
+        self._wait_pause_or_stop()
+        self._assembly_pending = None
+        chapter = pending["chapter"]
+        try:
+            assembly, seconds = pending["future"].result()
+            rows = self.db.list_segments(chapter_id=int(chapter["id"]))
+            after = self._chapter_assembly_manifest(chapter, pending["wavs"])
+            if after != pending["manifest"] or [dict(row) for row in rows] != pending["rows"]:
+                raise AudioQualityError("chapter inputs changed during overlapping assembly")
+            if sha256_file(self._book_file(chapter["output_mp3"])) != assembly.checksum:
+                raise AudioQualityError("chapter output changed before assembly claim")
+            self._register_chapter_assembly(chapter, assembly, rows, assembly_manifest=after)
+            self.log(f"CHAPTER_OVERLAP completed chapter={chapter['chapter_index']} seconds={seconds:.6f}")
+        except AudioQualityError as exc:
+            self._record_chapter_quality_failure(chapter, exc)
 
     def _chapter_assembly_manifest(self, chapter: Any, wavs: list[tuple[Path, int]]) -> dict[str, Any]:
         manifest = chapter_assembly_manifest(
@@ -4997,6 +5110,18 @@ class BookPipeline:
         feature, and the sequential path it replaces is the one everything else was proven
         against.
         """
+        if int(self.settings["tts"].get("segment_batch_size", 1)) > 1:
+            # One resident model; never combine native batching with process copies.
+            from .tts_pool import NativeSynthesis
+
+            if self._tts_pool_failed:
+                return None
+            if self._tts_pool is None:
+                self._tts_pool = NativeSynthesis(
+                    self.tts, self.resources, self.settings,
+                    lambda: self._resource_gate("native TTS batch", keep_engine="vieneu"),
+                )
+            return self._tts_pool
         ceiling = int(self.settings["tts"].get("parallel_workers", 0))
         if ceiling < 2:
             return None
@@ -5016,6 +5141,14 @@ class BookPipeline:
             # default was taken on one 8151 MiB card; a smaller one cannot hold that many
             # workers and would fail where it could have run more slowly instead.
             snapshot = self.resources.snapshot()
+            if getattr(self, "_assembly_pending", None) is not None and workers_for_ram(
+                ceiling, float(snapshot.free_ram_gb),
+                float(self.settings["resources"]["min_free_ram_gb"]), TTS_WORKER_RAM_GB,
+            ) < ceiling:
+                self._assembly_disabled = True
+                self.log("CHAPTER_OVERLAP draining reason=preserve_TTS_workers")
+                self._finish_chapter_assembly()
+                snapshot = self.resources.snapshot(force=True)
             workers = workers_for_vram(
                 ceiling, snapshot.gpu_free_mb, snapshot.gpu_total_mb
             )
@@ -5075,7 +5208,10 @@ class BookPipeline:
                 )
 
             pool = SynthesisPool(self.settings, self.db.path, workers=workers)
+            pool.log = self.log
             pool.start()
+        except (PipelineStopped, CriticalResourceStop):
+            raise
         except Exception as exc:  # noqa: BLE001
             self._tts_pool_failed = True
             self.log(f"Không dựng được pool TTS song song, chuyển sang tuần tự: {exc!r}")
@@ -5087,12 +5223,43 @@ class BookPipeline:
             )
             return None
         self._tts_pool = pool
+        self.log(f"TTS_POOL_LIFECYCLE action=start reason=prefetch workers={workers}")
         self.log(f"Pool TTS song song: {workers} tiến trình.")
         return pool
 
-    def _close_synthesis_pool(self) -> None:
+    def _release_tts(self, reason: str) -> None:
+        self.log(f"TTS_RELEASE reason={reason}")
+        self._close_synthesis_pool(reason)
+        # Test/third-party coordinators retain the original no-argument surface.
+        if isinstance(self.tts, TTSCoordinator):
+            self.tts.unload_all(reason=reason)
+        else:
+            self.tts.unload_all()
+
+    def _prepare_asr_phase(self, verifier: WhisperVerifier, reason: str) -> None:
+        from .runtime_overlap import can_keep_tts
+
+        keep = False
+        if (self.settings.get("tts", {}).get("retain_candidate_engine", True)
+                and not getattr(self, "_tts_asr_residency_failed", False)
+                and str(getattr(verifier, "device", "cuda")) in {"cpu", "cuda", "cuda:0"}
+                and hasattr(self, "resources")):
+            snapshot = self.resources.snapshot(force=True)
+            decision = self.resources.decide(snapshot)
+            keep = can_keep_tts(
+                snapshot, decision, getattr(verifier, "memory_footprint", None),
+                float(self.settings.get("resources", {}).get("min_free_ram_gb", 3.5)),
+                str(getattr(verifier, "device", "cuda")).startswith("cuda"),
+            )
+            self.log(f"TTS_RESIDENCY reason={reason} keep={keep} ram_gb={snapshot.free_ram_gb} "
+                     f"free_vram_mb={snapshot.gpu_free_mb} governor={decision.reason}")
+        if not keep:
+            self._release_tts(f"{reason}: memory_unknown_or_insufficient_or_yield")
+
+    def _close_synthesis_pool(self, reason: str = "pipeline_teardown_or_invalidation") -> None:
         pool, self._tts_pool = self._tts_pool, None
         if pool is not None:
+            self.log(f"TTS_POOL_LIFECYCLE action=close reason={reason}")
             pool.close()
 
     def _prefetch_candidate_batch(
@@ -5126,7 +5293,7 @@ class BookPipeline:
             and str(candidate["generation_strategy"]) != GENERATION_STRATEGY_SPLIT
             and str(candidate["postprocess_profile"]) == POSTPROCESS_PROFILE_NONE
         ]
-        if len(eligible) < TTS_POOL_MIN_BATCH:
+        if len(eligible) < TTS_POOL_MIN_BATCH and int(self.settings["tts"].get("segment_batch_size", 1)) == 1:
             return {}
         pool = self._synthesis_pool()
         if pool is None:
@@ -5160,9 +5327,16 @@ class BookPipeline:
             )
         try:
             results = pool.synthesize_many(jobs)
+            for result in results:
+                for message in result.get("lifecycle", []):
+                    self.log(message)
+        except (PipelineStopped, CriticalResourceStop):
+            raise
         except Exception as exc:  # noqa: BLE001
             self._tts_pool_failed = True
-            self._close_synthesis_pool()
+            self._assembly_disabled = True
+            self._finish_chapter_assembly()
+            self._close_synthesis_pool("lost_worker_or_pool_failure")
             self.log(f"Pool TTS song song hỏng khi sinh candidate, chuyển sang tuần tự: {exc!r}")
             self.db.event(
                 "warning",
@@ -5192,7 +5366,7 @@ class BookPipeline:
         speculating on it here would mean generating audio for a repair strategy nobody has
         chosen yet.
         """
-        if len(rows) < TTS_POOL_MIN_BATCH:
+        if len(rows) < TTS_POOL_MIN_BATCH and int(self.settings["tts"].get("segment_batch_size", 1)) == 1:
             # Spawning three workers to share two segments buys nothing and holds
             # three times the VRAM; see TTS_POOL_MIN_BATCH.
             return {}
@@ -5213,11 +5387,18 @@ class BookPipeline:
         ]
         try:
             results = pool.synthesize_many(jobs)
+            for result in results:
+                for message in result.get("lifecycle", []):
+                    self.log(message)
+        except (PipelineStopped, CriticalResourceStop):
+            raise
         except Exception as exc:  # noqa: BLE001
             # A broken pool must not break the book. Drop it, record why, and let the
             # committing loop synthesize this batch inline as it always could.
             self._tts_pool_failed = True
-            self._close_synthesis_pool()
+            self._assembly_disabled = True
+            self._finish_chapter_assembly()
+            self._close_synthesis_pool("lost_worker_or_pool_failure")
             self.log(f"Pool TTS song song hỏng, chuyển sang tuần tự: {exc!r}")
             self.db.event(
                 "warning",
@@ -6365,7 +6546,20 @@ class BookPipeline:
             },
         )
 
-    def _decode_audio_candidate(
+    def _decode_audio_candidate(self, item, verifier, **kwargs):
+        try:
+            return self._decode_audio_candidate_impl(item, verifier, **kwargs)
+        except Exception as exc:
+            if not is_transient_tts_memory_error(exc):
+                raise
+            # A sampled footprint can miss a future peak. Retry the same decode with
+            # exclusive ownership; never turn a resource fault into a quality verdict.
+            self._tts_asr_residency_failed = True
+            self._release_tts("ASR_allocation_failed_exclusive_retry")
+            verifier.unload()
+            return self._decode_audio_candidate_impl(item, verifier, **kwargs)
+
+    def _decode_audio_candidate_impl(
         self,
         item: dict[str, Any],
         verifier: WhisperVerifier,
@@ -6378,6 +6572,19 @@ class BookPipeline:
         expected_text, locked_name_anchors = self._spoken_text_and_anchors(item)
         voice_region = self.tts.voice_region_for_row(item) if hasattr(self.tts, "voice_region_for_row") else ""
         wav_path = self._book_file(item["wav_path"]) if item["wav_path"] else Path("")  # chưa có WAV: như trước, không phải file
+        if isinstance(verifier, WhisperVerifier):
+            voice_provider = getattr(self.tts, "locked_voice_provenance", None)
+            verifier._decode_cache_scope = {
+                "policy_hash": self.quality_policy_hash,
+                "signal": self._segment_signal_provenance(item),
+                "variant": item.get("pronunciation_delivery_variant"),
+                "voice_profile_id": item.get("voice_profile_id"),
+                "locked_voice": dict(voice_provider(item)) if callable(voice_provider) else None,
+                "anchors": locked_name_anchors, "voice_region": voice_region,
+                "generation_seed": item.get("generation_seed"),
+                "candidate_id": item.get("segment_candidate_id"),
+                "delivery_mode": delivery_mode,
+            }
         direct = verifier.verify(
             expected_text,
             wav_path,
@@ -6425,6 +6632,12 @@ class BookPipeline:
                     max_wer=float(self.settings["asr"]["max_wer"]),
                     voice_region=voice_region,
                 )
+                if collapsed_repeated is not None and repeated_raw.get("decode_provenance"):
+                    collapsed_repeated["decode_provenance"] = {
+                        **repeated_raw["decode_provenance"],
+                        "independent_decode": False,
+                        "derived_from_context": "repeat3",
+                    }
                 if (
                     collapsed_repeated is not None
                     and _asr_verdict(collapsed_repeated) == ASR_PASS
@@ -7177,7 +7390,7 @@ class BookPipeline:
                 for index, (item, candidate) in enumerate(generation_jobs, 1):
                     self._resource_gate(
                         f"candidate clarity chapter {chapter['chapter_index']} segment {item['seq']}",
-                        keep_engine=None,
+                        keep_engine="tts",
                     )
                     self._process_segment_candidate(
                         item,
@@ -7188,13 +7401,12 @@ class BookPipeline:
                     self._progress(repair_label, index, len(generation_jobs))
                 # Each worker holds a VieNeu copy, and the decode phase that follows needs
                 # the VRAM for Whisper - the same reason the main synthesis path closes it.
-                self._close_synthesis_pool()
-                self.tts.unload_all()
+                self._prepare_asr_phase(verifier, "candidate verification")
                 progressed = True
                 continue
 
             if beam_jobs or greedy_jobs:
-                self.tts.unload_all()
+                self._prepare_asr_phase(verifier, "candidate decode")
                 decode_jobs = [
                     *[(False, item, candidate) for item, candidate in beam_jobs],
                     *[(True, item, candidate) for item, candidate in greedy_jobs],

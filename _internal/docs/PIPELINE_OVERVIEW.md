@@ -47,8 +47,10 @@ lệch thì tin mã và sửa lại tài liệu này. Lịch sử thay đổi c�
   cho mọi giọng, chapter, lần resume và câu đối chiếu ASR. Mỗi tên hợp lệ được checkpoint riêng; ranh giới
   âm tiết kiểu `A-der-on` được sửa cơ học thành `A-đe-ron`, còn retry chỉ gửi lại đúng các tên vẫn chưa hợp lệ
   cùng lý do từ chối thay vì chạy lại toàn batch với cùng prompt.
-- Ở profile chất lượng cao, metadata delivery do Qwen đề xuất phải qua semantic/host gate và một lượt director critic
-  thứ hai trước khi checkpoint. Generator và critic dùng cùng model nên đây chỉ là self-review có kiểm soát; critic
+- Ở profile chất lượng cao, metadata delivery do Qwen đề xuất phải qua schema, semantic/host gate và confidence floor
+  trước checkpoint. Từ dev/speed4, Director critic chỉ chạy khi opt-in, không phải yêu cầu của high_quality.
+  Không critic: batch hợp lệ dùng một lượt generator, commit rows và analysis state theo transaction hiện có;
+  speaker pass và ASR QA vẫn giữ nguyên. Khi bật critic, generator và critic dùng cùng model nên đây chỉ là self-review; critic
   không được phép vượt qua luật tất định hoặc âm thầm sửa field. Candidate, request intent, evidence, model digest và
   ngân sách retry được ghi vào ledger SQLite trước/sau request, vì vậy kill giữa chừng sẽ tiếp tục đúng candidate thay
   vì reset vòng phản biện. Batch đã được critic chấp nhận có thể hoàn tất transaction sau khi resume mà không gọi Ollama lại.
@@ -77,7 +79,7 @@ lệch thì tin mã và sửa lại tài liệu này. Lịch sử thay đổi c�
 
 - WAV/MP3 ghi qua file `.part`, kiểm tra rồi mới atomic rename.
 - SQLite là nguồn trạng thái chính; không coi file tồn tại là đã hoàn tất.
-- Candidate analysis đã qua host gate và mọi attempt critic cũng là checkpoint bền trong SQLite. Event ACCEPTED,
+- Khi bật critic ở high_quality, candidate đã qua host gate và mọi attempt critic là checkpoint bền trong SQLite. Event ACCEPTED,
   pronunciation proposal và toàn bộ segment trong batch chỉ chuyển trạng thái cùng một transaction có CAS/hash;
   không có trạng thái nửa batch hoặc evidence gắn nhầm candidate sau crash.
 - Mỗi project chỉ cho phép một worker; settings trong SQLite và source hash được kiểm tra lại khi resume.

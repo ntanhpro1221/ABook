@@ -174,13 +174,21 @@ def test_the_pass_replaces_speakers_chapter_by_chapter_and_keeps_the_analysis_la
     assert lock["analysis_model"] == ANALYZER and lock["tokenizer_sha256"] == sp.TOKENIZER_SHA256
 
 
-def test_the_request_is_the_measured_one_and_the_history_is_the_pass_labels(tmp_path: Path, monkeypatch) -> None:
+@pytest.mark.parametrize("right_size", [False, True])
+def test_the_request_is_the_measured_one_and_the_history_is_the_pass_labels(tmp_path: Path, monkeypatch, right_size: bool) -> None:
     db = make_project(tmp_path / "p")
     ollama = FakeOllama(LABELS)
-    make_pass(db, ollama, monkeypatch).run(lambda: False)
+    settings = pass_settings()
+    settings["analysis"]["right_size_context"] = right_size
+    pass_ = make_pass(db, ollama, monkeypatch, settings)
+    pass_.run(lambda: False)
     payload = ollama.payloads[0]
-    assert payload == sp.chat_payload(sp.SPEAKER_MODEL, ollama.prompts[0])
-    assert payload["options"] == {"temperature": 0, "seed": 0, "num_ctx": 16384, "num_predict": 512}
+    expected = sp.chat_payload(sp.SPEAKER_MODEL, ollama.prompts[0])
+    window = (sp.request_context_window(pass_._counter, sp.SYSTEM_PQ, ollama.prompts[0], 512, 16384)
+              if right_size else 16384)
+    expected["options"]["num_ctx"] = window
+    assert payload == expected
+    assert payload["options"] == {"temperature": 0, "seed": 0, "num_ctx": window, "num_predict": 512}
     assert payload["think"] is False and payload["stream"] is False and payload["format"] == sp.PQ_SCHEMA
     assert payload["messages"][0] == {"role": "system", "content": sp.SYSTEM_PQ}
     assert not any("SAI_" in prompt for prompt in ollama.prompts), "nhãn của model phân tích không bao giờ vào đề"

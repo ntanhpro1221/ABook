@@ -36,16 +36,30 @@ def test_a_cleaned_transcript_reaches_sqlite_and_the_hash() -> None:
     sha256_text(cleaned)
 
 
-def test_both_engine_branches_are_cleaned() -> None:
-    """Hai nhánh engine, hai đường trả transcript. Dọn một nhánh là chưa dọn."""
-    import inspect
+@pytest.mark.parametrize('engine', ['openai', 'faster'])
+def test_both_engine_branches_are_cleaned(engine) -> None:
+    """Fresh decodes and reused transcripts must both be safe for SQLite."""
+    from types import SimpleNamespace
+    import numpy as np
+    from abook.asr import WhisperVerifier
 
-    from abook import asr
+    calls = []
+    def transcribe(*args, **kwargs):
+        calls.append(1)
+        if engine == 'openai':
+            return {'text': f'Synthetic {VO} input', 'segments': []}
+        return iter([SimpleNamespace(text=f'Synthetic {VO} input', start=0., end=0.5)]), None
 
-    source = inspect.getsource(asr.WhisperVerifier._transcribe_audio)
-    assert source.count("strip_lone_surrogates") == 2, (
-        "cả nhánh faster lẫn nhánh openai đều phải dọn"
-    )
+    verifier = WhisperVerifier({'asr': {'engine': engine, 'device': 'cpu'}}, lambda _: None)
+    verifier.model = SimpleNamespace(transcribe=transcribe)
+    for confirmation in (False, True):
+        text = verifier._transcribe_audio(np.zeros(16000, dtype=np.float32), 1., confirmation=confirmation)
+        assert text == 'Synthetic  input'
+        with sqlite3.connect(':memory:') as conn:
+            conn.execute('CREATE TABLE transcript(text TEXT)')
+            conn.execute('INSERT INTO transcript VALUES (?)', (text,))
+        sha256_text(text)
+    assert len(calls) == 1
 
 
 def test_real_emoji_survive() -> None:

@@ -33,7 +33,7 @@ import + natural sort TXT
 → character registry theo speaker name + pronunciation
 → khóa voice mapping/preset/seed/settings
 → unload LLM
-→ từng chapter: TTS → unload TTS → Whisper → repair → FFmpeg verify
+→ từng chapter: TTS → measured memory handoff → Whisper → repair → CPU FFmpeg verify (may overlap next chapter)
 → chapter MP3
 → reports + M3U8
 ```
@@ -510,7 +510,10 @@ Không đổi sang phân tích cuốn chiếu nếu người dùng chưa thay đ
   vẫn phải lưu và `intensity/pace/speaker/volume` không được che. Không delta được host suy là agreement; mọi delta chưa được
   lock bao phủ hoặc đổi giữa hai giá trị đều được host cho phép phải fail-closed. Chỉ cần một verdict trong payload critic sai
   protocol thì toàn payload là `critic_invalid` và retry nguyên durable candidate, không lưu nửa batch thành rejected evidence.
-- Profile `high_quality` bắt buộc chạy một lượt director critic thứ hai trên candidate analysis bất biến. Critic không
+- Từ dev/speed4, profile `high_quality` mặc định không bật/không bắt buộc Director critic, như `balanced`.
+  Schema, validation host, low_confidence_policy=fail, speaker pass và ASR QA vẫn bắt buộc theo contract hiện có.
+  Khi opt-in `director_critic_enabled=true`, critic chạy lượt thứ hai trên candidate analysis bất biến. Các invariant
+  critic/ledger trong tài liệu này áp dụng khi đã bật critic; không yêu cầu evidence/critic ledger khi critic tắt. Critic không
   được thấy confidence, notes hoặc personality tự chấm của generator; response phải có đúng schema, đúng một verdict
   cho mọi ID và khớp chính xác candidate hash. Critic dùng cùng model chỉ là self-review có tương quan, không phải model
   độc lập, nên không bao giờ được vượt qua semantic gate tất định. Field delta chỉ có thể thành pass qua structural lock,
@@ -573,7 +576,7 @@ Không đổi sang phân tích cuốn chiếu nếu người dùng chưa thay đ
 - Batch được critic chấp nhận, event evidence và pronunciation proposal đã validate phải commit trong cùng một transaction
   SQLite với CAS trên ID, source hash và trạng thái segment. Crash không được để lại batch analyzed thiếu event hoặc thiếu
   pronunciation; retry critic/schema giữ nguyên candidate hash, còn singleton persistent failure phải dừng hữu hạn.
-- Candidate analysis high-quality phải có hai identity tách biệt: hash projection delivery mà critic nhìn thấy và hash
+- Candidate analysis high-quality có bật critic phải có hai identity tách biệt: hash projection delivery mà critic nhìn thấy và hash
   acceptance envelope đầy đủ gồm source, metadata, confidence và pronunciation. Intent critic phải được reserve bền trước
   HTTP; mọi attempt, generator contract và kết quả phải re-hash khi đọc. Crash sau reserve tiêu attempt hiện tại, crash sau
   `critic_accepted` phải commit lại đúng envelope mà không gọi model, còn candidate projection lặp lại không được reset budget.
@@ -707,6 +710,58 @@ cli create --profile high_quality  →  scripts/run_book_job.py <project-root>
 - Iterate bằng project nhỏ (2–3 chapter) để có audio nhanh, chỉ mở rộng phạm vi khi chất lượng đã ổn.
 
 ## Throughput
+
+- CLI retry returns exit 5 with `outcome=noop`, `reset=[]`, `count=0` when nothing was reset.
+  Callers must inspect `resume_required`; false means the terminal retry receipt is current.
+  CLI run/resume and supervisor launch reject that receipt before creating a worker/run.
+  Any durable DB input/evidence or locked settings/override/source change invalidates it.
+  Pending listener requests, unfinished chapters/segments/candidates and changed settings
+  cannot be sealed as no work. Every chapter needs a verified MP3 artifact and matching current-policy
+  chapter evidence. Both receipt creation and launch preflight hash current MP3 bytes and all referenced
+  committed segment/candidate WAVs; missing or changed audio yields to recovery and assembly.
+  Closed take-session journals reserve paths but are not WAV evidence; open sessions still owe work.
+  Failed word-break reservations contain no committed audio; reserved attempts owe work, and completed takes require matching bytes.
+  Word-break reservations still owe work until complete/failed; only completed takes carry WAV evidence.
+  Exhausted repairs do not finish assembly. Failed and warning verdicts remain unchanged.
+- ASR memoizes at most 128 successful decode results per loaded verifier in memory, keyed
+  by effective waveform/options/model identity, artifact, text/context and locked QA scope.
+  Every role still evaluates QA and records evidence. `decode_provenance` records the
+  request hash, effective options, source decode ID, cache hit and independence flag.
+  Reused confirmation evidence is not an independent decode; distinct requests still decode.
+  Exceptions are never cached. Unload/restart discards the memo and resume decodes afresh.
+
+- `analysis.right_size_context` (default true) sizes requests for the pinned Qwen analyzer/speaker pair
+  from local token counts plus the existing output reservation and a 10%/256-token margin.
+  Analyzer requests use a 5120-token floor, speaker requests 4096; oversized prompts grow the window.
+  Missing local tokenizer only permits a conservative UTF-8 byte bound to enlarge the configured window;
+  there is no tokenizer download in analyzer sizing. False retains configured request contexts.
+  Prompt bytes, output schemas, speaker block cuts and analyzer raw-slot priming remain unchanged.
+- `analysis.prompt_layout_v1` is a separate experiment, default false. Only its generator route replaces
+  exact adjacent context copies with references to batch text and moves stable instructions/confidence
+  before changing source state. It changes the input layout learned by analyzer v5 and needs GPU A/B
+  validation before enabling. Both flags are locked settings and part of the analysis fingerprint.
+
+- `tts.retain_candidate_engine` keeps the current engines and synthesis pool between candidate
+  rounds only when ASR's sampled runtime RAM/VRAM footprint fits above the governor's floors.
+  Unknown memory retains the exclusive phase handoff. Foreground pressure, low memory,
+  pause/battery and teardown release model/pool residency at safe boundaries. Lifecycle logs
+  include reasons, process IDs and lazy-load seconds, including worker loads returned to the parent.
+- `tts.overlap_chapter_assembly` allows one CPU assembly after all segment/candidate work is
+  terminal. Its helper receives detached file/settings snapshots and never opens SQLite.
+  Only the parent rechecks manifest, rows and output SHA and publishes QA/artifact/status.
+  Changed listener edits drain the helper before mutating inputs. Stop joins unclaimed work;
+  resume rebuilds without trusting orphan outputs. RAM pressure or TTS worker loss disables
+  overlap; cold pool sizing drains assembly before sacrificing workers. Both switches can be
+  disabled in locked settings for a new book; encoder/QA policy and seed inputs are unchanged.
+
+- Experimental native VieNeu batching is opt-in through `tts.segment_batch_size` (1 by default; maximum 8).
+  It replaces process prefetch with one coordinator, groups by preset, narrator style, sampling
+  and materialized-text length bucket; frame ceilings remain per chunk, and leaves per-item atomic WAV, take sessions, ASR and candidate claims unchanged.
+  `vieneu_batch.py` uses private per-chunk torch generators and an instance-local copy of the eager SDK serving wrapper;
+  fused/global-RNG graphs are disabled on this path. GPU numeric/quality/throughput parity has not been measured.
+  The global-RNG restriction below still applies to the single-item `infer()` route. Do not enable native batches for
+  production without GPU A/B validation; fixed item seeds do not establish cross-shape floating-point byte equality.
+
 
 Đo ngày 2026-08-31 trong lúc chạy thật: GPU **14–18%**, VRAM **1,30/8,15 GB**, CPU **0,8/32 core**, đĩa
 **99% idle**. Không tài nguyên nào bão hoà, mà vẫn mất ~6,7s cho ~7,4s audio. Nguyên nhân là VieNeu decode

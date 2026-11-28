@@ -5896,6 +5896,8 @@ def _analysis_policy_fingerprint(
         "low_confidence_threshold": float(
             settings.get("low_confidence_threshold", 0.58)
         ),
+        "right_size_context": bool(settings.get("right_size_context", True)),
+        "prompt_layout_v1": bool(settings.get("prompt_layout_v1", False)),
     }
     if first_person_identity:
         # The batch prompt names the narrator (``_narrator_line``), so a candidate generated
@@ -6861,11 +6863,9 @@ def _adjudicate_director_critic(
         corrected = {
             field: verdict[field] for field in DIRECTOR_DELIVERY_FIELDS
         }
-        # The critic's opinion on a field that moves the audio by at most a fraction of a
-        # decibel is taken and not argued with. Treating it as a mismatch is what ended a
-        # real run: a singleton batch spent all three attempts on one line's `intensity`
-        # and there was nothing left to split. The critic's value still wins - it simply
-        # stops being a reason to ask the model again.
+        # Nonblocking delivery differences remain in the audit evidence but do not
+        # trigger a generator retry. The commit envelope keeps the generator's delivery;
+        # accepted critic evidence can only adjust confidence, not apply verdict delivery.
         deltas = [
             f"{field}:{candidate[field]}->{corrected[field]}"
             for field in DIRECTOR_DELIVERY_FIELDS
@@ -7254,6 +7254,27 @@ def _analysis_output_token_limit(segment_count: int, num_ctx: int) -> int:
     )
     context_limit = max(ANALYSIS_OUTPUT_MIN_TOKENS, num_ctx // 2)
     return min(requested, context_limit, ANALYSIS_OUTPUT_MAX_TOKENS)
+
+
+GENERATOR_CONTEXT_REFERENCES = (
+    "Trong các đoạn liên tiếp, previous_text_ref hoặc next_text_ref tham chiếu trường text "
+    "của ID trong cùng batch, thay cho bản sao nguyên văn của previous_text hoặc next_text. "
+    "Đọc tham chiếu như đúng chuỗi text ấy; không đổi thứ tự hay phạm vi ngữ cảnh.\n\n"
+)
+
+
+def _deduplicated_context_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Replace only exact copies; partial/empty/masked context stays literal."""
+    compact = []
+    for index, row in enumerate(rows):
+        item = dict(row)
+        for field, neighbor in (("previous_text", index - 1), ("next_text", index + 1)):
+            value = str(item.get(field, ""))
+            if value and 0 <= neighbor < len(rows) and value == rows[neighbor]["text"]:
+                del item[field]
+                item[field + "_ref"] = rows[neighbor]["id"]
+        compact.append(item)
+    return compact
 
 
 def _speaker_question_id(speaker: str) -> str:
@@ -8023,6 +8044,7 @@ class OllamaBookAnalyzer:
     ) -> dict[str, Any]:
         if not stop_checked and stop_requested is not None and stop_requested():
             raise AnalysisRequestStopped("Stop requested before Ollama request")
+        self._size_request_context(request)
         self._logprob_capture = None
         request["stream"] = True
         # Không "suy nghĩ": Ollama 0.34.x cho qwen3 suy nghĩ trước khi trả JSON dù request có `format` - thử Studio
@@ -8112,6 +8134,25 @@ class OllamaBookAnalyzer:
             )
             decoded = strip_lone_surrogates(decoded)
         return decoded
+
+    def _size_request_context(self, request: dict[str, Any]) -> None:
+        """Count before sending; do not rely on post-response truncation detection."""
+        from .speaker_pass import PAIRED_SPEAKER_MODELS, TokenCounter, find_tokenizer, request_context_window
+
+        if not self.settings.get("right_size_context", True) or request.get("model") not in PAIRED_SPEAKER_MODELS:
+            return
+        if not hasattr(self, "_context_counter"):
+            runtime = Path(os.environ.get("ABOOK_RUNTIME") or Path(__file__).resolve().parents[1] / "runtime")
+            path = find_tokenizer(runtime)
+            self._context_counter = TokenCounter(path) if path is not None else None
+        options = request.get("options", {})
+        if not isinstance(options, dict) or "num_predict" not in options:
+            return
+        options["num_ctx"] = request_context_window(
+            self._context_counter, str(request.get("system", "")), str(request.get("prompt", "")),
+            # A phase floor avoids repeated 4096/5120 model reloads on small batches.
+            # Larger requests still grow from their actual token count, never truncate.
+            int(options["num_predict"]), int(options.get("num_ctx", 16384)), minimum=5120)
 
     def _prime_fresh_slot(self, body: dict[str, Any]) -> None:
         """Gửi trước một request 1 token KHÔNG chung token nào với request phân tích, để slot của llama-server không còn
@@ -8325,13 +8366,13 @@ class OllamaBookAnalyzer:
             if allowed_emotions:
                 request_row["allowed_emotions"] = list(allowed_emotions)
             rows.append(request_row)
-        prompt = (
+        prompt_prefix = (
             f"Các chương hiện tại: {', '.join(chapter_titles)}\n\n"
             f"{self._narrator_line(group)}"
             f"Nhân vật đã biết từ các phần trước:\n{self._known_summary()}\n\n"
             f"{self._previous_turns(group)}"
-            f"Các đoạn liên tiếp:\n{json.dumps(rows, ensure_ascii=False, indent=2)}"
         )
+        prompt = prompt_prefix + f"Các đoạn liên tiếp:\n{json.dumps(rows, ensure_ascii=False, indent=2)}"
         required_hq_confidence_floor = (
             float(self.settings.get("low_confidence_threshold", 0.58))
             if (
@@ -8342,12 +8383,22 @@ class OllamaBookAnalyzer:
             )
             else 0.0
         )
+        confidence_rule = ""
         if required_hq_confidence_floor > 0.0:
-            prompt += (
+            confidence_rule = (
                 "\n\nRàng buộc confidence của profile high_quality bắt buộc: mọi đoạn nội "
                 "dung không phải tiêu đề chương cấu trúc phải trả confidence tối thiểu "
                 f"{required_hq_confidence_floor:.2f}. Tiêu đề cấu trúc được host khóa "
                 "confidence riêng sau khi lưu proposal thô để audit."
+            )
+            prompt += confidence_rule
+        if self.settings.get("prompt_layout_v1", False):
+            # Only this opt-in route changes the trained input representation.
+            # Stable instructions precede chapter/character/history/source state.
+            prompt = (
+                GENERATOR_CONTEXT_REFERENCES + confidence_rule + "\n\n" + prompt_prefix
+                + "Các đoạn liên tiếp:\n"
+                + json.dumps(_deduplicated_context_rows(rows), ensure_ascii=False, indent=2)
             )
         schema_confidence_floor = (
             0.0
@@ -9112,6 +9163,8 @@ class OllamaBookAnalyzer:
         required = bool(self.settings.get("enabled", True) and self.settings.get("required", True))
         director_critic_enabled = bool(self.settings.get("director_critic_enabled", False))
         director_critic_required = bool(self.settings.get("director_critic_required", False))
+        # The durable critic ledger is required only for high-quality opt-in review.
+        # Without it, host validation and the atomic row/state checkpoint still apply.
         ledger_required = self.quality_profile == "high_quality" and director_critic_enabled
         ledger_available = self._analysis_ledger_enabled()
         if ledger_required and not ledger_available:
