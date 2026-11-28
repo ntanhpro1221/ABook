@@ -13,6 +13,7 @@ bằng chứng đo đạc của từng thay đổi dây chuyền nằm ở `VERS
 
 - Làm sách nhanh hơn: phân tích tốn ít hơn khoảng 55% thời gian trong phép đo cut3; giữ bộ đọc TTS trong bộ nhớ giữa các lần sửa và ghép chương song song với việc đọc chương tiếp theo.
 - Duyệt lại bằng Director trở thành tuỳ chọn, mặc định tắt; các bước kiểm tra đầu ra vẫn giữ nguyên.
+- Khi RAM trống giảm, ứng dụng giảm số tiến trình đọc và tạm chờ để tránh hết bộ nhớ.
 
 ### Phụ thuộc
 
