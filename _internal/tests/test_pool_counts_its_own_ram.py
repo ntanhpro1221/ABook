@@ -34,10 +34,9 @@ def test_it_only_ever_lowers_the_ceiling() -> None:
     assert workers_for_ram(0, 100.0, FLOOR, WORKER_GB) == 0
 
 
-def test_an_unreadable_reading_does_not_shrink_anything() -> None:
-    """Không đọc được RAM thì giữ nguyên trần, y như card không đọc được VRAM."""
-    assert workers_for_ram(3, 0.0, FLOOR, WORKER_GB) == 3
-    assert workers_for_ram(3, 20.0, FLOOR, 0.0) == 3
+def test_an_unreadable_reading_does_not_admit_extra_models() -> None:
+    assert workers_for_ram(3, 0.0, FLOOR, WORKER_GB) == 0
+    assert workers_for_ram(3, 20.0, FLOOR, 0.0) == 0
 
 
 def test_the_floor_is_not_hardcoded() -> None:
@@ -47,4 +46,4 @@ def test_the_floor_is_not_hardcoded() -> None:
     dùng 3,5, nên pool tự đặt máy vào đúng dải mà bộ điều tiết cấm làm việc.
     """
     assert workers_for_ram(3, 9.0, 0.0, WORKER_GB) == 3
-    assert workers_for_ram(3, 9.0, 3.5, WORKER_GB) == 2
+    assert workers_for_ram(3, 9.0, 3.5, WORKER_GB) == 0

@@ -177,7 +177,7 @@ from .tts_contract import (
     HA_VOCALIZATION_MAX_NEW_FRAMES,
     HA_VOCALIZATION_PROVENANCE_FIELDS,
 )
-from .tts_pool import TTS_POOL_BASE_VRAM_MB, TTS_POOL_MIN_BATCH, TTS_WORKER_ALIGNER_RAM_GB
+from .tts_pool import PoolStartupYield, TTS_POOL_BASE_VRAM_MB, TTS_POOL_MIN_BATCH, TTS_WORKER_RAM_GB
 from .word_break import ALIGNER_MISSING as WORD_BREAK_ALIGNER_MISSING
 
 
@@ -408,8 +408,6 @@ class CriticalResourceStop(RuntimeError):
     pass
 
 
-# A synthesis worker's measured RSS plus the word aligner it loads to measure its own takes.
-TTS_WORKER_RAM_GB = PERCEPTUAL_WORKER_RAM_GB + TTS_WORKER_ALIGNER_RAM_GB
 # Same-seed reruns of a word-break retry before the environment is declared broken.
 WORD_BREAK_RETRY_ENVIRONMENT_ATTEMPTS = 3
 # Same-seed reruns after an out-of-memory error before the shortage is declared lasting.
@@ -615,7 +613,8 @@ class BookPipeline:
                         f"mode={updated_resources['mode']}, "
                         f"GPU tối đa={updated_resources['max_gpu_temp_c']}°C."
                     )
-            snapshot = self.resources.snapshot()
+            pool_shrank = self._rebalance_synthesis_pool()
+            snapshot = self.resources.snapshot(force=True) if pool_shrank else self.resources.snapshot()
             decision = self.resources.decide(snapshot)
             if decision.critical and self.resources.is_ram_only_critical(snapshot):
                 before_ram_gb = snapshot.free_ram_gb
@@ -2286,7 +2285,9 @@ class BookPipeline:
         ceiling = int(self.settings.get("tts", {}).get("parallel_workers", 0))
         if ceiling < 2:
             return 0.0
-        return float(ceiling) * PERCEPTUAL_WORKER_RAM_GB
+        from .tts_pool import TTS_POOL_RAM_HEADROOM_GB
+
+        return float(ceiling) * TTS_WORKER_RAM_GB + TTS_POOL_RAM_HEADROOM_GB
 
     def _prefetch_perceptual_scores(
         self,
@@ -3951,6 +3952,7 @@ class BookPipeline:
         pronunciation_delivery_variant: str,
         **kwargs: Any,
     ) -> tuple[str, dict[str, Any], int]:
+        self._prepare_inline_tts(row)
         provider = self.tts.synthesize_atomic
         if self._supports_pronunciation_delivery_variant(provider):
             return provider(
@@ -5126,6 +5128,9 @@ class BookPipeline:
         if ceiling < 2:
             return None
         if self._tts_pool is not None:
+            self._rebalance_synthesis_pool()
+            if self._tts_pool is None:
+                return None
             return self._tts_pool
         if self._tts_pool_failed:
             return None
@@ -5140,7 +5145,7 @@ class BookPipeline:
             # Sized against the card that is actually here. The measurement behind the
             # default was taken on one 8151 MiB card; a smaller one cannot hold that many
             # workers and would fail where it could have run more slowly instead.
-            snapshot = self.resources.snapshot()
+            snapshot = self.resources.snapshot(force=True)
             if getattr(self, "_assembly_pending", None) is not None and workers_for_ram(
                 ceiling, float(snapshot.free_ram_gb),
                 float(self.settings["resources"]["min_free_ram_gb"]), TTS_WORKER_RAM_GB,
@@ -5160,12 +5165,9 @@ class BookPipeline:
             #
             # The floor is the throttle's own, read from settings rather than chosen here.
             #
-            # This reading is clean, and that is worth checking rather than assuming: a pool
-            # sized while its own predecessor is still resident would under-read free RAM and
-            # shrink itself a little further every round. `SynthesisPool.close()` calls
-            # `pool.close()` then `pool.join()`, so the workers are gone before this returns,
-            # and the only path back into this sizing block is through a close - a live pool
-            # is returned above without re-sizing.
+            # Available RAM already charges retained parent engines and any predecessor
+            # still exiting. Never add their estimated RSS back to this reading. Each
+            # worker load rechecks current RAM after its predecessor reports ready.
             floor_ram_gb = float(
                 self.settings.get("resources", {}).get("min_free_ram_gb", 3.5)
             )
@@ -5209,7 +5211,19 @@ class BookPipeline:
 
             pool = SynthesisPool(self.settings, self.db.path, workers=workers)
             pool.log = self.log
+            pool.before_load = self._synthesis_pool_checkpoint
             pool.start()
+            workers = pool.workers
+            if workers < 2:
+                pool.close()
+                self.log("TTS_POOL_ADMISSION reason=RAM_changed_during_start fallback=inline")
+                return None
+        except PoolStartupYield:
+            # Startup has terminated/joined its partial lanes before yielding.
+            # They are not yet published in self._tts_pool, so release them before
+            # entering the ordinary pause loop, including battery pauses.
+            self._wait_pause_or_stop()
+            return None
         except (PipelineStopped, CriticalResourceStop):
             raise
         except Exception as exc:  # noqa: BLE001
@@ -5226,6 +5240,39 @@ class BookPipeline:
         self.log(f"TTS_POOL_LIFECYCLE action=start reason=prefetch workers={workers}")
         self.log(f"Pool TTS song song: {workers} tiến trình.")
         return pool
+
+    def _synthesis_pool_checkpoint(self) -> None:
+        if self.stop_requested():
+            raise PipelineStopped("Stop requested")
+        if self.pause_requested():
+            raise PoolStartupYield
+
+    def _rebalance_synthesis_pool(self) -> bool:
+        from .tts_pool import SynthesisPool
+
+        pool = getattr(self, "_tts_pool", None)
+        if not isinstance(pool, SynthesisPool):
+            return False
+        changed = pool.rebalance()
+        if pool.workers < 2:
+            self._close_synthesis_pool("RAM pressure: use inline TTS")
+            changed = True
+        return changed
+
+    def _prepare_inline_tts(self, row: Any) -> None:
+        from .tts_pool import SynthesisPool
+
+        if (not isinstance(getattr(self, "_tts_pool", None), SynthesisPool)
+                or not isinstance(self.tts, TTSCoordinator)):
+            return
+        profile = self.db.voice_profile(int(row["voice_profile_id"]))
+        if self.tts.engine_for_profile(profile).tts is None:
+            # A cold parent is not included in the current resident working set.
+            # Release the process copies before inline fallback loads its model;
+            # never assume the shared 1 GiB scratch reserve can hold another engine.
+            self._close_synthesis_pool("reserve RAM for cold inline TTS engine")
+        else:
+            self._rebalance_synthesis_pool()
 
     def _release_tts(self, reason: str) -> None:
         self.log(f"TTS_RELEASE reason={reason}")
@@ -5506,6 +5553,7 @@ class BookPipeline:
                     )
                     if claimed is not None:
                         return (base_output, *claimed)
+                    self._prepare_inline_tts(row)
                     return (output, *self.tts.synthesize_atomic(
                         row,
                         output,

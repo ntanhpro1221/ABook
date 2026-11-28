@@ -22,12 +22,15 @@ Two invariants shape the design:
 from __future__ import annotations
 
 import multiprocessing as mp
+import math
 import os
 import sqlite3
 import threading
 import time
 from pathlib import Path
 from typing import Any
+
+import psutil
 
 from .io_utils import sqlite_read_only_uri
 
@@ -59,6 +62,13 @@ TTS_POOL_WORKER_VRAM_MB = 917
 # Each worker measures its own takes, so it loads its own word aligner: +280 MB RSS measured
 # after one 8 s alignment (revwb, 2026-11-09), on top of the synthesis worker's RSS.
 TTS_WORKER_ALIGNER_RAM_GB = 0.28
+# speed9 round 2 sampled 3.302/3.365 GiB worker working sets. Round up to
+# 4 GiB (19% over the largest sample, aligner included); RSS samples are lower
+# bounds, not a proof of exclusive physical memory or a bound on future peaks.
+TTS_WORKER_RAM_GB = 4.0
+# Leave this in addition to the governor floor for parent growth, load scratch
+# and other applications. Only one worker may load at a time.
+TTS_POOL_RAM_HEADROOM_GB = 1.0
 TTS_POOL_FOREGROUND_RESERVE_MB = 800
 """What the pool leaves on the card for whoever else is using the computer.
 
@@ -110,39 +120,17 @@ def workers_for_ram(
     floor_gb: float,
     worker_ram_gb: float,
 ) -> int:
-    """How many workers the machine's RAM can hold above the throttle's own floor.
+    """Cold admission: floor + shared headroom + N measured worker budgets.
 
-    `workers_for_vram` above asks whether the card can hold them. Nothing asked whether the
-    machine could, and one synthesis worker costs about 2.3 GB of system RAM against roughly
-    900 MiB of VRAM - so on this box RAM binds first and the VRAM answer was the only one
-    anybody computed.
-
-    Measured mid-chapter on the 2026-09-09 repair batch: 2.85 GB free against a 3.5 GB floor,
-    the pool itself holding 7.63 GB, GPU at 0% and 4.6 W for over half an hour. Below the
-    floor `decide()` reports memory pressure and turns off **both** `allow_new_gpu_batch` and
-    `allow_cpu_heavy_work`, so the third worker is precisely what makes zero workers runnable.
-    Two workers would have left 5.39 GB free and run without stopping.
-
-    `floor_gb` is the throttle's own `resources.min_free_ram_gb`, passed in rather than read
-    here, for the reason `perceptual_qa.usable_for` gives for doing the same: a pool that
-    invents its own floor sizes itself into the band where the governor forbids its work. The
-    same argument applies to `worker_ram_gb`, which is why this takes it instead of defining a
-    second per-worker constant beside the one `perceptual_qa` already measured on peak RSS.
-
-    That reuse is measured, not assumed. Tracking peak RSS per pid over 25 minutes caught 14
-    synthesis workers at 2.68 GB max and 2.57 median, against the 2.68 max and 2.50 median
-    `perceptual_qa` recorded for 31 scoring workers - near-identical distributions, and 2.65
-    sits just under both maxima. The same window found free RAM below the 3.5 GB floor 36.5%
-    of the time.
-
-    Returns the ceiling untouched when RAM cannot be read as a positive number, matching
-    `workers_for_vram`'s rule that measurement may only lower a ceiling, never raise or
-    invent one.
+    The parent's retained engine is already charged to available RAM. Do not
+    credit it back, or credit a predecessor until its processes have exited.
+    Unknown readings authorize no extra model copies. Zero means inline TTS.
     """
     ceiling = max(0, int(ceiling))
-    if ceiling < 2 or worker_ram_gb <= 0 or free_ram_gb <= 0:
-        return ceiling
-    spare = float(free_ram_gb) - max(0.0, float(floor_gb))
+    if (not all(math.isfinite(value) for value in (free_ram_gb, floor_gb, worker_ram_gb))
+            or worker_ram_gb <= 0 or free_ram_gb <= 0):
+        return 0
+    spare = float(free_ram_gb) - max(0.0, float(floor_gb)) - TTS_POOL_RAM_HEADROOM_GB
     affordable = int(max(0.0, spare) // float(worker_ram_gb))
     if affordable < 2:
         # One worker in a pool is the sequential path with extra machinery around it - the
@@ -377,6 +365,162 @@ def _worker_job_impl(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _worker_ready() -> bool:
+    """A task runs only after the process initializer has finished loading."""
+    return True
+
+
+def _admitted_worker_init(settings: dict[str, Any], database_path: str, permit: Any) -> None:
+    # mp.Pool replaces a dead process automatically. A replacement must never
+    # load another model without admission; the lost-worker detector tears it down.
+    permit.acquire()
+    _worker_init(settings, database_path)
+
+
+def _available_ram_gb() -> float:
+    return psutil.virtual_memory().available / 1024**3
+
+
+class _MemoryPressure(Exception):
+    """No worker fits; the caller can use its ordinary inline path."""
+
+
+class PoolStartupYield(Exception):
+    """Release partially loaded workers before the pipeline waits for resume."""
+
+
+class _StaggeredPool:
+    """One process per lane, with bounded dispatch and no overlapping loads.
+
+    Separate one-process pools let us retire an actual process, including its
+    model, without mp.Pool silently respawning it. A cancelled job is retried
+    only after termination/join, with its original payload and output path.
+    """
+
+    def __init__(self, owner: SynthesisPool) -> None:
+        self.owner = owner
+        self.lanes: list[Any] = []
+        self.retired_pids: set[int] = set()
+        context = mp.get_context("spawn")
+        try:
+            for _ in range(owner.requested_workers):
+                owner.before_load()
+                free = owner.available_ram()
+                need = owner.floor_gb + TTS_POOL_RAM_HEADROOM_GB + TTS_WORKER_RAM_GB
+                if not math.isfinite(free) or free < need:
+                    break
+                lane = context.Pool(
+                    processes=1, initializer=_admitted_worker_init,
+                    initargs=(owner.settings, str(owner.database_path), context.Semaphore(1)),
+                )
+                self.lanes.append(lane)
+                ready = lane.apply_async(_worker_ready)
+                started = time.monotonic()
+                original = list(lane._pool)
+                while True:
+                    owner.before_load()
+                    if any(p.exitcode is not None or p not in lane._pool for p in original):
+                        raise RuntimeError("TTS worker exited while loading")
+                    if ready.ready():
+                        ready.get()
+                        break
+                    if time.monotonic() - started > owner.stall_seconds:
+                        raise RuntimeError("TTS worker did not become ready")
+                    free = owner.available_ram()
+                    if not math.isfinite(free) or free < owner.floor_gb + TTS_POOL_RAM_HEADROOM_GB:
+                        self.retire(lane)
+                        break
+                    time.sleep(owner.poll_seconds)
+                if lane not in self.lanes:
+                    break
+                owner.log(f"TTS_POOL_READY pid={lane._pool[0].pid} workers={len(self.lanes)} "
+                          f"free_ram_gb={owner.available_ram():.3f}")
+            self.rebalance()
+        except BaseException:
+            self.terminate()
+            raise
+
+    @property
+    def _pool(self) -> list[Any]:
+        return [p for lane in self.lanes for p in lane._pool]
+
+    def retire(self, lane: Any, reason: str = "RAM") -> None:
+        # Never retry a cancelled payload while its old process can write WAV.
+        retired = {p.pid for p in lane._pool}
+        lane.terminate()
+        if not _run_bounded(lane.join, TTS_POOL_JOIN_SECONDS):
+            raise RuntimeError("TTS worker termination did not complete")
+        self.lanes.remove(lane)
+        self.retired_pids.update(retired)
+        self.owner.log(f"TTS_POOL_SHRINK workers={len(self.lanes)} reason={reason}")
+
+    def rebalance(self) -> bool:
+        changed = False
+        while self.lanes:
+            free = self.owner.available_ram()
+            if math.isfinite(free) and free >= self.owner.floor_gb + TTS_POOL_RAM_HEADROOM_GB:
+                break
+            self.retire(self.lanes[-1])
+            changed = True
+        self.owner.workers = len(self.lanes)
+        return changed
+
+    def imap(self, _function: Any, jobs: list[dict[str, Any]]) -> _PoolJobs:
+        return _PoolJobs(self, jobs)
+
+    def close(self) -> None:
+        for lane in self.lanes:
+            lane.close()
+
+    def join(self) -> None:
+        for lane in self.lanes:
+            lane.join()
+
+    def terminate(self) -> None:
+        for lane in list(self.lanes):
+            self.retire(lane, reason="shutdown")
+
+
+class _PoolJobs:
+    """Poll one job per lane, retaining input order across pressure retries."""
+
+    def __init__(self, pool: _StaggeredPool, jobs: list[dict[str, Any]]) -> None:
+        self.pool = pool
+        self.jobs = jobs
+        self.pending = list(range(len(jobs)))
+        self.active: dict[Any, tuple[int, Any]] = {}
+        self.results: dict[int, dict[str, Any]] = {}
+        self.index = 0
+
+    def next(self, timeout: float) -> dict[str, Any]:
+        deadline = time.monotonic() + timeout
+        while True:
+            # Collect finished writes before retiring lanes. Retain every completed
+            # result, even if an earlier job has not finished yet.
+            for lane, (index, result) in list(self.active.items()):
+                if result.ready():
+                    self.results[index] = result.get()
+                    del self.active[lane]
+            self.pool.rebalance()
+            for lane, (index, _result) in list(self.active.items()):
+                if lane not in self.pool.lanes:
+                    self.pending.insert(0, index)
+                    del self.active[lane]
+            if self.index in self.results:
+                result = self.results.pop(self.index)
+                self.index += 1
+                return result
+            if not self.pool.lanes:
+                raise _MemoryPressure
+            for lane in self.pool.lanes:
+                if lane not in self.active and self.pending:
+                    index = self.pending.pop(0)
+                    self.active[lane] = (index, lane.apply_async(_worker_job, (self.jobs[index],)))
+            if time.monotonic() >= deadline:
+                raise mp.TimeoutError
+            time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
+
+
 class SynthesisPool:
     """A pool of synthesis workers, sized by measurement and restartable.
 
@@ -395,27 +539,34 @@ class SynthesisPool:
         *,
         poll_seconds: float = TTS_POOL_POLL_SECONDS,
         stall_seconds: float = TTS_POOL_STALL_SECONDS,
+        available_ram: Any = _available_ram_gb,
     ) -> None:
         if int(workers) < 1:
             raise ValueError("SynthesisPool needs at least one worker")
         self.poll_seconds = float(poll_seconds)
         self.stall_seconds = float(stall_seconds)
         self.settings = settings
+        self.available_ram = available_ram
+        self.floor_gb = float(settings.get("resources", {}).get("min_free_ram_gb", 3.5))
         self.database_path = Path(database_path)
         self.workers = int(workers)
+        self.requested_workers = int(workers)
         self.log = lambda _message: None
+        self.before_load = lambda: None
         self._pool: Any = None
 
     def start(self) -> None:
         if self._pool is not None:
             return
         self.log(f"TTS_POOL_LIFECYCLE action=start reason=start_or_restart workers={self.workers}")
-        context = mp.get_context("spawn")
-        self._pool = context.Pool(
-            processes=self.workers,
-            initializer=_worker_init,
-            initargs=(self.settings, str(self.database_path)),
-        )
+        self._pool = _StaggeredPool(self)
+
+    def rebalance(self) -> bool:
+        """Release model copies before the governor decides to stop or wait."""
+        if isinstance(self._pool, _StaggeredPool):
+            self.floor_gb = float(self.settings.get("resources", {}).get("min_free_ram_gb", 3.5))
+            return self._pool.rebalance()
+        return False
 
     def close(self) -> None:
         pool, self._pool = self._pool, None
@@ -480,9 +631,19 @@ class SynthesisPool:
             try:
                 results.append(poll(timeout=self.poll_seconds))
                 last_progress = time.monotonic()
+                # Deliberate retirement is not a lost worker. Do not swallow an
+                # unexpected death in a surviving lane when updating this list.
+                if isinstance(self._pool, _StaggeredPool):
+                    original = [p for p in original if p.pid not in self._pool.retired_pids]
                 continue
+            except _MemoryPressure:
+                self.close()
+                return []
             except mp.TimeoutError:
                 pass
+            if isinstance(self._pool, _StaggeredPool):
+                # Only lanes explicitly retired for RAM may disappear safely.
+                original = [p for p in original if p.pid not in self._pool.retired_pids]
             if self._lost_worker(original):
                 reason = "một tiến trình TTS bị mất giữa chừng"
             elif time.monotonic() - last_progress > self.stall_seconds:

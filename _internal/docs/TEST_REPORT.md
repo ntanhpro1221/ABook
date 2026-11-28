@@ -51,6 +51,49 @@ before final validation. Twelve final-base exports and twelve sets of eleven rep
 files also matched byte for byte. The final-base quality implementation hash before
 and after this patch is 1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939.
 
+## 2026-11-27 — RAM-budgeted TTS process admission
+
+Budget each additional TTS process at 4 GiB, including its aligner and margin above
+the speed9 sampled peak of 3.365 GiB. Reserve another 1 GiB above the configured
+governor floor. Fewer than two admitted processes uses the inline coordinator.
+Load one process at a time, wait for READY and measure RAM before the next load.
+Recheck retained pools and active batches; retire and join processes under pressure
+before retrying their unchanged payloads. Seed arguments and result order remain
+unchanged. Release partial startup pools before pause, and process copies before
+loading a cold inline engine. Real model performance and 8/16 GB hardware validation
+are outside this CPU-only change.
+
+Frozen-source validation: 2 real-spawn synthetic process tests,
+341 related tests, and the complete pytest invocation with
+14,864 passed, 316 skipped, zero failures/errors
+(4291.437 s, including harness checks). Explicit real-model integration
+tests were skipped under the user's CPU-only constraint. The initial related run
+had one policy-hash mismatch because a logging edit occurred during that run;
+the final related/full runs held identical source hashes from start to finish.
+Compileall, Git diff checks and the committed-tree private leak scan passed.
+
+The first complete run reported 14,847 passed, 17 failed and 316 skipped.
+Its exact 17 failing cases were rerun on the unchanged base 0b76ca43f and
+this branch. Private npm dependencies and the test subprocess Git Bash PATH
+were repaired without changing application, QA or test assertions. Both
+17-case selections passed in the repaired environment; the final complete
+run above is full-r3. Per-case evidence is in CX/ramguard/failure-classification.md.
+The original-dependency base selection reproduced 14 failures; three shell cases
+already used Git Bash inherited by the interactive session. A separate base run
+with WindowsApps bash first reproduced all three original path failures.
+
+The intervening full-r2 invocation was interrupted by a connection loss near 97%
+and has no final XML or exit code. Its log records two setup errors, not failed
+test assertions. Both exact cases passed on the unchanged base and this branch
+when rerun in isolation. The missing external slot-heartbeat helper is the likely
+cause (the errors occurred 1200 seconds apart); original traces were lost.
+The final full-r3 result above supersedes that incomplete invocation, while the
+original log and setup-error classification remain in CX/ramguard.
+
+Quality implementation hash:
+1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939
+-> c1c329be23392bd4017a979dbeb6dd35a7edada13d04b9bafff9c30b0aa0a498.
+
 ## 2026-11-27 — TTS residency and overlapping chapter assembly
 
 Retain engines/pools between repair rounds only when measured ASR RAM/VRAM fits the

@@ -144,7 +144,8 @@ def test_a_real_pool_worker_reads_a_roster_name_the_way_the_book_does(tmp_path: 
     monkeypatch.syspath_prepend(str(folder))
     out = tmp_path / "out" / "c1s1.wav"
 
-    with SynthesisPool(_settings(db), paths.db, workers=1, stall_seconds=PROCESS_SECONDS) as pool:
+    with SynthesisPool(_settings(db), paths.db, workers=1, stall_seconds=PROCESS_SECONDS,
+                       available_ram=lambda: 100.0) as pool:
         results = pool.synthesize_many([{"row": _line(db), "output": str(out), "seed_salt": "primary_0"}])
 
     assert len(results) == 1 and "error" not in results[0], results

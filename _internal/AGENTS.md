@@ -42,6 +42,15 @@ Không đổi sang phân tích cuốn chiếu nếu người dùng chưa thay đ
 
 ## Invariant an toàn
 
+- TTS process pools admit at most `floor((available GiB - governor floor - 1 GiB) / 4 GiB)` workers,
+  capped by the configured worker/VRAM limits; fewer than two uses inline synthesis. The 4 GiB budget
+  includes the aligner and margin above speed9's 3.365 GiB sampled worker peak. Load one process at a
+  time, wait for READY, and remeasure before loading the next. Never credit retained parent engines or
+  exiting workers as free memory. Recheck on restart, candidate reuse, governor checkpoints and batch
+  polls; retire processes under RAM pressure before the governor stops work. Retry a cancelled job only
+  after its process exits, preserving payload, seed, output ownership and submission order. A cold inline
+  parent releases process copies before loading. An automatic replacement cannot load without admission.
+
 - Public Corpus overlap reviews must pin the repository path, exact file-byte SHA-256 and every approved eight-word shingle hash. Only individually classified contextual coincidences (category i) may be reviewed. Generic file reviews cannot waive Corpus matches; changed bytes (including line endings) or new matching shingles must block again. Keep story excerpts outside Git and use original examples in prompts and fixtures.
 - The public Corpus index is private runtime data under `ABOOK_RUNTIME/cache/public_leak_index`. Store hashes and numeric metadata only. Its algorithm version must change with inventory, chapter preprocessing, tokenization, shingling, book identity or common-book rules (including imported credit rules). Validate checksums before using cached postings; retain common shingles so deletions can cross the three-book threshold. Publish immutable shard generations before atomically replacing the manifest; never treat corrupt cache data or unreadable chapters as an empty Corpus.
 
