@@ -15,7 +15,7 @@
   **Lint toàn repo chưa sạch**, không thêm ignore/exclude/noqa.
 - Full pytest/vitest/Qt còn chờ kết thúc gate 3 rel178 và heavy_slot `deps179`; chưa dùng kết quả cây rel178 thay cho cây này.
 - Một warning anyio CallSpec2 deprecation dưới pytest 9.2; không có failed/error trong ba bộ trên.
-- Chi tiết và nguồn: [bản soát](../runtime/upstream_review_2026-11-27.md), [phụ thuộc](DEPENDENCIES.md).
+- Chi tiết và nguồn: [bản soát](upstream_review_2026-11-27.md), [phụ thuộc](DEPENDENCIES.md).
 ## 2026-11-28 — CPU package I/O
 
 Package export reuses the chapter content hash checked by coverage during the

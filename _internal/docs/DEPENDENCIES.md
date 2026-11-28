@@ -202,7 +202,7 @@ Log, số F/E, mã thoát, hash trước/sau và giới hạn kiểm nằm ở `
 
 ## Soát và nâng ngày 2026-11-27 — deps179
 
-Chi tiết từng gói, CVE, nguồn chính thức và **Cách kiểm**: [bản soát 27-11](../runtime/upstream_review_2026-11-27.md).
+Chi tiết từng gói, CVE, nguồn chính thức và **Cách kiểm**: [bản soát 27-11](upstream_review_2026-11-27.md).
 Đầu vào daily 25/26/27-11 báo 17/17/18 gói cũ; latest của cả 18 gói đã kiểm lại với PyPI hiện tại.
 Gốc `be07d0b64` đã có brotli 1.2.1, setuptools 81.0.0, CT2 4.9.0 và PySide6 6.11.3.
 
