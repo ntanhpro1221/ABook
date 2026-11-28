@@ -39,7 +39,7 @@ def _pipeline(free_mb: int) -> BookPipeline:
     # thiếu hụt nhất thời thành cái chốt vĩnh viễn mà chính file này cấm. Cho dư RAM, vì bài
     # test này nói về VRAM.
     pipeline.resources = SimpleNamespace(
-        snapshot=lambda: SimpleNamespace(
+        snapshot=lambda **_kwargs: SimpleNamespace(
             gpu_free_mb=free_mb, gpu_total_mb=8151, free_ram_gb=20.0
         )
     )
@@ -71,7 +71,7 @@ def test_a_pool_that_cannot_be_built_does_latch() -> None:
     assert pipeline._tts_pool_failed is True
 
 
-def _raise():
+def _raise(**_kwargs):
     raise RuntimeError("no CUDA here")
 
 
@@ -84,7 +84,7 @@ def test_a_ram_shortage_does_not_latch_either() -> None:
     """
     pipeline = _pipeline(8000)
     pipeline.resources = SimpleNamespace(
-        snapshot=lambda: SimpleNamespace(
+        snapshot=lambda **_kwargs: SimpleNamespace(
             gpu_free_mb=8000, gpu_total_mb=8151, free_ram_gb=3.6
         )
     )
