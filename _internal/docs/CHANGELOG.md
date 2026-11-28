@@ -7,6 +7,17 @@ bằng chứng đo đạc của từng thay đổi dây chuyền nằm ở `VERS
 
 ## [Chưa phát hành]
 
+## [0.4.179] - 2026-11-28
+
+### Studio
+
+- Làm sách nhanh hơn: phân tích tốn ít hơn khoảng 55% thời gian trong phép đo cut3; giữ bộ đọc TTS trong bộ nhớ giữa các lần sửa và ghép chương song song với việc đọc chương tiếp theo.
+- Duyệt lại bằng Director trở thành tuỳ chọn, mặc định tắt; các bước kiểm tra đầu ra vẫn giữ nguyên.
+
+### Phụ thuộc
+
+- Cập nhật các thư viện; giữ bộ mã hoá FFmpeg 7.1 đã kiểm tra.
+
 ## [0.4.178] - 2026-11-27
 
 ### Studio
