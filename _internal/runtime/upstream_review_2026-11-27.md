@@ -1,6 +1,6 @@
 # Soát thượng nguồn 27-11 (deps179, so với 18-11)
 
-Dữ liệu đầu vào: `D:/Novels/ABook/_internal/runtime/upstream_full.json`, lượt daily 27-11 06:17:02;
+Dữ liệu đầu vào: `_internal/runtime/upstream_full.json` trong cây gốc, lượt daily 27-11 06:17:02;
 log ba ngày 25/26/27-11 lần lượt báo **17/17/18 gói**. Gói mới vào danh sách ngày 27 là sea-g2p.
 Đã đọc bản soát 18-11, `docs/DEPENDENCIES.md` trong cây và kết quả deps175b.
 Cây riêng `dev/deps179` bắt đầu từ `be07d0b64` (ứng viên 0.4.178), không sửa cây phát hành/venv dùng chung.
