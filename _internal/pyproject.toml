@@ -47,7 +47,7 @@ abook-headless = "abook.cli:main"
 
 [project.optional-dependencies]
 # cryptography: chỉ test dùng (ký catalog nhạc, chứng chỉ TLS thử); app kiểm Ed25519 bằng Python thuần.
-dev = ["pytest==9.1.1", "ruff==0.16.10", "cryptography==50.0.0"]
+dev = ["pytest==9.1.1", "ruff==0.16.10", "cryptography==50.0.0", "jsonschema==4.25.1"]
 
 [tool.uv]
 # Lock chỉ cho Windows: runtime dev và bộ cài Studio đều là Windows; index cu128 không có wheel macOS.

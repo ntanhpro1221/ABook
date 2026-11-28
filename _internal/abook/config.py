@@ -425,6 +425,9 @@ def validate_settings(settings: dict[str, Any]) -> None:
     analysis = settings.get("analysis", {})
     if not isinstance(analysis, dict):
         raise ValueError("analysis settings must be an object")
+    from .webui.studio_setup import apply_analyzer_capabilities
+
+    apply_analyzer_capabilities(analysis)
     model_name = str(analysis.get("model", "")).strip()
     model_base, separator, model_tag = model_name.rpartition(":")
     if (

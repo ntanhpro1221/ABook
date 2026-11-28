@@ -171,7 +171,7 @@ Một việc - một cách viết, cho web (máy tính + điện thoại), nativ
 
 <!-- ui_parity:begin (SINH TỰ ĐỘNG bởi scripts/ui_parity.py - không sửa tay, chạy lại script) -->
 
-Quét: web 6783 chữ (3153 khác nhau), 364 cặp nhãn-icon; native 2354 chữ (1692 khác nhau), 87 cặp nhãn-icon. Nhãn so theo khoá lỏng (hạ chữ, dấu thanh một kiểu, `...` = `…`, bỏ dấu câu cuối).
+Quét: web 6787 chữ (3154 khác nhau), 364 cặp nhãn-icon; native 2354 chữ (1692 khác nhau), 87 cặp nhãn-icon. Nhãn so theo khoá lỏng (hạ chữ, dấu thanh một kiểu, `...` = `…`, bỏ dấu câu cuối).
 
 ## a. Gợi ý gần chữ, đối chiếu với giao ước màn
 
@@ -773,23 +773,23 @@ Nhãn ngắn (<= 6 chữ) không có (theo khoá lỏng) ở phía kia - kể c�
 
 | kiểu | web | native |
 |---|---|---|
-| dấu ba chấm ASCII `...` | 6 / 6783 | 0 / 2354 |
-| dấu ba chấm `…` | 19 / 6783 | 0 / 2354 |
-| kết thúc bằng dấu chấm `.` | 1164 / 6783 | 437 / 2354 |
-| kết thúc bằng `!` | 0 / 6783 | 0 / 2354 |
-| kết thúc bằng `:` | 90 / 6783 | 6 / 2354 |
-| dấu thanh kiểu cũ `oà oá uý` | 534 / 6783 | 225 / 2354 |
-| dấu thanh kiểu mới `òa óa úy` | 1 / 6783 | 0 / 2354 |
-| số thập phân dấu phẩy `1,5` | 2 / 6783 | 0 / 2354 |
-| số thập phân dấu chấm `1.5` | 0 / 6783 | 0 / 2354 |
-| nhân bằng `×` | 0 / 6783 | 0 / 2354 |
-| nhân bằng `x` sau số | 0 / 6783 | 0 / 2354 |
-| ngăn cách `·` | 144 / 6783 | 39 / 2354 |
-| ngăn cách ` - ` | 274 / 6783 | 87 / 2354 |
-| gạch dài `—`/`–` | 17 / 6783 | 2 / 2354 |
-| giờ `1:30` hay `1 giờ 30` | 0 / 6783 | 2 / 2354 |
-| dấu `%` dính số | 0 / 6783 | 1 / 2354 |
-| dấu `%` cách số | 0 / 6783 | 0 / 2354 |
+| dấu ba chấm ASCII `...` | 6 / 6787 | 0 / 2354 |
+| dấu ba chấm `…` | 19 / 6787 | 0 / 2354 |
+| kết thúc bằng dấu chấm `.` | 1168 / 6787 | 437 / 2354 |
+| kết thúc bằng `!` | 0 / 6787 | 0 / 2354 |
+| kết thúc bằng `:` | 90 / 6787 | 6 / 2354 |
+| dấu thanh kiểu cũ `oà oá uý` | 534 / 6787 | 225 / 2354 |
+| dấu thanh kiểu mới `òa óa úy` | 1 / 6787 | 0 / 2354 |
+| số thập phân dấu phẩy `1,5` | 2 / 6787 | 0 / 2354 |
+| số thập phân dấu chấm `1.5` | 0 / 6787 | 0 / 2354 |
+| nhân bằng `×` | 0 / 6787 | 0 / 2354 |
+| nhân bằng `x` sau số | 0 / 6787 | 0 / 2354 |
+| ngăn cách `·` | 144 / 6787 | 39 / 2354 |
+| ngăn cách ` - ` | 274 / 6787 | 87 / 2354 |
+| gạch dài `—`/`–` | 17 / 6787 | 2 / 2354 |
+| giờ `1:30` hay `1 giờ 30` | 0 / 6787 | 2 / 2354 |
+| dấu `%` dính số | 0 / 6787 | 1 / 2354 |
+| dấu `%` cách số | 0 / 6787 | 0 / 2354 |
 
 **d3. Nhãn ngắn bắt đầu bằng chữ thường** (web 136, native 0); 15 đầu mỗi phía:
 
@@ -851,7 +851,7 @@ Trong một cặp, mỗi nhãn ngắn phải có ở cả hai phía (khoá lỏn
 | devices | 145 | 164 | 0 | 0 | 18 | 159 | 0 |
 | voice | 162 | 146 | 0 | 0 | 26 | 23 | 0 |
 | add-edit-book | 169 | 149 | 0 | 0 | 60 | 5 | 0 |
-| studio | 2253 | 544 | 0 | 0 | 59 | 87 | 0 |
+| studio | 2254 | 544 | 0 | 0 | 59 | 87 | 0 |
 | export | 80 | 83 | 0 | 0 | 28 | 44 | 0 |
 | music | 31 | 52 | 0 | 0 | 7 | 8 | 0 |
 | music-library | 77 | 79 | 0 | 0 | 6 | 1 | 0 |

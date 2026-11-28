@@ -1731,6 +1731,7 @@ class App:
         import urllib.request
 
         from ..config import build_settings
+        from .studio_setup import analyzer_supports_critic
 
         analysis = build_settings()["analysis"]
         default = str(analysis.get("model", ""))
@@ -1748,11 +1749,13 @@ class App:
             if not name or "embed" in name.casefold() or "bert" in str(details.get("family", "")).casefold():
                 continue
             models.append({"name": name, "size": int(item.get("size") or 0),
+                           "director_critic_supported": analyzer_supports_critic(name),
                            "parameters": str(details.get("parameter_size", "")),
                            "quantization": str(details.get("quantization_level", ""))})
         bare = lambda name: name[:-len(":latest")] if name.endswith(":latest") else name  # noqa: E731
         models.sort(key=lambda model: (bare(model["name"]) != bare(default), model["name"].casefold()))
-        return {"default": default, "models": models, "reachable": reachable}
+        return {"default": default, "models": models, "reachable": reachable,
+                "default_director_critic_supported": analyzer_supports_critic(default)}
 
     def _analysis_overrides(self, chosen: str) -> dict[str, Any] | None:
         """Cài đặt riêng của cuốn mới: Ollama riêng của Studio (app đóng gói) và model đọc hiểu người dùng chọn (nếu khác

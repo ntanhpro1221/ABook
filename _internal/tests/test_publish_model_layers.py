@@ -63,3 +63,23 @@ def test_a_layer_the_studio_cannot_rebuild_is_refused(tmp_path: Path, monkeypatc
     monkeypatch.setenv("OLLAMA_MODELS", str(tmp_path / "models"))
     with pytest.raises(SystemExit, match="không tạo lại được"):
         publish_model.model_layer("thu-8b:latest")
+
+
+@pytest.mark.parametrize("schema,no_critic", [("v5", False), ("B", False), ("v5", True)])
+def test_packaging_records_the_output_schema_in_the_registry_entry(tmp_path, monkeypatch, capsys, schema, no_critic):
+    _ollama(tmp_path / "models", {"application/vnd.ollama.image.model": b"GGUF" * 64})
+    monkeypatch.setenv("OLLAMA_MODELS", str(tmp_path / "models"))
+    monkeypatch.setattr(publish_model, "quantization", lambda _: "Q8_0")
+    monkeypatch.setattr(publish_model, "publish", lambda *args: "fictional-commit")
+    monkeypatch.setattr(publish_model, "check_download", lambda *args: None)
+    notes = tmp_path / "card.md"
+    notes.write_bytes(b"# Fictional model fixture\n")
+    monkeypatch.setattr(sys, "argv", ["publish_model.py", "thu-8b:latest", "abook-analyzer:test",
+                                      "--notes", str(notes), "--out", str(tmp_path / "out"),
+                                      "--hf", "sample/analyzer", "--analysis-output-schema", schema])
+    if no_critic:
+        sys.argv.append("--no-director-critic")
+    assert publish_model.main() == 0
+    output = capsys.readouterr().out
+    assert ('analysis_output_schema="B"' in output) == (schema == "B")
+    assert ('director_critic_supported=False' in output) == (schema == "B" or no_critic)

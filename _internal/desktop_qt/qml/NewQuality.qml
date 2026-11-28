@@ -121,6 +121,16 @@ Column {
             text: Logic.qualityDetail(root.form ? root.form.noStudio : false, root.profile, root.scan ? root.scan.files.length : 0, root.guess, root.exact)
         }
     }
+    Collapse {
+        width: parent.width
+        open: {
+            const data = root.form ? root.form.models : null
+            if (!data) return false
+            if (!root.draft.analysisModel) return data.default_director_critic_supported === false
+            return (data.models || []).some(model => model.name === root.draft.analysisModel && model.director_critic_supported === false)
+        }
+        Prose { topPadding: 8; small: true; text: S.s_analyzer_no_critic }
+    }
     // Bộ phân tích truyện: chỉ khi có bản khác mặc định
     Collapse {
         width: parent.width

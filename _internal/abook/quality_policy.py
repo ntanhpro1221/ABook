@@ -44,6 +44,8 @@ TEXT_SEGMENTATION_IMPLEMENTATION_FILES = (
 ANALYSIS_CASTING_IMPLEMENTATION_FILES = (
     "speaker_labels.py",
     "analysis.py",
+    "schemab_codec.py",
+    "webui/studio_setup.py",
     "studio_names.py",
     "readaloud/english_policy.py",
     "readaloud/english_policy.json",
@@ -67,6 +69,8 @@ QUALITY_IMPLEMENTATION_FILES = (
     "speaker_labels.py",
     "book_paths.py",
     "analysis.py",
+    "schemab_codec.py",
+    "webui/studio_setup.py",
     "asr.py",
     "asr_contract.py",
     "audio_io.py",

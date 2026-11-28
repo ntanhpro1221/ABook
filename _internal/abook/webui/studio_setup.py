@@ -143,6 +143,16 @@ class PublishedModel:
     template: str = ""
     template_sha256: str = ""
     parameters: str = ""
+    analysis_output_schema: str = "v5"
+    director_critic_supported: bool = True
+
+    def __post_init__(self) -> None:
+        if self.analysis_output_schema not in {"v5", "B"}:
+            raise ValueError("Unsupported analyzer output schema")
+        if type(self.director_critic_supported) is not bool:
+            raise ValueError("director_critic_supported must be boolean")
+        if self.analysis_output_schema == "B":
+            object.__setattr__(self, "director_critic_supported", False)
 
 
 # Tên model trong cài đặt phân tích (config.py) -> nơi tải. Model không có ở đây kéo từ kho Ollama như cũ.
@@ -197,6 +207,19 @@ PUBLISHED_MODELS: dict[str, PublishedModel] = {
 
 # Bộ đếm token của lượt người nói (tokenizer.json của Qwen3-4B-Instruct-2507, ghim commit + băm ở speaker_pass): cắt khối đúng như
 # lúc đo. Studio đặt vào `runtime\models\speaker-tokenizer`; lượt tự tải đúng bản này khi policy cho phép (speaker_pass).
+def analyzer_supports_critic(model: str) -> bool:
+    """Unmarked models retain the existing optional critic behavior."""
+    published = PUBLISHED_MODELS.get(model)
+    return published.director_critic_supported if published is not None else True
+
+
+def apply_analyzer_capabilities(analysis: dict[str, Any]) -> None:
+    """Resolve effective settings before validation, locking or analyzer requests."""
+    if not analyzer_supports_critic(str(analysis.get("model", ""))):
+        analysis["director_critic_enabled"] = False
+        analysis["director_critic_required"] = False
+
+
 SPEAKER_TOKENIZER = Download(TOKENIZER_FILE, TOKENIZER_URL, TOKENIZER_SHA256, TOKENIZER_SIZE)
 
 # (mã, nhãn cho người dùng, ước lượng cho người dùng)

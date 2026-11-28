@@ -147,6 +147,11 @@ Không đổi sang phân tích cuốn chiếu nếu người dùng chưa thay đ
   chủ sách; trẻ con (cả bé trai) tự chọn từ pool nữ nguyên bản, giọng người nghe ghim vẫn được ưu tiên.
   Casting và kiểm giọng trước xuất dùng chung `preset_fits_person`. Hết preset thì dùng chung và nghe cùng giọng; không tạo thang bậc phụ.
 - Schema và prompt phân tích vẫn giữ emotion/intensity/volume để giữ gold và dữ liệu huấn luyện.
+  The analyzer wire format belongs to `PublishedModel.analysis_output_schema` (`v5` or `B`), not the response.
+  Schema B is decoded strictly before v5 validation: segment confidence is fixed at 0.9, intensity defaults to 0,
+  segment `c` is forbidden, and decoder errors follow the generator retry path. Keep codec and registry in the quality hash.
+  PublishedModel.director_critic_supported=False disables both critic flags before settings validation and requests;
+  B models always carry this capability. Studio explains the disabled step; unmarked v5 critic behavior stays unchanged.
   Mọi số độ to phải fit bằng bộ 40 câu trung tính × hai seed, ISO 532-1 stationary; sách chỉ là dữ liệu test.
 - Chỉ gỡ vòng hiệu chỉnh sách sau khi cả hai sách kiểm định đạt đúng 1,5 phon giữa giọng và ±1,0 phon
   giữa chương với trung vị sách. Nếu không đạt, giữ vòng cũ, không tune trên sách hay nới ngưỡng.

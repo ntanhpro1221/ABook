@@ -72,6 +72,18 @@ def test_the_wizard_lists_the_models_in_ollama_with_the_default_first(app) -> No
     assert view["models"][1]["parameters"] == "8.2B" and view["models"][1]["quantization"] == "Q4_K_M"
 
 
+def test_model_picker_exposes_no_critic_reason_capability(app, monkeypatch):
+    from dataclasses import replace
+
+    from abook.webui.studio_setup import PUBLISHED_MODELS
+
+    name = "abook-analyzer:v5"
+    monkeypatch.setitem(PUBLISHED_MODELS, name, replace(PUBLISHED_MODELS[name], analysis_output_schema="B"))
+    view = app[0].analysis_models()
+    assert view["default_director_critic_supported"] is False
+    assert next(model for model in view["models"] if model["name"] == name)["director_critic_supported"] is False
+
+
 def test_a_book_keeps_the_model_chosen_for_it_and_the_studio_ollama(app) -> None:
     from abook.webui.server import ApiError
 
