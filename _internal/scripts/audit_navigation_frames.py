@@ -26,7 +26,7 @@ from scipy.signal import fftconvolve
 def frames(path):
     # Android screenrecord is variable-rate: ffmpeg's automatic sync can drop
     # transition frames when the clip contains long static intervals.
-    reader = imageio_ffmpeg.read_frames(str(path), pix_fmt="rgb24", output_params=["-vsync", "0"])
+    reader = imageio_ffmpeg.read_frames(str(path), pix_fmt="rgb24", output_params=["-fps_mode", "passthrough"])
     try:
         meta = next(reader)
         yield meta
@@ -152,7 +152,7 @@ def flight_continuity(rows, check):
 
 def evaluate(manifest, output):
     video = Path(manifest["video"])
-    timing = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-i", str(video), "-vf", "showinfo", "-vsync", "0", "-an", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, check=True)
+    timing = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-i", str(video), "-vf", "showinfo", "-fps_mode", "passthrough", "-an", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, check=True)
     pts = [float(value) for value in re.findall(r"\bn:\s*\d+.*?\bpts_time:([\d.e+-]+)", timing.stderr)]
     checks = manifest["checks"]
     needed = {int(c["reference"]) for c in checks if "reference" in c}

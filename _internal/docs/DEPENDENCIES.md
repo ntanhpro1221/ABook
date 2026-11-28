@@ -199,6 +199,32 @@ Nguồn đã đọc: [setuptools/PyPI](https://pypi.org/project/setuptools/81.0.
 [cryptography](https://cryptography.io/en/latest/changelog/#v50-0-2) và bảng nghiên cứu upstream của đợt này.
 Log, số F/E, mã thoát, hash trước/sau và giới hạn kiểm nằm ở `scratchpad/deps/PROGRESS.md` của phiên làm việc.
 
+
+## Soát và nâng ngày 2026-11-27 — deps179
+
+Chi tiết từng gói, CVE, nguồn chính thức và **Cách kiểm**: [bản soát 27-11](../runtime/upstream_review_2026-11-27.md).
+Đầu vào daily 25/26/27-11 báo 17/17/18 gói cũ; latest của cả 18 gói đã kiểm lại với PyPI hiện tại.
+Gốc `be07d0b64` đã có brotli 1.2.1, setuptools 81.0.0, CT2 4.9.0 và PySide6 6.11.3.
+
+- Nâng pytest **9.2.0**, ruff **0.17.6**, cryptography **50.0.2**; OpenSSL trong wheel mới là **4.0.3** (security patch).
+- Nâng filelock **4.3.1** (12 advisory bao gồm ghim 3.32.3, có WindowsFileLock), platformdirs **4.14.8**;
+  thêm hai gói vào runtime provenance, kiểm tranh chấp khoá Windows/HF và đường mặc định Windows.
+- Giữ imageio-ffmpeg **0.6.0** (FFmpeg **7.1**): lần nâng thử 0.8.1/9.0.2 qua 15/15 cặp PCM tổng hợp và 168 test,
+  nhưng full-check phát hiện binary mới nhận nhầm WAV stereo gần ngược pha hợp lệ là MPEG-TS và không đo được bù mono.
+  So trực tiếp cùng file: 7.1 đọc được, 9.0.2 lỗi; đã hoàn lại ghim/lock/Studio requirements/venv riêng.
+  Kế hoạch đo mở rộng thêm container probing và stereo phase; chưa nhận bản nâng này.
+- Giữ setuptools 81.0.0: torch 2.11.0 chặn `<82`. Giữ hub 1.33.0: gradio/tokenizers chặn `<2`.
+  Ghi nhận CVE/GHSA setuptools và torch trong bản soát; không phá ràng buộc để ép bản mới.
+- Giữ PySide6 6.11.3: 6.12.0 tách WebEngine/Pdf thành wheel riêng, cần đợt kiểm riêng. Qt C++ SDK/QWindowKit không đổi.
+- Giữ torch*, CT2, transformers, timm, VieNeu, sea-g2p và gradio. CT2 4.9.1 đổi Whisper encoder/Blackwell build;
+  sea-g2p 0.11.0 đổi chuẩn hoá/đọc từ. Kế hoạch A/B WAV/transcript CPU int8/GPU nằm trong bản soát, GPU do Lead xếp ô.
+  Luật không chạy model thật áp cả CPU int8 lượt này: chỉ kiểm capability CPU, không có transcript đo mới.
+- Python 3.11.9 chặn numpy 2.5.5, scipy 1.18.1, librosa 1.0.1 (đều yêu cầu >=3.12); giữ các ghim hiện có.
+- Venv và node_modules riêng; Studio requirements sinh bằng script chính thức, lock cuối chỉ đổi năm gói định trước.
+  Full pytest/vitest/Qt chờ kết thúc gate 3 rel178, giữ heavy_slot `deps179`.
+- **Yêu cầu lint toàn repo sạch chưa đạt**: cùng cây, ruff cũ 3.582 lỗi, mới 3.570 cảnh báo, sửa 2 finding mới còn **3.568 cảnh báo/905 file** (153 test audit gate qua).
+  Không thêm ignore/exclude để che nợ nền, không trộn dọn hàng trăm file vào việc nâng an toàn.
+
 ## Vì sao không nâng cấp bừa
 
 `QUALITY_IMPLEMENTATION_FILES` trong `quality_policy.py` bao gồm cả `../pyproject.toml` và `../uv.lock`,
