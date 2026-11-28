@@ -37,6 +37,7 @@ class SeaG2pParityTest {
         @BeforeClass
         @JvmStatic
         fun open() {
+            G2pTestInputs.validateHostOverrides()
             val lib = library()
             val dict = dictionary()
             if (lib.isFile && dict.isFile) g2p = SeaG2p(lib.absoluteFile, dict.absoluteFile)

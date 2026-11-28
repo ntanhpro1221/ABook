@@ -3361,3 +3361,17 @@ Receipt tests require published output evidence before asserting a no-work launc
 
 Validation on the frozen implementation: 12 new regressions failed before the fix; 50 related tests passed after it. The completed full tests/ invocation recorded 14774 passed, 0 failed, 0 errors and 316 skipped in 3889.699s. Partial external-runner attempts are excluded. Guarded CPU-only logs, XML and any failure diagnoses are retained outside Git in the task artifacts.
 Implementation hash: `1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939`. Valid-receipt preflight median: 0.430s over 332 synthetic WAVs (103.9 MB), scaled to cut3 inventory; original cut3 WAV files were absent.
+# Private gate input preflight (0.4.180 development)
+
+Private fixture defaults now resolve under the main checkout's independent Corpus
+repository through Git's common directory. The release preflight inventories
+selected inputs and rejects stale explicit paths before any selected check runs.
+Optional omissions are recorded with reasons and remain bounded by suite skip
+ceilings. Kotlin calibration still requires exactly 442 rows and reports variable,
+path and recovery instructions for a missing configured fixture. See RELEASING.md
+and tests/data/g2pgate/README.md for durable locations and rebuild commands.
+
+Validation for this change uses focused metadata-only pytest regressions and
+release-gate unit tests. Kotlin helper regressions are supplied for the next
+guarded Gradle run. No emulator, model inference or full suite was run while the
+release worker held the heavy slot; no runtime/acoustic claim is made.

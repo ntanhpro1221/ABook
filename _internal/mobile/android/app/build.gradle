@@ -4,12 +4,12 @@ apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply plugin: 'androidx.baselineprofile'
 apply plugin: 'io.github.takahirom.roborazzi'
 
-// Khoá ký bản phát hành (docs/RELEASING.md): nằm NGOÀI repo - %USERPROFILE%\.abook-keys\android-release.properties (storeFile,
+// Release signing properties live in the independent private Corpus/keys repository (storeFile,
 // storePassword, keyAlias, keyPassword; ABOOK_ANDROID_SIGNING trỏ chỗ khác) - không bao giờ commit. Mọi bản cập nhật APK
 // phải cùng khoá này, nên chủ sách giữ bản sao. Thiếu file thì bản release KHÔNG ký, không bao giờ rơi về khoá debug.
 def releaseSigning = new Properties()
 def peerEndpoints = new groovy.json.JsonSlurper().parse(file("../../../abook/webui/assets/peer_endpoints.json"))
-def releaseSigningFile = new File(System.getenv("ABOOK_ANDROID_SIGNING") ?: "${System.getProperty('user.home')}/.abook-keys/android-release.properties")
+def releaseSigningFile = new File(System.getenv("ABOOK_ANDROID_SIGNING") ?: new File(rootProject.projectDir, "../../../Corpus/keys/android-release.properties").canonicalPath)
 if (releaseSigningFile.isFile()) {
     releaseSigningFile.withInputStream { releaseSigning.load(it) }
 }

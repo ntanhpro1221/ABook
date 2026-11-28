@@ -16,8 +16,10 @@ from abook.webui import music_local, music_mel, music_student, music_valence
 from tests.test_a_project_can_be_renamed_or_deleted import studio  # noqa: F401 - fixture dùng chung
 
 FIXTURES = Path(__file__).parent / "fixtures" / "music_valence"
-PACKAGE = Path("D:/Novels/LLM_Train/models/abook_music_student")  # gói đầy đủ (kể cả muq/) của máy dựng
-AUDIO = Path("D:/Novels/LLM_Train/music/audio")  # bản sao mp3 của tám bài vàng (không nằm trong repo)
+from scripts.private_test_inputs import input_path
+
+PACKAGE = input_path("ABOOK_TEST_MUSIC_PACKAGE")
+AUDIO = input_path("ABOOK_TEST_MUSIC_ROOT") / "audio"
 
 
 @pytest.fixture(scope="module")

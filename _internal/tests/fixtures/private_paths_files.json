@@ -1,6 +1,6 @@
 {
   "note": "leftfix ratchet: lines per tracked file that name the owner's machine (projects folder, profile folder, computer name, LAN address); counts only go down (tests/test_private_paths_ratchet.py)",
-  "count": 623,
+  "count": 613,
   "files": {
     ".claude/agents/abook-dev.md": {
       "folder": 1
@@ -278,9 +278,6 @@
     "_internal/scripts/fix_source_quotes.py": {
       "folder": 2
     },
-    "_internal/scripts/generate_g2p_parity.py": {
-      "folder": 1
-    },
     "_internal/scripts/launch_batch.sh": {
       "folder": 3
     },
@@ -521,9 +518,6 @@
     "_internal/tests/test_a98_import_fixes.py": {
       "users": 1
     },
-    "_internal/tests/test_a_section_can_have_its_own_narrator.py": {
-      "folder": 1
-    },
     "_internal/tests/test_bluetooth_desktop_client.py": {
       "lan": 3
     },
@@ -539,9 +533,6 @@
     "_internal/tests/test_diagnostics_privacy.py": {
       "lan": 3
     },
-    "_internal/tests/test_g2pgate.py": {
-      "folder": 1
-    },
     "_internal/tests/test_gcast.py": {
       "lan": 4
     },
@@ -553,12 +544,6 @@
     },
     "_internal/tests/test_moved_book_samples.py": {
       "folder": 1
-    },
-    "_internal/tests/test_music_student.py": {
-      "folder": 2
-    },
-    "_internal/tests/test_music_valence.py": {
-      "folder": 2
     },
     "_internal/tests/test_own_host.py": {
       "lan": 4
@@ -587,23 +572,14 @@
     "_internal/tests/test_private_paths_ratchet.py": {
       "lan": 1
     },
-    "_internal/tests/test_speaker_pass_prompts.py": {
-      "folder": 1
-    },
     "_internal/tests/test_the_book_counts_against_its_own_source.py": {
       "folder": 1
     },
     "_internal/tests/test_the_patch_guard_watches_every_book.py": {
       "folder": 1
     },
-    "_internal/tests/test_vietnamese_syllable.py": {
-      "folder": 1
-    },
     "_internal/tests/test_webui_covers.py": {
       "lan": 1
-    },
-    "_internal/tests/test_word_timing.py": {
-      "folder": 1
     },
     "_internal/ui/scripts/prepare_ui.mjs": {
       "folder": 1

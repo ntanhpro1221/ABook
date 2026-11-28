@@ -73,6 +73,16 @@ _TEST_ENV_DEFAULTS = {name: "0" for name in (
 )}
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _private_runner_inputs_exist():
+    """A stale explicit fixture is a harness failure, even in standalone pytest."""
+    from scripts.private_test_inputs import preflight
+
+    failures = [row["reason"] for row in preflight({"pytest"}) if row["status"] == "FAIL"]
+    if failures:
+        pytest.exit("PREFLIGHT FAIL: " + "; ".join(failures), returncode=2)
+
+
 @pytest.fixture(autouse=True)
 def _invalid_synthetic_executables_fail_without_a_loader_dialog(monkeypatch, tmp_path_factory):
     if os.name == "nt":

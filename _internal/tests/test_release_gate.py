@@ -27,6 +27,8 @@ def mains_power(monkeypatch):
     monkeypatch.delenv(gate.ALLOW_BATTERY_ENV, raising=False)
     monkeypatch.setattr(gate, "battery_probe", lambda: False)
     monkeypatch.setattr(gate, "power_sleep", lambda seconds: pytest.fail("không được chờ khi có sạc"))
+    for item in gate.private_test_inputs.INPUTS:
+        monkeypatch.delenv(item.variable, raising=False)
 
 
 def power_sequence(monkeypatch, states):
@@ -949,6 +951,7 @@ def test_android_gate_generates_occurrence_parity_for_its_native_run(tmp_path, m
 
     monkeypatch.setattr(gate, "ROOT", tmp_path)
     monkeypatch.setattr(gate, "android_host_inputs", lambda: {})
+    monkeypatch.setattr(gate.private_test_inputs, "corpus_root", lambda: tmp_path / "private")
     results = tmp_path / "mobile/android/app/build/test-results/testDebugUnitTest"
     inputs = []
 
@@ -968,7 +971,7 @@ def test_android_gate_generates_occurrence_parity_for_its_native_run(tmp_path, m
 
     monkeypatch.setattr(gate, "run_process", run)
     assert gate.worker("android-unit")["status"] == "PASS"
-    assert len(inputs) == 1 and not inputs[0].exists()
+    assert len(inputs) == 1 and inputs[0].is_file()
 
 
 def test_android_rows_force_only_the_test_task_within_a_measured_budget(tmp_path, monkeypatch):
@@ -976,6 +979,7 @@ def test_android_rows_force_only_the_test_task_within_a_measured_budget(tmp_path
     # BELOW_NORMAL compile alone went 52 s -> 1111 s. The budget is a measured unloaded row times a stated factor.
     monkeypatch.setattr(gate, "ROOT", tmp_path)
     monkeypatch.setattr(gate, "android_host_inputs", lambda: {})
+    monkeypatch.setattr(gate.private_test_inputs, "corpus_root", lambda: tmp_path / "private")
     monkeypatch.setattr(gate, "require_phoneme_suites_ran", lambda results: None)
     monkeypatch.setattr(gate, "parse_gradle", lambda results: {"passed": 1, "failed": 0, "error": 0, "skipped": 0})
     seen = []

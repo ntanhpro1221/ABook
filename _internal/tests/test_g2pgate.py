@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from g2pgate_policy import canonical_options, canonical_reading, normalized_phones
 from g2pgate_runner import compare, table
+from scripts.private_test_inputs import input_path, require_configured
 
 DATA = Path(__file__).parent / "data/g2pgate"
 ROWS = json.loads((DATA / "tokens.json").read_text("utf8"))
@@ -52,7 +53,8 @@ def test_app_g2p_matches_canonical():
 def test_private_calibration_replay():
     # Context, hashes and sentence phones live only in the private Corpus. Never be
     # copied into the public checkout, including test failure messages.
-    path = os.environ.get("G2PGATE_CALIBRATION_SOURCE")
+    require_configured("G2PGATE_CALIBRATION_FIXTURE")
+    path = require_configured("G2PGATE_CALIBRATION_SOURCE")
     if not path:
         pytest.skip(
             "442 private-source replay requires G2PGATE_CALIBRATION_SOURCE; see data/g2pgate/README.md"
@@ -61,9 +63,9 @@ def test_private_calibration_replay():
     from abook.readaloud.phoneme_policy import Rulings, book_rulings
 
     clips = {c["id"]: c for c in json.loads(Path(path).read_text("utf8"))}
-    context = Path(os.environ.get("G2PGATE_CALIBRATION_FIXTURE", "D:/Novels/ABook/Corpus/g2pgate/calibration_context.json"))
+    context = input_path("G2PGATE_CALIBRATION_FIXTURE")
     if not context.is_file():
-        pytest.skip("Private calibration context is absent; set G2PGATE_CALIBRATION_FIXTURE")
+        pytest.fail(f"Required private context missing: G2PGATE_CALIBRATION_FIXTURE={context}. Restore the verified private backup; see data/g2pgate/README.md")
     fixture = json.loads(context.read_text("utf8"))
     assert set(clips) == {r["id"] for r in fixture}
     failures = []

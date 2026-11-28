@@ -29,7 +29,9 @@ from abook.text_processing import segment_chapter_text
 from test_analysis_required import FakeDB
 from tests.project_tables import create_project_tables
 
-CORPUS = Path("D:/Novels/ABook/Corpus")
+from scripts.private_test_inputs import input_path
+
+CORPUS = input_path("ABOOK_CORPUS")
 
 
 # ---- bộ phát hiện trên chương gold thật --------------------------------------------------------------------------------

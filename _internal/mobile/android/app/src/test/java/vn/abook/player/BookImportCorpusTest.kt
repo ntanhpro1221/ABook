@@ -6,6 +6,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.Assert.assertTrue
 
 /**
  * Chỉ chạy trên máy có kho truyện thật (không bao giờ có trong repo): đọc từng thư mục TXT / file sách bằng [BookImport] và ghi kết quả -
@@ -19,6 +20,14 @@ class BookImportCorpusTest {
     fun dumps_every_corpus_folder_for_the_desktop_diff() {
         val corpus = System.getenv("ABOOK_IMPORT_CORPUS").orEmpty()
         val out = System.getenv("ABOOK_IMPORT_DUMP").orEmpty()
+        if (System.getenv("ABOOK_IMPORT_CORPUS") != null) {
+            assertTrue("ABOOK_IMPORT_CORPUS=$corpus requires a nonempty source path list and ABOOK_IMPORT_DUMP; restore <Corpus>/import_parity/sources (docs/RELEASING.md)",
+                corpus.isNotBlank() && out.isNotBlank())
+            for (path in corpus.split(File.pathSeparator)) {
+                assertTrue("Private input missing: ABOOK_IMPORT_CORPUS=$path. Restore source from <Corpus>/import_parity/sources; see docs/RELEASING.md",
+                    path.isNotBlank() && File(path).isAbsolute && File(path).exists())
+            }
+        }
         assumeTrue("ABOOK_IMPORT_CORPUS / ABOOK_IMPORT_DUMP chưa đặt", corpus.isNotEmpty() && out.isNotEmpty())
         val target = File(out).also { it.mkdirs() }
         val withText = System.getenv("ABOOK_IMPORT_TEXT") == "1" // kèm chữ từng chương để xem chỗ lệch
