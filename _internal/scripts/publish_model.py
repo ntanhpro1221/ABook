@@ -118,6 +118,10 @@ def main() -> int:
     parser.add_argument("--notes", type=Path, required=True, help="thẻ model (docs/models/<tên>.md)")
     parser.add_argument("--out", type=Path, required=True, help="thư mục chuẩn bị (ngoài repo)")
     parser.add_argument("--hf", metavar="REPO", help="repo Hugging Face, vd <tài khoản>/abook-analyzer")
+    parser.add_argument("--analysis-output-schema", choices=("v5", "B"), default="v5",
+                        help="Analyzer wire format recorded in the app model registry")
+    parser.add_argument("--no-director-critic", action="store_true",
+                        help="Mark a model that was not trained for director critic requests")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*:[a-z0-9._-]+", args.name):
         raise SystemExit("Tên đăng dạng tên:nhãn, chữ thường - vd abook-analyzer:v3")
@@ -154,6 +158,10 @@ def main() -> int:
     check_download(url, size)
     print("\n# webui/studio_setup.py - PUBLISHED_MODELS")
     extra = ""
+    if args.analysis_output_schema == "B":
+        extra += '        analysis_output_schema="B",\n'
+    if args.no_director_critic or args.analysis_output_schema == "B":
+        extra += '        director_critic_supported=False,\n'
     if template_name:
         extra += f'        template="{template_name}",\n        template_sha256="{side["template"][1]}",\n'
     if parameters:

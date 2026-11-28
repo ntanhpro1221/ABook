@@ -11,7 +11,7 @@ icon `LucidePaths.js` sinh bởi `scripts/gen_lucide_icons.py --qml`. Bảng dư
 
 <!-- ui_parity_qt:begin (SINH TỰ ĐỘNG bởi scripts/ui_parity_qt.py - không sửa tay, chạy lại script) -->
 
-Quét: web máy tính 6293 chữ (2888 khác nhau), 353 cặp nhãn-icon; Qt 3755 chữ (2739 khác nhau), 298 cặp nhãn-icon (icon dùng ở 424 chỗ). Khoá so lỏng như UI_PARITY.md (hạ chữ, dấu thanh một kiểu, `...` = `…`, bỏ dấu câu cuối); phím tắt trong chú thích Qt (`Thu nhỏ (Esc)`) tách khỏi nhãn.
+Quét: web máy tính 6297 chữ (2889 khác nhau), 353 cặp nhãn-icon; Qt 3756 chữ (2740 khác nhau), 298 cặp nhãn-icon (icon dùng ở 424 chỗ). Khoá so lỏng như UI_PARITY.md (hạ chữ, dấu thanh một kiểu, `...` = `…`, bỏ dấu câu cuối); phím tắt trong chú thích Qt (`Thu nhỏ (Esc)`) tách khỏi nhãn.
 
 ## a. Cùng việc, khác chữ
 
@@ -36,7 +36,7 @@ Mỗi cặp còn lại phải có giải thích trong ui_strings/qt_wording_revi
 | Studio kịch bản | Gán cho {} | Gán cho | 1.00 | `qt/ScriptRow.qml:259` ~ `studio/ScriptTab.tsx:1123` | Same attribution action; web renders the selected speaker after the label. |
 | Studio kịch bản | Đang chọn {} câu | Đang chọn | 0.82 | `qt/ScriptTab.qml:467` ~ `studio/ScriptTab.tsx:1413` | Same selection count; web uses separate TickingValue and unit children. |
 | Studio kịch bản | Duyệt {} câu | Chưa có câu: {} | 0.50 | `qt/ScriptTab.qml:591` ~ `studio/ScriptTab.tsx:1401` | Different states: Qt opens review for a selected count; web is the empty result of filtering by a speaker. Not a wording pair. |
-| Studio tạo sách | Bản thử nghiệm | Bản thử nghiệm{} | 1.00 | `qt/NewProjectLogic.js:371` ~ `studio/AnalysisModelPicker.tsx:53` | Same model qualifier; web appends an optional model-description value. |
+| Studio tạo sách | Bản thử nghiệm | Bản thử nghiệm{} | 1.00 | `qt/NewProjectLogic.js:371` ~ `studio/AnalysisModelPicker.tsx:55` | Same model qualifier; web appends an optional model-description value. |
 | Studio tạo sách | Có file không gửi{} | Có file không gửi | 1.00 | `qt/NewProjectStore.qml:273` ~ `studio/NewProjectScreen.tsx:313` | Same upload warning; Qt appends a detail list in the expression, web uses a separate child. |
 | Studio tạo sách | Không gửi hết các chương{} {} | Không gửi hết các chương | 1.00 | `qt/NewProjectStore.qml:316` ~ `studio/NewProjectScreen.tsx:320` | Same upload warning; the two Qt slots are file count and detail, rendered separately on web. |
 | Studio tạo sách | Máy thấy {} | Máy thấy | 1.00 | `qt/NewVolumes.qml:58` ~ `studio/VolumeSplit.tsx:102` | Same volume-detection sentence; web renders the count/source after the label. |
@@ -224,7 +224,7 @@ Nhãn ngắn (<= 6 chữ). **Chỉ Qt**: không có ở web cùng màn; `*` = we
 ### Studio tạo sách
 
 - chỉ Qt (37): Đặt ảnh bìa (`qt/CoverEditor.qml:159`); Tìm ảnh bìa* (`qt/CoverEditor.qml:207`); Chọn ảnh bìa* (`qt/CoverPicker.qml:13`); Gợi ý: {} chương có {} (`qt/NewCredits.qml:61`); Chọn {} tập (`qt/NewDrop.qml:217`); Tách theo {} (`qt/NewHints.qml:90`); Truyện (*.txt *.epub *.docx *.pdf) (`qt/NewPicker.qml:20`); Tất cả file (*) (`qt/NewPicker.qml:20`); Đang đọc nguồn (`qt/NewProjectLogic.js:49`); Nhân vật tự kể* (`qt/NewProjectLogic.js:193`); Thứ tự lệch: {} (`qt/NewProjectLogic.js:234`); Có vẻ thiếu {} (`qt/NewProjectLogic.js:235`); Quyển {}* (`qt/NewProjectLogic.js:314`); Bản thử nghiệm (`qt/NewProjectLogic.js:371`); Chưa làm được lúc này. (`qt/NewProjectStore.qml:60`); Chưa đọc được:* (`qt/NewProjectStore.qml:157`); Đã áp (`qt/NewProjectStore.qml:227`); Có file không gửi{} (`qt/NewProjectStore.qml:273`); Chưa gửi được. (`qt/NewProjectStore.qml:288`); Không gửi hết các chương{} {} (`qt/NewProjectStore.qml:316`); Tìm hiểu thêm* (`qt/NewTemplateBar.qml:144`); Dùng lại {} (`qt/NewVoice.qml:212`); Chia {} phần? (`qt/NewVolumes.qml:52`); Máy thấy {} (`qt/NewVolumes.qml:58`); Studio chưa xong{} (`qt/StudioSetupCard.qml:28`); Tiến độ:* (`qt/StudioSetupCard.qml:210`); Máy này {}. (`qt/StudioSetupLogic.js:17`); Tải lại {} (`qt/StudioSetupLogic.js:61`); Tạo trên {} (`qt/StudioSetupNotice.qml:98`); Mặc định* (`qt/TemplateLogic.js:12`); Đặt cho mẫu một cái tên (`qt/TemplateLogic.js:49`); Tên mẫu tối đa {} chữ (`qt/TemplateLogic.js:50`); Đã có mẫu “{}” (`qt/TemplateLogic.js:52`); Giọng máy đề xuất* (`qt/TemplateLogic.js:57`); Tải lên {} (`qt/UploadLogic.js:29`); Chưa gửi file nào. (`qt/UploadLogic.js:93`); Đã gửi {}/{} file, giữ lại (`qt/UploadLogic.js:95`)
-- chỉ web (28): Bản thử nghiệm{} (`53`); Bản thử nghiệm ({}) (`59`); Nhanh (`96`); Có file không gửi (`313`); Không gửi hết các chương (`320`); Gửi các chương từ máy này (`452`); Sẽ bỏ (`791`); Gợi ý: (`796`); Gợi ý: “ (`878`); Tách theo (`879`); Tách thành (`891`); Nam (`1123`); Giọng kể phần trước: (`1216`); Đang chọn: (`1241`); Tham khảo: (`1327`); ...
+- chỉ web (28): Bản thử nghiệm{} (`55`); Bản thử nghiệm ({}) (`61`); Nhanh (`96`); Có file không gửi (`313`); Không gửi hết các chương (`320`); Gửi các chương từ máy này (`452`); Sẽ bỏ (`791`); Gợi ý: (`796`); Gợi ý: “ (`878`); Tách theo (`879`); Tách thành (`891`); Nam (`1123`); Giọng kể phần trước: (`1216`); Đang chọn: (`1241`); Tham khảo: (`1327`); ...
 
 ### Studio việc duyệt
 

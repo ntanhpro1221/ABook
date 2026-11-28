@@ -94,6 +94,54 @@ Quality implementation hash:
 1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939
 -> c1c329be23392bd4017a979dbeb6dd35a7edada13d04b9bafff9c30b0aa0a498.
 
+## 2026-11-28 — Schema B supplemental verification
+
+The schema B tests pin v5 critic request bytes for singleton and multi-row
+batches, exercise no-critic completion against a production database in both
+quality profiles, and verify effective settings/policy equivalence. The target
+auditor tests count unsupported annotations and continue through malformed rows
+without emitting target values. Private corpus results are kept outside Git.
+
+## 2026-11-28 — Model-selected compact analyzer schema B
+
+Added strict B encode/decode, enum-derived Ollama grammar and output instructions,
+selected by PublishedModel.analysis_output_schema. Segment confidence is fixed at
+0.9; intensity defaults to 0 before the unchanged v5 validation. Existing v5
+request bytes and policy fingerprint match the baseline snapshots. B retries,
+error exhaustion, ledger replay and speaker token offsets use the normal pipeline.
+Packaging can mark the registry entry with --analysis-output-schema B.
+
+B automatically carries director_critic_supported=False; --no-director-critic
+also marks a v5 model. Both critic flags resolve to false before settings
+validation and analyzer requests. Studio web/Qt display the shared reason.
+Unmarked v5 models keep their opted-in critic behavior. Pronunciation reason
+expands to an empty string to satisfy the existing v5 JSON schema.
+Read-only training corpus: 2619/2619 normalized round trips, 2619/2619 valid B
+formats and 2619/2619 valid expanded v5 formats; 1483 critic and 114 ambiguous
+training rows excluded according to the Model plan. No source text copied.
+
+CPU fake-adapter validation: 703 final related tests passed, including
+six fictional examples validated with jsonschema and 500 normalized property
+documents. Full CPU gate selection: 14931 passed, 314 skipped,
+0 failures/errors (5370.024 s, including resource waits). Browser tests
+were deselected as in the CPU release gate; real-model/Windows speech tests were
+explicitly skipped under the user's no-inference constraint. External synthetic
+aligner and disabled-analysis lifecycle fixtures retain the original assertions.
+No GPU, real model inference, Windows speech or publication ran.
+The shared heavy-slot helper disappeared during the run. The live pytest tree
+was adopted with its original lease, model guards, assertions and source intact;
+heartbeat/battery supervision resumed, and low RAM waits stayed between tests.
+Supplemental model/packaging tests: 27 passed. Studio DOM tests: 13 passed,
+including default and selected no-critic reasons. Shared UI preparation passed.
+TypeScript typecheck passed. Existing-module lint diagnostic counts match the
+baseline; the new codec and tests are lint clean. Final bounds tests: 89 passed.
+
+The six fictional examples total 941 v5 spaced tokens or 688 minified tokens,
+versus 296 B minified tokens with the pinned Qwen3 tokenizer. These are retokenized
+fixtures, not retrained-model throughput. Syntax and diff checks passed.
+Quality implementation hash: 1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939
+-> 0f62949b98af9c8d08e14b617d51c80da03761bad2f4e4f998ca394f8ad3e39e (81 locked files).
+
 ## 2026-11-27 — TTS residency and overlapping chapter assembly
 
 Retain engines/pools between repair rounds only when measured ASR RAM/VRAM fits the

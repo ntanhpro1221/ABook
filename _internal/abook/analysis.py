@@ -22,6 +22,7 @@ from . import database as _database
 from . import speaker_labels as _speaker_labels
 from . import narrator_sections as _narrator_sections
 from . import speaker_logprobs as _speaker_logprobs
+from . import schemab_codec
 from .database import (
     INAUDIBLE_DELIVERY_FIELDS,
     critic_delta_fields,
@@ -5854,6 +5855,14 @@ def first_person_chapters(settings: dict[str, Any]) -> dict[int, str]:
     return chapters
 
 
+def _generator_output_format(model: str) -> str:
+    """The installed model registry owns the wire format, outside each answer."""
+    from .webui.studio_setup import PUBLISHED_MODELS
+
+    published = PUBLISHED_MODELS.get(model)
+    return published.analysis_output_schema if published is not None else "v5"
+
+
 def _analysis_policy_fingerprint(
     settings: dict[str, Any],
     quality_policy_hash: str | None,
@@ -5899,6 +5908,16 @@ def _analysis_policy_fingerprint(
         "right_size_context": bool(settings.get("right_size_context", True)),
         "prompt_layout_v1": bool(settings.get("prompt_layout_v1", False)),
     }
+    from .webui.studio_setup import analyzer_supports_critic
+
+    if not analyzer_supports_critic(str(settings.get("model", ""))):
+        material["director_critic_supported"] = False
+    if _generator_output_format(str(settings.get("model", ""))) == "B":
+        material["generator_output_format"] = "B"
+        material["generator_system_prompt_hash"] = sha256_text(SYSTEM_PROMPT + "\n" + schemab_codec.PROMPT)
+        material["generator_schema_hash"] = sha256_text(
+            json.dumps(schemab_codec.output_schema(), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        )
     if first_person_identity:
         # The batch prompt names the narrator (``_narrator_line``), so a candidate generated
         # under one identity must never be reused under another. Only added when set, so the
@@ -7517,7 +7536,10 @@ class OllamaBookAnalyzer:
         *,
         quality_policy_hash: str | None = None,
     ) -> None:
-        self.settings = settings["analysis"]
+        from .webui.studio_setup import analyzer_supports_critic, apply_analyzer_capabilities
+
+        self.settings = dict(settings["analysis"])
+        apply_analyzer_capabilities(self.settings)
         self.quality_profile = str(settings.get("quality_profile", "balanced"))
         # Who "tôi" is in a first-person book - the same setting the registry uses after the
         # analysis to fold pronoun labels into that character (resolve_first_person_labels).
@@ -7533,6 +7555,8 @@ class OllamaBookAnalyzer:
         self.allow_downloads = bool(settings.get("safety", {}).get("allow_network_downloads_during_job", False))
         self.db = db
         self.log = log
+        if not analyzer_supports_critic(str(self.settings["model"])):
+            self.log("Tắt lượt kiểm tra chéo: model này chưa được huấn luyện cho bước đó.")
         self.base_url = str(self.settings["base_url"]).rstrip("/")
         self.model = str(self.settings["model"])
         self._model_digest: str | None = None
@@ -8481,6 +8505,10 @@ class OllamaBookAnalyzer:
                 ),
             },
         }
+        schema_b = _generator_output_format(self.model) == "B"
+        if schema_b:
+            request["system"] += "\n" + schemab_codec.PROMPT
+            request["format"] = schemab_codec.output_schema(request["format"])
         self._verify_locked_model_digest("before generator request")
         payload = self._stream_json_response(
             request,
@@ -8492,7 +8520,12 @@ class OllamaBookAnalyzer:
             ledger_attempt=int(request_contract["attempt"]),
         )
         self._verify_locked_model_digest("after generator request")
-        self._write_speaker_logprobs(group, batch_to_stable, payload)
+        if schema_b:
+            payload = schemab_codec.decode(payload, expected_count=len(group))
+        if schema_b:
+            self._write_speaker_logprobs(group, batch_to_stable, payload, schema_b=True)
+        else:
+            self._write_speaker_logprobs(group, batch_to_stable, payload)
         segments = payload.get("segments", [])
         if isinstance(segments, list):
             for item in segments:
@@ -8504,7 +8537,7 @@ class OllamaBookAnalyzer:
         return payload
 
     def _write_speaker_logprobs(
-        self, group: list[Any], batch_to_stable: dict[str, str], payload: dict[str, Any]
+        self, group: list[Any], batch_to_stable: dict[str, str], payload: dict[str, Any], *, schema_b: bool = False,
     ) -> None:
         """Ghi độ không chắc của người nói từng đoạn thoại/nội tâm của lô (cờ ABOOK_SPEAKER_LOGPROBS) vào
         `analysis_logprobs/<chương>.jsonl`. Chỉ ghi chép: lỗi ở đây không bao giờ làm hỏng lô phân tích."""
@@ -8516,7 +8549,7 @@ class OllamaBookAnalyzer:
             return
         try:
             raw_text, tokens = capture
-            measured = _speaker_logprobs.speaker_records(raw_text, tokens, payload)
+            measured = _speaker_logprobs.speaker_records(raw_text, tokens, payload, schema_b=schema_b)
             rows = {str(row["stable_id"]): row for row in group}
             by_chapter: dict[int, list[dict[str, Any]]] = defaultdict(list)
             for batch_id, record in measured.items():

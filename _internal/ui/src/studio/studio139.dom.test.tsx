@@ -126,6 +126,16 @@ it("bộ phân tích chỉ hiện nhãn dễ đọc, giữ khoá trong giá tr�
   expect(change).toHaveBeenCalledWith("");
 });
 
+it.each([true, false])("giải thích model không có lượt kiểm tra chéo, default=%s", async isDefault => {
+  const name = "compact:model";
+  client.setQueryData(["analysis-models"], { default: isDefault ? name : "base", reachable: true,
+    default_director_critic_supported: !isDefault,
+    models: [{ name, size: 1, parameters: "4b", director_critic_supported: false }] });
+  await draw(<AnalysisModelPicker value={isDefault ? "" : name} onChange={vi.fn()} />);
+  expect(host.textContent).toContain("chưa được huấn luyện");
+  expect(host.textContent).toContain("Tắt lượt kiểm tra chéo");
+});
+
 it("công tắc tự kể xuất hiện sau query và fade lời hướng dẫn khi mode đổi", async () => {
   client.setQueryData(["narrator-mode", "b"], { available: false });
   await draw(<TellerModeSwitch book={book} />); const region = host.firstElementChild;

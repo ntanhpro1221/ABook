@@ -239,7 +239,9 @@ def _value_stats(
     }
 
 
-def speaker_records(raw_text: str, tokens: Sequence[Mapping[str, Any]], payload: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+def speaker_records(
+    raw_text: str, tokens: Sequence[Mapping[str, Any]], payload: Mapping[str, Any], *, schema_b: bool = False,
+) -> dict[str, dict[str, Any]]:
     """{id đoạn như model viết -> số đo của giá trị `speaker`} cho mọi đoạn thoại/nội tâm của câu trả lời `raw_text`.
 
     Rỗng khi token không ghép lại đúng `raw_text` (câu trả lời lấy từ sổ, hay cắt) - thà thiếu còn hơn lệch."""
@@ -248,6 +250,18 @@ def speaker_records(raw_text: str, tokens: Sequence[Mapping[str, Any]], payload:
         return {}
     located = locate_string_values(raw_text, "segments", ("id", "speaker"))
     segments = payload.get("segments")
+    if schema_b:
+        located_b = locate_string_values(raw_text, "s", ("s",))
+        if located_b is None or not isinstance(segments, list):
+            return {}
+        wire_items = json.loads(raw_text)["s"]
+        by_id = {item["id"]: item for item in segments}
+        segments = []
+        located = []
+        for wire, where in zip(wire_items, located_b):
+            batch_id = f"S{wire['i'] + 1:03d}"
+            segments.append(by_id.get(batch_id))
+            located.append({"id": (0, 0, batch_id), "speaker": where["s"]} if "s" in where else {})
     if located is None or not isinstance(segments, list) or len(located) != len(segments):
         return {}
     records: dict[str, dict[str, Any]] = {}

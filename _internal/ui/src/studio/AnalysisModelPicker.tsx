@@ -17,6 +17,7 @@ interface AnalysisModel {
   size: number;
   parameters: string;
   quantization: string;
+  director_critic_supported?: boolean;
 }
 
 interface AnalysisModels {
@@ -24,6 +25,7 @@ interface AnalysisModels {
   models: AnalysisModel[];
   /** Hỏi được Ollama không (Ollama tắt thì danh sách rỗng). */
   reachable: boolean;
+  default_director_critic_supported?: boolean;
 }
 
 /** Chuẩn hoá khoá để đối chiếu các bản đã có trên máy. */
@@ -80,10 +82,14 @@ export function AnalysisModelPicker({ value, onChange }: { value: string; onChan
   const { data } = useAnalysisModels();
   if (!data) return <MotionRegion />;
   const others = data.models.filter((model) => modelLabel(model.name) !== modelLabel(data.default));
-  if (!others.length) return <MotionRegion />;
+  const noCritic = value
+    ? data.models.find((model) => model.name === value)?.director_critic_supported === false
+    : data.default_director_critic_supported === false;
+  if (!others.length) return <MotionRegion>{noCritic && <p className="mt-2 text-body-small text-fg-2 text-pretty">{S.s_analyzer_no_critic}</p>}</MotionRegion>;
   const defaultSize = data.models.find((model) => modelLabel(model.name) === modelLabel(data.default))?.size ?? 0;
   return (
     <MotionRegion>
+    {noCritic && <p className="mt-2 text-body-small text-fg-2 text-pretty">{S.s_analyzer_no_critic}</p>}
     <OpenWith open={Boolean(value)}>
       <summary className="cursor-pointer text-sm font-medium text-fg-2 hover:text-fg">{S.s_bo_phan_tich_truyen_9a52f60b}</summary>
       <p className="mt-2 text-body-small text-fg-2 text-pretty">{S.s_chi_chon_ban_khac_khi_muon_thu_tren_cuon_n_d2d4143b}</p>
