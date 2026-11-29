@@ -24,6 +24,7 @@ Qt vẽ SVG (QtSvg), Pillow ghi ICO nhiều cỡ.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import os
 import re
@@ -40,10 +41,11 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "abook" / "assets"
 RES = ROOT / "mobile" / "android" / "app" / "src" / "main" / "res"
 
-FOREST_TOP, FOREST_BOTTOM = "#1f4c3c", "#0e2a21"
+BRAND = json.loads((ROOT / "ui_design/tokens.json").read_text(encoding="utf-8"))["brand"]
+FOREST_TOP, FOREST_BOTTOM = BRAND["iconBackground"], BRAND["iconBackgroundBottom"]
 TERRACOTTA, TERRACOTTA_LIGHT = "#e0764f", "#f3a383"
 PAPER, PAPER_SHADE, PAGE_LINE = "#fbf3e2", "#efe2c4", "#cdb68c"
-WAVE = "#f5e8cc"
+WAVE = BRAND["iconInk"]
 FLAP, FLAP_EDGE = "#fbf3e2", "#e3d2ae"
 # Màn chờ ở theme SÁNG (nền app #f5f3ef): giấy kem và sóng kem gần như biến mất, nên giấy có viền + gân xanh rừng, sóng 1 xanh rừng,
 # sóng 2 xanh nhạt (đặc, không alpha: #1f4c3c alpha 0.55 trên nền sáng chỉ 2.8:1). Mỗi nét >= 3:1 với nền (tests/test_splash_icon.py).
@@ -285,13 +287,12 @@ def splash_scale() -> float:
 
 
 def splash_body(*, night: bool) -> str:
-    """Hình màn chờ dạng SVG (khung 1024 = 240 dp): chỉ glyph, nền trong suốt - nền là app_bg của theme. night: bản trên nền tối
-    (giấy + sóng kem như icon app); không night: bản trên nền sáng (on_light)."""
-    return _placed(glyph(on_light=not night), splash_scale())
+    """The icon's cream glyph on its forest background, independent of UI theme."""
+    return _placed(glyph(), splash_scale())
 
 
 def splash_icon(*, night: bool) -> str:
-    theme = "theme tối, drawable-night" if night else "theme sáng: giấy viền xanh rừng, sóng xanh rừng"
+    theme = "icon background in every UI theme"
     return _vector(f"Màn chờ ({theme}): chỉ hình sách-loa, không vòng nền, nằm trọn trong vòng 160 dp của khung 240 dp"
                    " (Android 12+ chỉ giữ vòng ấy).", SPLASH_FRAME_DP, _vector_body(splash_body(night=night)))
 
@@ -337,7 +338,7 @@ def write_android() -> list[Path]:
                '<?xml version="1.0" encoding="utf-8"?>\n'
                '<!-- Nền icon thích ứng: xanh rừng, đậm dần xuống dưới (scripts/make_icons.py). -->\n'
                '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n'
-               f'    <gradient android:angle="270" android:startColor="{FOREST_TOP}" android:endColor="{FOREST_BOTTOM}" />\n'
+               '    <gradient android:angle="270" android:startColor="@color/icon_background" android:endColor="@color/icon_background_bottom" />\n'
                '</shape>\n'),
     ]
     for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
@@ -350,22 +351,21 @@ def write_android() -> list[Path]:
             '</adaptive-icon>\n'))
     written.append(_write(RES / "values" / "ic_launcher_background.xml",
         '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
-        f'    <color name="ic_launcher_background">{FOREST_TOP.upper()}</color>\n</resources>\n'))
+        '    <color name="ic_launcher_background">@color/icon_background</color>\n</resources>\n'))
     return written
 
 
 # Trang nghe qua trình duyệt (apple-touch-icon + web app manifest trong ui/index.html): tên file cố định vì index.html trỏ tới.
 WEB_ICONS = (("apple-touch-icon.png", 180), ("icon-192.png", 192), ("icon-512.png", 512))
-# Màn chờ của trang web cài lên màn hình chính (Chrome trên Android dựng nó từ manifest: background_color + icon "any"): hình sách-loa
-# TRẦN như màn chờ app, nền trong suốt, bản trên nền sáng vì background_color là --bg sáng (#f5f3ef). Icon "maskable" (launcher tự cắt
-# khuôn) vẫn là ô xanh rừng icon-*.png. Lead 18-11 (soát tapthru5 S3).
+# Installed web startup uses a transparent cream glyph on the nominal forest
+# background. Maskable launcher icons retain the original gradient artwork.
 WEB_GLYPHS = (("glyph-192.png", 192), ("glyph-512.png", 512))
 # Điểm mực xa nhất ở WEB_GLYPH_FILL nửa cạnh ô: Chrome vẽ icon "any" của màn chờ không cắt khuôn.
 WEB_GLYPH_FILL = 0.94
 
 
 def web_glyph() -> str:
-    return _svg(_placed(glyph(on_light=True), 512 * WEB_GLYPH_FILL / GLYPH_REACH))
+    return _svg(_placed(glyph(), 512 * WEB_GLYPH_FILL / GLYPH_REACH))
 
 
 def write_web() -> list[Path]:

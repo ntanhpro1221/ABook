@@ -16,7 +16,16 @@ Window {
     height: 800
     minimumWidth: 960
     minimumHeight: 600
-    color: windowMode.mini ? Theme.panel : Theme.bg
+    color: startup.revealing ? (windowMode.mini ? Theme.panel : Theme.bg) : Theme.iconBackground
+
+    StartupCover {
+        id: startup
+        anchors.fill: parent
+        z: 10000
+        // Keep every startup phase on the brand surface; failures must remain reachable.
+        ready: win.uiVisible && startup.canReveal(Backend.state === Backend.Failed, Backend.libraryLoaded,
+                                                Boolean(Backend.library.error), Api.loaded, Api.preferencesFailed)
+    }
 
     WindowChrome { id: chrome }
     WindowMode {

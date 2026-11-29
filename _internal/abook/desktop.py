@@ -21,6 +21,8 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any, Callable
 
+from .startup_brand import ICON_BACKGROUND
+
 from .desktop_shell import (
     APP_ICON_PATH,
     APP_NAME,
@@ -63,6 +65,7 @@ def run_desktop() -> int:
     from .webui import actions
     from .webui.library import Preferences
     from .webui.server import ApiError, App, Server, new_token
+    from .startup import StartupCover
 
     class Dialogs(QObject):
         """Hộp thoại của Windows, gọi từ luồng server HTTP nhưng phải chạy trên luồng giao diện Qt."""
@@ -119,10 +122,12 @@ def run_desktop() -> int:
                 self.resize(1320, 860)
             self.view = QWebEngineView(self)
             page = QWebEnginePage(self.view)
-            page.setBackgroundColor(QColor("#0e1115"))
+            page.setBackgroundColor(QColor(ICON_BACKGROUND))
             self.view.setPage(page)
             self.view.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
             self.setCentralWidget(self.view)
+            self.startup = StartupCover(self)
+            self.view.loadFinished.connect(lambda _ok: self.startup.finish())
             self.loaded = False
             self.waiting: list[dict[str, Any]] = []  # nhập xong trước khi trang vẽ xong: gửi khi trang sẵn sàng
             self.view.loadFinished.connect(self._on_loaded)

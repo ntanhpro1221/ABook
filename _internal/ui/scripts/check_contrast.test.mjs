@@ -99,7 +99,15 @@ it("màu Android (màn chờ, thanh trạng thái, thanh điều hướng) khớ
     expect(android, theme).toMatchObject({ app_bg: t.bg, app_text: t.text, app_text_secondary: t["text-2"], colorAccent: t.accent });
   }
   const styles = readFileSync(new URL("../../mobile/android/app/src/main/res/values/styles.xml", import.meta.url), "utf8");
-  for (const item of ["windowSplashScreenBackground", "android:statusBarColor", "android:navigationBarColor", "android:windowBackground"]) {
+  for (const item of ["android:statusBarColor", "android:navigationBarColor", "android:windowBackground"]) {
     expect(styles, item).toContain(`<item name="${item}">@color/app_bg</item>`);
   }
+});
+
+it("startup uses the theme-independent icon background", () => {
+  const tokens = JSON.parse(readFileSync(new URL("../../ui_design/tokens.json", import.meta.url), "utf8"));
+  const styles = readFileSync(new URL("../../mobile/android/app/src/main/res/values/styles.xml", import.meta.url), "utf8");
+  expect(styles).toContain('<item name="windowSplashScreenBackground">@color/icon_background</item>');
+  const brand = readFileSync(new URL("../../mobile/android/app/src/main/res/values/brand.generated.xml", import.meta.url), "utf8");
+  expect(brand).toContain(`<color name="icon_background">${tokens.brand.iconBackground}</color>`);
 });

@@ -1301,8 +1301,11 @@ def run_gui() -> int:
         _signal_startup_ready()
         return 0
     window = MainWindow()
+    from .startup import StartupCover
+    startup = StartupCover(window)
     _connect_instance_activation(instance_server, window)
     window.show()
+    QTimer.singleShot(0, startup.finish)
     app.processEvents()
     _signal_startup_ready()
     return app.exec()

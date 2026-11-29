@@ -3361,3 +3361,10 @@ Receipt tests require published output evidence before asserting a no-work launc
 
 Validation on the frozen implementation: 12 new regressions failed before the fix; 50 related tests passed after it. The completed full tests/ invocation recorded 14774 passed, 0 failed, 0 errors and 316 skipped in 3889.699s. Partial external-runner attempts are excluded. Guarded CPU-only logs, XML and any failure diagnoses are retained outside Git in the task artifacts.
 Implementation hash: `1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939`. Valid-receipt preflight median: 0.430s over 332 synthetic WAVs (103.9 MB), scaled to cut3 inventory; original cut3 WAV files were absent.
+
+
+## Startup icon background
+
+Startup uses the nominal launcher background from `ui_design/tokens.json` in Android, Qt Quick, Python Qt WebEngine/Widgets, web/PWA and the shell. Light/dark startup glyphs are identical cream artwork. The first content is revealed with a fade, including a short reduced-motion fade.
+
+Validation: 64 behavioral checks plus 2 Qt harness lifecycle checks passed; Android light/dark goldens recorded and independently verified. Four cold-start emulator captures and 6x pixel crops confirm the background and reject the old matte. Tests use offscreen/software rendering and a private windowless emulator. The quality implementation hash is unchanged. No full desktop build or full pytest/vitest gate is claimed by this focused change.

@@ -21,7 +21,7 @@
         "height": 860,
         "minWidth": 1024,
         "minHeight": 680,
-        "backgroundColor": "#f5f3ef",
+        "backgroundColor": "#1f4c3c",
         "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
       }
     ],
@@ -32,7 +32,9 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEREODQ3NUI4OTc2RjkzMjUKUldRbGsyK1h1SFdFM2RMR2traEx3dGtaamZIc1RSMDlHY0JzQnBLa3ordnpBQk5SZlZHTDYxQ3cK",
-      "endpoints": ["https://github.com/ntanhpro1221/ABook/releases/latest/download/latest.json"],
+      "endpoints": [
+        "https://github.com/ntanhpro1221/ABook/releases/latest/download/latest.json"
+      ],
       "windows": {
         "installMode": "passive"
       }
@@ -40,22 +42,34 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "createUpdaterArtifacts": true,
-    "icon": ["../../abook/assets/app.ico", "../../abook/assets/app.png"],
-    "resources": ["resources/python/", "resources/app/"],
+    "icon": [
+      "../../abook/assets/app.ico",
+      "../../abook/assets/app.png"
+    ],
+    "resources": [
+      "resources/python/",
+      "resources/app/"
+    ],
     "publisher": "ABook",
     "shortDescription": "Sách nói tiếng Việt",
     "fileAssociations": [
       {
-        "ext": ["abook"],
+        "ext": [
+          "abook"
+        ],
         "name": "ABook",
         "description": "Sách nói ABook",
         "role": "Viewer",
         "mimeType": "application/vnd.ngdtuanh.abook+zip"
       },
       {
-        "ext": ["abookproj"],
+        "ext": [
+          "abookproj"
+        ],
         "name": "ABook.Project",
         "description": "Dự án sách nói ABook",
         "role": "Editor",
@@ -66,7 +80,9 @@
       "nsis": {
         "installerHooks": "./windows/hooks.nsh",
         "installMode": "currentUser",
-        "languages": ["Vietnamese"],
+        "languages": [
+          "Vietnamese"
+        ],
         "displayLanguageSelector": false
       }
     }

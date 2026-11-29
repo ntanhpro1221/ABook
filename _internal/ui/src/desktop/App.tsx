@@ -1,3 +1,4 @@
+import { startupCanReveal, syncThemeColor, useStartupReveal } from "../shared/startup";
 import { Presence } from "../shared/MotionPresence";
 import { S } from "../shared/strings.generated";
 import { MotionRegion } from "@/shared/MotionRegion";
@@ -81,6 +82,7 @@ function useTheme(theme: string | undefined) {
       if (theme !== undefined) saveTheme(theme);
       if (!applied.current || root.dataset.theme === next) root.dataset.theme = next;
       else withViewTransition(() => (root.dataset.theme = next), "none", undefined, (run) => run());
+      syncThemeColor();
       applied.current = theme !== undefined;
     };
     apply();
@@ -562,6 +564,8 @@ export function App() {
   useTheme(preferences?.theme ?? info?.theme);
   // App đã vẽ màn đầu: nạp sẵn chunk của các màn ít dùng khi rảnh.
   const ready = Boolean(info);
+  // Reveal errors too: a failed request must never leave an opaque startup cover.
+  useStartupReveal(startupCanReveal(info, voiceReady, error, preferencesError));
   useEffect(() => (ready ? preloadWhenIdle(LAZY_SCREENS) : undefined), [ready]);
   // Cài đặt › Phím tắt: bộ bắt phím của trình phát, Việc cần duyệt, Cần nghe lại đọc cờ này lúc có phím.
   useEffect(() => setLetterShortcuts(preferences?.letterShortcuts !== false), [preferences?.letterShortcuts]);

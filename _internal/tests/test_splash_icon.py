@@ -1,10 +1,6 @@
-"""Màn chờ mở app chỉ là hình sách-loa trên nền app, không vòng nền xanh rừng của icon app.
-
-Chủ sách 17-11 (ảnh màn chờ trên OPPO): "chỉ icon thôi, bỏ cái bao nền đi". Icon launcher, icon cửa sổ, favicon vẫn giữ nền.
-Lead 18-11: màn chờ theo theme - drawable-night giữ giấy + sóng kem trên nền tối; drawable (theme sáng) đổi giấy viền xanh rừng,
-sóng xanh rừng vì kem gần như mất trên nền sáng. Mỗi nét >= 3:1 với nền theme của nó; bìa cam giữ nguyên ở cả hai.
-"""
+"""The bare cream book-speaker glyph uses the icon background in every startup theme."""
 import math
+import json
 import os
 import re
 import sys
@@ -19,6 +15,7 @@ SPLASHES = {"light": RES / "drawable" / "splash_icon.xml", "night": RES / "drawa
 FOREST = ("#1f4c3c", "#0e2a21")
 DESIGN = ROOT / "docs" / "DESIGN.md"
 MIN_CONTRAST = 3.0
+BRAND = json.loads((ROOT / "ui_design/tokens.json").read_text(encoding="utf-8"))["brand"]
 
 
 def _make_icons():
@@ -28,16 +25,13 @@ def _make_icons():
         import make_icons
     finally:
         sys.path.pop(0)
-    from PySide6.QtGui import QGuiApplication
-    QGuiApplication.instance() or QGuiApplication([])
+    from PySide6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
     return make_icons
 
 
 def _design_bg():
-    """Hàng `--bg` của bảng màu DESIGN.md: {sáng, tối}."""
-    row = re.search(r"^\| `--bg`[^|]*\| (#[0-9a-f]{6}) \| (#[0-9a-f]{6}) \|", DESIGN.read_text(encoding="utf-8"), re.M | re.I)
-    assert row, "DESIGN.md mất hàng --bg"
-    return {"light": row.group(1).lower(), "night": row.group(2).lower()}
+    return {"light": BRAND["iconBackground"], "night": BRAND["iconBackground"]}
 
 
 def _app_bg(folder):
@@ -99,23 +93,26 @@ def test_splash_drawable_has_no_background_disc(theme):
     assert f'fillcolor="{FOREST[0]}"' not in text
 
 
-def test_night_splash_keeps_the_cream_glyph_and_light_splash_uses_forest_ink():
+def test_splash_keeps_identical_cream_glyph_in_both_themes():
     night = SPLASHES["night"].read_text(encoding="utf-8").lower()
     light = SPLASHES["light"].read_text(encoding="utf-8").lower()
-    assert FOREST[0] not in night and "#f5e8cc" in night
-    assert f'strokecolor="{FOREST[0]}"' in light and "#f5e8cc" not in light
-    for text in (night, light):  # bìa cam giống hệt ở cả hai theme
-        assert "#e0764f" in text and "#f3a383" in text
+    assert night == light
+    assert FOREST[0] not in night and BRAND["iconInk"] in night
+    assert "#e0764f" in night and "#f3a383" in night
 
 
-def test_splash_theme_keeps_icon_on_app_background_in_both_modes():
-    styles = (RES / "values" / "styles.xml").read_text(encoding="utf-8")
-    assert '<item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>' in styles
-    assert '<item name="windowSplashScreenBackground">@color/app_bg</item>' in styles
-    assert '<item name="windowSplashScreenIconBackgroundColor">@color/app_bg</item>' in styles
-    night_styles = (RES / "values-night" / "styles.xml").read_text(encoding="utf-8")
-    assert "windowSplashScreen" not in night_styles, "theme tối ghi đè màn chờ - phải lấy app_bg của values-night"
-    assert {"light": _app_bg("values"), "night": _app_bg("values-night")} == _design_bg()
+def test_splash_theme_uses_icon_background_in_both_modes():
+    styles = (RES / "values/styles.xml").read_text(encoding="utf-8")
+    launch = styles[styles.index('<style name="AppTheme.NoActionBarLaunch"'):]
+    assert '<item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>' in launch
+    for name in ("windowSplashScreenBackground", "windowSplashScreenIconBackgroundColor", "android:windowBackground",
+                 "android:statusBarColor", "android:navigationBarColor"):
+        assert f'<item name="{name}">@color/icon_background</item>' in launch
+    assert '@style/AppTheme.Startup' in launch
+    assert '<style name="AppTheme.Startup" parent="AppTheme">' in styles
+    night = (RES / "values-night/styles.xml").read_text(encoding="utf-8")
+    assert "windowSplashScreen" not in night and "icon_background" not in night
+    assert not list(RES.glob('values-night/*brand*'))
 
 
 @pytest.mark.parametrize("theme", ["light", "night"])
@@ -145,9 +142,9 @@ def test_splash_glyph_fits_the_160dp_safe_circle_and_fills_it(theme):
 def test_splash_ink_contrasts_with_its_theme_background(theme):
     make_icons = _make_icons()
     bg = _design_bg()[theme]
-    inks = splash_inks(make_icons, night=theme == "night", bg=bg)
+    inks = splash_inks(make_icons, night=True, bg=bg)
     roles = {role for role, _, _ in inks}
-    assert roles == ({"sóng", "giấy"} if theme == "night" else {"sóng", "viền giấy", "gân giấy"}), inks
+    assert roles == {"sóng", "giấy"}, inks
     weak = [ink for ink in inks if ink[2] < MIN_CONTRAST]
     assert weak == [], f"nét màn chờ {theme} mờ trên nền {bg}: {weak}"
 
@@ -155,7 +152,12 @@ def test_splash_ink_contrasts_with_its_theme_background(theme):
 @pytest.mark.parametrize("name", ["ic_launcher_background.xml"])
 def test_launcher_icon_still_has_its_background(name):
     text = (RES / "drawable" / name).read_text(encoding="utf-8").lower()
-    assert FOREST[0] in text and FOREST[1] in text
+    assert '@color/icon_background"' in text and '@color/icon_background_bottom"' in text
+    colors = (RES / 'values/brand.generated.xml').read_text(encoding='utf-8')
+    assert BRAND['iconBackground'] in colors and BRAND['iconBackgroundBottom'] in colors
+    assert '@color/icon_background</color>' in (RES / 'values/ic_launcher_background.xml').read_text(encoding='utf-8')
+    svg = (ROOT / 'abook/assets/icon/app.svg').read_text(encoding='utf-8').lower()
+    assert BRAND['iconBackground'] in svg and BRAND['iconBackgroundBottom'] in svg
 
 
 def test_desktop_and_web_loading_screens_show_no_background_icon():
@@ -171,12 +173,10 @@ def test_desktop_and_web_loading_screens_show_no_background_icon():
     assert hits == [], f"màn chờ dùng icon có nền: {hits}"
 
 
-def test_design_describes_the_bare_theme_splash():
-    """Soát tapthru5 S2: DESIGN.md tả đúng màn chờ hiện có, không còn "icon tròn"."""
+def test_design_describes_theme_independent_startup_branding():
     text = DESIGN.read_text(encoding="utf-8")
-    line = next(row for row in text.splitlines() if row.startswith("- Icon nhỏ của mọi thông báo"))
-    assert "icon tròn" not in line and "hình sách-loa trần (không vòng nền)" in line and "theo theme" in line
-    assert "theo giao diện chọn trong app" in line and "AppNightMode" in line
+    assert 'brand.iconBackground' in text and 'independent of the UI theme' in text
+    assert 'AppNightMode' in text and 'no background disc' in text
 
 
 def test_installed_web_app_splash_is_the_bare_glyph_on_the_app_background():
@@ -209,4 +209,4 @@ def test_installed_web_app_splash_is_the_bare_glyph_on_the_app_background():
     for name in ("icon-192.png", "icon-512.png"):
         image = Image.open(public / name).convert("RGB")
         assert image.getpixel((0, 0)) != (0, 0, 0) and image.getpixel((2, 2))[1] > image.getpixel((2, 2))[0], "icon maskable mất ô xanh rừng"
-    assert "on_light" not in make_icons.web_glyph() and make_icons._placed(make_icons.glyph(on_light=True), 512 * make_icons.WEB_GLYPH_FILL / make_icons.GLYPH_REACH) in make_icons.web_glyph()
+    assert "on_light" not in make_icons.web_glyph() and make_icons._placed(make_icons.glyph(), 512 * make_icons.WEB_GLYPH_FILL / make_icons.GLYPH_REACH) in make_icons.web_glyph()

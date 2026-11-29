@@ -4,6 +4,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+    readonly property color iconBackground: "#1f4c3c"
     // "auto" theo Windows; "light" / "dark" để thử
     property string mode: "auto"
     readonly property bool dark: mode === "dark" || (mode === "auto" && Qt.styleHints.colorScheme === Qt.Dark)
