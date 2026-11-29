@@ -3451,3 +3451,10 @@ Ten persistence logic test classes own ordered real writes and restore Store/Bed
 Validation: 20 alternating-order repetitions under 24 CPU threads, 800 inner cases passed (600 matrix, 100 edge, 60 Bedtime and 40 scheduling regressions). Three consecutive unfiltered Android unit runs each recorded 4117 passed, 0 failed, 7 existing skips (4124 total). Mandatory JNI/dictionary/authored parity inputs were supplied; the original optional private calibration input stays unset as recorded for 0.4.179. Temporary experiments were archived outside Git before these runs.
 
 Quality implementation hash before/after: `b5164a8f8cca334947ec7daca7690b19d67ff18199698dae4beb9593c065c02a`.
+
+
+## Release 0.4.180: isolated shell startup test inputs (30-11-2026)
+
+- Full gate attempt 1: Vitest failed to collect `shellStartup.test.ts` because the private UI workspace omitted `shell/src-tauri/src/chrome.js`; 390 suites and 3682 tests passed. The same suite also reads `chrome.rs` and `loading/startup.generated.css`. This is a required workspace input failure, not a waived test. Original full-gate results and logs are retained.
+- `prepare_ui` now copies those three required shell files into the isolated workspace. A regression test checks exact contents, independence after source mutation, and exclusion of shell dependencies. No parser, deadline, skip ceiling or test selection was relaxed.
+- Related validation on the separate repair worktree: 153 release-gate pytest tests passed; the actual `shellStartup.test.ts` passed both tests in a newly prepared private UI workspace. Isolated desktop guard: 0 foreground events and 0 errors. A new full gate on the final release HEAD is still required.

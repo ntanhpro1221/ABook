@@ -1276,6 +1276,13 @@ def prepare_ui(directory: Path, runner=run_process) -> tuple[Path, dict]:
     # scripts/: ui/scripts/tap_readiness.test.mjs runs the tap harness's own browser predicates.
     for name in ("abook", "docs", "tests", "mobile", "desktop_qt", "ui_strings", "ui_design", "scripts"):
         directory_link(private_root / name, ROOT / name)
+    # Startup integration tests execute the real injected shell script and read its
+    # CSS/Rust contracts. Snapshot those inputs so tests cannot read mutable shell
+    # sources or pull build outputs/dependencies into the private workspace.
+    for name in ("src-tauri/src/chrome.js", "src-tauri/src/chrome.rs", "loading/startup.generated.css"):
+        target = private_root / "shell" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / "shell" / name, target)
     return mirror, {"install": str(install), "lock_sha256": digest, "source": str(ui), "mirror": str(mirror)}
 
 

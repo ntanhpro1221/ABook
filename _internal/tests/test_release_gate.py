@@ -580,6 +580,17 @@ def test_private_ui_workspace_preserves_shared_catalogs(tmp_path, monkeypatch):
         (root / name).mkdir()
     (root / "scripts/tap_audit").mkdir()
     (root / "scripts/tap_audit/ui_tap_audit.py").write_text("# harness source read by ui/scripts tests", encoding="utf-8")
+    shell_inputs = {
+        "src-tauri/src/chrome.js": "window.__ABOOK_CHROME__ = {};",
+        "src-tauri/src/chrome.rs": "// native startup contract",
+        "loading/startup.generated.css": ":root { background: #1f4c3c; }",
+    }
+    for name, content in shell_inputs.items():
+        source = root / "shell" / name
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(content, encoding="utf-8")
+    (root / "shell/node_modules").mkdir()
+    (root / "shell/node_modules/sentinel").write_text("private dependencies", encoding="utf-8")
     catalog = {"strings": {"broken_pdf": "PDF không đọc được"}}
     (root / "ui_strings/vi.json").write_text(json.dumps(catalog), encoding="utf-8")
     (root / "ui_design/tokens.json").write_text('{"space":{"base":4}}', encoding="utf-8")
@@ -597,6 +608,12 @@ def test_private_ui_workspace_preserves_shared_catalogs(tmp_path, monkeypatch):
     assert json.loads((mirror.parent / "ui_strings/vi.json").read_text(encoding="utf-8")) == catalog
     assert json.loads((mirror.parent / "ui_design/tokens.json").read_text(encoding="utf-8"))["space"]["base"] == 4
     assert (mirror.parent / "scripts/tap_audit/ui_tap_audit.py").is_file()
+    for name, content in shell_inputs.items():
+        snapshot = mirror.parent / "shell" / name
+        assert snapshot.read_text(encoding="utf-8") == content
+        (root / "shell" / name).write_text("changed after preparation", encoding="utf-8")
+        assert snapshot.read_text(encoding="utf-8") == content
+    assert not (mirror.parent / "shell/node_modules").exists()
     assert (mirror / "node_modules").resolve() == (install / "node_modules").resolve()
     assert (shared / "sentinel").read_text(encoding="utf-8") == "shared dependencies must stay untouched"
     assert not (mirror / "node_modules/sentinel").exists()
