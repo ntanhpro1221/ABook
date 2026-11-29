@@ -3368,3 +3368,10 @@ Implementation hash: `1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda
 Full gallery report snapshots are published between completed batches of four probes. Large synchronous JSON/HTML writes cannot consume the replay budget of another active probe. The story selection, themes, widths, blocking rules and timeouts are unchanged.
 
 Validation: 59 related tests passed, 0 failed, 0 skipped. The original partial gallery gate passed 230 story/theme combinations and 3976 geometry trials, with 0 blocking findings and 0 execution errors. Its complete trial inventory and default blocking rules match the earlier successful gallery. This partial result does not replace the final full release gate.
+
+
+## 0.4.179: unavailable private calibration input
+
+Lead decision, 2026-11-28 22:3x: the original private context was deleted without a backup. Recovered source hashes match all 442 IDs, but 19 IDs disagree with the original oracle. The reconstructed fixture is not used and the oracle is unchanged. The final gate leaves ABOOK_G2P_CALIBRATION_FIXTURE unset; the Android test retains its existing assumeTrue behavior. The three word-alignment test files are restored to the private gate directory with exact size and SHA-256 verification.
+
+The Python test test_private_calibration_replay still references its unavailable original source. Its FileNotFoundError is classified as "input private không có ở máy này", as explicitly directed by Lead, and remains in the raw gate and FAILED totals. This is an unavailable private input rather than a product regression. The private-input test fix (dev/privinputs db6187d30) belongs to 0.4.180. Every other failure blocks the release; the test selection, oracle, gate parser, timeouts and skip ceiling of 17 remain unchanged.
