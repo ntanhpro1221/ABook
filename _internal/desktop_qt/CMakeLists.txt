@@ -156,6 +156,8 @@ qt_add_executable(ABookDesk WIN32
     ${ABOOK_MIXER_SOURCES}
 )
 target_include_directories(ABookDesk PRIVATE src third_party)
+qt_add_resources(ABookDesk StartupBrand PREFIX "/brand" BASE "${CMAKE_CURRENT_SOURCE_DIR}/../ui/public"
+    FILES "${CMAKE_CURRENT_SOURCE_DIR}/../ui/public/glyph-512.png")
 qt_add_resources(ABookDesk VoicePortraits PREFIX "/voiceavatars" BASE "${CMAKE_CURRENT_SOURCE_DIR}/../abook/assets/voice_avatars" FILES ${ABOOK_VOICE_PORTRAITS})
 qt_add_qml_module(ABookDesk
     URI ABook
@@ -168,6 +170,7 @@ qt_add_qml_module(ABookDesk
         qml/Theme.qml
         qml/Nav.qml
         qml/Main.qml
+        qml/StartupCover.qml
         qml/WindowMode.qml
         qml/DesktopTray.qml
         qml/TrayMenuModel.qml

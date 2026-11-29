@@ -3,85 +3,85 @@
     "id": "f22ab217f208719aae55",
     "kind": "pending",
     "path": "ui/src/desktop/App.tsx",
-    "line": 185,
+    "line": 187,
     "statement": "const remove = async () => {",
     "occurrence": 1,
-    "source_sha256": "147ca9da4fb7f6f8f18490904af83622ab7152591a3a6b4b5b928bd45133d6c1",
+    "source_sha256": "4d68f33f3e527caca424b2276eab436f966ed7365b67cae17190da046013fd7d",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
   },
   {
     "id": "4be2c54041e9d2c14748",
     "kind": "destructive",
     "path": "ui/src/desktop/App.tsx",
-    "line": 191,
+    "line": 193,
     "statement": "const result = await api<{ ok: boolean; undo?: string }>(`/api/listen/books/${book.id}`, { method: \"DELETE\" });",
     "occurrence": 1,
-    "source_sha256": "147ca9da4fb7f6f8f18490904af83622ab7152591a3a6b4b5b928bd45133d6c1",
+    "source_sha256": "4d68f33f3e527caca424b2276eab436f966ed7365b67cae17190da046013fd7d",
     "disposition": "confirmation",
     "guard": "Delete dialog / StudioConfirm or DeleteBookPage; trashUndo / UndoDelete after acceptance",
-    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged."
+    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
   },
   {
     "id": "5df00973536e1af29d1a",
     "kind": "destructive",
     "path": "ui/src/desktop/App.tsx",
-    "line": 211,
+    "line": 213,
     "statement": "<Button variant=\"danger\" icon={Trash2} loading={busy} onClick={() => remove()}>{S.s_xoa_khoi_thu_vien_79dbd32b}</Button>",
     "occurrence": 1,
-    "source_sha256": "147ca9da4fb7f6f8f18490904af83622ab7152591a3a6b4b5b928bd45133d6c1",
+    "source_sha256": "4d68f33f3e527caca424b2276eab436f966ed7365b67cae17190da046013fd7d",
     "disposition": "confirmation",
     "guard": "Delete dialog / StudioConfirm or DeleteBookPage; trashUndo / UndoDelete after acceptance",
-    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged."
+    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
   },
   {
     "id": "6a3a615843c127818cd3",
     "kind": "destructive",
     "path": "ui/src/desktop/App.tsx",
-    "line": 216,
+    "line": 218,
     "statement": "description={book ? removeAsk(book) : \"\"}",
     "occurrence": 1,
-    "source_sha256": "147ca9da4fb7f6f8f18490904af83622ab7152591a3a6b4b5b928bd45133d6c1",
+    "source_sha256": "4d68f33f3e527caca424b2276eab436f966ed7365b67cae17190da046013fd7d",
     "disposition": "confirmation",
     "guard": "Delete dialog / StudioConfirm or DeleteBookPage; trashUndo / UndoDelete after acceptance",
-    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged."
+    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
   },
   {
     "id": "f2521f95af40a56b9b6c",
     "kind": "pending",
     "path": "ui/src/desktop/App.tsx",
-    "line": 366,
+    "line": 368,
     "statement": "const replay = async () => {",
     "occurrence": 1,
-    "source_sha256": "147ca9da4fb7f6f8f18490904af83622ab7152591a3a6b4b5b928bd45133d6c1",
+    "source_sha256": "4d68f33f3e527caca424b2276eab436f966ed7365b67cae17190da046013fd7d",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
   },
   {
     "id": "7402295cdb285d6a7a23",
     "kind": "pending",
     "path": "ui/src/desktop/App.tsx",
-    "line": 416,
+    "line": 418,
     "statement": "async (path: string, session?: ReadSession) => {",
     "occurrence": 1,
-    "source_sha256": "147ca9da4fb7f6f8f18490904af83622ab7152591a3a6b4b5b928bd45133d6c1",
+    "source_sha256": "4d68f33f3e527caca424b2276eab436f966ed7365b67cae17190da046013fd7d",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
   },
   {
     "id": "bf19a790cd9bf0dc7ac8",
     "kind": "pending",
     "path": "ui/src/desktop/App.tsx",
-    "line": 437,
+    "line": 439,
     "statement": "const run = async () => {",
     "occurrence": 1,
-    "source_sha256": "147ca9da4fb7f6f8f18490904af83622ab7152591a3a6b4b5b928bd45133d6c1",
+    "source_sha256": "4d68f33f3e527caca424b2276eab436f966ed7365b67cae17190da046013fd7d",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
   },
   {
     "id": "7a5c08271e7435852a97",
@@ -15519,25 +15519,25 @@
     "id": "c9ae76fa186712330b06",
     "kind": "pending",
     "path": "desktop_qt/qml/Main.qml",
-    "line": 73,
+    "line": 82,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + id, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "e3e8563b1e488ec0da9f97fc88ce623734a53fee700f6404af58e10c6987411d",
+    "source_sha256": "f5b488b62e4d42359ae8bdd31ad74e2f9e76e65e162a056dfc220042c1ed6726",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; Loading, pending, pendingFiles",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
   },
   {
     "id": "154fb23af149d009c2b5",
     "kind": "pending",
     "path": "desktop_qt/qml/Main.qml",
-    "line": 376,
+    "line": 385,
     "statement": "if (name === \"abook-update\") Api.call(\"GET\", \"/api/app\", null, function(data, error) { if (!error) Api.info = data })",
     "occurrence": 1,
-    "source_sha256": "e3e8563b1e488ec0da9f97fc88ce623734a53fee700f6404af58e10c6987411d",
+    "source_sha256": "f5b488b62e4d42359ae8bdd31ad74e2f9e76e65e162a056dfc220042c1ed6726",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; Loading, pending, pendingFiles",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
   },
   {
     "id": "839fcd74729978555a9e",
@@ -17458,5 +17458,41 @@
     "disposition": "pending",
     "guard": "applying flag; TextAction pending = applying shows the waiting lead until applySuggestion returns",
     "reason": "Voice suggestion apply; try/finally clears the waiting state, the problem text reports failure."
+  },
+  {
+    "id": "26e4a2f9d45bf8822424",
+    "kind": "destructive",
+    "path": "ui/src/shared/startup.ts",
+    "line": 18,
+    "statement": "const remove = () => { cover.remove(); syncThemeColor(); };",
+    "occurrence": 1,
+    "source_sha256": "b38a806c18f04469fbfa3586206c24241d42c5be81886bbc2a6caee8dcd61837",
+    "disposition": "internal",
+    "guard": "Only the transient startup overlay is retired after its fade completes; no persistent app data is changed.",
+    "reason": "Internal splash-view disposal. The first content is already present underneath; errors are revealed too. Splash background review: startup branding and reveal preserve this action and its existing guard."
+  },
+  {
+    "id": "06909d34aa9126d47605",
+    "kind": "destructive",
+    "path": "ui/src/shared/startup.ts",
+    "line": 19,
+    "statement": "const ended = (event: TransitionEvent) => { if (event.target === cover && event.propertyName === \"opacity\") remove(); };",
+    "occurrence": 1,
+    "source_sha256": "b38a806c18f04469fbfa3586206c24241d42c5be81886bbc2a6caee8dcd61837",
+    "disposition": "internal",
+    "guard": "Only the transient startup overlay is retired after its fade completes; no persistent app data is changed.",
+    "reason": "Internal splash-view disposal. The first content is already present underneath; errors are revealed too. Splash background review: startup branding and reveal preserve this action and its existing guard."
+  },
+  {
+    "id": "8f35a83447b1f9c384eb",
+    "kind": "destructive",
+    "path": "mobile/android/app/src/main/java/vn/abook/player/ui/NativeActivity.kt",
+    "line": 164,
+    "statement": "SplashExit.fade(provider.view) { provider.remove() }",
+    "occurrence": 1,
+    "source_sha256": "013a72aa06aa80f5e071402aab173e6102eb3738ffcd94ac5b633c5d8d483ca6",
+    "disposition": "internal",
+    "guard": "Only the transient startup overlay is retired after its fade completes; no persistent app data is changed.",
+    "reason": "Internal splash-view disposal. The first content is already present underneath; errors are revealed too."
   }
 ]

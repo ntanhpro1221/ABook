@@ -50,7 +50,13 @@ pub fn window_action(window: WebviewWindow, state: State<'_, HostOrigin>, action
         "drag" => window.start_dragging(),
         "theme" | "ready" => {
             let dark = payload.get("theme").and_then(Value::as_str) == Some("dark");
-            let color = if dark { tauri::window::Color(18, 17, 16, 255) } else { tauri::window::Color(245, 243, 239, 255) };
+            let startup = payload.get("startup").and_then(Value::as_bool).unwrap_or(false);
+            let color = if startup {
+                let tokens: Value = serde_json::from_str(include_str!("../../../ui_design/tokens.json")).unwrap();
+                let hex = tokens["brand"]["iconBackground"].as_str().unwrap().trim_start_matches('#');
+                let rgb = u32::from_str_radix(hex, 16).unwrap();
+                tauri::window::Color((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8, 255)
+            } else if dark { tauri::window::Color(18, 17, 16, 255) } else { tauri::window::Color(245, 243, 239, 255) };
             window.set_background_color(Some(color)).map_err(|e| e.to_string())?;
             if action == "ready" && !window.is_visible().unwrap_or(false) {
                 window.show().map_err(|e| e.to_string())?;
@@ -87,5 +93,6 @@ pub fn install(window: &WebviewWindow) -> Result<(), String> {
 
 pub fn script(theme: &str) -> String {
     include_str!("chrome.js").replace("__BOOT_THEME__", &json!(theme).to_string())
+        .replace("__STARTUP_CSS__", &json!(include_str!("../../loading/startup.generated.css")).to_string())
         .replace("__CHROME_CSS__", &json!(include_str!("../../../ui/src/desktop/titlebar.css")).to_string())
 }

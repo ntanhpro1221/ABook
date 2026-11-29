@@ -8,6 +8,7 @@ QtObject {
     property var preferences: ({})
     property var info: ({})
     property bool loaded: false
+    property bool preferencesFailed: false
     property bool saving: false
     property string notice: ""
     // Slot có ID của web: cảnh báo edited-elsewhere sống độc lập với lời Đã ghi.
@@ -117,8 +118,9 @@ QtObject {
     function retryImport(id) { quiet("POST", "/api/listen/import/jobs/" + id + "/retry", null, function() { root.watchImports() }) }
     function dismissImport(id) { quiet("DELETE", "/api/listen/import/jobs/" + id, null, function() { root.watchImports() }) }
     function load() {
+        preferencesFailed = false
         call("GET", "/api/preferences", null, function(data, error) {
-            if (error) return
+            if (error) { preferencesFailed = true; return }
             preferences = data; loaded = true
             defaultVoice = data.readAloudVoice || store("abook-readaloud-voice") || ""
             refreshVoiceName()

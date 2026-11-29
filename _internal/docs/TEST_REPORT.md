@@ -3410,3 +3410,8 @@ Validation for this change uses focused metadata-only pytest regressions and
 release-gate unit tests. Kotlin helper regressions are supplied for the next
 guarded Gradle run. No emulator, model inference or full suite was run while the
 release worker held the heavy slot; no runtime/acoustic claim is made.
+## Startup icon background
+
+Startup uses the nominal launcher background from `ui_design/tokens.json` in Android, Qt Quick, Python Qt WebEngine/Widgets, web/PWA and the shell. Light/dark startup glyphs are identical cream artwork. The first content is revealed with a fade, including a short reduced-motion fade.
+
+Validation: 64 behavioral checks plus 2 Qt harness lifecycle checks passed; Android light/dark goldens recorded and independently verified. Four cold-start emulator captures and 6x pixel crops confirm the background and reject the old matte. Tests use offscreen/software rendering and a private windowless emulator. The quality implementation hash is unchanged. No full desktop build or full pytest/vitest gate is claimed by this focused change.

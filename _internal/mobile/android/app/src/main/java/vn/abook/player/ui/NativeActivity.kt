@@ -158,6 +158,11 @@ class NativeActivity : ComponentActivity() {
         // Màn chờ giữ tới khi Thư viện có nội dung VÀ đã biết giao diện sáng / tối của bạn: khung đầu đã là lưới bìa đúng màu, không phải màn trống hay
         // màn đổi màu ngay sau khi hiện. Hai lần đọc chạy song song ở luồng nền.
         splash.setKeepOnScreenCondition { library.state.value is LibraryState.Loading || !settings.loaded.value }
+        // The content has drawn underneath before this callback. Fade the entire forest
+        // surface, including its glyph, so no intermediate theme-colored window flashes.
+        splash.setOnExitAnimationListener { provider ->
+            SplashExit.fade(provider.view) { provider.remove() }
+        }
         lifecycleScope.launch { settings.load() }
         if (demo) library.showDemo(demoBooks, intent.getStringExtra(DEMO_COVERS)) else lifecycleScope.launch { library.refresh() }
         // Dừng phát thì chỗ nghe đã ghi: đọc lại để "Đang nghe" và vạch tiến độ theo kịp.
@@ -197,7 +202,7 @@ class NativeActivity : ComponentActivity() {
             val chosen by settings.state.collectAsStateWithLifecycle()
             val settingsLoaded by settings.loaded.collectAsStateWithLifecycle()
             val dark = chosen.theme.dark(isSystemInDarkTheme())
-            // Màn chờ lần mở sau theo giao diện chọn trong app, không theo máy (AppNightMode). Bản thử (demo) không ghi gì của máy.
+            // Remember the first content theme. Splash branding itself is independent of this choice.
             LaunchedEffect(chosen.theme, settingsLoaded) {
                 AppNightMode.apply(this@NativeActivity, chosen.theme, loaded = settingsLoaded, demo = demo)
             }

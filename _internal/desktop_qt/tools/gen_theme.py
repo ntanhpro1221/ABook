@@ -259,6 +259,7 @@ def render() -> str:
     a("import QtQuick")
     a("")
     a("QtObject {")
+    a(f'    readonly property color iconBackground: "{data["brand"]["iconBackground"]}"')
     a('    // "auto" theo Windows; "light" / "dark" để thử')
     a('    property string mode: "auto"')
     a("    readonly property bool dark: mode === \"dark\" || (mode === \"auto\" && Qt.styleHints.colorScheme === Qt.Dark)")

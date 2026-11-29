@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn chờ (theme tối, drawable-night): chỉ hình sách-loa, không vòng nền, nằm trọn trong vòng 160 dp của khung 240 dp (Android 12+ chỉ giữ vòng ấy). Sinh bởi scripts/make_icons.py - đừng sửa tay. -->
+<!-- Màn chờ (icon background in every UI theme): chỉ hình sách-loa, không vòng nền, nằm trọn trong vòng 160 dp của khung 240 dp (Android 12+ chỉ giữ vòng ấy). Sinh bởi scripts/make_icons.py - đừng sửa tay. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="240dp" android:height="240dp"
     android:viewportWidth="1024" android:viewportHeight="1024">

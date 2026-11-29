@@ -29,7 +29,7 @@
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.nativeChrome = '';
     const style = document.createElement('style');
-    style.textContent = ':root{--bg:#f5f3ef;--text:#1a1814;--fg-3:#8a8478;--focus:#a0600c;background:var(--bg);color:var(--text)}[data-theme="dark"]{--bg:#121110;--text:#ece8e1;--fg-3:#7a746a;--focus:#e9a945}' + __CHROME_CSS__;
+    style.textContent = ':root{--bg:#f5f3ef;--text:#1a1814;--fg-3:#8a8478;--focus:#a0600c;background:var(--icon-background);color:var(--text)}[data-theme="dark"]{--bg:#121110;--text:#ece8e1;--fg-3:#7a746a;--focus:#e9a945}' + __CHROME_CSS__ + __STARTUP_CSS__;
     document.documentElement.append(style);
     return true;
   };
@@ -64,12 +64,18 @@
       queued = true;
       requestAnimationFrame(() => { queued = false; syncBounds(); });
     };
+    let startupVisible = Boolean(document.getElementById('startup'));
     const observer = new MutationObserver(records => {
       // Theme uses the page's own View Transition. The strip adds no separate animation.
       if (records.some(record => record.target === document.documentElement && record.attributeName === 'data-theme')) {
-        void invoke('theme', { theme: document.documentElement.dataset.theme });
+        void invoke('theme', { theme: document.documentElement.dataset.theme, startup: Boolean(document.getElementById('startup')) });
       }
       if (records.some(record => record.type === 'childList')) {
+        const nextStartup = Boolean(document.getElementById('startup'));
+        if (startupVisible && !nextStartup) {
+          void invoke('theme', { theme: document.documentElement.dataset.theme, startup: false });
+        }
+        startupVisible = nextStartup;
         fallback.hidden = Boolean(document.querySelector('.desktop-titlebar:not([data-loading-titlebar])'));
         queueBounds();
       }
@@ -87,7 +93,7 @@
       if (event.altKey && event.code === 'Space') { event.preventDefault(); void invoke('systemMenu'); }
     });
     syncBounds();
-    void invoke('ready', { theme: document.documentElement.dataset.theme ?? theme });
+    void invoke('ready', { theme: document.documentElement.dataset.theme ?? theme, startup: startupVisible });
   }, { once: true });
   // Resize/maximize, keyboard shortcuts, Snap and OS actions all update the same state (including while a flyout owns the mouse).
   window.addEventListener('abook-native-resize', () => { syncBounds(); void invoke('state'); });

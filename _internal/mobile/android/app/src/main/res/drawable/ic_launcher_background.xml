@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nền icon thích ứng: xanh rừng, đậm dần xuống dưới (scripts/make_icons.py). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#1f4c3c" android:endColor="#0e2a21" />
+    <gradient android:angle="270" android:startColor="@color/icon_background" android:endColor="@color/icon_background_bottom" />
 </shape>

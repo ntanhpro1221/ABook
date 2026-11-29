@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <title>ABook</title>
     <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="./startup.generated.css" />
     <style>
       :root { --bg: #f5f3ef; --text: #1a1814; color-scheme: light; }
       [data-theme="dark"] { --bg: #121110; --text: #ece8e1; color-scheme: dark; }
@@ -12,8 +13,8 @@
       body {
         height: 100%;
         margin: 0;
-        background: var(--bg);
-        color: var(--text);
+        background: var(--icon-background);
+        color: var(--icon-ink);
         font: 15px "Segoe UI", system-ui, sans-serif;
       }
       body {
@@ -28,6 +29,6 @@
   </head>
   <body>
     <!-- Trang chờ của vỏ: server giao diện (webui/host.py) báo sẵn sàng thì cửa sổ chuyển sang trang thật. -->
-    <p>ABook đang mở…</p>
+    <p id="startup">ABook đang mở…</p>
   </body>
 </html>
