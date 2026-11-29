@@ -3361,3 +3361,10 @@ Receipt tests require published output evidence before asserting a no-work launc
 
 Validation on the frozen implementation: 12 new regressions failed before the fix; 50 related tests passed after it. The completed full tests/ invocation recorded 14774 passed, 0 failed, 0 errors and 316 skipped in 3889.699s. Partial external-runner attempts are excluded. Guarded CPU-only logs, XML and any failure diagnoses are retained outside Git in the task artifacts.
 Implementation hash: `1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939`. Valid-receipt preflight median: 0.430s over 332 synthetic WAVs (103.9 MB), scaled to cut3 inventory; original cut3 WAV files were absent.
+
+
+## 0.4.179: gallery report scheduling
+
+Full gallery report snapshots are published between completed batches of four probes. Large synchronous JSON/HTML writes cannot consume the replay budget of another active probe. The story selection, themes, widths, blocking rules and timeouts are unchanged.
+
+Validation: 59 related tests passed, 0 failed, 0 skipped. The original partial gallery gate passed 230 story/theme combinations and 3976 geometry trials, with 0 blocking findings and 0 execution errors. Its complete trial inventory and default blocking rules match the earlier successful gallery. This partial result does not replace the final full release gate.

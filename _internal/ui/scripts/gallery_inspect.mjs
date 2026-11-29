@@ -131,6 +131,15 @@ export function writeOutputs(out, report) {
   writeFileSync(path.join(out, "index.html"), html("ABook · soi chi tiết gallery", `<h1>ABook · soi chi tiết gallery</h1><p>${report.stories.length} lượt · ${report.findings.length} phát hiện · ${report.errors.length} lỗi chạy · ${esc(report.created)}</p><p>Ảnh cắt lề 8 CSS px: quy tắc cũ dùng CDP scale:4; INK EDGE/RHYTHM/BASELINE/CONTROL HEIGHT/FILL INSET phóng 4× nearest-neighbour từ raster CSS. Bấm ảnh để xem nguyên cỡ; phát hiện hình học cần được duyệt qua ảnh.</p><p>${RULES.map((r) => `${esc(r)}: ${report.counts[r]}`).join(" · ")}</p><details><summary>Bảng điều khiển / biểu tượng (${report.stories.length})</summary><ul>${report.stories.map((s) => `<li><a href="${s.sheet}">${esc(s.id)} · ${s.theme}</a> (${s.contacts.length})${s.error ? ` · ${esc(s.error)}` : ""}</li>`).join("")}</ul></details>${report.errors.length ? `<pre>${esc(JSON.stringify(report.errors, null, 2))}</pre>` : ""}${list}`));
 }
 
+/** Finish a bounded batch before serializing a large report on the CDP event loop. */
+export async function inspectBatches(jobs, inspect, publish, batchSize = 4) {
+  if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 4) throw new RangeError("Inspection batch size must be an integer from 1 to 4");
+  for (let start = 0; start < jobs.length; start += batchSize) {
+    await Promise.all(jobs.slice(start, start + batchSize).map(inspect));
+    await publish();
+  }
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const args = parseArgs(["--theme", "both", ...argv]);
   if (args.help || !args.out) {
@@ -219,18 +228,13 @@ export async function main(argv = process.argv.slice(2)) {
         await cdp.send("Target.disposeBrowserContext", { browserContextId: page.browserContextId }).catch(() => undefined);
         report.stories.push(story);
         writeSheet(out, story);
-        report.counts = Object.fromEntries(RULES.map((r) => [r, report.findings.filter((f) => f.rule === r).length]));
-        writeOutputs(out, report);
       }
     }
     const staticQueue = entries.flatMap(entry => themes.map(theme => ({ entry, theme })));
-    await Promise.all(Array.from({ length: 4 }, async () => {
-      for (;;) {
-        const job = staticQueue.shift();
-        if (!job) return;
-        await inspectStatic(job.entry, job.theme);
-      }
-    }));
+    await inspectBatches(staticQueue, job => inspectStatic(job.entry, job.theme), () => {
+      report.counts = Object.fromEntries(RULES.map(r => [r, report.findings.filter(f => f.rule === r).length]));
+      writeOutputs(out, report);
+    });
     report.stories.sort((a, b) => entries.findIndex(e => e.id === a.id) - entries.findIndex(e => e.id === b.id) || themes.indexOf(a.theme) - themes.indexOf(b.theme));
     // Preserve the existing raster detector environment; only geometry needs native scrollbar gutters.
     if (!args.staticOnly) {
@@ -246,12 +250,9 @@ export async function main(argv = process.argv.slice(2)) {
       writeFileSync(path.join(out, stem + '.png'), Buffer.from(data, 'base64'));
       return { state: stem + '.json', image: stem + '.png' };
     };
-    // Independent headless pages; bounded concurrency keeps the full release matrix practical.
+    // Report serialization runs between batches, with no active probe consuming a wall-clock budget.
     const queue = report.stories.filter(s => !s.error);
-    await Promise.all(Array.from({ length: 4 }, async () => {
-      for (;;) {
-        const story = queue.shift();
-        if (!story) return;
+    await inspectBatches(queue, async story => {
         const entry = entries.find(e => e.id === story.id);
         story.sheetGeometry = await inspectSheets(geometryCdp, { base, entry, theme: story.theme, timeout: args.timeout, onError: onGeometryError });
         for (const finding of story.sheetGeometry.findings) {
@@ -261,10 +262,10 @@ export async function main(argv = process.argv.slice(2)) {
         report.errors.push(...story.sheetGeometry.errors);
         story.findingCount += story.sheetGeometry.findings.length;
         console.log(`geometry ${story.id} (${story.theme}) | ${story.sheetGeometry.trials.length} trials | ${story.sheetGeometry.findings.length} findings | ${story.sheetGeometry.errors.length} errors`);
-        report.counts = Object.fromEntries(RULES.map(r => [r, report.findings.filter(f => f.rule === r).length]));
-        writeOutputs(out, report);
-      }
-    }));
+    }, () => {
+      report.counts = Object.fromEntries(RULES.map(r => [r, report.findings.filter(f => f.rule === r).length]));
+      writeOutputs(out, report);
+    });
     }
   } finally {
     geometryCdp?.close();
