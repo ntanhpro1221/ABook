@@ -98,7 +98,8 @@ class SupertonicParityTest {
 
     @Test
     fun voiceStylesAreReadAsTheDesktopReadsThem() {
-        val model = System.getenv("ABOOK_SUPERTONIC_MODEL")?.let(::File)
+        val model = vn.abook.player.vieneu.G2pTestInputs.configuredPath("ABOOK_SUPERTONIC_MODEL",
+            "Restore the pinned Supertonic package under <Corpus>/test_inputs/supertonic", directory = true)
         assumeTrue("ABOOK_SUPERTONIC_MODEL not set (the emulator checks this in SupertonicBenchTest#parity)", model != null && model.isDirectory)
         val styles = fixture.getJSONObject("styles")
         for (name in SupertonicVoices.NAMES) {

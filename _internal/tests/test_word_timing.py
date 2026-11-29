@@ -21,10 +21,11 @@ from abook.webui import bookfile, packages, store, word_timing
 from abook.webui.bookfile import BookFile
 from abook.webui.fingerprints import Fingerprints
 from tests.test_webui_listen_and_sync import make_project
+from scripts.private_test_inputs import input_path, require_configured
 
 FIXTURES = Path(__file__).parent / "fixtures" / "word_timing"
 TRUTH = json.loads((FIXTURES / "truth.json").read_text(encoding="utf-8"))
-PACKAGE = Path("D:/Novels/LLM_Train/word_align/package")
+PACKAGE = input_path("ABOOK_WORD_ALIGN_TEST_DIR")
 BREAK = 0.4
 
 needs_ffmpeg = pytest.mark.skipif(not io_utils.ffmpeg_available(), reason="không có ffmpeg")
@@ -45,7 +46,7 @@ def _on(monkeypatch: pytest.MonkeyPatch) -> None:
 def model(monkeypatch: pytest.MonkeyPatch) -> Path:
     import os
 
-    folder = Path(os.environ.get("ABOOK_WORD_ALIGN_TEST_DIR") or PACKAGE)
+    folder = require_configured("ABOOK_WORD_ALIGN_TEST_DIR", directory=True) or PACKAGE
     if not word_timing._complete(folder):
         pytest.skip("không có model căn chữ ở " + str(folder))
     pytest.importorskip("onnxruntime")

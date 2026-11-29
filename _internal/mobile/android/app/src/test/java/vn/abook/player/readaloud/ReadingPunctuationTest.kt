@@ -6,14 +6,16 @@ import org.junit.Test
 import org.junit.Assume.assumeTrue
 import java.io.File
 import vn.abook.player.vieneu.VieneuUnits
+import vn.abook.player.vieneu.G2pTestInputs
 
 class ReadingPunctuationTest {
     @Test
     fun corpusMatchesDesktopWhenProvided() {
-        val path = System.getenv("ABOOK_READING_PARITY")
-        assumeTrue("Optional private corpus export", path != null)
+        val fixture = G2pTestInputs.configuredPath("ABOOK_READING_PARITY",
+            "Run scripts/generate_reading_parity.py --output <Corpus>/reading_parity/corpus.jsonl")
+        assumeTrue("Optional ABOOK_READING_PARITY unset; durable default is <Corpus>/reading_parity/corpus.jsonl", fixture != null)
         var count = 0
-        File(path!!).useLines(Charsets.UTF_8) { lines ->
+        fixture!!.useLines(Charsets.UTF_8) { lines ->
             lines.forEach { line ->
                 val case = JSONArray(line)
                 assertEquals("Corpus line ${count + 1}", case.getString(1), ReadingPunctuation.separate(case.getString(0)))

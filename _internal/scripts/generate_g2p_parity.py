@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from abook.readaloud import japanese_policy, names, shared_rulings, vieneu, vieneu_engine
 from abook.readaloud.phoneme_policy import Rulings, book_rulings
+from scripts.private_test_inputs import default_path, is_public_path
 
 DATA = ROOT / "tests/data/g2pgate"
 
@@ -144,22 +145,34 @@ def main():
     parser.add_argument("--public-out", type=Path, default=DATA / "desktop_parity.json")
     parser.add_argument("--calibration-source", type=Path)
     parser.add_argument("--private-out", type=Path)
+    parser.add_argument("--private", action="store_true", help="use durable private Corpus defaults")
+    parser.add_argument("--private-only", action="store_true", help="do not read or rewrite public snapshots")
     parser.add_argument("--occurrence-out", type=Path, help="authored occurrence parity output outside the repository")
-    parser.add_argument("--calibration-context", type=Path, default=Path("D:/Novels/ABook/Corpus/g2pgate/calibration_context.json"))
+    parser.add_argument("--calibration-context", type=Path, default=default_path("G2PGATE_CALIBRATION_FIXTURE"))
     parser.add_argument(
         "--check", action="store_true", help="verify existing fixtures without rewriting them"
     )
     args = parser.parse_args()
+    if args.private:
+        args.calibration_source = args.calibration_source or default_path("G2PGATE_CALIBRATION_SOURCE")
+        args.private_out = args.private_out or default_path("ABOOK_G2P_CALIBRATION_FIXTURE")
+    if args.private_only and not (args.private_out or args.occurrence_out):
+        parser.error("--private-only requires --private, --private-out or --occurrence-out")
     if bool(args.private_out) != bool(args.calibration_source):
         parser.error("--private-out and --calibration-source must be supplied together")
-    if args.private_out and (args.calibration_source.resolve().is_relative_to(ROOT.parent) or args.calibration_context.resolve().is_relative_to(ROOT.parent)):
+    if args.private_out and (is_public_path(args.calibration_source) or is_public_path(args.calibration_context)):
         parser.error("private calibration inputs must be outside the repository")
-    if args.private_out and args.private_out.resolve().is_relative_to(ROOT.parent):
+    if args.private_out and is_public_path(args.private_out):
         parser.error("private calibration output must be outside the repository")
-    if args.occurrence_out and args.occurrence_out.resolve().is_relative_to(ROOT.parent):
+    if args.occurrence_out and is_public_path(args.occurrence_out):
         parser.error("sentence phonemes must stay outside the repository")
-    write(args.public_out, public_cases(), check=args.check)
-    write(args.public_out.with_name("stretches_parity.json"), stretch_cases(), check=args.check)
+    for variable, path in (("G2PGATE_CALIBRATION_SOURCE", args.calibration_source),
+                           ("G2PGATE_CALIBRATION_FIXTURE", args.calibration_context)):
+        if args.private_out and not path.is_file():
+            parser.error(f"Private input missing: {variable}={path}; restore the verified private backup (tests/data/g2pgate/README.md)")
+    if not args.private_only:
+        write(args.public_out, public_cases(), check=args.check)
+        write(args.public_out.with_name("stretches_parity.json"), stretch_cases(), check=args.check)
     if args.private_out:
         write(args.private_out, private_cases(args.calibration_source, args.calibration_context), check=args.check)
     if args.occurrence_out:

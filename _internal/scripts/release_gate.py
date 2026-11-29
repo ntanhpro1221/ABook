@@ -23,6 +23,10 @@ import time
 import tempfile
 import xml.etree.ElementTree as ET
 
+# Script execution and module imports must use this worktree's input registry.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import private_test_inputs
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 RELEASE_BASE: str | None = None
@@ -48,6 +52,9 @@ ANDROID_ROW_UNLOADED_S = 420
 ANDROID_ROW_LOAD_FACTOR = 2.5
 ANDROID_ROW_BUDGET_S = round(ANDROID_ROW_UNLOADED_S * ANDROID_ROW_LOAD_FACTOR)
 PYTEST_MAX_XFAILED = 0
+# Six optional Android cases in the release baseline; missing explicit inputs
+# are failures, never new skips. Preflight omissions are a subset of suite skips.
+ANDROID_MAX_SKIPPED = 6
 # Exact generated libmp3lame fixtures: four-second mono test signals, no source audio.
 # Pin bytes so the exception cannot silently admit replacement recordings.
 IGNORED_TRACKED_APPROVED = {
@@ -526,6 +533,43 @@ def android_host_inputs() -> dict[str, str]:
     return inputs
 
 
+def input_preflight(selected: list[Check], occurrence_outputs: dict[str, Path] | None = None) -> dict | None:
+    names = {check.name for check in selected}
+    inputs = private_test_inputs.preflight(names)
+    if not inputs:
+        return None
+    for row in inputs:
+        if row["variable"] == "ABOOK_G2P_OCCURRENCE_FIXTURE" and row["status"] == "GENERATED" and occurrence_outputs:
+            planned = [str(occurrence_outputs[name]) for name in row["consumers"]]
+            row.update(path=os.pathsep.join(planned), files=[dict(path=path, exists=False, sha256=None) for path in planned])
+    # Host parity is mandatory; discover it now, before compile/pytest/UI work.
+    if names.intersection(private_test_inputs.ANDROID):
+        for key, value in g2p_parity_env().items():
+            if key == "ABOOK_REQUIRE_G2P_PARITY":
+                continue
+            path = Path(value)
+            try:
+                present = path.is_file() and path.stat().st_size > 0
+                digest = private_test_inputs.file_sha256(path) if present else None
+            except OSError:
+                present, digest = False, None
+            inputs.append(dict(variable=key, path=value, configured=key in os.environ,
+                               consumers=sorted(names.intersection(private_test_inputs.ANDROID)),
+                               status="PASS" if present else "FAIL",
+                               sha256=digest,
+                               reason="Required host sea_g2p input; rebuild with scripts/prepare_sea_g2p_android.py --host-only using the pinned runtime."))
+    skipped = {name: sum(row["status"] == "SKIP" and name in row["consumers"] for row in inputs) for name in names}
+    ceilings = {"pytest": PYTEST_MAX_SKIPPED, **dict.fromkeys(private_test_inputs.ANDROID, ANDROID_MAX_SKIPPED)}
+    failures = [f"{row['variable']}={row['path']}: {row['reason']}" for row in inputs if row["status"] == "FAIL"]
+    failures += [f"{name}: preflight skipped inputs={count} exceeds ceiling {ceilings[name]}"
+                 for name, count in skipped.items() if name in ceilings and count > ceilings[name]]
+    return dict(check="PREFLIGHT", result="FAIL" if failures else "PASS", seconds=0.0,
+                counts={"inputs": len(inputs), "skipped": sum(row["status"] == "SKIP" for row in inputs), "failed": len(failures)},
+                detail="; ".join(failures) if failures else "Private input paths checked before all selected gate work",
+                evidence={"inputs": inputs, "skipped_inputs_by_check": skipped,
+                          "skip_accounting": "Preflight omissions are included in the suite skip ceilings, not added a second time."})
+
+
 def snapshot_baseline() -> dict[str, str]:
     prefix = "_internal/mobile/android/app/src/test/snapshots/"
     names = [p for p in git("ls-files", "-z", "--", prefix).split("\0") if p.endswith(".png")]
@@ -629,7 +673,7 @@ def require_phoneme_suites_ran(results: Path) -> None:
     require(seen == required, "missing phoneme parity suites: " + ", ".join(sorted(required - seen)))
 
 
-def worker(name: str, confirm_hash: str | None = None) -> dict:
+def worker(name: str, confirm_hash: str | None = None, occurrence_out: Path | None = None) -> dict:
     """Kiểm thuần nguồn cũng chạy trong subprocess để có deadline như bộ test."""
     if name in {"ui-parity", "ui-parity-qt"}:
         script = "scripts/ui_parity.py" if name == "ui-parity" else "scripts/ui_parity_qt.py"
@@ -639,7 +683,10 @@ def worker(name: str, confirm_hash: str | None = None) -> dict:
         return {"status": "PASS", "counts": {"checks": 1},
                 "detail": execution.output.strip() or "Shared labels, icons and generated parity report", "timed_out": False}
     if name in {"android-unit", "android-snapshots"}:
+        failures = [row for row in private_test_inputs.preflight({name}) if row["status"] == "FAIL"]
+        require(not failures, "; ".join(row["reason"] for row in failures))
         inputs = android_host_inputs()  # Fail before Gradle if the mandatory host frontend is unavailable.
+        inputs["ABOOK_ANDROID_SIGNING"] = str(private_test_inputs.input_path("ABOOK_ANDROID_SIGNING"))
         android = ROOT / "mobile/android"
         baseline = None
         if name == "android-snapshots":
@@ -668,12 +715,18 @@ def worker(name: str, confirm_hash: str | None = None) -> dict:
         # the native contract consumes them in this same verification run.
         from scripts.generate_g2p_parity import occurrence_cases, write
 
-        with tempfile.TemporaryDirectory(prefix="abook-g2p-occurrences-") as scratch:
-            fixture = Path(scratch) / "occurrences.json"
-            require(not fixture.resolve().is_relative_to(REPO.resolve()), "Sentence phonemes must stay outside the checkout")
+        fixture_env = os.environ.get("ABOOK_G2P_OCCURRENCE_FIXTURE")
+        if fixture_env is not None:
+            fixture = private_test_inputs.require_configured("ABOOK_G2P_OCCURRENCE_FIXTURE")
+        else:
+            import uuid
+
+            fixture = occurrence_out or private_test_inputs.corpus_root() / "g2pgate/generated" / uuid.uuid4().hex / "occurrences.json"
+            require(not private_test_inputs.is_public_path(fixture), "Sentence phonemes must stay outside the public checkout")
             write(fixture, occurrence_cases())
-            inputs["ABOOK_G2P_OCCURRENCE_FIXTURE"] = str(fixture)
-            execution = run_process(command, android, ANDROID_ROW_BUDGET_S, inputs, yield_cpu=False)
+        require(not private_test_inputs.is_public_path(fixture), "Sentence phonemes must stay outside the public checkout")
+        inputs["ABOOK_G2P_OCCURRENCE_FIXTURE"] = str(fixture)
+        execution = run_process(command, android, ANDROID_ROW_BUDGET_S, inputs, yield_cpu=False)
         print(execution.output, end="")
         if execution.timed_out:
             # Báo rõ timeout để gate biết đây là deadline (có thể do chạy pin), không phải test đỏ.
@@ -683,9 +736,10 @@ def worker(name: str, confirm_hash: str | None = None) -> dict:
         if baseline is not None:
             counts.update(validate_snapshot_proofs(proofs, baseline))
         ok = (execution.returncode == 0 and not execution.timed_out and counts["passed"] > 0
-              and not counts["failed"] and not counts["error"])
+              and not counts["failed"] and not counts["error"] and counts["skipped"] <= ANDROID_MAX_SKIPPED)
         return {"counts": counts, "status": "PASS" if ok else "FAIL", "timed_out": False,
-                "detail": "Gradle: đối chiếu exit và XML"}
+                "detail": "Gradle: đối chiếu exit và XML",
+                "occurrence_fixture": {"path": str(fixture), "sha256": private_test_inputs.file_sha256(fixture)}}
     if name == "qt-tests":
         return qt_tests()
     if name == "design-lint":
@@ -1286,6 +1340,20 @@ def run_gate(selected: list[Check], directory: Path, runner=run_process, inject:
              confirmations: dict | None = None, prepare=prepare_ui) -> list[dict]:
     directory.mkdir(parents=True, exist_ok=True)
     rows = []
+    occurrence_outputs = {}
+    if "ABOOK_G2P_OCCURRENCE_FIXTURE" not in os.environ:
+        for check in selected:
+            if check.name in private_test_inputs.ANDROID:
+                occurrence_outputs[check.name] = private_test_inputs.corpus_root() / "g2pgate/generated" / directory.name / check.name / "occurrences.json"
+    preflight_started = clock()
+    preflight = input_preflight(selected, occurrence_outputs)
+    if preflight is not None:
+        preflight["seconds"] = round(max(0.0, clock() - preflight_started), 3)
+        rows.append(preflight)
+        print(f"[PREFLIGHT] {preflight['result']}: {preflight['detail']}", file=sys.stderr, flush=True)
+        if preflight["result"] == "FAIL":
+            return rows + [dict(check=check.name, result="NOT_RUN", counts={}, seconds=0.0,
+                                detail="PREFLIGHT FAIL: private inputs must be repaired before gate work") for check in selected]
     ui_context = None
     ui_error = None
     gave_up = None  # lý do bỏ các bước còn lại khi chờ sạc quá trần
@@ -1296,6 +1364,8 @@ def run_gate(selected: list[Check], directory: Path, runner=run_process, inject:
                    cwd=str(check.cwd), timeout=check.timeout)
         artifact = directory / (check.name + ".json")
         command = check.command
+        if check.name in occurrence_outputs:
+            command = [*command, "--gate-occurrence-out", str(occurrence_outputs[check.name])]
         if check.parser.startswith("tap"):
             command = py("scripts/tap_audit/run.py", "--output", str(artifact))
             if check.parser == "tap-negative":
@@ -1411,6 +1481,7 @@ def main(argv: list[str] | None = None, *, runner=run_process, definitions=None)
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--inject-failure", metavar="NAME", help="cấy một hàng FAIL để kiểm cổng phát hành")
     parser.add_argument("--worker", help=argparse.SUPPRESS)
+    parser.add_argument("--gate-occurrence-out", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--base", help="explicit ancestor commit for source comparison after history rewriting")
     parser.add_argument("--confirm-hash", help="explicit approval of this exact quality implementation hash")
     parser.add_argument("--confirm", action="append", default=[], metavar="MANUAL-NAME=NOTE",
@@ -1419,7 +1490,8 @@ def main(argv: list[str] | None = None, *, runner=run_process, definitions=None)
     RELEASE_BASE = args.base
     if args.worker:
         try:
-            result = worker(args.worker, args.confirm_hash)
+            result = (worker(args.worker, args.confirm_hash, args.gate_occurrence_out)
+                      if args.gate_occurrence_out else worker(args.worker, args.confirm_hash))
             result.setdefault("status", "PASS")
             # Xuống dòng trước JSON: log Gradle/Qt bị giết giữa chừng có thể không kết thúc bằng "\n".
             print("\n" + json.dumps(result, ensure_ascii=False))

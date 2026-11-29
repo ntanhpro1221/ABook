@@ -76,7 +76,9 @@ def test_the_shared_fixture_is_what_the_current_desktop_code_gives():
     stored = json.loads(FIXTURE.read_text(encoding="utf-8"))
     text = fixtures.text_fixture()
     assert {key: stored[key] for key in text} == text
-    model = os.environ.get("ABOOK_SUPERTONIC_MODEL")
+    from scripts.private_test_inputs import require_configured
+
+    model = require_configured("ABOOK_SUPERTONIC_MODEL", directory=True)
     if model and Path(model).is_dir():  # the parts that need the model files (ids, voice styles); the audio is the phone test's to compare
         fresh = fixtures.model_fixture(Path(model), text)
         for key in ("indexer", "ids", "styles"):

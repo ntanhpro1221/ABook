@@ -10,10 +10,44 @@ rebuilding dev/integ168b from 6398020de with a sanitized squash. Do not publish 
 old dev/integ168 history. Nothing in this repair authorizes a push.
 
 All 442 historical calibration rows, sentence hashes and contextual rulings are
-private, in D:/Novels/ABook/Corpus/g2pgate/calibration_context.json. To replay them,
-set G2PGATE_CALIBRATION_SOURCE to the external judge1 clips.json, and optionally
-G2PGATE_CALIBRATION_FIXTURE to a different private context path. Missing private
-inputs produce a SKIPPED result with an explicit reason. Never copy them here.
+private, in D:/Novels/ABook/Corpus/g2pgate/calibration_context.json. `<Corpus>` below
+means the main Git checkout's independent private Corpus repository, found through
+`git rev-parse --path-format=absolute --git-common-dir`, including from worktrees.
+Keep private inputs there and back them up in the private repository. A scratch
+directory or an agent task folder is never a default or a backup.
+
+| Variable | Durable path below `<Corpus>` | Use |
+|---|---|---|
+| `G2PGATE_CALIBRATION_SOURCE` | `g2pgate/clips.json` | Optional Python replay, explicitly enabled |
+| `G2PGATE_CALIBRATION_FIXTURE` | `g2pgate/calibration_context.json` | Required context when replay is enabled; default resolves here |
+| `ABOOK_G2P_CALIBRATION_FIXTURE` | `g2pgate/calibration_parity.json` | Optional Kotlin exact parity, explicitly enabled; exactly 442 rows |
+| `ABOOK_G2P_OCCURRENCE_FIXTURE` | `g2pgate/occurrences.json` | Optional override; gate generates a fresh durable `g2pgate/generated/<run>/occurrences.json` when unset |
+
+Optional exports remain opt-in: set the variable to the durable path to enable
+them. An unset optional variable records SKIP with a reason. A variable that is
+set to an empty or missing path fails preflight, even when a companion is unset.
+An enabled replay with missing default context fails too. Never turn a stale
+override into a skip, reduce 442, or infer source text from hashes.
+
+Restore the original clips and context from a verified private backup (for tracked
+data: `git -C <Corpus> restore --source=<verified-private-revision> -- g2pgate/clips.json g2pgate/calibration_context.json`).
+If no backup exists, recovery of the original source is required; the hash-only
+context cannot rebuild it. This change does not perform source recovery.
+
+From `_internal`, using the pinned Python, rebuild Kotlin input without changing
+public snapshots:
+
+```text
+python -X utf8 scripts/generate_g2p_parity.py --private-only --private
+python -X utf8 scripts/generate_g2p_parity.py --private-only --occurrence-out <Corpus>/g2pgate/occurrences.json
+```
+
+The first command uses the durable defaults (or explicit command-line paths),
+validates the original source hashes and preserves the complete population.
+It ignores stale fixture environment overrides when choosing rebuild defaults.
+Set `ABOOK_G2P_CALIBRATION_FIXTURE=<Corpus>/g2pgate/calibration_parity.json` for the
+JVM test. For Python replay set `G2PGATE_CALIBRATION_SOURCE=<Corpus>/g2pgate/clips.json`.
+Other private inputs and their recovery commands are listed in [RELEASING.md](../../../docs/RELEASING.md).
 
 Run the CPU token test with the pinned Python:
 

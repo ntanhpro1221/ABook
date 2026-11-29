@@ -20,6 +20,7 @@ class G2pGateParityTest {
     private fun map(obj: JSONObject) = obj.keys().asSequence().associateWith(obj::getString)
 
     private fun compare(fixture: File, expectedCount: Int, suffix: String) {
+        G2pTestInputs.validateHostOverrides()
         val library = File(System.getenv("ABOOK_SEA_G2P_LIB")
             ?: "../../sea_g2p_jni/target/release/" + System.mapLibraryName("abook_sea_g2p"))
         val dictionary = File(System.getenv("ABOOK_SEA_G2P_DICT")
@@ -97,17 +98,18 @@ class G2pGateParityTest {
     @Test fun allMarkedStretchesMatchDesktopExactly() = compare(File("../../../tests/data/g2pgate/stretches_parity.json"), 115, "stretches")
 
     @Test fun authoredNormalizedOccurrencesMatchDesktopExactly() {
-        val path = System.getenv("ABOOK_G2P_OCCURRENCE_FIXTURE")
-        G2pTestInputs.requireOrSkip("Generate authored occurrence parity outside the repository", path != null && File(path).isFile)
+        val fixture = G2pTestInputs.configuredPath("ABOOK_G2P_OCCURRENCE_FIXTURE",
+            "Run scripts/generate_g2p_parity.py --occurrence-out <Corpus>/g2pgate/occurrences.json")
+        G2pTestInputs.requireOrSkip("Generate authored occurrence parity outside the repository", fixture != null)
         val rows = JSONArray(File("../../../tests/fixtures/readaloud/normalized_occurrences/cases.json").readText(Charsets.UTF_8))
-        compare(File(path!!), rows.length(), "occurrences")
+        compare(fixture!!, rows.length(), "occurrences")
     }
 
     @Test fun all442PrivateCalibrationRowsMatchDesktopExactly() {
-        val path = System.getenv("ABOOK_G2P_CALIBRATION_FIXTURE")
-        assumeTrue("Private calibration fixture is optional; generate outside repository", path != null)
-        assertTrue("Private calibration fixture must stay outside public checkout",
-            !File(path!!).canonicalFile.toPath().startsWith(File("../../../..").canonicalFile.toPath()))
-        compare(File(path!!), 442, "calibration")
+        val fixture = G2pTestInputs.configuredPath("ABOOK_G2P_CALIBRATION_FIXTURE",
+            "Restore all 442 original clips under <Corpus>/g2pgate/clips.json, then run scripts/generate_g2p_parity.py --private-only --private")
+        assumeTrue("Optional ABOOK_G2P_CALIBRATION_FIXTURE unset; durable default is <Corpus>/g2pgate/calibration_parity.json", fixture != null)
+        G2pTestInputs.requirePrivate(fixture!!)
+        compare(fixture!!, 442, "calibration")
     }
 }

@@ -21,9 +21,10 @@ from pathlib import Path
 import pytest
 
 from abook import speaker_pass as sp
+from scripts.private_test_inputs import input_path, require_configured
 
 FIXTURES = Path(__file__).parent / "fixtures" / "speaker_pass"
-EVAL_ROOT = Path(os.environ.get("ABOOK_PQ_EVAL_ROOT") or "D:/Novels/Audiobooks/_model_eval_v2")
+EVAL_ROOT = input_path("ABOOK_PQ_EVAL_ROOT")
 
 
 def _load(name: str) -> dict:
@@ -186,6 +187,7 @@ def _chapter_text_and_labels(entry: dict):
 
 
 def _find_project(root_pattern: str, tag: str, chapter: str) -> Path | None:
+    require_configured("ABOOK_PQ_EVAL_ROOT", directory=True)
     root = EVAL_ROOT / root_pattern.replace("{tag}", tag)
     found = sorted(root.glob(f"*/{chapter}/**/project.sqlite3")) if root.is_dir() else []
     return found[0].parent if found else None

@@ -3396,3 +3396,17 @@ The Python test test_private_calibration_replay still references its unavailable
 ## 0.4.179: deterministic gallery batch tests
 
 The gallery batch tests await explicit probe completion, next-probe start and publisher entry signals. They no longer poll vi.waitFor or assume a fixed number of promise microtasks. The assertions still require completed probes before publishing and a completed publisher before the next batch. Validation: 59 related tests passed, 0 failed, 0 skipped; flaky_patterns reported 0 new sites. No baseline, allowlist, production timeout or inspection rule changed.
+# Private gate input preflight (0.4.180 development)
+
+Private fixture defaults now resolve under the main checkout's independent Corpus
+repository through Git's common directory. The release preflight inventories
+selected inputs and rejects stale explicit paths before any selected check runs.
+Optional omissions are recorded with reasons and remain bounded by suite skip
+ceilings. Kotlin calibration still requires exactly 442 rows and reports variable,
+path and recovery instructions for a missing configured fixture. See RELEASING.md
+and tests/data/g2pgate/README.md for durable locations and rebuild commands.
+
+Validation for this change uses focused metadata-only pytest regressions and
+release-gate unit tests. Kotlin helper regressions are supplied for the next
+guarded Gradle run. No emulator, model inference or full suite was run while the
+release worker held the heavy slot; no runtime/acoustic claim is made.

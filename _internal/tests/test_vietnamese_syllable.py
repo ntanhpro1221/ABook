@@ -98,7 +98,9 @@ def test_every_machine_made_reading_passes():
     assert not wrong, wrong
 
 
-CORPUS = Path(os.environ.get("ABOOK_CORPUS", "D:/Novels/ABook/Corpus"))
+from scripts.private_test_inputs import input_path
+
+CORPUS = input_path("ABOOK_CORPUS")
 OLD_BOOKS = ("Một chữ tình (Hồ Biểu Chánh)", "Nửa chừng xuân (Khái Hưng)", "Tắt đèn (Ngô Tất Tố)")
 
 

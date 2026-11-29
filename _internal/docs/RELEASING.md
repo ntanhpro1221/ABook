@@ -96,6 +96,60 @@ gộp; từ đó còn ảnh đỏ hay ngoại lệ thừa là FAIL. Ảnh web (`
   `devices.json`, `computers.json` - mã thiết bị máy tính khác cấp, `reviews.json`, tuỳ chọn), token, văn bản truyện (kho nghiên cứu ở repo riêng tư, clone vào `Corpus/`
   - thư mục này bị bỏ qua; một thông báo DMCA sẽ khoá cả repo công khai lẫn trang tải bản phát hành).
 
+## Private gate inputs (0.4.180)
+
+Before any selected check starts, `release_gate.py` writes a `PREFLIGHT` row.
+Its `evidence.inputs` lists each private input consumed by those checks, variable,
+effective/default path, consumers, existence, file SHA-256, status and recovery
+instructions. It never logs private text, phonemes or audio. A configured path
+that is empty, absent or unreadable fails immediately; every selected check is
+then `NOT_RUN`, with no Gradle, UI dependency preparation or test process started.
+Direct Android workers and standalone pytest also reject stale explicit inputs.
+
+`<Corpus>` means the main checkout's independent private `Corpus` repository;
+see [the exact location and calibration recovery commands](../tests/data/g2pgate/README.md).
+Defaults use Git's common directory, independent of the current worktree/cwd.
+Explicit private paths must be absolute, so pytest and Gradle cannot resolve a
+relative override against different working directories.
+Do not place private input defaults in temporary agent folders. Optional exports
+without variables record `SKIP` and the durable location to restore. Existing
+automatic corpus/model tests still use their durable defaults when available.
+Preflight omission counts appear by check and must fit the existing pytest
+ceiling of 17; Android is bounded by its six optional baseline cases. Suite
+summary/XML skips must also fit those limits. Preflight omissions describe a
+subset of suite skips and are not added to them a second time. A configured
+missing input never consumes a skip allowance. Partial gates inspect only inputs
+used by their selected checks and still cannot certify a release.
+
+| Variable/input | Durable path below `<Corpus>` | Requirement / recovery command |
+|---|---|---|
+| `ABOOK_ANDROID_SIGNING` | `keys/android-release.properties` | Optional for debug gate configuration, required to sign a release. Restore the original private key backup (`git -C <Corpus> restore --source=<verified-private-revision> -- keys/android-release.properties` when tracked); preserve its referenced keystore. Never replace the release key. Gate passes the canonical private default; direct Gradle uses the worktree Corpus junction. |
+| `G2PGATE_CALIBRATION_SOURCE`, `G2PGATE_CALIBRATION_FIXTURE` | `g2pgate/clips.json`, `g2pgate/calibration_context.json` | Optional Python replay; source opt-in, context required when enabled. Restore both from verified private backup; see linked README. |
+| `ABOOK_G2P_CALIBRATION_FIXTURE` | `g2pgate/calibration_parity.json` | Optional Kotlin 442-row replay. `python -X utf8 scripts/generate_g2p_parity.py --private-only --private` then set the variable. |
+| `ABOOK_G2P_OCCURRENCE_FIXTURE` | `g2pgate/occurrences.json` or `g2pgate/generated/<run>/occurrences.json` | Required in release parity. Gate generates a fresh durable file when unset. Manual rebuild: `python -X utf8 scripts/generate_g2p_parity.py --private-only --occurrence-out <Corpus>/g2pgate/occurrences.json`. Explicit overrides are validated and consumed. |
+| `ABOOK_READING_PARITY` | `reading_parity/corpus.jsonl` | Optional Kotlin punctuation export, still exactly 691890 rows. Restore the frozen export, or run `python -X utf8 scripts/generate_reading_parity.py --manifest <Corpus>/reading_parity/sources.json --output <Corpus>/reading_parity/corpus.jsonl`. The private manifest must pin file paths/order, SHA-256 and row count; the original manifest/source population must be restored first. Current Corpus discovery cannot establish historical equivalence. |
+| `ABOOK_IMPORT_CORPUS` | `import_parity/sources` | Optional path list (`;` on Windows). Restore original files/folders: `git -C <Corpus> restore --source=<verified-private-revision> -- import_parity/sources`. Also set `ABOOK_IMPORT_DUMP=<Corpus>/import_parity/dump`; this is an output, not an input. `ABOOK_IMPORT_TEXT` controls private output content only. |
+| `ABOOK_CORPUS` | repository root | Automatic optional narrator/syllable regressions; public-fixtures also consumes Corpus. Restore/clone the verified private repository. For selected files use `git -C <Corpus> restore --source=<verified-private-revision> -- <relative-path>`. |
+| `ABOOK_PQ_EVAL_ROOT` | `test_inputs/speaker_pass` | Automatic optional prompt replay. `git -C <Corpus> restore --source=<verified-private-revision> -- test_inputs/speaker_pass`; preserve `root_pattern`, tags and chapters from `tests/fixtures/speaker_pass/real.json`, including both recorded project.sqlite3 snapshots. No model run rebuilds the historical oracle. |
+| `ABOOK_AUDIOCPP_VOICES`, `ABOOK_VIENEU383_PRESETS` | `test_inputs/vieneu/voices`, `test_inputs/vieneu/presets.json` | Optional pair; configure both. `git -C <Corpus> restore --source=<verified-private-revision> -- test_inputs/vieneu`; preserve pinned AudioCpp per-voice exports and VieNeu 3.8.3 presets. |
+| `ABOOK_SUPERTONIC_MODEL` | `test_inputs/supertonic` | Optional Python/JVM model-file parity; no synthesis in preflight. `git -C <Corpus> restore --source=<verified-private-revision> -- test_inputs/supertonic`; restore the pinned model and voice_styles, rather than regenerating an oracle. |
+| `ABOOK_WORD_ALIGN_TEST_DIR` | `test_inputs/word_align/package` | Automatic optional CTC tests. `git -C <Corpus> restore --source=<verified-private-revision> -- test_inputs/word_align/package`; package completeness remains checked by the tests. |
+| `ABOOK_TEST_MUSIC_ROOT`, `ABOOK_TEST_MUSIC_PACKAGE` | `test_inputs/music`, `test_inputs/music/package` | Automatic optional reference music/model tests. `git -C <Corpus> restore --source=<verified-private-revision> -- test_inputs/music`; includes reference metadata, audio/audio_incompetech and pinned package. Keep reference recordings out of the public checkout. |
+
+Restore commands require a known, verified private revision containing the data;
+they cannot recover deleted untracked files or manufacture an unavailable oracle.
+This gate checks existence and byte hashes at startup, not model validity or
+semantic parity. Existing suite assertions retain responsibility for those checks.
+Generated occurrences are retained to keep the actual gate input reviewable.
+
+Host JNI/dictionary and build tools are dependencies, not private corpus exports.
+For Android, preflight also requires `ABOOK_SEA_G2P_LIB` (default this worktree's
+`mobile/sea_g2p_jni/target/release` host library) and `ABOOK_SEA_G2P_DICT` (default
+the pinned runtime sea_g2p package's dictionary). Build with
+`python -X utf8 scripts/prepare_sea_g2p_android.py --host-only` only when the heavy
+slot and AC policy permit it. Tool overrides such as JAVA_HOME, QT_ROOT,
+ABOOK_TOOLS_ROOT, CMAKE_BIN, NINJA_BIN and VCVARS retain their tool-specific checks.
+
 ## Runtime dev cài tay: xác minh rồi ghi marker
 
 Từ root checkout, dùng interpreter của chính runtime cần kiểm:
@@ -156,7 +210,7 @@ tương ứng, để hiểu script làm gì:
    `desktop_qt\build\installer\`: bộ cài `ABook_X.Y.Z_x64-setup.exe`, chữ ký `.sig` (khoá ở `%USERPROFILE%\.abook-keys`,
    không bao giờ commit; kiểm lại bằng khoá công khai ngay sau khi ký) và `latest.json` (ghi chú lấy từ mục `[X.Y.Z]` của
    CHANGELOG - đổi tên mục trước khi dựng; `release.py build` kiểm latest.json mang đúng chữ ký của `.sig`). App điện thoại (Kotlin + Compose, không có bước web):
-   `gradlew assembleRelease` trong `mobile\android\` - Gradle ký bằng `%USERPROFILE%\.abook-keys\android-release.properties`
+   `gradlew assembleRelease` trong `mobile\android\` - Gradle ký bằng `<Corpus>/keys/android-release.properties` (hoặc `ABOOK_ANDROID_SIGNING`)
    (thiếu file ấy thì APK không ký, không phát hành được). Bản release chạy R8 (thu nhỏ mã + tài nguyên, luật ở
    `mobile\android\app\proguard-rules.pro`): ngay sau khi dựng, CẤT `mobile\android\app\build\outputs\mapping\release\mapping.txt`
    vào `D:\Novels\ABook\Corpus\releases\android\X.Y.Z\mapping.txt` (Corpus là repo riêng tư; không bao giờ đưa vào repo công
