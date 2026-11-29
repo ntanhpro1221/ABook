@@ -70,7 +70,10 @@ Item {
             compare(cover.opacity, 0)
             cover.ready = false
             cover.ready = true
-            wait(30)
+            // Both the queued reveal request and this barrier run on the next turn.
+            let revealRequestDelivered = false
+            Qt.callLater(() => revealRequestDelivered = true)
+            tryVerify(() => revealRequestDelivered)
             compare(cover.opacity, 0)
             verify(!cover.visible)
         }

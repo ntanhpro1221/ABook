@@ -18,6 +18,9 @@ Rectangle {
         return backendFailed || libraryError || (libraryReady && (preferencesReady || preferencesFailed))
     }
 
+    // Keep startup clicks, hover and wheel input above the first content.
+    TapShield { holdsWheel: true }
+
     Image {
         anchors.centerIn: parent
         width: 160
@@ -25,9 +28,6 @@ Rectangle {
         source: root.logoSource
         fillMode: Image.PreserveAspectFit
     }
-
-    // Consume input until the first content is revealed.
-    MouseArea { anchors.fill: parent }
 
     NumberAnimation {
         id: reveal

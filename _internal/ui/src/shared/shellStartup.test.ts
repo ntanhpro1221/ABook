@@ -25,6 +25,7 @@ afterEach(() => {
 });
 
 it("keeps native and HTML surfaces branded until the startup cover retires", async () => {
+  let delivered: (records: MutationRecord[]) => void = () => {};
   const invoke = vi.fn().mockResolvedValue({});
   (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = { invoke };
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
@@ -32,24 +33,34 @@ it("keeps native and HTML surfaces branded until the startup cover retires", asy
   vi.stubGlobal("ResizeObserver", class { observe() {} });
   vi.stubGlobal("MutationObserver", class extends BrowserMutationObserver {
     constructor(callback: MutationCallback) {
-      super(callback);
+      super((records, observer) => {
+        callback(records, observer);
+        delivered(records);
+      });
       observers.push(this);
     }
   });
   document.body.innerHTML = '<div id="startup"></div>';
   new Function(source.replace("__BOOT_THEME__", '"dark"').replace("__CHROME_CSS__", '""').replace("__STARTUP_CSS__", JSON.stringify(css)))();
   document.dispatchEvent(new Event("DOMContentLoaded"));
-  await Promise.resolve();
   expect(document.documentElement.querySelector(":scope > style")!.textContent).toContain("background:var(--icon-background)");
   expect(invoke).toHaveBeenCalledWith("window_action", { action: "ready", payload: { theme: "dark", startup: true } });
+  const themeChanged = new Promise<void>((resolve) => {
+    delivered = (records) => {
+      if (records.some((record) => record.target === document.documentElement && record.attributeName === "data-theme")) resolve();
+    };
+  });
   document.documentElement.dataset.theme = "light";
-  await vi.waitFor(() => {
-    expect(invoke).toHaveBeenLastCalledWith("window_action", { action: "theme", payload: { theme: "light", startup: true } });
+  await themeChanged;
+  expect(invoke).toHaveBeenLastCalledWith("window_action", { action: "theme", payload: { theme: "light", startup: true } });
+  const coverRetired = new Promise<void>((resolve) => {
+    delivered = (records) => {
+      if (records.some((record) => record.type === "childList") && !document.getElementById("startup")) resolve();
+    };
   });
   document.getElementById("startup")!.remove();
-  await vi.waitFor(() => {
-    expect(invoke).toHaveBeenLastCalledWith("window_action", { action: "theme", payload: { theme: "light", startup: false } });
-  });
+  await coverRetired;
+  expect(invoke).toHaveBeenLastCalledWith("window_action", { action: "theme", payload: { theme: "light", startup: false } });
 });
 
 it("resolves native startup color from the shared token source", () => {

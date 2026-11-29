@@ -15,6 +15,17 @@ Its variables remain unset under the new private-input policy; no reconstructed
 oracle or incomplete fixture is supplied. Every other automated failure blocks
 the release. Full-gate and artifact evidence is recorded separately by the release task.
 
+Integrated preflight found one failing L12 regression (138 other tests passed,
+2 skipped), two input-shield findings and three new flaky-wait sites. StartupCover
+now uses the shared first-child TapShield, including wheel blocking. Its queued
+reveal test awaits an event-turn barrier; shell startup tests await actual
+MutationObserver deliveries. No baseline, gate parser, timeout or skip ceiling changed.
+Related checks after the repair: L12 regression 1 passed; startup Vitest 9 passed;
+Qt startup 12 passed and tap-through 15 passed, all with zero failures/skips.
+The Qt runs used an isolated desktop with zero foreground events or guard errors.
+flaky_patterns: 601 existing candidates, zero new sites. Locked hash unchanged:
+`66f2d6bf4df1c3d5189b7178971942386a5d6b898d2c863fc66f93cdfd5602e9`.
+
 ## 2026-11-27 — deps179, kiểm trước bộ full
 
 - Venv riêng, cuối lượt giữ 5 gói nâng; runtime/setup/chữ ký/TLS: **150 passed**, 147,20 s.
