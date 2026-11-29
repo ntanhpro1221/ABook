@@ -11,6 +11,7 @@ import time
 import uuid
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from functools import lru_cache
 from pathlib import Path
 from queue import Empty
 from typing import Any, Callable, Mapping, Sequence
@@ -155,10 +156,15 @@ def _read_json(path: Path) -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
+@lru_cache(maxsize=128)
+def _diagnostic_log(path: Path):
+    from .bounded_logs import BoundedLog
+
+    return BoundedLog(path)
+
+
 def _append_line(path: Path, line: str) -> None:
-    with path.open("a", encoding="utf-8", newline="\n") as handle:
-        handle.write(line.rstrip("\r\n") + "\n")
-        handle.flush()
+    _diagnostic_log(path).write(line.rstrip("\r\n") + "\n")
 
 
 # Nhật ký phụ (events.jsonl, supervisor.log) là để người ta đọc lại, không phải điều kiện để sách chạy: antivirus/đồng bộ giữ file hay đĩa đầy
@@ -584,12 +590,11 @@ def _spawn_detached_supervisor(
     # cuốn (studio_setup.code_for - cuốn dở chạy tiếp bằng đúng mã đã bắt đầu nó) bị bỏ qua, app lên bản mới đổi file khoá
     # là cuốn dở bị từ chối resume. Soát QA 29-09.
     package_root = Path(code_root) if code_root is not None else Path(__file__).resolve().parents[1]
-    log_handle = paths.log.open("ab", buffering=0)
     kwargs: dict[str, Any] = {
         "cwd": str(package_root),
         "env": environment,
         "stdin": subprocess.DEVNULL,
-        "stdout": log_handle,
+        "stdout": subprocess.DEVNULL,
         "stderr": subprocess.STDOUT,
         "close_fds": True,
     }
@@ -597,10 +602,7 @@ def _spawn_detached_supervisor(
         kwargs["creationflags"] = _detached_creation_flags()
     else:
         kwargs["start_new_session"] = True
-    try:
-        return subprocess.Popen(command, **kwargs)
-    finally:
-        log_handle.close()
+    return subprocess.Popen(command, **kwargs)
 
 
 def _write_launching_state(paths: BackgroundPaths, instance_id: str) -> None:
@@ -1320,7 +1322,10 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = _build_parser().parse_args(argv)
     if arguments.command == SUPERVISOR_COMMAND:
-        return run_supervisor(arguments.project_root, arguments.instance_id)
+        from .bounded_logs import capture_stdio
+
+        with capture_stdio(BackgroundPaths.for_project(Path(arguments.project_root)).log, stdout=True):
+            return run_supervisor(arguments.project_root, arguments.instance_id)
     return 2
 
 

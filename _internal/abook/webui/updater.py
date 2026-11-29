@@ -99,8 +99,9 @@ def _log(line: str) -> None:
     folder = Path(base) / "ABook" / "logs"
     try:
         folder.mkdir(parents=True, exist_ok=True)
-        with (folder / "host.log").open("a", encoding="utf-8") as file:
-            file.write(f"[updater] {line}\n")
+        from ..bounded_logs import BoundedLog
+
+        BoundedLog(folder / "host.log").write(f"[updater] {line}\n")
     except OSError:
         pass
 

@@ -1,5 +1,22 @@
 # Test report
 
+## 2026-11-28 — Bounded runtime diagnostic logs
+
+App and Studio diagnostic files share `abook.bounded_logs`: 64 MiB per file and
+one capped backup (preview: 512 KiB per file). Oversized existing files retain
+their final bytes; rotation also runs while a producer remains alive. Files are
+truncated in place so Windows readers do not need to grant delete sharing.
+Native children use hidden pipes and private kill-on-close Job Objects; waiting
+also drains the final unterminated record. FFmpeg diagnostics retain a bounded
+tail in memory. Durable book journals and clip indexes keep their own semantics.
+
+Regression coverage includes live rotation, startup trimming, open Windows file
+handles, fragmented final records, concurrent writers, native Win32 stderr,
+stdout protocol isolation, failed readers and owner/server process-tree cleanup.
+Validation passed under the shared heavy slot with at least 6 GiB free RAM.
+unit: 23 passed / 0 failed / 0 skipped; related: 894 passed / 0 failed / 1 skipped; full: 14859 passed / 0 failed / 316 skipped; native: 6 passed / 0 failed / 0 skipped.
+Tests use synthetic producers; real models, GPU and Windows speech are forbidden.
+
 ## 2026-11-27 — TTS residency and overlapping chapter assembly
 
 Retain engines/pools between repair rounds only when measured ASR RAM/VRAM fits the

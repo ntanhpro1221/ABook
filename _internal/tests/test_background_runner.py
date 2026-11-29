@@ -235,7 +235,7 @@ def test_windows_detached_spawn_has_no_console_and_redirects_stdio(
     kwargs = captured["kwargs"]
     assert kwargs["stdin"] is subprocess.DEVNULL
     assert kwargs["stderr"] is subprocess.STDOUT
-    assert kwargs["stdout"] is not subprocess.DEVNULL
+    assert kwargs["stdout"] is subprocess.DEVNULL
     assert kwargs["close_fds"] is True
     if os.name == "nt":
         flags = int(kwargs["creationflags"])

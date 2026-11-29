@@ -309,21 +309,24 @@ def test_the_packaged_app_scores_in_the_optional_studio_runtime(tmp_path: Path, 
     import sys
     from types import SimpleNamespace
 
+    from abook import bounded_logs
+
     service = _service(tmp_path)
     studio = SimpleNamespace(python=Path(sys.executable), environment=lambda: {"ABOOK_RUNTIME": str(tmp_path / "runtime")})
 
-    def run(args, **kwargs):
+    def run(args, log_path, **kwargs):
         assert args[0] == sys.executable and args[1:5] == ["-X", "utf8", "-m", "abook.webui.voice_pick_worker"]
         assert kwargs["env"]["CUDA_VISIBLE_DEVICES"] == "-1" and kwargs["env"]["HF_HUB_OFFLINE"] == "1"
         if os.name == "nt":
-            assert kwargs["creationflags"] & subprocess.CREATE_NO_WINDOW
             assert kwargs["creationflags"] & subprocess.BELOW_NORMAL_PRIORITY_CLASS
+        assert Path(log_path).name == "judge.log"
         request = json.loads(Path(args[-2]).read_text(encoding="utf-8"))
         assert len(request["supertonic"]) == len(engine_pick.SENTENCES)
         assert all(Path(clip["file"]).is_file() for clip in request["supertonic"])
         Path(args[-1]).write_text(json.dumps({"engines": {"supertonic": {"cer": 0.02, "natural": 3.2}}, "asr": "whisper", "natural": "utmosv2"}), encoding="utf-8")
+        return SimpleNamespace(wait=lambda timeout: 0, poll=lambda: 0)
 
-    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(bounded_logs, "start_logged_process", run)
     voice_pick.configure(tmp_path / voice_pick.FILE, service, studio=lambda: studio)
     voice_pick.start()
     voice_pick.join(30)

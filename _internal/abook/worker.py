@@ -180,11 +180,13 @@ def _finalize_gpu_context_loss(
 
 
 def _configure_logging(log_file: Path) -> None:
+    from .bounded_logs import LogHandler
+
     log_file.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s | %(levelname)s | %(message)s",
-        handlers=[logging.FileHandler(log_file, encoding="utf-8")],
+        handlers=[LogHandler(log_file)],
         force=True,
     )
 

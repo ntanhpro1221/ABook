@@ -216,10 +216,19 @@ def score_in_studio(studio: Any, takes: dict[str, list[engine_pick.Take]], resul
         environment = {**os.environ, **studio.environment(), "CUDA_VISIBLE_DEVICES": "-1", "QT_QPA_PLATFORM": "offscreen",
                        "OMP_NUM_THREADS": "2", "MKL_NUM_THREADS": "2", "PYTHONDONTWRITEBYTECODE": "1",
                        "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
-        with (root / "judge.log").open("w", encoding="utf-8") as log:
-            subprocess.run([str(studio.python), "-X", "utf8", "-m", "abook.webui.voice_pick_worker", str(source), str(target)],
-                           env=environment, stdout=log, stderr=log, timeout=600, check=True,
-                           creationflags=(subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS) if os.name == "nt" else 0)
+        from ..bounded_logs import start_logged_process
+
+        process = start_logged_process([str(studio.python), "-X", "utf8", "-m", "abook.webui.voice_pick_worker", str(source), str(target)],
+                                       root / "judge.log", env=environment,
+                                       creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS if os.name == "nt" else 0)
+        try:
+            code = process.wait(timeout=600)
+            if code:
+                raise subprocess.CalledProcessError(code, process.args)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
         scored = json.loads(target.read_text(encoding="utf-8"))
         for engine, row in results.items():
             row.update(scored["engines"].get(engine, {}))

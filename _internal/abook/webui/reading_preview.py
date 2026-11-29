@@ -621,12 +621,11 @@ class ReadingPreviews:
     def _spawn(self, command: list[str], environment: dict[str, str], cwd: Path) -> subprocess.Popen[str]:
         self.root.mkdir(parents=True, exist_ok=True)
         log = self.root / "preview.log"
-        if log.is_file() and log.stat().st_size > 512 * 1024:
-            log.unlink(missing_ok=True)
-        with log.open("ab") as errors:
-            return subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, env=environment,
-                                    cwd=str(cwd), text=True, encoding="utf-8", errors="replace", bufsize=1,
-                                    creationflags=CREATE_NO_WINDOW if os.name == "nt" else 0)
+        from ..bounded_logs import start_logged_process
+
+        return start_logged_process(command, log, stderr_only=True, max_bytes=512 * 1024,
+                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=environment,
+                                    cwd=str(cwd), text=True, encoding="utf-8", errors="replace", bufsize=1)
 
     def _environment(self, studio: Any, fake: bool, code_root: Path) -> dict[str, str]:
         base = dict(studio.environment(code_root)) if studio is not None else {

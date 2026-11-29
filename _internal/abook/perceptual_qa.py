@@ -4,7 +4,6 @@ import gc
 import math
 import os
 import sys
-import tempfile
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import Any, Callable, Iterator
@@ -107,9 +106,11 @@ def _headless_dependency_streams() -> Iterator[None]:
         stdout = previous_stdout
         stderr = previous_stderr
         if stdout is None:
-            stdout = stack.enter_context(tempfile.TemporaryFile(mode="w", encoding="utf-8"))
+            stdout = stack.enter_context(open(os.devnull, "w", encoding="utf-8", newline=""))
+            stdout.isatty = lambda: False  # Windows NUL otherwise identifies as a character terminal.
         if stderr is None:
-            stderr = stack.enter_context(tempfile.TemporaryFile(mode="w", encoding="utf-8"))
+            stderr = stack.enter_context(open(os.devnull, "w", encoding="utf-8", newline=""))
+            stderr.isatty = lambda: False
         sys.stdout = stdout
         sys.stderr = stderr
         try:

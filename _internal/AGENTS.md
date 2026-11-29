@@ -1,5 +1,10 @@
 # AGENTS.md — ABook
 
+Runtime diagnostic logs in the current `abook` package use `bounded_logs.py`: 64 MiB per file, one capped `.old` backup,
+startup tail trimming and rotation during writes. Never redirect a long-lived child directly to a log file.
+Use `start_logged_process` for native output; on Windows it starts hidden and suspended, binds a private kill-on-close
+Job Object, then resumes. Keep job/checkpoint journals separate from diagnostic retention.
+
 Đọc file này trước khi sửa code. Không tạo tài liệu agent song song; cập nhật trực tiếp file này khi invariant hoặc kiến trúc thay đổi.
 
 ## Mục tiêu

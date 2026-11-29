@@ -71,7 +71,9 @@ def test_one_click_startup_contract() -> None:
     assert "Lần chạy đầu hoặc môi trường cần được sửa." in launcher
     assert "KHÔNG THỂ KHỞI ĐỘNG ABOOK." in launcher
     assert '$StartupLog = Join-Path $LogsRoot "startup.log"' in launcher
-    assert "Start-Transcript -Path $StartupLog -Append" in launcher
+    assert "--stdin-log" in launcher and "$info.CreateNoWindow = $true" in launcher
+    assert "Start-Transcript" not in launcher
+    assert "Write-StartupOutput $_" in launcher
     assert "Stop-StartupLogging" in launcher
     assert "[Console]::ReadKey($true)" in launcher
     assert "cửa sổ sẽ không tự đóng" in launcher

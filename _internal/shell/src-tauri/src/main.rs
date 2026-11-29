@@ -9,7 +9,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde_json::{json, Value};
-use std::fs::{self, OpenOptions};
+use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
@@ -103,23 +103,6 @@ fn source_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
 }
 
-/// Nhật ký stderr của host, cạnh dữ liệu của app (`%LOCALAPPDATA%\ABook\logs`).
-fn host_log() -> Stdio {
-    let Some(base) = std::env::var_os("LOCALAPPDATA") else {
-        return Stdio::null();
-    };
-    let folder = Path::new(&base).join("ABook").join("logs");
-    let _ = fs::create_dir_all(&folder);
-    match OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(folder.join("host.log"))
-    {
-        Ok(file) => Stdio::from(file),
-        Err(_) => Stdio::null(),
-    }
-}
-
 /// Lệnh chạy host. Bản cài: Python nhúng trong thư mục tài nguyên (`scripts/build_windows_app.ps1` dựng; đường dẫn
 /// mã nằm trong `python*._pth`, PYTHONPATH bị bỏ qua). Bản dev:
 /// python của runtime cạnh mã nguồn, hoặc `ABOOK_HOST_PYTHON` (+ `ABOOK_HOST_APP` = thư mục chứa `abook`).
@@ -160,7 +143,8 @@ fn host_command(app: &AppHandle) -> Result<Command, String> {
         .env("PYTHONIOENCODING", "utf-8")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(host_log());
+        // The host owns its bounded stderr pipe, including native library writes.
+        .stderr(Stdio::null());
     // Bản cài: Studio (thư viện + model làm sách) tải thêm vào %LOCALAPPDATA%\ABook\Studio, và runtime phải nằm ở đó -
     // mặc định `app\runtime` nằm trong thư mục chương trình, bị xoá mỗi lần cập nhật. `ABOOK_STUDIO_ROOT`: thử ở bản dev.
     let studio = std::env::var_os("ABOOK_STUDIO_ROOT").map(PathBuf::from).or_else(|| {
@@ -258,14 +242,24 @@ const UPDATE_STALLED: &str =
     "Đường tải bản mới đứng yên quá lâu. Bạn kiểm tra mạng rồi bấm Cập nhật lần nữa.";
 
 /// Ghi một dòng vào `%LOCALAPPDATA%\ABook\logs\host.log` (cùng file với stderr của host) cho những lỗi mà trang chỉ nói gọn.
-fn log_line(line: &str) {
+fn log_line(app: &AppHandle, line: &str) {
     let Some(base) = std::env::var_os("LOCALAPPDATA") else {
         return;
     };
     let folder = Path::new(&base).join("ABook").join("logs");
-    let _ = fs::create_dir_all(&folder);
-    if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(folder.join("host.log")) {
-        let _ = writeln!(file, "[shell] {line}");
+    if let Ok(host) = host_command(app) {
+        // Use the same writer and Windows file lock as the Python host/updater.
+        let mut logger = Command::new(host.get_program());
+        if let Some(folder) = host.get_current_dir() {
+            logger.current_dir(folder);
+        }
+        logger.args(["-m", "abook.bounded_logs", "--log"])
+            .arg(folder.join("host.log"))
+            .arg("--append").arg(format!("[shell] {line}"))
+            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        #[cfg(windows)]
+        logger.creation_flags(CREATE_NO_WINDOW);
+        let _ = logger.status();
     }
 }
 
@@ -316,7 +310,7 @@ fn check_for_update(app: &AppHandle, manual: bool) {
         let updater = match builder.build() {
             Ok(updater) => updater,
             Err(error) => {
-                log_line(&format!("kiểm bản mới: không dựng được bộ kiểm: {error}"));
+                log_line(&app, &format!("kiểm bản mới: không dựng được bộ kiểm: {error}"));
                 return report(json!({"state": "failed", "message": update_failure(&error)}));
             }
         };
@@ -332,7 +326,7 @@ fn check_for_update(app: &AppHandle, manual: bool) {
             }
             Ok(None) => report(json!({"state": "latest"})),
             Err(error) => {
-                log_line(&format!("kiểm bản mới hỏng: {error}"));
+                log_line(&app, &format!("kiểm bản mới hỏng: {error}"));
                 report(json!({"state": "failed", "message": update_failure(&error)}));
             }
         }
@@ -372,17 +366,17 @@ fn install_update(app: &AppHandle) {
                 QUITTING.store(true, Ordering::SeqCst);
                 app.state::<Host>().stop();
                 if let Err(error) = update.install(bytes) {
-                    log_line(&format!("cài bản mới hỏng: {error}"));
+                    log_line(&app, &format!("cài bản mới hỏng: {error}"));
                     show_failure(&app, "Không cài được bản mới. Bạn đóng rồi mở lại ABook.", false);
                 }
             }
             Some(Err(error)) => {
-                log_line(&format!("tải bản mới hỏng: {error}"));
+                log_line(&app, &format!("tải bản mới hỏng: {error}"));
                 fail(update_failure(&error));
             }
             None => {
                 job.abort();
-                log_line("tải bản mới: đứng yên quá lâu, bỏ");
+                log_line(&app, "tải bản mới: đứng yên quá lâu, bỏ");
                 fail(UPDATE_STALLED);
             }
         }
@@ -504,7 +498,7 @@ fn start_host(app: &AppHandle) -> bool {
             let watcher = app.clone();
             thread::spawn(move || {
                 if wait_for_start(&started, HOST_START_LIMIT) == StartOutcome::Stuck && HOST_GENERATION.load(Ordering::SeqCst) == generation {
-                    log_line(&format!("host chưa báo sẵn sàng sau {} giây", HOST_START_LIMIT.as_secs()));
+                    log_line(&watcher, &format!("host chưa báo sẵn sàng sau {} giây", HOST_START_LIMIT.as_secs()));
                     show_failure(&watcher, HOST_START_FAILURE, true);
                 }
             });
