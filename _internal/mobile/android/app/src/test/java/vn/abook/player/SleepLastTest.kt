@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import vn.abook.player.ui.components.ValueSpecs
 import vn.abook.player.ui.nowplaying.SleepText
@@ -17,6 +18,7 @@ import java.io.File
  * (khoá `lastSleep`) và nạp lại khi tiến trình dậy ([ListenPrefs.load]) - "mở lại app" ở đây là xoá trạng thái trong bộ nhớ rồi nạp lại từ đĩa.
  */
 class SleepLastTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private val voice = FakeExo()
     private lateinit var fixture: ColdStoreFixture
     private lateinit var root: File
@@ -47,7 +49,7 @@ class SleepLastTest {
 
     @After fun cleanup() {
         Bedtime.timerOff()
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         reset(); Playback.player = null; Handler.reset(); fixture.restore()
         Motion::class.java.getDeclaredField("running").also { it.isAccessible = true }.setBoolean(Motion, false)
     }
@@ -55,7 +57,7 @@ class SleepLastTest {
     /** Tắt app rồi mở lại: hẹn giờ đang chạy tắt hẳn, mọi thứ trong bộ nhớ về như tiến trình mới, rồi nạp lại từ đĩa. */
     private fun reopen() {
         SleepTimer.cancel()
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         reset()
         ListenPrefs.load()
         // cancel() vừa dừng cảm biến lắc; JVM không có SensorManager - giữ cờ "đang chạy" như lúc setup để hẹn lại không gọi dịch vụ thật.

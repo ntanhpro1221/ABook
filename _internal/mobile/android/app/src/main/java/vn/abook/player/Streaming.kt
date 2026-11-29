@@ -224,7 +224,22 @@ object Streaming {
      *  được chương đã nghe (như máy tính, webui/packages.chapter_file; soát a27 lỗi 12). */
     fun keepScript(context: Context, id: String, chapterId: Long) {
         // Media transitions arrive on the player looper: even the manifest check reads disk, so all of it runs here.
-        scripts.execute { missingScript(id, chapterId)?.let { fetchSmall(context, id, it) } }
+        synchronized(scriptLock) { scriptPending++ }
+        (testScriptExecutor ?: scripts).execute {
+            try { missingScript(id, chapterId)?.let { fetchSmall(context, id, it) } }
+            finally { synchronized(scriptLock) { scriptPending-- } }
+        }
+    }
+
+    private val scriptLock = Any()
+    private var scriptPending = 0
+    @Volatile private var testScriptExecutor: java.util.concurrent.Executor? = null
+
+    /** A fixture must finish its reads before another fixture can own the process-wide Store. */
+    @androidx.annotation.VisibleForTesting
+    internal fun useScriptExecutorForTests(next: java.util.concurrent.Executor?): java.util.concurrent.Executor? = synchronized(scriptLock) {
+        check(scriptPending == 0) { "Streaming still has $scriptPending script reads from the previous owner" }
+        testScriptExecutor.also { testScriptExecutor = next }
     }
 
     private val scripts = java.util.concurrent.Executors.newSingleThreadExecutor { task ->

@@ -4,6 +4,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -24,7 +28,10 @@ class VoiceStateTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
     private val imports = MineImports(source, scope)
 
-    private fun state(pollMs: Long = 3_600_000) = VoiceState(source, scope, player, { changed++ }, pollMs, imports)
+    @After fun cleanup() { scope.cancel() }
+
+    private fun state(pollMs: Long = 3_600_000, pause: suspend (Long) -> Unit = { delay(it) }) =
+        VoiceState(source, scope, player, { changed++ }, pollMs, imports, pause)
 
     private fun eventually(what: String, condition: () -> Boolean) = vn.abook.player.TestTime.eventually(what, condition = condition)
 
@@ -70,23 +77,28 @@ class VoiceStateTest {
 
     @Test
     fun `progress only moves forward, and finishing refreshes the voice list and the other module`() {
-        val voice = state(pollMs = 10)
+        val polls = Channel<Unit>()
+        val voice = state(pause = { polls.receive() })
+        fun poll() = runBlocking { polls.send(Unit) }
         voice.openVoice()
         source.modules[viet] = Fixtures.downloading(viet, 30)
         voice.download(viet, listOf("turbo"))
-        eventually("30%") { voice.progress(viet).value == 0.3f }
+        poll()
+        assertEquals(0.3f, voice.progress(viet).value, 0.0f)
         source.modules[viet] = Fixtures.downloading(viet, 20)
-        Thread.sleep(60)
+        poll()
         assertEquals("tiến độ không lùi", 0.3f, voice.progress(viet).value, 0.0f)
         source.modules[viet] = Fixtures.downloading(viet, 80)
-        eventually("80%") { voice.progress(viet).value == 0.8f }
+        poll()
+        assertEquals(0.8f, voice.progress(viet).value, 0.0f)
         assertEquals(0, changed)
         source.modules[ModuleKind.Supertonic] = Fixtures.ready(ModuleKind.Supertonic)
         source.modules[viet] = Fixtures.ready(viet)
-        eventually("xong") { voice.modules.value.getValue(viet).status?.state == ModuleState.Ready }
-        eventually("danh sách giọng đọc lại") { changed == 1 }
+        poll()
+        assertEquals(ModuleState.Ready, voice.modules.value.getValue(viet).status?.state)
+        assertEquals(1, changed)
         assertEquals(0f, voice.progress(viet).value, 0.0f)
-        eventually("mô-đun kia hỏi lại") { voice.modules.value.getValue(ModuleKind.Supertonic).status?.state == ModuleState.Ready }
+        assertEquals(ModuleState.Ready, voice.modules.value.getValue(ModuleKind.Supertonic).status?.state)
         assertTrue(voice.modules.value.getValue(viet).pending.isEmpty())
     }
 

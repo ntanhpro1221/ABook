@@ -12,10 +12,10 @@ object Bounded {
      * lúc bắt đầu: việc chưa hỏi mạng thì khỏi hỏi (dùng bản đã cất), việc đã hỏi dở thì làm nốt (mỗi yêu cầu mạng đã có hạn riêng) - tổng thời
      * gian không quá [budgetMs] cộng một yêu cầu. Lỗi của một việc thì ném ra như chạy tuần tự.
      */
-    fun <T, R> map(items: List<T>, parallel: Int, budgetMs: Long, work: (T, () -> Boolean) -> R): List<R> {
+    fun <T, R> map(items: List<T>, parallel: Int, budgetMs: Long, nowNanos: () -> Long = System::nanoTime, work: (T, () -> Boolean) -> R): List<R> {
         if (items.isEmpty()) return emptyList()
-        val deadline = System.nanoTime() + budgetMs * 1_000_000
-        val expired = { System.nanoTime() - deadline >= 0 }
+        val deadline = nowNanos() + budgetMs * 1_000_000
+        val expired = { nowNanos() - deadline >= 0 }
         if (parallel <= 1 || items.size == 1) return items.map { work(it, expired) }
         val pool = Executors.newFixedThreadPool(minOf(parallel, items.size)) { task -> Thread(task, "abook-bounded").apply { isDaemon = true } }
         try {

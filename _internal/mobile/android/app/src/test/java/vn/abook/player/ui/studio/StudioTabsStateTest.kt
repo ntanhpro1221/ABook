@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -49,12 +50,15 @@ class StudioTabsStateTest {
     private val dir: File = Files.createTempDirectory("studio_tabs").toFile()
     private val player = Player()
     private val fetched = ArrayList<String>()
-    private val clips = StudioClips({ dir }, { _, path, partial -> fetched += path; partial.writeBytes(ByteArray(4)) }, player, scope)
+    private val clips = StudioClips({ dir }, { _, path, partial -> fetched += path; partial.writeBytes(ByteArray(4)) }, player, scope,
+        io = Dispatchers.Unconfined)
     private val project = StudioProjectState(StudioHub(source, scope, clips).session(""), "b1", pause = never, hold = { hold.await() })
     private val jobs = ArrayList<Job>()
 
     @After fun cleanUp() {
+        clips.release()
         jobs.forEach { it.cancel() }
+        scope.cancel()
         dir.deleteRecursively()
     }
 
@@ -63,11 +67,7 @@ class StudioTabsStateTest {
     }
 
     private fun until(what: String, condition: () -> Boolean) {
-        val end = System.currentTimeMillis() + TestTime.ms(5_000)
-        while (!condition()) {
-            if (System.currentTimeMillis() > end) throw AssertionError("Hết giờ chờ: $what")
-            Thread.sleep(5)
-        }
+        assertTrue(what, condition())
     }
 
     // ---- Việc cần duyệt ----

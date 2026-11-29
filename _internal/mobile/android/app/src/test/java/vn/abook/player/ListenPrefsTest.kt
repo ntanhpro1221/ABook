@@ -9,6 +9,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -16,6 +17,7 @@ import org.junit.Test
  * tiến trình dậy; hẹn giờ ngủ đang chạy được khôi phục theo mốc kết thúc tuyệt đối nếu chưa quá.
  */
 class ListenPrefsTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private fun sleep(name: String) = SleepTimer::class.java.getDeclaredField(name).also { it.isAccessible = true }
 
     private fun defaults() {
@@ -39,14 +41,14 @@ class ListenPrefsTest {
     }
 
     @Before fun setup() {
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         Handler.reset()
         BookEditsFixtures.useStoreRoot(BookEditsFixtures.tempDir("listen-prefs"))
         defaults()
     }
 
     @After fun cleanup() {
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         defaults()
         Handler.reset()
     }
@@ -150,7 +152,7 @@ class ListenPrefsTest {
         ListenPrefs.saveTimer(JSONObject().put("minutes", 30))
         ListenPrefs.apply(JSONObject().put("sleepExtendMinutes", 15))
         ListenPrefs.saveTimer(null)
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         val saved = JSONObject(java.io.File(Store.root, "listen-prefs.json").readText())
         assertFalse(saved.has("timer"))
         assertEquals(15, saved.getInt("sleepExtendMinutes"))

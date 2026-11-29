@@ -3415,3 +3415,13 @@ release worker held the heavy slot; no runtime/acoustic claim is made.
 Startup uses the nominal launcher background from `ui_design/tokens.json` in Android, Qt Quick, Python Qt WebEngine/Widgets, web/PWA and the shell. Light/dark startup glyphs are identical cream artwork. The first content is revealed with a fade, including a short reduced-motion fade.
 
 Validation: 64 behavioral checks plus 2 Qt harness lifecycle checks passed; Android light/dark goldens recorded and independently verified. Four cold-start emulator captures and 6x pixel crops confirm the background and reject the old matte. Tests use offscreen/software rendering and a private windowless emulator. The quality implementation hash is unchanged. No full desktop build or full pytest/vitest gate is claimed by this focused change.
+
+## 0.4.180: Android test scheduling and fixture publication
+
+The chapter-music rig now publishes book.json atomically and owns script-read scheduling. A delayed Streaming.keepScript read from a previous fixture could read the next fixture during an in-place write and quarantine its incomplete JSON, leaving MusicBed without a first track. A held real-executor control reproduced the missing manifest and verified complete atomic publication.
+
+Ten persistence logic test classes own ordered real writes and restore Store/Bedtime state; the real off-main integration tests remain asynchronous. Coroutine IO/poll controls, preload ownership, live-reader waits and Bounded clock/barrier checks replace host-speed-dependent completion guesses. No production timeout increase, new skip, ignored test, dependency upgrade or oracle change.
+
+Validation: 20 alternating-order repetitions under 24 CPU threads, 800 inner cases passed (600 matrix, 100 edge, 60 Bedtime and 40 scheduling regressions). Three consecutive unfiltered Android unit runs each recorded 4117 passed, 0 failed, 7 existing skips (4124 total). Mandatory JNI/dictionary/authored parity inputs were supplied; the original optional private calibration input stays unset as recorded for 0.4.179. Temporary experiments were archived outside Git before these runs.
+
+Quality implementation hash before/after: `b5164a8f8cca334947ec7daca7690b19d67ff18199698dae4beb9593c065c02a`.

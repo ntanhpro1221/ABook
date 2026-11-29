@@ -6,20 +6,22 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /** Soát a77 #9: tốc độ đổi từ controller ngoài (xe, đồng hồ, Android Auto) phải được lưu vào sách và báo giao diện; tốc độ đổi từ chính app thì không lưu / báo hai lần. */
 class ExternalRateTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private val voice = FakeExo()
     private val events = mutableListOf<JSONObject>()
     private val listener: (JSONObject) -> Unit = { events += it }
     private fun field(name: String) = Playback::class.java.getDeclaredField(name).also { it.isAccessible = true }
     private fun storedRate(): Double {
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         return Store.state("rate-book").optDouble("rate", 1.0)
     }
     private fun stamp(): Double {
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         return Store.state("rate-book").optDouble("rateAt", 0.0)
     }
 
@@ -33,7 +35,7 @@ class ExternalRateTest {
     }
 
     @After fun cleanup() {
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         Playback.removeListener(listener)
         field("bookId").set(Playback, "")
         Playback.player = null

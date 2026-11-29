@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import vn.abook.player.ui.nowplaying.SleepText
 
@@ -14,6 +15,7 @@ import vn.abook.player.ui.nowplaying.SleepText
  * "Mỗi lần nghe thêm". Lắc, nút trên thông báo và nút trong app cùng đi qua [SleepTimer.extend].
  */
 class SleepExtendTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private val voice = FakeExo()
     private fun field(name: String) = SleepTimer::class.java.getDeclaredField(name).also { it.isAccessible = true }
     private fun left() = SleepTimer.describe().getDouble("remaining")
@@ -49,7 +51,7 @@ class SleepExtendTest {
 
     @After fun cleanup() {
         Bedtime.timerOff()
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         field("mode").set(SleepTimer, SleepTimer.Mode.OFF)
         field("automaticReason").set(SleepTimer, "")
         field("stoppedAtMs").setLong(SleepTimer, 0L)

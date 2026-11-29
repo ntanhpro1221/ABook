@@ -14,10 +14,18 @@ internal object DiskWrites {
     private val executor = Executors.newSingleThreadExecutor { task -> Thread(task, "abook-disk").apply { isDaemon = true } }
     private val lock = Object()
     private var pending = 0
+    @Volatile private var testExecutor: java.util.concurrent.Executor? = null
+
+    /** Install only between jobs. Logic tests can own scheduling without racing a process-wide writer. */
+    @androidx.annotation.VisibleForTesting
+    internal fun useExecutorForTests(next: java.util.concurrent.Executor?): java.util.concurrent.Executor? = synchronized(lock) {
+        check(pending == 0) { "DiskWrites still has $pending writes from the previous owner" }
+        testExecutor.also { testExecutor = next }
+    }
 
     fun post(tag: String, write: () -> Unit) {
         synchronized(lock) { pending += 1 }
-        executor.execute {
+        (testExecutor ?: executor).execute {
             try {
                 runCatching(write).onFailure { error -> runCatching { AppLog.w(tag, S.s_ghi_nen_chua_xong_0_9b2f61d4(error.javaClass.simpleName), error) } }
             } finally {

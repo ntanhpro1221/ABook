@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import vn.abook.player.TestTime
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -41,6 +42,7 @@ class EnginePreloadTest {
         assertFalse("đang nạp: bỏ trùng", EnginePreload.start(null, "supertonic:F1", spare = true) { loads++ })
         release.countDown()
         assertTrue(done.await(5, TimeUnit.SECONDS))
+        TestTime.eventually("preload ownership released") { !EnginePreload.isLoading("supertonic:F1") }
         assertEquals(1, loads)
     }
 
@@ -49,9 +51,10 @@ class EnginePreloadTest {
         val tried = CountDownLatch(1)
         assertTrue(EnginePreload.start(null, "vieneu:nano/Đức Trí", spare = true) { tried.countDown(); error("chưa tải") })
         assertTrue(tried.await(5, TimeUnit.SECONDS))
-        Thread.sleep(50)
+        TestTime.eventually("failed preload ownership released") { !EnginePreload.isLoading("vieneu:nano/Đức Trí") }
         val again = CountDownLatch(1)
         assertTrue("lần sau thử lại được", EnginePreload.start(null, "vieneu:nano/Đức Trí", spare = true) { again.countDown() })
         assertTrue(again.await(5, TimeUnit.SECONDS))
+        TestTime.eventually("retry preload ownership released") { !EnginePreload.isLoading("vieneu:nano/Đức Trí") }
     }
 }

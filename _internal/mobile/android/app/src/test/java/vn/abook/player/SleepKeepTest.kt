@@ -4,10 +4,12 @@ import android.os.Handler
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import vn.abook.player.ui.nowplaying.SleepText
 
 class SleepKeepTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private val voice = FakeExo()
     private lateinit var fixture: ColdStoreFixture
     private fun field(name: String) = SleepTimer::class.java.getDeclaredField(name).also { it.isAccessible = true }
@@ -33,7 +35,7 @@ class SleepKeepTest {
     }
     @After fun cleanup() {
         Bedtime.timerOff()
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         reset(); Playback.player = null; Handler.reset(); fixture.restore()
         Motion::class.java.getDeclaredField("running").also { it.isAccessible = true }.setBoolean(Motion, false)
     }
@@ -62,7 +64,7 @@ class SleepKeepTest {
     @Test fun processRecreationRestoresAFullPausedCycleEvenTheNextDay() {
         SleepTimer.setMinutes(10)
         SleepTimer.persist()
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         reset()
         ListenPrefs.load(System.currentTimeMillis() + 24 * 3_600_000L) // wallclock-ok: next-day restore timestamp is input data, not a wait budget
         assertEquals(SleepTimer.Mode.MINUTES, SleepTimer.mode)
@@ -176,7 +178,7 @@ class SleepKeepTest {
     @Test fun theChoicePerBookSurvivesProcessRecreation() {
         SleepTimer.setMinutes(20)
         openBook("other-book")
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         reset()
         field("ownerBook").set(SleepTimer, "")
         ListenPrefs.load()
