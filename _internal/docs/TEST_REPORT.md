@@ -3375,3 +3375,8 @@ Validation: 59 related tests passed, 0 failed, 0 skipped. The original partial g
 Lead decision, 2026-11-28 22:3x: the original private context was deleted without a backup. Recovered source hashes match all 442 IDs, but 19 IDs disagree with the original oracle. The reconstructed fixture is not used and the oracle is unchanged. The final gate leaves ABOOK_G2P_CALIBRATION_FIXTURE unset; the Android test retains its existing assumeTrue behavior. The three word-alignment test files are restored to the private gate directory with exact size and SHA-256 verification.
 
 The Python test test_private_calibration_replay still references its unavailable original source. Its FileNotFoundError is classified as "input private không có ở máy này", as explicitly directed by Lead, and remains in the raw gate and FAILED totals. This is an unavailable private input rather than a product regression. The private-input test fix (dev/privinputs db6187d30) belongs to 0.4.180. Every other failure blocks the release; the test selection, oracle, gate parser, timeouts and skip ceiling of 17 remain unchanged.
+
+
+## 0.4.179: deterministic gallery batch tests
+
+The gallery batch tests await explicit probe completion, next-probe start and publisher entry signals. They no longer poll vi.waitFor or assume a fixed number of promise microtasks. The assertions still require completed probes before publishing and a completed publisher before the next batch. Validation: 59 related tests passed, 0 failed, 0 skipped; flaky_patterns reported 0 new sites. No baseline, allowlist, production timeout or inspection rule changed.
