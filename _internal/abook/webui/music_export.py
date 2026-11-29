@@ -21,7 +21,6 @@ import logging
 import math
 import re
 import subprocess
-import tempfile
 from collections import OrderedDict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -30,7 +29,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..io_utils import atomic_write_json
 from . import book_edits, music_mix, music_plan, packages
-from .export import _HIDDEN, audio_format, pump_pcm
+from .export import audio_format, pump_pcm
 
 if TYPE_CHECKING:  # numpy + music_render chỉ nạp lúc thật sự trộn: bản cài chỉ để nghe không có numpy (`need_numpy`)
     import numpy as np
@@ -219,15 +218,18 @@ def _lufs(ffmpeg: str, rate: int, channels: int, feed: Callable[[Any], Any], *, 
     """Độ to tích hợp BS.1770 (ebur128 của ffmpeg) của PCM 16-bit `feed(ống)` đổ vào; `dualmono`: một kênh tính như phát ra hai loa
     (+3,01 dB, như `music_plan.stereo_lufs`). Không đo được -> None."""
     meter = f"ebur128{'=dualmono=true' if dualmono else ''}"
-    with tempfile.TemporaryFile() as errors:
-        process = subprocess.Popen([ffmpeg, "-hide_banner", "-nostats", "-f", "s16le", "-ar", str(rate), "-ac", str(channels), "-i", "pipe:0",
-                                    "-af", meter, "-f", "null", "-"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=errors,
-                                   creationflags=_HIDDEN)
+    from ..bounded_logs import TailBuffer, start_logged_process
+
+    with TailBuffer() as errors:
+        process = start_logged_process([ffmpeg, "-hide_banner", "-nostats", "-f", "s16le", "-ar", str(rate), "-ac", str(channels), "-i", "pipe:0",
+                                        "-af", meter, "-f", "null", "-"], errors, stderr_only=True,
+                                       stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
         assert process.stdin is not None
         try:
             feed(process.stdin)
         except (OSError, ValueError):
             process.kill()
+            process.wait()
             return None
         finally:
             with contextlib.suppress(OSError):

@@ -1269,7 +1269,9 @@ class StudioSetup:
         log.parent.mkdir(parents=True, exist_ok=True)
         environment = {**os.environ, **self.environment()}
         lines: list[str] = []
-        with log.open("a", encoding="utf-8", buffering=1) as handle:  # theo dòng: đọc được ngay khi đang chạy
+        from ..bounded_logs import BoundedLog
+
+        with BoundedLog(log) as handle:
             handle.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} {what}: {' '.join(command)}\n")
             self._process = subprocess.Popen(
                 command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
@@ -1609,13 +1611,22 @@ class StudioSetup:
         log = self.root / "logs" / "ollama.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         environment = {**os.environ, **self.environment(), "USERPROFILE": str(home), "HOME": str(home)}
-        with log.open("ab") as handle:
-            subprocess.Popen([str(executable), "serve"], stdout=handle, stderr=subprocess.STDOUT, env=environment,
-                             cwd=str(home), creationflags=CREATE_NO_WINDOW if os.name == "nt" else 0)
-        for _ in range(60):
-            if self._ollama_alive():
-                return
-            time.sleep(0.5)
+        from ..bounded_logs import start_logged_process
+
+        process = start_logged_process([str(executable), "serve"], log, env=environment, cwd=str(home))
+        try:
+            for _ in range(60):
+                if self._ollama_alive():
+                    return
+                if process.poll() is not None:
+                    break
+                time.sleep(0.5)
+        except BaseException:
+            process.kill()
+            process.wait(timeout=5)
+            raise
+        process.kill()
+        process.wait(timeout=5)
         raise SetupError(f"Ollama không khởi động được - xem {log}.")
 
     def _ollama_alive(self) -> bool:

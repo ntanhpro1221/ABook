@@ -141,6 +141,22 @@ versus 296 B minified tokens with the pinned Qwen3 tokenizer. These are retokeni
 fixtures, not retrained-model throughput. Syntax and diff checks passed.
 Quality implementation hash: 1cc895fbc91f7225a84b28726ad350d9aeeac3dff1d672bacf8a44ffda872939
 -> 0f62949b98af9c8d08e14b617d51c80da03761bad2f4e4f998ca394f8ad3e39e (81 locked files).
+## 2026-11-28 — Bounded runtime diagnostic logs
+
+App and Studio diagnostic files share `abook.bounded_logs`: 64 MiB per file and
+one capped backup (preview: 512 KiB per file). Oversized existing files retain
+their final bytes; rotation also runs while a producer remains alive. Files are
+truncated in place so Windows readers do not need to grant delete sharing.
+Native children use hidden pipes and private kill-on-close Job Objects; waiting
+also drains the final unterminated record. FFmpeg diagnostics retain a bounded
+tail in memory. Durable book journals and clip indexes keep their own semantics.
+
+Regression coverage includes live rotation, startup trimming, open Windows file
+handles, fragmented final records, concurrent writers, native Win32 stderr,
+stdout protocol isolation, failed readers and owner/server process-tree cleanup.
+Validation passed under the shared heavy slot with at least 6 GiB free RAM.
+unit: 23 passed / 0 failed / 0 skipped; related: 894 passed / 0 failed / 1 skipped; full: 14859 passed / 0 failed / 316 skipped; native: 6 passed / 0 failed / 0 skipped.
+Tests use synthetic producers; real models, GPU and Windows speech are forbidden.
 
 ## 2026-11-27 — TTS residency and overlapping chapter assembly
 

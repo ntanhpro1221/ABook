@@ -6,6 +6,7 @@ import json
 import threading
 import wave
 import zipfile
+from itertools import count
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -56,6 +57,9 @@ def _mine(store: music_local.LocalMusic):
 def _quiet(monkeypatch):
     monkeypatch.setattr(music_local, "_measures", lambda path: {})
     monkeypatch.setattr(music_local, "analyze", lambda path: None)
+    # Track order is the subject here; imports must have distinct, deterministic times.
+    ticks = count(1)
+    monkeypatch.setattr(music_local, "time", SimpleNamespace(time=lambda: next(ticks)))
 
 
 def _store(tmp_path: Path, name: str, *samples: int) -> tuple[music_local.LocalMusic, list[str]]:

@@ -84,7 +84,6 @@ from .models import (
     KEEP_ENGLISH_PRONUNCIATION_SOURCE,
     SegmentStatus,
 )
-from .process_utils import terminate_process_tree
 from . import studio_names
 from .readaloud import stutter as readaloud_stutter
 from .text_processing import (
@@ -7635,17 +7634,11 @@ class OllamaBookAnalyzer:
                 runtime_root = Path(os.environ.get("ABOOK_RUNTIME") or DEFAULT_RUNTIME_ROOT)
                 ollama_log_path = runtime_root / "logs" / OLLAMA_LOG_FILENAME
                 ollama_log_path.parent.mkdir(parents=True, exist_ok=True)
-                with ollama_log_path.open("ab", buffering=0) as ollama_log:
-                    started_at = time.strftime("%Y-%m-%d %H:%M:%S")
-                    ollama_log.write(f"\n--- ABook started Ollama at {started_at} ---\n".encode())
-                    self._managed_ollama_process = subprocess.Popen(
-                        [executable, "serve"],
-                        stdout=ollama_log,
-                        stderr=subprocess.STDOUT,
-                        creationflags=(
-                            getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
-                        ),
-                    )
+                from .bounded_logs import BoundedLog, start_logged_process
+
+                started_at = time.strftime("%Y-%m-%d %H:%M:%S")
+                BoundedLog(ollama_log_path).write(f"\n--- ABook started Ollama at {started_at} ---\n")
+                self._managed_ollama_process = start_logged_process([executable, "serve"], ollama_log_path)
                 self._managed_ollama_log_path = ollama_log_path
                 self.log(f"ABook đã tự khởi động Ollama ẩn. Log kỹ thuật: {ollama_log_path}")
             except OSError:
@@ -11196,7 +11189,8 @@ class OllamaBookAnalyzer:
         self._managed_ollama_process = None
         if process is None or process.poll() is not None:
             return
-        terminate_process_tree(process.pid, grace_seconds=3.0)
+        process.terminate()
+        process.wait(timeout=5)
         self.log("Đã dừng Ollama ẩn do ABook tự khởi động.")
 
     def unload(self) -> None:

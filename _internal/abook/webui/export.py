@@ -459,8 +459,10 @@ def _run_mux(command: list[str], cancelled: Callable[[], bool] | None) -> None:
         run_hidden(command, timeout=3600)
         return
     _stop_if(cancelled)
-    with tempfile.TemporaryFile() as errors:
-        child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=errors, creationflags=_HIDDEN)
+    from ..bounded_logs import TailBuffer, start_logged_process
+
+    with TailBuffer() as errors:
+        child = start_logged_process(command, errors, stderr_only=True, stdout=subprocess.DEVNULL)
         deadline = time.monotonic() + 3600
         try:
             while True:
@@ -491,10 +493,12 @@ def pump_pcm(ffmpeg: str, source: Path, rate: int, channels: int, sink: Any, low
     mức ngay trong ffmpeg (lần mã hoá lại M4B có chương vượt trần - không cần numpy, bản cài chỉ để nghe không có nó)."""
     _check_sink_cancelled(sink)
     lowering = ["-af", f"volume={-lower_db:.4f}dB"] if lower_db > 0 else []
-    with tempfile.TemporaryFile() as errors:
-        decoder = subprocess.Popen([ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(source), "-map", "0:a:0", *lowering,
+    from ..bounded_logs import TailBuffer, start_logged_process
+
+    with TailBuffer() as errors:
+        decoder = start_logged_process([ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(source), "-map", "0:a:0", *lowering,
                                     "-f", "s16le", "-ar", str(rate), "-ac", str(channels), "pipe:1"],
-                                   stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=errors, creationflags=_HIDDEN)
+                                       errors, stderr_only=True, stdout=subprocess.PIPE)
         assert decoder.stdout is not None
         size = 0
         try:
@@ -524,10 +528,12 @@ def encode_stream(ffmpeg: str, rate: int, channels: int, codec_args: list[str], 
     """Một bộ mã hoá ffmpeg đọc PCM 16-bit (`rate`, `channels`) từ ống rồi ghi `destination` bằng `codec_args` (codec + bitrate + `-f`). `feed(sink)` đổ PCM
     vào `sink` và trả số mẫu đã đổ; hàm trả lại số ấy. Bộ mã hoá chết giữa chừng / feed hỏng thì dọn tiến trình và ném lỗi có lời. Chung cho M4B (cả cuốn một
     bộ mã hoá AAC, mốc chương đếm theo mẫu) và bản tạm từng chương của sách Nghe ngay (listen_export.py)."""
-    with tempfile.TemporaryFile() as errors:
-        encoder = subprocess.Popen([ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(rate),
+    from ..bounded_logs import TailBuffer, start_logged_process
+
+    with TailBuffer() as errors:
+        encoder = start_logged_process([ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(rate),
                                     "-ac", str(channels), "-i", "pipe:0", *codec_args, str(destination)],
-                                   stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=errors, creationflags=_HIDDEN)
+                                       errors, stderr_only=True, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
         assert encoder.stdin is not None
         fed = False
         try:

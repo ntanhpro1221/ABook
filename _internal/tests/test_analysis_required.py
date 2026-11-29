@@ -3,7 +3,6 @@ from __future__ import annotations
 import copy
 import json
 import re
-import subprocess
 from collections import Counter
 from itertools import product
 from pathlib import Path
@@ -11236,19 +11235,22 @@ def test_analyzer_starts_and_stops_only_its_managed_ollama_process(
         def poll():
             return None
 
-    managed = ManagedProcess()
-    popen_calls: list[tuple[str, object]] = []
+        def terminate(self):
+            terminated.append(self.pid)
 
-    def start_managed_process(*_args, **kwargs):
-        popen_calls.append((kwargs["stdout"].name, kwargs["stderr"]))
+        def wait(self, timeout):
+            assert timeout == 5
+            return 0
+
+    managed = ManagedProcess()
+    popen_calls = []
+
+    def start_managed_process(command, path):
+        popen_calls.append((command, path))
         return managed
 
-    monkeypatch.setattr("abook.analysis.subprocess.Popen", start_managed_process)
-    terminated: list[tuple[int, float]] = []
-    monkeypatch.setattr(
-        "abook.analysis.terminate_process_tree",
-        lambda pid, *, grace_seconds: terminated.append((pid, grace_seconds)),
-    )
+    monkeypatch.setattr("abook.bounded_logs.start_logged_process", start_managed_process)
+    terminated = []
     analyzer.session = StartupSession()
 
     assert analyzer.ensure_available() is True
@@ -11256,12 +11258,12 @@ def test_analyzer_starts_and_stops_only_its_managed_ollama_process(
     assert analyzer._managed_ollama_process is managed
     expected_log = runtime_root / "logs" / "ollama-server.log"
     assert analyzer._managed_ollama_log_path == expected_log
-    assert popen_calls == [(str(expected_log), subprocess.STDOUT)]
+    assert popen_calls == [(["ollama.exe", "serve"], expected_log)]
     assert "ABook started Ollama" in expected_log.read_text(encoding="utf-8")
     analyzer._stop_managed_ollama()
     analyzer._stop_managed_ollama()
 
-    assert terminated == [(managed.pid, 3.0)]
+    assert terminated == [managed.pid]
     assert any("tự khởi động Ollama ẩn" in message for message in logs)
     assert any("Đã dừng Ollama ẩn" in message for message in logs)
 

@@ -104,66 +104,6 @@ def voice_dir(files: GgufFiles, speaker_emb: Any, ref_codes: Any) -> Path:
     return folder
 
 
-# ---- tiến trình con chết theo cha -------------------------------------------------------------------------------------------------
-_job: Any = None
-_job_lock = threading.Lock()
-
-
-def _kill_on_close_job() -> Any:
-    """Job Object của app (tạo một lần): tiến trình con gán vào nó chết khi app chết, kể cả chết đột ngột (atexit không chạy). None khi không dùng được."""
-    global _job
-    with _job_lock:
-        if _job is not None:
-            return _job or None
-        _job = False
-        if sys.platform != "win32":
-            return None
-        try:
-            from ctypes import wintypes
-
-            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-
-            class Basic(ctypes.Structure):
-                _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64), ("LimitFlags", wintypes.DWORD),
-                            ("MinimumWorkingSetSize", ctypes.c_size_t), ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
-                            ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("SchedulingClass", wintypes.DWORD)]
-
-            class Counters(ctypes.Structure):
-                _fields_ = [(name, ctypes.c_uint64) for name in ("ReadOps", "WriteOps", "OtherOps", "ReadBytes", "WriteBytes", "OtherBytes")]
-
-            class Extended(ctypes.Structure):
-                _fields_ = [("Basic", Basic), ("Io", Counters), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
-                            ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
-
-            kernel32.CreateJobObjectW.restype = wintypes.HANDLE
-            kernel32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
-            kernel32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
-            handle = kernel32.CreateJobObjectW(None, None)
-            info = Extended()
-            info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-            if not handle or not kernel32.SetInformationJobObject(handle, 9, ctypes.byref(info), ctypes.sizeof(info)):  # 9 = JobObjectExtendedLimitInformation
-                return None
-            _job = (kernel32, handle)
-        except (OSError, AttributeError, ValueError) as error:
-            log.warning("Job Object không dùng được (%s): server bản tăng tốc chỉ tắt theo atexit", error)
-        return _job or None
-
-
-def _bind_to_app(process: subprocess.Popen) -> None:
-    job = _kill_on_close_job()
-    if job is None:
-        return
-    kernel32, handle = job
-    try:
-        from ctypes import wintypes
-
-        kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
-        if not kernel32.AssignProcessToJobObject(handle, int(process._handle)):  # noqa: SLF001 - Popen không có cách công khai lấy handle
-            log.warning("không gán được server bản tăng tốc vào Job Object (lỗi %s)", ctypes.get_last_error())
-    except (OSError, AttributeError, ValueError, TypeError) as error:
-        log.warning("không gán được server bản tăng tốc vào Job Object (%s)", error)
-
-
 # ---- server -----------------------------------------------------------------------------------------------------------------------
 def _free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
@@ -226,13 +166,13 @@ class GgufEngine:
         port = _free_port()
         log_path = self.files.work / "server.log"
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        with log_path.open("ab") as log_file:
-            try:
-                process = subprocess.Popen(self._command(self.files, port, self.threads), stdin=subprocess.DEVNULL, stdout=log_file, stderr=subprocess.STDOUT,
-                                           cwd=str(self.files.server.parent), creationflags=CREATE_NO_WINDOW if sys.platform == "win32" else 0)
-            except OSError as error:
-                raise GgufError(f"không chạy được server ({error})") from error
-        _bind_to_app(process)
+        from ..bounded_logs import start_logged_process
+
+        try:
+            process = start_logged_process(self._command(self.files, port, self.threads), log_path,
+                                           cwd=str(self.files.server.parent))
+        except OSError as error:
+            raise GgufError(f"không chạy được server ({error})") from error
         self._process, self._port = process, port
         self.starts += 1
         deadline = time.monotonic() + START_TIMEOUT

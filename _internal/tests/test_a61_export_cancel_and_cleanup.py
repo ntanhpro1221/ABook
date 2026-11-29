@@ -217,7 +217,7 @@ def test_mux_cancellation_terminates_and_reaps_process(monkeypatch: pytest.Monke
             self.returncode = -9
 
     child = Child()
-    monkeypatch.setattr(export.subprocess, "Popen", lambda *args, **kwargs: child)
+    monkeypatch.setattr("abook.bounded_logs.start_logged_process", lambda *args, **kwargs: child)
     with pytest.raises(export_jobs.Cancelled):
         export._run_mux(["ffmpeg"], flag.is_set)
     assert child.terminated and child.reaped

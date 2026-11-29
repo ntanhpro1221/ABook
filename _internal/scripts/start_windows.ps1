@@ -31,7 +31,7 @@ $StartupReadyFile = Join-Path $RuntimeRoot ".gui_ready_$PID"
 $LogsRoot = Join-Path $RuntimeRoot "logs"
 $StartupLog = Join-Path $LogsRoot "startup.log"
 $script:RuntimeCheckDetails = ""
-$script:TranscriptStarted = $false
+$script:StartupLogger = $null
 
 Set-Location $ProjectRoot
 
@@ -87,25 +87,55 @@ function Wait-BeforeClose {
 }
 
 function Start-StartupLogging {
-    New-Item -ItemType Directory -Force -Path $LogsRoot | Out-Null
+    if ($null -ne $script:StartupLogger -or -not (Test-Path -LiteralPath $Pythonw -PathType Leaf)) {
+        return
+    }
     try {
-        Start-Transcript -Path $StartupLog -Append | Out-Null
-        $script:TranscriptStarted = $true
+        $keeper = Join-Path $InternalRoot "abook\bounded_logs.py"
+        $info = New-Object System.Diagnostics.ProcessStartInfo
+        $info.FileName = $Pythonw
+        $info.Arguments = "-X utf8 `"$keeper`" --log `"$StartupLog`" --stdin-log"
+        $info.UseShellExecute = $false
+        $info.CreateNoWindow = $true
+        $info.RedirectStandardInput = $true
+        $script:StartupLogger = [System.Diagnostics.Process]::Start($info)
     } catch {
-        $script:TranscriptStarted = $false
+        $script:StartupLogger = $null
     }
 }
 
 function Stop-StartupLogging {
-    if (-not $script:TranscriptStarted) {
+    $logger = $script:StartupLogger
+    $script:StartupLogger = $null
+    if ($null -eq $logger) {
         return
     }
     try {
-        Stop-Transcript | Out-Null
+        $logger.StandardInput.Close()
+        if (-not $logger.WaitForExit(5000)) {
+            $logger.Kill()
+            $logger.WaitForExit()
+        }
     } catch {
-        # Không để lỗi đóng transcript che mất lỗi khởi động gốc.
+        # Diagnostic cleanup must not replace the launch failure.
+    } finally {
+        $logger.Dispose()
     }
-    $script:TranscriptStarted = $false
+}
+
+function Write-StartupOutput($Record) {
+    $line = [string]$Record
+    Microsoft.PowerShell.Utility\Write-Host $line
+    # On a first installation Python appears during setup; begin logging then.
+    Start-StartupLogging
+    if ($null -ne $script:StartupLogger) {
+        try {
+            $script:StartupLogger.StandardInput.WriteLine($line)
+            $script:StartupLogger.StandardInput.Flush()
+        } catch {
+            Stop-StartupLogging
+        }
+    }
 }
 
 function Show-StartupHeader {
@@ -222,17 +252,21 @@ function Invoke-Launcher {
     Start-App
 }
 
-$launcherExitCode = 0
+$script:launcherExitCode = 0
 Start-StartupLogging
 try {
-    Invoke-Launcher
-} catch {
-    $launcherExitCode = 1
-    Write-Host ""
-    Write-Host "KHÔNG THỂ KHỞI ĐỘNG ABOOK." -ForegroundColor Red
-    Write-Host "Không có project audiobook nào bị thay đổi."
-    Write-Host "Chi tiết: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "Log khởi động: $StartupLog" -ForegroundColor Yellow
+    & {
+        try {
+            Invoke-Launcher
+        } catch {
+            $script:launcherExitCode = 1
+            Write-Host ""
+            Write-Host "KHÔNG THỂ KHỞI ĐỘNG ABOOK." -ForegroundColor Red
+            Write-Host "Không có project audiobook nào bị thay đổi."
+            Write-Host "Chi tiết: $($_.Exception.Message)" -ForegroundColor Red
+            Write-Host "Log khởi động: $StartupLog" -ForegroundColor Yellow
+        }
+    } *>&1 | ForEach-Object { Write-StartupOutput $_ }
 } finally {
     Stop-StartupLogging
 }

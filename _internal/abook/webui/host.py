@@ -209,4 +209,10 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    from ..bounded_logs import capture_stdio
+
+    base = os.environ.get("LOCALAPPDATA")
+    if base:
+        with capture_stdio(Path(base) / "ABook" / "logs" / "host.log"):
+            raise SystemExit(main())
     raise SystemExit(main())

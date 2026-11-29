@@ -170,11 +170,8 @@ void Backend::start() {
         env.insert(QStringLiteral("ABOOK_RUNTIME"), QDir(studio).filePath(QStringLiteral("runtime")));
     }
     proc->setProcessEnvironment(env);
-    const QString log = logPath();
-    if (!log.isEmpty()) {
-        QDir().mkpath(QFileInfo(log).absolutePath());
-        proc->setStandardErrorFile(log, QIODevice::Append);
-    }
+    // The Python host drains native stderr into the shared bounded log writer.
+    proc->setStandardErrorFile(QProcess::nullDevice());
 #ifdef Q_OS_WIN
     proc->setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *args) { args->flags |= CREATE_NO_WINDOW; });
 #endif
