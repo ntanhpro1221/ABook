@@ -15,7 +15,7 @@ hai trường hợp do chính bạn bật:
 
 ## Tính năng chính
 
-- **Khởi động dịu mắt**: nền kem đồng nhất với biểu tượng trên máy tính, Android và web; nội dung hiện dần khi sẵn sàng. Nhật ký chẩn đoán tự giới hạn dung lượng để tránh đầy ổ khi chạy lâu.
+- **Khởi động dịu mắt**: nền xanh rừng đồng nhất với biểu tượng trên máy tính, Android và web; nội dung hiện dần khi sẵn sàng. Nhật ký chẩn đoán tự giới hạn dung lượng để tránh đầy ổ khi chạy lâu.
 
 - **Nghe**: thư viện xếp theo bộ truyện, văn bản chạy theo lời đọc, chế độ đọc sách, ảnh bìa (tìm bìa trên mạng khi bạn
   bấm), hẹn giờ ngủ, lịch sử nghe, xuất MP3 có tag. Một cuốn có thể có nhiều hồ sơ nghe: mỗi người trong
