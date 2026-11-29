@@ -6,9 +6,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.Rule
 
 /** Soát a77 #10: nút "Hẹn lại" của thông báo không phụ thuộc giao diện còn sống, và bấm nút cũ sau khi hẹn giờ đã hết thì không dựng hẹn giờ ngoài ý. */
 class SleepButtonTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private val voice = FakeExo()
     private fun field(name: String) = SleepTimer::class.java.getDeclaredField(name).also { it.isAccessible = true }
 

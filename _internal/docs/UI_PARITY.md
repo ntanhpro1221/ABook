@@ -824,7 +824,7 @@ Nhãn ngắn (<= 6 chữ) không có (theo khoá lỏng) ở phía kia - kể c�
 - `Ai nghĩ câu này` | `Ai nghĩ câu này?` (`native/nowplaying/PlayerLineSheet.kt:57`, `native/nowplaying/PlayerLineSheet.kt:78`)
 - `Ai nói câu này` | `Ai nói câu này?` (`native/nowplaying/PlayerLineSheet.kt:57`, `native/nowplaying/PlayerLineSheet.kt:78` (+3))
 - `Chưa làm trước được` | `Chưa làm trước được.` (`native/data/PrepareSource.kt:105`, `native/nowplaying/PrepareBlock.kt:71`)
-- `Chưa nghe thử được giọng này` | `Chưa nghe thử được giọng này.` (`native/voice/VoiceRepo.kt:124`, `native/voice/VoiceState.kt:337` (+1))
+- `Chưa nghe thử được giọng này` | `Chưa nghe thử được giọng này.` (`native/voice/VoiceRepo.kt:124`, `native/voice/VoiceState.kt:338` (+1))
 - `Chưa tải được` | `Chưa tải được.` (`native/devices/DevicesRepo.kt:123`, `native/screens/RemoteBookSheet.kt:40`)
 - `Chưa đổi được tên chương` | `Chưa đổi được tên chương.` (`native/editbook/BookEditor.kt:94`, `native/editbook/EditModel.kt:74` (+1))
 - `Chờ áp dụng` | `chờ áp dụng` (`native/studio/CastHistoryPanel.kt:33`, `native/studio/CastHistoryPanel.kt:45` (+4))
@@ -834,7 +834,7 @@ Nhãn ngắn (<= 6 chữ) không có (theo khoá lỏng) ở phía kia - kể c�
 - `Lưu thay đổi` | `Lưu thay đổi?` (`native/nowplaying/TonePage.kt:128`, `native/screens/BookSheets.kt:203`)
 - `Mở Cài đặt` | `Mở cài đặt` (`native/data/SettingsRepo.kt:135`, `native/devices/CompanionSurfaces.kt:161` (+2))
 - `Nữ` | `nữ` (`native/data/ListenExtras.kt:453`, `native/data/ListenExtras.kt:499` (+5))
-- `Thử không được` | `Thử không được.` (`native/voice/VoicePickCard.kt:68`, `native/voice/VoiceState.kt:218`)
+- `Thử không được` | `Thử không được.` (`native/voice/VoicePickCard.kt:68`, `native/voice/VoiceState.kt:219`)
 - `Tới 15 giây` | `Tới {} giây` (`native/nowplaying/NowPlayingScreen.kt:313`, `native/pip/PipParams.kt:51`)
 ## e. Cặp màn web <-> native (luật cứng, scripts/ui_parity_pairs.json)
 

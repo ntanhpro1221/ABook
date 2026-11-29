@@ -3,6 +3,7 @@ package vn.abook.player
 import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -39,6 +40,7 @@ class StudioClips(
     private val scope: CoroutineScope,
     private val limitBytes: Long = CACHE_BYTES,
     private val pauseBook: () -> Unit = {},
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val dir: File by lazy(directory)
     private val flow = MutableStateFlow(ClipState())
@@ -68,7 +70,7 @@ class StudioClips(
         flow.value = ClipState(loading = id)
         job = scope.launch {
             val file = try {
-                withContext(Dispatchers.IO) { cached(spec) }
+                withContext(io) { cached(spec) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {

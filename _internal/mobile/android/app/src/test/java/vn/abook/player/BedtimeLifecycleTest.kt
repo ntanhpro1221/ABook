@@ -3,13 +3,15 @@ package vn.abook.player
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 class BedtimeLifecycleTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private fun field(name: String) = Bedtime::class.java.getDeclaredField(name).also { it.isAccessible = true }
 
     @Before fun setup() {
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         BookEditsFixtures.useStoreRoot(BookEditsFixtures.tempDir("bedtime-lifecycle"))
         field("session").set(Bedtime, null)
         field("closed").set(Bedtime, null)
@@ -17,13 +19,13 @@ class BedtimeLifecycleTest {
 
     @After fun cleanup() {
         Bedtime.timerOff()
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         field("session").set(Bedtime, null)
         field("closed").set(Bedtime, null)
     }
 
     private fun saved(): org.json.JSONObject {
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         return Bedtime.all().single()
     }
 

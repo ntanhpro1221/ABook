@@ -33,6 +33,14 @@ import vn.abook.player.TestTime
 class LiveClipsTest {
     private val dir = java.nio.file.Files.createTempDirectory("live-clips").toFile()
 
+    /** A fixed sleep could pass before the reader even ran. Observe its actual blocking wait. */
+    private fun waitingForBytes(worker: Thread) {
+        TestTime.eventually("reader entered its byte wait") {
+            check(worker.isAlive) { "Reader returned before bytes or completion were supplied" }
+            worker.state == Thread.State.TIMED_WAITING
+        }
+    }
+
     @After
     fun cleanUp() {
         dir.deleteRecursively()
@@ -50,7 +58,7 @@ class LiveClipsTest {
         assertEquals(4, reader.read(buffer, 0, 100)) // chỉ phần đã ghi
         val late = AtomicReference<Int>()
         val worker = Thread { late.set(reader.read(buffer, 4, 100)) }.also { it.start() }
-        Thread.sleep(150)
+        waitingForBytes(worker)
         assertTrue("chưa có byte mới thì phải chờ", worker.isAlive)
         entry.grew(file, 10)
         worker.join(TestTime.ms(5_000))
@@ -69,7 +77,7 @@ class LiveClipsTest {
         assertEquals(10, reader.read(buffer, 0, 100))
         val end = AtomicReference<Int>()
         val worker = Thread { end.set(reader.read(buffer, 0, 100)) }.also { it.start() }
-        Thread.sleep(150)
+        waitingForBytes(worker)
         assertTrue(worker.isAlive) // hết byte mà clip chưa xong: chờ
         entry.finish(10)
         worker.join(TestTime.ms(5_000))
@@ -139,7 +147,7 @@ class LiveClipsTest {
         val reader = entry.reader(4)
         val outcome = AtomicReference<Throwable>()
         val worker = Thread { try { reader.read(ByteArray(10), 0, 10) } catch (error: Throwable) { outcome.set(error) } }.also { it.start() }
-        Thread.sleep(150)
+        waitingForBytes(worker)
         worker.interrupt()
         worker.join(TestTime.ms(5_000))
         assertTrue(outcome.get() is InterruptedIOException)

@@ -19,6 +19,9 @@ object EnginePreload {
 
     private val loading = ConcurrentHashMap.newKeySet<String>()
 
+    @androidx.annotation.VisibleForTesting
+    internal fun isLoading(voice: String): Boolean = voice in loading
+
     fun spare(charging: Boolean, percent: Int, availableBytes: Long): Boolean =
         (charging || percent !in 0 until LOW_BATTERY_PERCENT) && availableBytes >= LOW_MEMORY_BYTES
 

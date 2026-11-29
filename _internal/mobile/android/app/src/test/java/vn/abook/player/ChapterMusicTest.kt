@@ -8,6 +8,7 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -28,6 +29,18 @@ internal class ChapterMusicRig(music: Map<Int, JSONArray>) {
     val voice = FakeExo()
     val made = mutableListOf<FakeExo>()
     val root: File = BookEditsFixtures.tempDir("chapter-music")
+    private val trace = ArrayDeque<String>()
+    fun diagnostic(): String = "now=${android.os.SystemClock.elapsedRealtime()} voiceBook=${Playback.bookId} chapter=${Playback.currentChapter?.id} " +
+        "voice=${voice.position}/${voice.playing}/${voice.playWhenReady} current=${MusicBed.activeTrack} made=${made.size} released=${made.count { it.released }} " +
+        "manifestExists=${File(root, "books/matrix/book.json").isFile} ownsStore=${Store.root == root} " +
+        "quarantined=${File(root, "books/matrix").listFiles().orEmpty().count { it.name.startsWith("book.json.corrupt-") }} trace=$trace"
+    fun assertTrack(expected: String?) {
+        if (expected != MusicBed.activeTrack) assertEquals(diagnostic(), expected, MusicBed.activeTrack)
+    }
+    private fun note(event: String) {
+        if (trace.size == 150) trace.removeFirst()
+        trace.addLast("${android.os.SystemClock.elapsedRealtime()}:$event")
+    }
 
     init {
         BookEditsFixtures.useStoreRoot(root)
@@ -51,13 +64,14 @@ internal class ChapterMusicRig(music: Map<Int, JSONArray>) {
     fun writeMusic(music: Map<Int, JSONArray>) {
         val chapters = JSONObject().also { out -> music.forEach { (id, cues) -> out.put("$id", cues) } }
         val tracks = JSONObject().put(track("a")!!, JSONObject()).put(track("b")!!, JSONObject())
-        File(root, "books/matrix/book.json").writeText(JSONObject().put("id", "matrix").put("title", "Matrix")
+        Store.writeAtomic(File(root, "books/matrix/book.json"), JSONObject().put("id", "matrix").put("title", "Matrix")
             .put("music", JSONObject().put("tracks", tracks).put("chapters", chapters)).toString())
     }
 
     /** Virtual time on the main looper; MusicBed also works on its own [MusicBed.awaitIdle] worker thread in real time and posts the
      *  result back. Drain both until neither has work left, so a busy machine cannot leave that result for after the assertion. */
     fun advance(ms: Long) {
+        note("advance $ms begin track=${MusicBed.activeTrack}")
         val looper = shadowOf(Looper.getMainLooper())
         looper.idleFor(Duration.ofMillis(ms))
         while (true) {
@@ -65,6 +79,7 @@ internal class ChapterMusicRig(music: Map<Int, JSONArray>) {
             if (looper.isIdle) break
             looper.idle()
         }
+        note("advance $ms end track=${MusicBed.activeTrack}")
     }
     /** PlaybackService: onIsPlayingChanged -> Playback.onPlayingChanged. */
     fun voicePlaying(playing: Boolean) { voice.playing = playing; Playback.onPlayingChanged(playing) }
@@ -103,6 +118,7 @@ internal class ChapterMusicRig(music: Map<Int, JSONArray>) {
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.PAUSED)
 class ChapterMusicTest(private val from: String, private val to: String, private val mode: String) {
+    @get:Rule val scriptReads = ScriptReadRule()
     companion object {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}->{1}/{2}")
         fun cases(): List<Array<String>> = listOf("" to "", "" to "a", "a" to "", "a" to "b", "a" to "a").flatMap { (from, to) ->
@@ -154,20 +170,19 @@ class ChapterMusicTest(private val from: String, private val to: String, private
 
     @Test fun chapterTransitionKeepsTheMusicClockAlive() = with(rig) {
         // Seen twice inside the full gate only (never alone): say what the bed looked like, so the next red run explains itself.
-        assertEquals("chapter 1 after the rig settled: chapter=${Playback.currentChapter?.id} made=${made.size} " +
-            "sounding=${sounding().size} voice=${voice.position}ms playing=${voice.playing}", track(from), MusicBed.activeTrack)
+        assertTrack(track(from))
         voice.position = 20_000
         advance(500)
         made.forEach { it.position = 55_000 } // a reused old player would still stand here
         go(2)
         assertEquals(2, Playback.currentChapter?.id)
-        assertEquals(track(to), MusicBed.activeTrack)
+        assertTrack(track(to))
         assertEquals(if (to.isEmpty()) 0 else 1, sounding().size)
         if (to.isNotEmpty()) assertEquals(if (mode == "seek") 40_000L else 0L, sounding().single().position)
         // A quiet middle chapter must not disable the voice clock for chapter three.
         go(3)
         assertEquals(3, Playback.currentChapter?.id)
-        assertEquals(track("a"), MusicBed.activeTrack)
+        assertTrack(track("a"))
         assertEquals(1, sounding().size)
         assertEquals(if (mode == "seek") 40_000L else 0L, sounding().single().position)
     }
@@ -178,6 +193,7 @@ class ChapterMusicTest(private val from: String, private val to: String, private
 @Config(sdk = [35])
 @LooperMode(LooperMode.Mode.PAUSED)
 class ChapterMusicEdgeTest {
+    @get:Rule val scriptReads = ScriptReadRule()
     private var rig: ChapterMusicRig? = null
     private fun rig(music: Map<Int, JSONArray>) = ChapterMusicRig(music).also { rig = it }
     @After fun cleanup() { rig?.close() }
@@ -222,7 +238,7 @@ class ChapterMusicEdgeTest {
         assertNotEquals(ChapterMusicRig.track("a"), MusicBed.activeTrack)
         Playback.play(); voicePlaying(true)
         advance(3000)
-        assertEquals(ChapterMusicRig.track("b"), MusicBed.activeTrack)
+        assertTrack(ChapterMusicRig.track("b"))
         assertEquals(1, sounding().size)
     }
 
@@ -238,7 +254,7 @@ class ChapterMusicEdgeTest {
         assertTrue(silent())
         Playback.play(); voicePlaying(true)
         advance(3000)
-        assertEquals(ChapterMusicRig.track("b"), MusicBed.activeTrack)
+        assertTrack(ChapterMusicRig.track("b"))
         assertEquals(1, sounding().size)
     }
 

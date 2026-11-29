@@ -52,26 +52,23 @@ class StudioClipsTest {
             failure?.let { throw it }
             partial.writeBytes(ByteArray(10))
         },
-        player, CoroutineScope(Dispatchers.Unconfined), limitBytes = 25,
+        player, CoroutineScope(Dispatchers.Unconfined), limitBytes = 25, io = Dispatchers.Unconfined,
     )
 
     @After fun cleanUp() {
+        clips.release()
         dir.deleteRecursively()
     }
 
     private fun until(what: String, condition: () -> Boolean) {
-        val end = System.currentTimeMillis() + TestTime.ms(5_000)
-        while (!condition()) {
-            if (System.currentTimeMillis() > end) throw AssertionError("Hết giờ chờ: $what")
-            Thread.sleep(5)
-        }
+        assertTrue(what, condition())
     }
 
     private val chapter = "/media/books/b1/chapters/1/audio"
 
     @Test fun creatingTheStudioDoesNotAccessItsStorageDirectory() {
         var accessed = false
-        val cold = StudioClips({ accessed = true; dir }, { _, _, _ -> }, player, CoroutineScope(Dispatchers.Unconfined))
+        val cold = StudioClips({ accessed = true; dir }, { _, _, _ -> }, player, CoroutineScope(Dispatchers.Unconfined), io = Dispatchers.Unconfined)
         assertFalse("constructing the UI must not resolve cacheDir", accessed)
         cold.trim()
         assertTrue("the I/O operation resolves the directory", accessed)
@@ -121,7 +118,6 @@ class StudioClipsTest {
         assertEquals("b", clips.state.value.loading)
         gate!!.complete(Unit)
         until("b phát") { clips.state.value.playing == "b" && player.starts == 1 }
-        Thread.sleep(50)
         assertEquals(1, player.ranges.size)
         assertEquals("b", clips.state.value.playing)
     }
@@ -157,7 +153,7 @@ class StudioClipsTest {
     @Test fun fullMusicPausesTheBookAtRequestAndHasNoFixedEnd() {
         var pauses = 0
         val music = StudioClips({ dir }, { _, _, partial -> partial.writeBytes(ByteArray(10)) },
-            player, CoroutineScope(Dispatchers.Unconfined), pauseBook = { pauses++ })
+            player, CoroutineScope(Dispatchers.Unconfined), pauseBook = { pauses++ }, io = Dispatchers.Unconfined)
         music.toggle("music-track", ClipSpec("", "/music"))
         assertEquals(1, pauses)
         until("music output") { player.ranges.isNotEmpty() }

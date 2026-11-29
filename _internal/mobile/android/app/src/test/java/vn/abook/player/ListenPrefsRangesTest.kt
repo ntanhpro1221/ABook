@@ -8,6 +8,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -15,6 +16,7 @@ import org.junit.Test
  * (tests/fixtures/settings/ranges.json - cả ba bên có test đọc file này). Giá trị ngoài miền về mặc định RIÊNG trường ấy, trường khác không bị ảnh hưởng.
  */
 class ListenPrefsRangesTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private val ranges: JSONObject = JSONObject(BookEditsFixtures.file("../settings/ranges.json").readText(Charsets.UTF_8))
     private val choices = ranges.getJSONObject("choices")
     private val booleans = ranges.getJSONObject("booleans")
@@ -22,7 +24,7 @@ class ListenPrefsRangesTest {
     private fun numberKeys() = numbers.keys().asSequence().filter { it != "_" }.toList()
 
     @Before fun setup() {
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         Handler.reset()
         BookEditsFixtures.useStoreRoot(BookEditsFixtures.tempDir("listen-prefs-ranges"))
         reset()
@@ -30,7 +32,7 @@ class ListenPrefsRangesTest {
 
     @After fun cleanup() {
         reset()
-        assertTrue(DiskWrites.flush(TestTime.ms(5_000)))
+        diskWrites.requireIdle()
         Handler.reset()
     }
 

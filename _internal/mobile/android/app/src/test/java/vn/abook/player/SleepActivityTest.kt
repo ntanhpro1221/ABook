@@ -8,6 +8,7 @@ import android.provider.Settings
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -18,6 +19,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class SleepActivityTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private val context get() = RuntimeEnvironment.getApplication()
     private fun field(name: String) = SleepTimer::class.java.getDeclaredField(name).also { it.isAccessible = true }
     @Before fun setup() {
@@ -36,7 +38,7 @@ class SleepActivityTest {
     @After fun cleanup() {
         ListenerActivity.stop()
         field("mode").set(SleepTimer, SleepTimer.Mode.OFF)
-        DiskWrites.flush(TestTime.ms(5_000))
+        diskWrites.requireIdle()
     }
     private fun send(action: String) {
         context.sendBroadcast(Intent(action))

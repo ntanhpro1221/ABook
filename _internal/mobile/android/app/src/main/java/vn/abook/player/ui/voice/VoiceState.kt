@@ -67,6 +67,7 @@ class VoiceState(
     private val voicesChanged: () -> Unit = {},
     private val pollMs: Long = 700,
     private val imports: MineImports,
+    private val pause: suspend (Long) -> Unit = { delay(it) },
 ) {
     private val moduleFlow = MutableStateFlow(ModuleKind.entries.associateWith { ModuleUi() })
     private val progresses = ModuleKind.entries.associateWith { MutableStateFlow(0f) }
@@ -180,7 +181,7 @@ class VoiceState(
         if (watchers[kind]?.isActive == true) return
         watchers[kind] = scope.launch {
             while (true) {
-                delay(pollMs)
+                pause(pollMs)
                 val next = attempt { source.module(kind) }.getOrNull() ?: break
                 apply(kind, next)
                 if (!next.working) break

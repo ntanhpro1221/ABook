@@ -8,8 +8,10 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import org.junit.Rule
 
 class FeedbackTest {
+    @get:Rule val diskWrites = DiskWriteRule()
     private val original = Feedback.output
     private val calls = mutableListOf<String>()
     private val voice = FakeExo()
