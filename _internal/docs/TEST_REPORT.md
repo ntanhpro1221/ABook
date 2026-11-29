@@ -1,5 +1,20 @@
 # Test report
 
+## 2026-11-30 - 0.4.180 integration
+
+The release worktree integrates bounded diagnostic logs, durable private-input preflight,
+shared startup branding and deterministic Android persistence/script scheduling.
+Related validation on the integrated source: 261 Python tests passed; 192 Android
+tests passed across 21 suites with no skips; 9 startup Vitest tests passed.
+The existing optional Edge integration also passed and will run in the full gate;
+the original skip ceiling remains 17. Earlier branch checks: 605 Ollama-related
+and 199 private-input-related tests passed, with no failures.
+
+The original 442-row calibration source is unavailable: input private không có ở máy này.
+Its variables remain unset under the new private-input policy; no reconstructed
+oracle or incomplete fixture is supplied. Every other automated failure blocks
+the release. Full-gate and artifact evidence is recorded separately by the release task.
+
 ## 2026-11-27 — deps179, kiểm trước bộ full
 
 - Venv riêng, cuối lượt giữ 5 gói nâng; runtime/setup/chữ ký/TLS: **150 passed**, 147,20 s.
