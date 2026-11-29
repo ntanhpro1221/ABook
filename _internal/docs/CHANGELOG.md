@@ -7,6 +7,19 @@ bằng chứng đo đạc của từng thay đổi dây chuyền nằm ở `VERS
 
 ## [Chưa phát hành]
 
+## [0.4.180] - 2026-11-30
+
+### Sửa lỗi
+
+- Nhật ký chẩn đoán tự giới hạn dung lượng và giữ một bản cũ, tránh đầy ổ khi Studio hoặc tiến trình hỗ trợ chạy lâu. Nhật ký tiến độ làm sách vẫn được giữ riêng.
+- Màn hình khởi động trên máy tính, điện thoại và web dùng cùng nền kem của biểu tượng; nội dung hiện dần khi sẵn sàng, kể cả chế độ tối.
+- Củng cố việc nạp kịch bản và lưu trạng thái trên Android khi nhiều thao tác diễn ra gần nhau; thêm kiểm tra chặn lỗi chập chờn về nhạc nền, hẹn giờ ngủ và chọn giọng.
+
+### Kiểm chứng
+
+- Kiểm tra dữ liệu kiểm thử riêng ngay trước khi chạy bộ phát hành, báo rõ đường dữ liệu thiếu để tránh mất thời gian dựng rồi mới phát hiện.
+
+
 ## [0.4.179] - 2026-11-28
 
 ### Studio
