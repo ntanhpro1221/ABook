@@ -3465,3 +3465,12 @@ Quality implementation hash before/after: `b5164a8f8cca334947ec7daca7690b19d67ff
 - Full gate attempt 1 Qt: 2549 passed, 3 failed, 2 skipped across 23 suites; no timeout, missing summary or QML lint errors. All three failures were TitleBar pixel/sidebar assertions while the new startup cover still faded and held pointer input. The dependent qt-installer and affordance rows remain failed in the original report.
 - The TitleBar fixture now waits for the real startup cover to become ready and invisible before the existing rendering, exact pixel and pointer checks. Normal animation remains enabled; no tolerance, detector, deadline, skip ceiling or test selection changed.
 - Related actual Qt result after the AC guard: [['12', '0', '0']] (passed/failed/skipped). The isolated desktop guard recorded zero foreground events and zero errors. A fresh full gate on the final release HEAD remains required.
+
+
+## Release 0.4.180: remaining full-gate findings (30-11-2026)
+
+- Full gate 1 completed with 30 PASS, 7 FAIL and 4 MANUAL. Besides the diagnosed workspace and TitleBar failures, diff-safety lacked exact visual reviews for the two new splash images; pytest had 15397 passed, 3 failed and 18 skipped. The original report and logs are retained.
+- StartupCover now schedules through owner-bound Later.call; the private-input Git subprocess explicitly decodes UTF-8 with replacement. The splash PNGs were visually inspected and reviewed at their exact SHA-256.
+- The Supertonic text fixture already reflected the current normalization, but one character-ID fixture still reflected the previous spelling. Regenerated its ids section with the existing desktop generator; the independent audio fixture, style hashes, indexer and all other fixture sections are byte-for-byte unchanged. No gate assertions or oracle thresholds changed.
+- Related pytest: 217 passed, 0 failed, 0 skipped. Real isolated Qt startup/tap-through/TitleBar totals (passed/failed/skipped): [[["12", "0", "0"]], [["15", "0", "0"]], [["12", "0", "0"]]]. The desktop guard recorded no foreground events or errors. A new complete gate on the final commit is required.
+- The existing private-calibration declaration remains: input private không có ở máy này. Only Lead's named private-input exception is permitted; every other failure, excess skip or timeout blocks publication.

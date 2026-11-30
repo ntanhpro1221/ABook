@@ -43,6 +43,6 @@ Rectangle {
         revealStarted = true
         reveal.start()
     }
-    onReadyChanged: if (ready) Qt.callLater(root.beginReveal)
-    Component.onCompleted: if (ready) Qt.callLater(root.beginReveal)
+    onReadyChanged: if (ready) Later.call(root, root.beginReveal)
+    Component.onCompleted: if (ready) Later.call(root, root.beginReveal)
 }

@@ -1674,5 +1674,13 @@
   "_internal/mobile/android/app/src/test/snapshots/voice_sample_playing_light.png": {
     "sha256": "15144d1967f192b21978a524e46fa68c205672dfb89eecb8ad472e6384b0d6d3",
     "reason": "Reviewed by rel174 (22-11) side by side with v0.4.173 (written by c4d22f6c3): long voice and person names shrink to one line or wrap, never ellipsized. No clipped text, overlap or misplaced control."
+  },
+  "_internal/mobile/android/app/src/test/snapshots/splash_dark.png": {
+    "sha256": "1407ced2b878e8976a539e1db0b4339ddcac767e582d69435a513383924d22e4",
+    "reason": "Visually reviewed on 2026-11-30 for release 0.4.180: centered fan and sound-wave mark on an uninterrupted forest-green launcher background in both themes; no text, clipped artwork, extra controls or private content. Both 360 by 780 PNG images are intentionally identical."
+  },
+  "_internal/mobile/android/app/src/test/snapshots/splash_light.png": {
+    "sha256": "1407ced2b878e8976a539e1db0b4339ddcac767e582d69435a513383924d22e4",
+    "reason": "Visually reviewed on 2026-11-30 for release 0.4.180: centered fan and sound-wave mark on an uninterrupted forest-green launcher background in both themes; no text, clipped artwork, extra controls or private content. Both 360 by 780 PNG images are intentionally identical."
   }
 }

@@ -19,7 +19,7 @@ def corpus_root() -> Path:
     """Use the main Git checkout's private repository, independent of scratch cwd."""
     common = subprocess.run(
         ["git", "-C", str(REPO), "rev-parse", "--path-format=absolute", "--git-common-dir"],
-        capture_output=True, text=True, encoding="utf-8", check=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=30,
     ).stdout.strip()
     return Path(common).parent / "Corpus"
