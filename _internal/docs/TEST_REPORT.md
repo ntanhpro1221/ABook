@@ -3458,3 +3458,10 @@ Quality implementation hash before/after: `b5164a8f8cca334947ec7daca7690b19d67ff
 - Full gate attempt 1: Vitest failed to collect `shellStartup.test.ts` because the private UI workspace omitted `shell/src-tauri/src/chrome.js`; 390 suites and 3682 tests passed. The same suite also reads `chrome.rs` and `loading/startup.generated.css`. This is a required workspace input failure, not a waived test. Original full-gate results and logs are retained.
 - `prepare_ui` now copies those three required shell files into the isolated workspace. A regression test checks exact contents, independence after source mutation, and exclusion of shell dependencies. No parser, deadline, skip ceiling or test selection was relaxed.
 - Related validation on the separate repair worktree: 153 release-gate pytest tests passed; the actual `shellStartup.test.ts` passed both tests in a newly prepared private UI workspace. Isolated desktop guard: 0 foreground events and 0 errors. A new full gate on the final release HEAD is still required.
+
+
+## Release 0.4.180: titlebar assertions wait for startup retirement (30-11-2026)
+
+- Full gate attempt 1 Qt: 2549 passed, 3 failed, 2 skipped across 23 suites; no timeout, missing summary or QML lint errors. All three failures were TitleBar pixel/sidebar assertions while the new startup cover still faded and held pointer input. The dependent qt-installer and affordance rows remain failed in the original report.
+- The TitleBar fixture now waits for the real startup cover to become ready and invisible before the existing rendering, exact pixel and pointer checks. Normal animation remains enabled; no tolerance, detector, deadline, skip ceiling or test selection changed.
+- Related actual Qt result after the AC guard: [['12', '0', '0']] (passed/failed/skipped). The isolated desktop guard recorded zero foreground events and zero errors. A fresh full gate on the final release HEAD remains required.

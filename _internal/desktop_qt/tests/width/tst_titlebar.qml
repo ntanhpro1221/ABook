@@ -33,6 +33,11 @@ TestCase {
         tryVerify(function() { return win.visible })
         win.requestActivate()
         tryVerify(function() { return win.active && win.activeFocusItem !== null })
+        // Pixel and pointer assertions begin after the actual startup cover retires.
+        const startup = findChild(win, "startupCover")
+        verify(startup !== null)
+        tryCompare(startup, "ready", true)
+        tryCompare(startup, "visible", false)
         waitForRendering(win.contentItem)
         chrome = findChrome()
         verify(chrome !== null && chrome.attached !== null, "Main.qml phải gắn WindowChrome")
