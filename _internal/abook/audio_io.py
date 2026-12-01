@@ -13,6 +13,7 @@ from typing import Any, Iterable
 import numpy as np
 import pyloudnorm as pyln
 import soundfile as sf
+from scipy.ndimage import uniform_filter1d
 
 from .audio_transform_contract import (
     POSTPROCESS_OUTPUT_CODEC,
@@ -708,8 +709,10 @@ def onset_click_metrics(audio: np.ndarray, sample_rate: int) -> tuple[float, flo
     short_size = max(1, int(sample_rate * SEGMENT_ONSET_CLICK_SHORT_SECONDS))
     long_size = max(1, int(sample_rate * SEGMENT_ONSET_CLICK_LONG_SECONDS))
     power = np.square(array)
-    short = np.convolve(power, np.ones(short_size) / short_size, mode="same")
-    long = np.convolve(power, np.ones(long_size) / long_size, mode="same")
+    # A running boxcar mean preserves the centered, zero-padded measurement,
+    # including even window alignment, without sample-count * window-size work.
+    short = uniform_filter1d(power, short_size, mode="constant", cval=0.0)
+    long = uniform_filter1d(power, long_size, mode="constant", cval=0.0)
     peak = float(long.max())
     if peak <= 0.0:
         return (0.0, 0.0)

@@ -7,13 +7,15 @@ bằng chứng đo đạc của từng thay đổi dây chuyền nằm ở `VERS
 
 ## [Chưa phát hành]
 
-## [0.4.180] - 2026-11-30
+## [0.4.180] - 2026-12-02
 
 ### Sửa lỗi
 
 - Nhật ký chẩn đoán tự giới hạn dung lượng và giữ một bản cũ, tránh đầy ổ khi Studio hoặc tiến trình hỗ trợ chạy lâu. Nhật ký tiến độ làm sách vẫn được giữ riêng.
 - Màn hình khởi động trên máy tính, điện thoại và web dùng cùng nền xanh rừng của biểu tượng; nội dung hiện dần khi sẵn sàng, kể cả chế độ tối.
 - Củng cố việc nạp kịch bản và lưu trạng thái trên Android khi nhiều thao tác diễn ra gần nhau; thêm kiểm tra chặn lỗi chập chờn về nhạc nền, hẹn giờ ngủ và chọn giọng.
+
+- Giảm công tính cho phép đo chẩn đoán tín hiệu khi kiểm bản thu dài; giữ nguyên cửa sổ đo và các ngưỡng kiểm âm thanh.
 
 ### Kiểm chứng
 

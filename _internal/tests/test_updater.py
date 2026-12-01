@@ -320,12 +320,29 @@ def test_odd_package_name_is_never_downloaded(site, tmp_path, last):
     secret, key = _key()
     site.publish("1.2.4", _sign(secret, SETUP, "1.2.4"), f"{site.url}/download/{last}")
     shell = Shell()
-    up = _updater(site, shell, key, tmp_path)
+    work = tmp_path / "work"
+    work.mkdir()
+    up = _updater(site, shell, key, work)
     up.check()
     up.install()
     assert shell.events(updater.FAILED_EVENT) == [updater.PACKAGE] and shell.installers() == []
-    assert site.packages() == [] and not (tmp_path / "dl").exists()
-    assert not [p for p in tmp_path.parent.rglob("x.exe")]
+    assert site.packages() == [] and not (work / "dl").exists()
+    # Include the download folder's ancestors without walking other tests or
+    # their directory junctions into real workspaces.
+    assert not list(tmp_path.rglob("x.exe"))
+
+
+def test_odd_package_check_is_isolated_from_other_tests(site, tmp_path):
+    unrelated = tmp_path / "another-test"
+    unrelated.mkdir()
+    canary = unrelated / "x.exe"
+    canary.write_bytes(b"unrelated test canary")
+    sandbox = tmp_path / "updater-test"
+    sandbox.mkdir()
+
+    test_odd_package_name_is_never_downloaded(site, sandbox, "abook_1.2.4_x64-setup.exe")
+
+    assert canary.read_bytes() == b"unrelated test canary"
 
 
 def test_traversal_in_the_folder_part_still_writes_inside_the_download_folder(site, tmp_path):

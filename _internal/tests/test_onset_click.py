@@ -81,3 +81,40 @@ def test_the_measurement_never_fails_a_segment() -> None:
 
     source = inspect.getsource(audio_io.validate_audio_array)
     assert "onset_click" not in source
+
+
+def test_onset_measurement_avoids_direct_boxcar_convolution(monkeypatch) -> None:
+    def direct_convolution(*_args, **_kwargs):
+        pytest.fail("full-wave direct convolution scales with both samples and window size")
+
+    monkeypatch.setattr(np, "convolve", direct_convolution)
+    ratio, width = onset_click_metrics(_voiced(0.2), RATE)
+    assert np.isfinite(ratio) and np.isfinite(width)
+
+
+@pytest.mark.parametrize("rate", [8000, 11025, 22050, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize("kind", ["silence", "noise", "speech", "spike"])
+def test_linear_onset_measurement_matches_direct_convolution(monkeypatch, rate, kind) -> None:
+    from abook import audio_io
+
+    rng = np.random.default_rng(172)
+    audio = rng.normal(0, 0.1, round(rate * 0.2))
+    if kind == "silence":
+        audio[:] = 0
+    elif kind == "speech":
+        audio = 0.1 * np.sin(np.arange(audio.size) * 2 * np.pi * 181 / rate)
+        audio[:round(rate * 0.02)] = 0
+    elif kind == "spike":
+        audio[:round(rate * 0.04)] = 0
+        audio[round(rate * 0.04):round(rate * 0.042)] += 0.7
+
+    def direct_mean(power, size, *, mode, cval):
+        assert mode == "constant" and cval == 0.0
+        return np.convolve(power, np.ones(size) / size, mode="same")
+
+    actual = onset_click_metrics(audio, rate)
+    with monkeypatch.context() as reference:
+        reference.setattr(audio_io, "uniform_filter1d", direct_mean, raising=False)
+        expected = onset_click_metrics(audio, rate)
+    assert actual[0] == pytest.approx(expected[0], rel=1e-11, abs=1e-12)
+    assert actual[1] == expected[1]

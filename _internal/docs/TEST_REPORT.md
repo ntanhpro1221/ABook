@@ -1,5 +1,32 @@
 # Test report
 
+## 2026-12-02 - 0.4.180, timeout pytest
+
+Gate6 reached the original 7200-second pytest deadline with 14178 pass markers,
+17 skips and no failure marker; it was still advancing at the deadline.
+The split/crash replay cases consumed 118-177 seconds each in that run. A new
+isolated baseline completed all 16 cases in 240.33 seconds; this is load-sensitive
+work, not evidence of a permanent deadlock. A 20-second sampling profile put
+11.22 of 17.96 sampled seconds in the onset diagnostic's direct boxcar convolution.
+Running window means now keep the same centered zero-padded windows in linear
+time. This diagnostic remains outside the audio rejection gate; no waveform,
+retry policy, validation threshold, gate deadline or skip ceiling changed.
+
+The updater's package-name check now owns both its download directory and its
+ancestor canaries, rather than scanning every pytest temporary directory.
+An unrelated sibling x.exe reproduced the isolation failure before the repair;
+all original rejection and no-download assertions remain in place.
+The direct-convolution regression also failed before the algorithm repair.
+Seven sample rates and four generated signals match the old ratio within
+1e-11 relative / 1e-12 absolute tolerance and retain the exact measured width.
+Related validation: 216 passed, 0 failed. A fresh full gate is required.
+Quality implementation hash before / after this repair:
+`66f2d6bf4df1c3d5189b7178971942386a5d6b898d2c863fc66f93cdfd5602e9` /
+`87aeb22a5ad5ccd33f9eb7f865f30dffb1d1a60785df01a22da70b36de6fa476`.
+The repair stays in the release worktree; the installed owner application and
+the main worktree are not updated. Input private không có ở máy này remains
+documented above; the full gate retains its original private-input policy.
+
 ## 2026-11-30 - 0.4.180 integration
 
 The release worktree integrates bounded diagnostic logs, durable private-input preflight,
