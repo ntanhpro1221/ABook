@@ -3474,3 +3474,19 @@ Quality implementation hash before/after: `b5164a8f8cca334947ec7daca7690b19d67ff
 - The Supertonic text fixture already reflected the current normalization, but one character-ID fixture still reflected the previous spelling. Regenerated its ids section with the existing desktop generator; the independent audio fixture, style hashes, indexer and all other fixture sections are byte-for-byte unchanged. No gate assertions or oracle thresholds changed.
 - Related pytest: 217 passed, 0 failed, 0 skipped. Real isolated Qt startup/tap-through/TitleBar totals (passed/failed/skipped): [[["12", "0", "0"]], [["15", "0", "0"]], [["12", "0", "0"]]]. The desktop guard recorded no foreground events or errors. A new complete gate on the final commit is required.
 - The existing private-calibration declaration remains: input private không có ở máy này. Only Lead's named private-input exception is permitted; every other failure, excess skip or timeout blocks publication.
+
+
+## 0.4.180 - Installer canary isolation (2026-12-01)
+
+The failed release build reported four canary-liveness failures without checking startup or recording exit codes.
+Installer canaries now use a private profile, explicit standard handles, a PID-bound READY marker and a pipe owned by
+the test process. An early exit or a wrong identity blocks installation; both canaries are registered for cleanup
+immediately. The existing install/update preservation and uninstall scope assertions remain unchanged.
+The owner-state guard also hashes the executable and uninstaller under LocalAppData/Programs/ABook.
+
+Validation: 5 related tests passed, 0 failed, 0 skipped, including real PowerShell pipe startup and two rejected
+canaries. The complete installer scenario passed on the private desktop with zero foreground violations; all 1,235
+files of the owner's installed application and the registry/shortcut snapshot remained unchanged. No product
+installer hook changed. The original failed build did not record enough evidence to assign its exact canary exit
+codes retrospectively; the diagnostic controls and original failures remain in the private release evidence.
+The full release gate must run again on the final committed source before publication.

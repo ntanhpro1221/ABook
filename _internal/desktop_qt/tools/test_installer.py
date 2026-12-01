@@ -117,11 +117,13 @@ def real_state() -> dict:
             state["run"] = None
     local, roaming = Path(os.environ["LOCALAPPDATA"]), Path(os.environ["APPDATA"])
     files = [local / "ABook" / "ABook.exe", local / "ABook" / "uninstall.exe",
+             local / "Programs" / "ABook" / "ABook.exe", local / "Programs" / "ABook" / "uninstall.exe",
              roaming / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "ABook.lnk",
              Path(os.environ["USERPROFILE"]) / "Desktop" / "ABook.lnk",
              roaming / "Microsoft" / "Internet Explorer" / "Quick Launch" / "User Pinned" / "TaskBar" / "ABook.lnk"]
     for path in files:
-        state[str(path)] = (path.stat().st_size, path.stat().st_mtime_ns) if path.exists() else None
+        state[str(path)] = (path.stat().st_size, path.stat().st_mtime_ns,
+                            hashlib.sha256(path.read_bytes()).hexdigest()) if path.exists() else None
     return state
 
 
@@ -194,11 +196,41 @@ def check_associations(tree: dict, classes: str, install: Path, backup: str, whe
         check(icon_path.name == icon and icon_path.is_file(), f"{when}: biểu tượng {ext} có thật ({icon_path})")
 
 
-def sleeper(python_dir: Path, into: Path) -> subprocess.Popen:
+SLEEPER_CODE = """
+import os, sys
+from pathlib import Path
+stream = sys.stdin.buffer
+ready = Path(sys.argv[1])
+pending = ready.with_suffix('.pending')
+pending.write_text(str(os.getpid()), encoding='ascii')
+pending.replace(ready)
+stream.read()
+"""
+
+
+def sleeper(python_dir: Path, into: Path, env: dict) -> subprocess.Popen:
     """Chép Python nhúng của bản dựng vào `into` và chạy nó ngủ: một tiến trình có ExecutablePath dưới `into` (worker Studio
     giả, hay pythonw của người dùng ở chỗ khác)."""
     shutil.copytree(python_dir, into)
-    return subprocess.Popen([str(into / "pythonw.exe"), "-c", "import time; time.sleep(900)"], creationflags=NO_WINDOW)
+    ready, log = into / "sleeper.ready", into / "sleeper.log"
+    # Give the canary explicit standard handles and retain startup diagnostics.
+    # The parent owns the lifetime through stdin; a slow install cannot outlive a fixed sleep.
+    with log.open("wb") as output:
+        process = subprocess.Popen([str(into / "pythonw.exe"), "-c", SLEEPER_CODE, str(ready)],
+                                   cwd=into, env=isolate(dict(env)), stdin=subprocess.PIPE,
+                                   stdout=output, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
+    try:
+        started = wait_for(lambda: ready.is_file() or process.poll() is not None, 10)
+        if not started or process.poll() is not None or ready.read_text(encoding="ascii") != str(process.pid):
+            raise RuntimeError(f"Sleeper did not become ready: {into}; exit={process.poll()}; "
+                               f"log={log.read_text(encoding='utf-8', errors='replace')}")
+    except BaseException:
+        if process.poll() is None:
+            process.kill()
+            process.wait(10)
+        process.stdin.close()
+        raise
+    return process
 
 
 def snapshot(root: Path) -> dict:
@@ -339,9 +371,10 @@ def main() -> int:
             winreg.SetValueEx(key, "", 0, winreg.REG_SZ, "OtherApp")
         shortcuts([], {str(lnk_programs): str(exe), str(lnk_pin): str(exe)})
         python_dir = dist / "resources" / "python"
-        worker = sleeper(python_dir, install / "Studio" / "python")
-        other = sleeper(python_dir, temp / "other" / "python")
-        sleepers.extend([worker, other])
+        worker = sleeper(python_dir, install / "Studio" / "python", env)
+        sleepers.append(worker)
+        other = sleeper(python_dir, temp / "other" / "python", env)
+        sleepers.append(other)
 
         check(run_setup([str(setup), "/S", f"/D={install}"], env, log) == 0, "cài im lặng thoát 0")
         want = tree_hash(dist)
@@ -609,6 +642,7 @@ def main() -> int:
             if process.poll() is None:
                 process.kill()
                 process.wait(10)
+            process.stdin.close()
         watch.__exit__(None, None, None)
         delete_tree(winreg.HKEY_CURRENT_USER, root_key)
         shutil.rmtree(work, ignore_errors=True)
