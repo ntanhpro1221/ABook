@@ -23,6 +23,8 @@ Modal {
     property var detail: null
     property bool loading: false
     property string problem: ""
+    property int requestGeneration: 0
+    onOpenChanged: if (!open) { ++requestGeneration; loading = false }
     signal preview()
     signal save()
     signal unsave()
@@ -44,13 +46,14 @@ Modal {
     }
     function reload() {
         if (!link) return
+        const generation = ++requestGeneration
         loading = true
         problem = ""
         let path = "/api/music/library/track?link=" + encodeURIComponent(link)
         if (context && context.book && context.scene) path += "&book=" + encodeURIComponent(context.book) + "&scene=" + encodeURIComponent(context.scene)
         const asked = link
         Api.quiet("GET", path, null, function(data, error) {
-            if (asked !== root.link) return
+            if (asked !== root.link || generation !== root.requestGeneration) return
             loading = false
             problem = error || ""
             detail = error ? null : data

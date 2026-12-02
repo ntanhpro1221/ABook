@@ -7,6 +7,28 @@ var TEMPOS = ["slow", "mid", "fast"]
 var LENGTHS = ["short", "mid", "long"]
 var KEYS = ["q", "playlist", "style", "emotion", "tempo", "length"]
 
+// Apply keyed changes instead of replacing the view's model. ListView can then
+// retain a removed delegate through its exit and animate displaced neighbours.
+function reconcileTracks(model, tracks) {
+    const desired = tracks || []
+    const wanted = new Set(desired.map(track => track.link))
+    for (let i = model.count - 1; i >= 0; --i)
+        if (!wanted.has(model.get(i).key)) model.remove(i)
+    for (let i = 0; i < desired.length; ++i) {
+        const track = desired[i]
+        if (i < model.count && model.get(i).key === track.link) {
+            model.setProperty(i, "payload", track)
+            continue
+        }
+        let at = i + 1
+        while (at < model.count && model.get(at).key !== track.link) ++at
+        if (at < model.count) {
+            model.move(at, i, 1)
+            model.setProperty(i, "payload", track)
+        } else model.insert(i, {key: track.link, payload: track})
+    }
+}
+
 // Render the catalog's license code and version, as MusicCredits/format.licenseLabel do on phone/web.
 function licenseLabel(code, url) {
     const match = String(url || "").match(/creativecommons\.org\/(licenses|publicdomain)\/([a-z-]+)\/(\d+(?:\.\d+)?)/i)
