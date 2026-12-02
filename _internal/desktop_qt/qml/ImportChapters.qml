@@ -87,22 +87,24 @@ Item {
                     readonly property string sub: chapter.firstLine && chapter.firstLine !== chapter.title ? chapter.firstLine : ""
                     readonly property bool isEditing: root.editing === chapter.index
                     property alias button: rename
-                    readonly property real textX: 28 + digitProbe.implicitWidth + 8
+                    readonly property real textX: 40 + digitProbe.implicitWidth + 8
                     width: column.width
-                    height: Math.max(titleBlock.height, 20) + 16 + 1
+                    height: Math.max(titleBlock.height, 32) + 16 + 1
                     Behavior on height { enabled: !Theme.reduceMotion; NumberAnimation { duration: Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard } }
 
                     ImportBox {
                         x: 0
-                        y: 8 + 1
+                        y: 8
+                        width: 32
+                        height: 32
                         checked: row.on
-                        inView: root.inside(row.y + 9, 20)
+                        inView: root.inside(row.y + 8, 32)
                         enabled: !root.locked
                         label: S.s_dua_vao_sach_ac340122 + (row.renamed !== undefined ? row.renamed : row.chapter.title)
                         onToggled: value => root.pick(row.chapter.index, value)
                     }
                     Text {
-                        x: 28
+                        x: 40
                         y: 8 + 2
                         width: digitProbe.implicitWidth
                         horizontalAlignment: Text.AlignRight

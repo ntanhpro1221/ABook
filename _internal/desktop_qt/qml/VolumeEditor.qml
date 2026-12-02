@@ -17,7 +17,11 @@ Column {
     spacing: Theme.s12
     onBookChanged: if (loadedId !== (book.id || "")) reset()
     Component.onCompleted: reset()
+    Dfix2Io { id: imageIo }
+    onVisibleChanged: if (!visible) { imageIo.cancel(); images.close() }
     function reset() {
+        imageIo.cancel()
+        images.close()
         generation++
         busy = false
         loadedId = book.id || ""
@@ -29,6 +33,15 @@ Column {
     function change(id, key, value) {
         rows = rows.map(row => row.id === id ? Object.assign({}, row, {[key]: value}) : row)
     }
+    function loadImage(file, volume) {
+        const mine = generation, book = loadedId
+        imageIo.image(file, function(result) {
+            if (mine !== root.generation || book !== root.loadedId || !root.rows.some(v => v.id === volume)) return
+            if (result.ok) root.change(volume, "image", result.data)
+            else root.problem = S.s_chua_doc_duoc_file_anh_09736d91
+        })
+    }
+    function useBookCover(volume) { imageIo.cancel(); change(volume, "image", null) }
     function add() {
         const start = rows.length ? Number(rows[rows.length - 1].start) + 1 : 1
         if (start > chapters.length) return
@@ -37,6 +50,7 @@ Column {
             title: S.s_volume_number(rows.length + 1), start: start}])
     }
     function save() {
+        if (imageIo.loading) return
         const starts = rows.map(v => Number(v.start))
         if (!rows.length || starts[0] !== 1 || rows.some((v, i) => !v.title.trim() || v.title.length > 240
             || !Number.isInteger(Number(v.number)) || Number(v.number) < 1 || Number(v.number) > 9999
@@ -55,6 +69,7 @@ Column {
                 if (mine !== root.generation) return
                 if (index === covers.length) {
                     root.busy = false
+                    root.rows = root.rows.map(row => { const copy = Object.assign({}, row); delete copy.image; return copy })
                     Api.editedBook(id)
                     return
                 }
@@ -88,23 +103,19 @@ Column {
                 Flow {
                     width: parent.width; spacing: Theme.s8
                     Button { text: S.s_volume_cover; kind: "ghost"; onActivated: { root.picking = modelData.id; images.open() } }
-                    Button { text: S.s_volume_book_cover; kind: "ghost"; onActivated: root.change(modelData.id, "image", null) }
-                    Button { text: S.s_xoa_777195ab; kind: "ghost"; Reveal { shown: modelData.id !== root.rows[0]?.id } onActivated: root.rows = root.rows.filter(v => v.id !== modelData.id) }
+                    Button { text: S.s_volume_book_cover; kind: "ghost"; onActivated: root.useBookCover(modelData.id) }
+                    Button { text: S.s_xoa_777195ab; kind: "ghost"; Reveal { shown: modelData.id !== root.rows[0]?.id } onActivated: { imageIo.cancel(); root.rows = root.rows.filter(v => v.id !== modelData.id) } }
                 }
             }
         }
     }
     Button { text: S.s_volume_add; kind: "ghost"; enabled: !root.busy && root.rows.length < Math.min(99, root.chapters.length); onActivated: root.add() }
     Prose { width: parent.width; text: root.problem; tone: Theme.danger; Reveal { shown: root.problem !== "" } }
-    Button { text: S.s_volume_save; busy: root.busy; enabled: !root.busy && root.rows.length > 0; onActivated: root.save() }
+    Button { text: S.s_volume_save; busy: root.busy; enabled: !root.busy && !imageIo.loading && root.rows.length > 0; onActivated: root.save() }
     FileDialog {
         id: images
         title: S.s_volume_cover
         nameFilters: [S.s_anh_png_jpg_jpeg_webp_gif_bmp_8ce57f5a]
-        onAccepted: {
-            const image = DesktopApi.imageData(selectedFile)
-            if (image) root.change(root.picking, "image", image)
-            else root.problem = S.s_chua_doc_duoc_file_anh_09736d91
-        }
+        onAccepted: root.loadImage(selectedFile, root.picking)
     }
 }

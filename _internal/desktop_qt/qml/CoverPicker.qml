@@ -8,6 +8,7 @@ Item {
     id: root
     signal picked(url file)
     function choose() { dialog.open() }
+    function cancel() { dialog.close() }
     FileDialog {
         id: dialog
         title: S.s_chon_anh_bia_207ac182
