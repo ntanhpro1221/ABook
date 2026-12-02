@@ -7058,7 +7058,9 @@ def _adjudicate_director_critic(
                 for delta in deltas
                 if delta.split(":", 1)[0] not in host_covered_fields
             ]
-            accepted = not unresolved_deltas
+            # Overrides can resolve an audible field while leaving affect differences
+            # in the audit. Apply the same blocking policy to that remainder as above.
+            accepted = _database.host_derived_accept(unresolved_deltas)
         if not accepted:
             if unresolved_deltas:
                 issues[stable_id] = "DIRECTOR_FIELD_MISMATCH fields=" + ",".join(

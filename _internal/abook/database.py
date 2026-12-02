@@ -4903,7 +4903,7 @@ class ProjectDB:
             unresolved_override_fields = raw_delta_fields - covered_override_fields
             override_resolution_valid = (
                 bool(covered_override_fields)
-                and not unresolved_override_fields
+                and not (unresolved_override_fields & blocking_delta_fields)
             )
             if (
                 str(item.get("text_sha256", ""))
