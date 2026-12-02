@@ -1,4 +1,5 @@
 import { PendingIndicator } from "./PendingIndicator";
+import { feedback } from "./feedback";
 import { usePendingAction } from "./usePendingAction";
 import { StateIcon } from "./StateIcon";
 import { useAfter } from "./useAfter";
@@ -769,6 +770,12 @@ export function Sheet({
   const start = useRef<number | null>(null);
   const dragged = useRef(false);
   const [drag, setDrag] = useState(0);
+  const draggedPixels = useRef(0);
+  const moveDrag = (distance: number) => {
+    if (draggedPixels.current < 64 && distance >= 64) feedback("gestureThreshold");
+    draggedPixels.current = distance;
+    setDrag(distance);
+  };
   const [surface, setSurface] = useState<HTMLDivElement | null>(null);
   const [body, setBody] = useState<HTMLDivElement | null>(null);
   const fade = useScrollFadeOn(body);
@@ -793,11 +800,11 @@ export function Sheet({
       const touch = event.touches[0];
       distance = Math.max(0, touch.clientY - origin.y);
       // Ngón về lại trên điểm đầu (hay vuốt ngang): bảng về chỗ, không đứng lệch tới khi nhấc tay.
-      if (distance <= Math.abs(touch.clientX - origin.x)) { distance = 0; setDrag(0); return; }
-      event.preventDefault(); setDrag(distance);
+      if (distance <= Math.abs(touch.clientX - origin.x)) { distance = 0; moveDrag(0); return; }
+      event.preventDefault(); moveDrag(distance);
     };
-    const end = () => { if (distance >= 64) closeSheet.current(false); origin = null; distance = 0; setDrag(0); };
-    const cancel = () => { origin = null; distance = 0; setDrag(0); };
+    const end = () => { if (distance >= 64) closeSheet.current(false); origin = null; distance = 0; moveDrag(0); };
+    const cancel = () => { origin = null; distance = 0; moveDrag(0); };
     surface.addEventListener("touchstart", begin, { passive: true });
     surface.addEventListener("touchmove", move, { passive: false });
     surface.addEventListener("touchend", end);
@@ -848,13 +855,13 @@ export function Sheet({
               const capture = (event.target as Element).closest<HTMLElement>("button[data-sheet-handle]") ?? event.currentTarget;
               capture.setPointerCapture?.(event.pointerId);
             }}
-            onPointerMove={(event) => { if (start.current !== null) { dragged.current ||= Math.abs(event.clientY - start.current) > 4; setDrag(Math.max(0, event.clientY - start.current)); } }}
+            onPointerMove={(event) => { if (start.current !== null) { dragged.current ||= Math.abs(event.clientY - start.current) > 4; moveDrag(Math.max(0, event.clientY - start.current)); } }}
             onPointerUp={(event) => {
               const distance = start.current === null ? 0 : event.clientY - start.current;
-              start.current = null; setDrag(0);
+              start.current = null; moveDrag(0);
               if (distance >= 64) onOpenChange(false);
             }}
-            onPointerCancel={() => { start.current = null; setDrag(0); }}>
+            onPointerCancel={() => { start.current = null; moveDrag(0); }}>
           <DialogPrimitive.Close asChild>
             <button type="button" aria-label={S.s_dong_5d54c2a1} data-sheet-handle onClick={(event) => { if (dragged.current) { event.preventDefault(); dragged.current = false; } }} className="mx-auto mb-2 flex size-[48px] items-center justify-center rounded-control">
               <span className="h-[4px] w-[40px] rounded-full bg-line-strong" aria-hidden />

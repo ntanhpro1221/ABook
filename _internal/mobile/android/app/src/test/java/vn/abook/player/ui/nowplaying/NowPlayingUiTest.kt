@@ -3,6 +3,7 @@
 package vn.abook.player.ui.nowplaying
 
 import androidx.activity.ComponentActivity
+import androidx.activity.BackEventCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -694,6 +695,36 @@ class NowPlayingUiTest {
         rule.mainClock.advanceTimeBy(1000)
         assertBounds(mini, bounds("mini_player"), 1f)
         rule.mainClock.autoAdvance = true
+    }
+
+    @Test fun cancelledPredictiveBackRestoresTheFullPlayerInBothModes() {
+        show()
+        rule.mainClock.autoAdvance = false
+        try {
+            for (reading in listOf(false, true)) {
+                rule.runOnUiThread { window.reading = reading }
+                rule.mainClock.advanceTimeBy(1000)
+                val full = bounds("now_playing")
+                rule.runOnUiThread {
+                    rule.activity.onBackPressedDispatcher.dispatchOnBackStarted(BackEventCompat(0f, 100f, 0f, BackEventCompat.EDGE_LEFT))
+                }
+                repeat(2) { rule.mainClock.advanceTimeByFrame() }
+                rule.runOnUiThread {
+                    rule.activity.onBackPressedDispatcher.dispatchOnBackProgressed(BackEventCompat(100f, 100f, .5f, BackEventCompat.EDGE_LEFT))
+                }
+                repeat(2) { rule.mainClock.advanceTimeByFrame() }
+                rule.runOnIdle { assertEquals(.5f, window.progress.value, .05f) }
+                rule.runOnUiThread { rule.activity.onBackPressedDispatcher.dispatchOnBackCancelled() }
+                rule.mainClock.advanceTimeBy(1000)
+                rule.runOnIdle {
+                    assertTrue(window.shown)
+                    assertEquals("cancelled Back must settle after the gesture job is cancelled", 1f, window.progress.value, .001f)
+                }
+                assertBounds(full, bounds("now_playing"), 1f)
+            }
+        } finally {
+            rule.mainClock.autoAdvance = true
+        }
     }
     /** A real image file as the book's cover (a two-colour picture, so a placeholder and the artwork differ in pixels as well as in text). */
     private fun artCover(): vn.abook.player.ui.data.CoverRef {

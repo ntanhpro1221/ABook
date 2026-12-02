@@ -346,7 +346,9 @@ fun NowPlayingLayer(
                     events.collect { window.dragClose(it.progress) }
                     window.settleClose(commit = true)
                 } catch (cancelled: CancellationException) {
-                    window.settleClose(commit = false)
+                    // The gesture job is already cancelled. Match the shell's
+                    // Back recovery so the return animation can still suspend.
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { window.settleClose(commit = false) }
                     throw cancelled
                 }
             }
@@ -427,7 +429,9 @@ fun Modifier.dismissPlayerOnDrag(window: NowPlayingWindowState, enabled: Boolean
                 onDragStart = { drag = 0f; height = view.height.toFloat().coerceAtLeast(1f) },
                 onVerticalDrag = { change, amount ->
                     change.consume()
+                    val before = drag / height
                     drag = (drag + amount).coerceAtLeast(0f)
+                    if (before <= .2f && drag / height > .2f) vn.abook.player.Feedback.play("gestureThreshold", view)
                     scope.launch { window.dragClose(drag / height) }
                 },
                 onDragEnd = { scope.launch { window.settleClose(drag / height > 0.2f) } },

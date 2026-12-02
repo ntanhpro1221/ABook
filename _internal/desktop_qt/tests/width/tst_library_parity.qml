@@ -68,6 +68,15 @@ Item {
                 {bookId: "older", chaptersAvailable: 2, state: {last: {at: 2}}}, {bookId: "recent", chaptersAvailable: 2, state: {last: {at: 3}}}
             ], "current", "next").map(b => b.bookId).join(), "recent,older,new")
         }
+        function test_searchUnicodeWhitespace() {
+            for (const space of [" ", "  ", "\u00a0", "\u202f", "\t", "\r\n"]) {
+                const book = {title: "Phòng" + space + "thử · Tập" + space + "2", author: "Người" + space + "Viết", narrator: "Giọng" + space + "Mẫu"}
+                for (const query of ["phong thu", "tap 2", "nguoi viet", "giong mau", "phong" + space + "thu"])
+                    verify(Logic.matches(book, "all", query), "space=" + JSON.stringify(space) + " query=" + query)
+                verify(!Logic.matches(book, "all", "tap 3"))
+                verify(!Logic.matches(book, "finished", "tap 2"))
+            }
+        }
         function test_series_identity() {
             const groups = Logic.sections(fixture)
             compare(groups.length, 2); compare(groups[0].books.map(b => b.bookId).join(), "b,a")

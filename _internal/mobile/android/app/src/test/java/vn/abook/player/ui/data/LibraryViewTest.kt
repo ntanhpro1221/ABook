@@ -114,6 +114,18 @@ class LibraryViewTest {
     }
 
     @Test
+    fun `library search normalizes Unicode whitespace in metadata and queries`() {
+        for (space in listOf(" ", "  ", "\u00a0", "\u202f", "\t", "\r\n")) {
+            val item = ListenBook("probe", "Phòng${space}thử · Tập${space}2", "Người${space}Viết", narrator = "Giọng${space}Mẫu")
+            for (query in listOf("phong thu", "tap 2", "nguoi viet", "giong mau", "phong${space}thu")) {
+                assertEquals("space=$space query=$query", 1, Library.view(listOf(item), LibraryFilter.All, query, LibrarySort.Recent).shown)
+            }
+            assertEquals(0, Library.view(listOf(item), LibraryFilter.All, "tap 3", LibrarySort.Recent).shown)
+            assertEquals(0, Library.view(listOf(item), LibraryFilter.Finished, "tap 2", LibrarySort.Recent).shown)
+        }
+    }
+
+    @Test
     fun `demo library is deterministic and has every shape of the grid`() {
         val a = DemoLibrary.books(30)
         val b = DemoLibrary.books(30)

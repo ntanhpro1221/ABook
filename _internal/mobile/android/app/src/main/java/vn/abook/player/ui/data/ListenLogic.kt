@@ -46,6 +46,11 @@ object ListenLogic {
         return out.toString()
     }
 
+    private val searchWhitespace = Regex("[\\s\\p{Z}]+")
+
+    /** Normalize only search keys; keep series identity and ordering unchanged. */
+    fun searchKey(text: String): String = fold(text).replace(searchWhitespace, " ").trim()
+
     /** Ô "Tìm sách": khớp tên, tác giả hoặc giọng kể; `folded` đã qua [fold] (rỗng = khớp hết). */
     fun matches(book: ListenBook, folded: String): Boolean = folded.isEmpty() || book.haystack.contains(folded)
 

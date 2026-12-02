@@ -57,11 +57,14 @@ const playerOpen = async () => {
   await waitFor(() => document.querySelector(".now-playing"), "màn Đang nghe");
 };
 // Compact player bars expose their secondary controls inside Now Playing.
-const compactPlayerOpen = async () => {
-  if (window.matchMedia("(max-width: 640px)").matches) await playerOpen();
+// The bar hides them by its own @container width (rem), not the viewport: at large font a 892 px window is compact too.
+// Ask the bar itself whether it still shows the control instead of guessing from a media query.
+const compactPlayerOpen = async (control: string | RegExp) => {
+  const bar = document.querySelector<HTMLElement>("[data-np-source]");
+  if (!bar || !find(control, bar)) await playerOpen();
 };
 const playerMore = async () => {
-  await compactPlayerOpen();
+  await compactPlayerOpen("Thêm tuỳ chọn");
   await click("Thêm tuỳ chọn");
 };
 // Máy tính: sách chữ giọng Edge hỏi đồng ý gửi chữ ra ngoài trước lần nghe đầu.
@@ -122,7 +125,7 @@ const DESKTOP: Omit<Entry, "platform">[] = [
     await clickFirst("Thêm tuỳ chọn"); await click("Chuyển hồ sơ");
   } },
   { id: "desktop/player-speed", group: "Trình phát", title: "Tốc độ đọc", route: "/", storage: {"abook.audioFx.book:suong-mu-2":JSON.stringify({speed:1.15})}, act: async () => {
-    await compactPlayerOpen(); await click(/^Tốc độ đọc/);
+    await compactPlayerOpen(/^Tốc độ đọc/); await click(/^Tốc độ đọc/);
   } },
   { id: "desktop/player-voice", group: "Trình phát", title: "Hộp giọng đọc", route: "/book/gac-xep", act: async () => {
     await desktopTextMore(); await click(/^Giọng đọc:/);

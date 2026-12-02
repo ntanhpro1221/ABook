@@ -6,15 +6,17 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { dismissTopLayer } from "@/shared/backLayers";
 import { Sheet } from "./ui";
 import { ActionMenu } from "./ActionMenu";
+import { configureFeedback, resetFeedbackForTest } from "./feedback";
 
 let root: Root;
 beforeEach(() => {
+  resetFeedbackForTest();
   vi.useFakeTimers();
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   const host = document.createElement("div"); document.body.append(host); root = createRoot(host);
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width"), addEventListener() {}, removeEventListener() {} }));
 });
-afterEach(async () => { await act(() => root.unmount()); document.body.replaceChildren(); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+afterEach(async () => { await act(() => root.unmount()); document.body.replaceChildren(); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); resetFeedbackForTest(); });
 const wait = () => act(() => vi.advanceTimersByTimeAsync(40));
 function Example() {
   const [open, setOpen] = useState(false);
@@ -75,6 +77,32 @@ it("vuốt nội dung chỉ đóng khi vùng cuộn đã ở đầu", async () =
   body.scrollTop = 0;
   await act(() => { touch("touchstart", 0); touch("touchmove", 90); touch("touchend", 90); }); await wait();
   expect(dialog()).toBeNull();
+});
+
+it.each(["handle", "content"])("%s drag emits one haptic per threshold crossing and respects the switch", async mode => {
+  const haptic = vi.fn(); configureFeedback({ haptic });
+  await act(() => root.render(<Example />));
+  await act(() => document.querySelector<HTMLButtonElement>("button")!.click()); await wait();
+  const target = document.querySelector<HTMLElement>(mode === "handle" ? "[data-sheet-grip]" : ".sheet-body")!;
+  const event = (name: "start" | "move" | "cancel", y: number) => {
+    if (mode === "handle") target.dispatchEvent(new PointerEvent("pointer" + (name === "start" ? "down" : name), { bubbles: true, clientY: y }));
+    else {
+      const touch = new Event("touch" + name, { bubbles: true, cancelable: true });
+      Object.defineProperty(touch, "touches", { value: [{ clientX: 0, clientY: y }] });
+      target.dispatchEvent(touch);
+    }
+  };
+  await act(() => { event("start", 0); event("move", 63); });
+  expect(haptic).not.toHaveBeenCalled();
+  await act(() => { event("move", 64); event("move", 90); });
+  expect(haptic).toHaveBeenCalledExactlyOnceWith("GESTURE_THRESHOLD_ACTIVATE");
+  await act(() => { event("move", 32); event("move", 80); });
+  expect(haptic).toHaveBeenCalledTimes(2);
+  await act(() => event("cancel", 90));
+  expect(dialog()).not.toBeNull();
+  configureFeedback({ haptics: false });
+  await act(() => { event("start", 0); event("move", 90); event("cancel", 90); });
+  expect(haptic).toHaveBeenCalledTimes(2);
 });
 
 it("đóng tấm có nút mở: tiêu điểm về nút mở mà không cuộn trang (gallery 0.4.173: main 0 -> 43 px)", async () => {
