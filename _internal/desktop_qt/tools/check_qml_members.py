@@ -27,7 +27,6 @@ BASE_TYPES = {"QObject", "QQuickItem"}
 
 # (kiểu, thành viên) -> lý do qmllint sai.
 ALLOWED = {
-    ("QQmlApplication", "screens"): "Qt.application trong QtQuick là QQuickApplication (có screens); qmllint 6.10 gán kiểu QQmlApplication",
     ("QQmlApplication", "state"): "như trên: Qt.application.state là của QGuiApplication qua QQuickApplication",
     ("QQmlApplication", "font"): "như trên: Qt.application.font là của QQuickApplication",
 }

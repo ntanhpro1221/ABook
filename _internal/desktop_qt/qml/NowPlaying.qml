@@ -626,12 +626,13 @@ Item {
                     visible: root.open && !root.contentReady
                     opacity: root.fade
                     Column {
+                        id: loadingLines
                         width: parent.width; spacing: Theme.s12
                         Repeater {
                             model: 3
                             Rectangle {
                                 required property int index
-                                width: parent.width * (index === 2 ? 0.6 : 1)
+                                width: loadingLines.width * (index === 2 ? 0.6 : 1)
                                 height: 12; radius: 6; color: Theme.line
                             }
                         }

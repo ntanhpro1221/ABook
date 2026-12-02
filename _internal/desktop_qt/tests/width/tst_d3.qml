@@ -48,7 +48,7 @@ Item {
         function calls(method, path) { return DesktopApi.requests.filter(r => r.method === method && r.path === path) }
         // gồm cả hộp / bảng nổi do `item` mở (WindowLayer nằm ở gốc cửa sổ, không còn là con của trang)
         function all(item, name) { return ModalLayer.findAll(item, name) }
-        function one(item, name) { const found = all(item, name); verify(found.length > 0, "thiếu " + name); return found[0] }
+        function one(item, name) { tryVerify(function() { return all(item, name).length > 0 }, 5000, "thiếu " + name); const found = all(item, name); return found[0] }
         function shown(item) { for (let node = item; node; node = node.parent) if (!node.visible || node.opacity === 0) return false; return true }
         function texts(item) { return ModalLayer.collect(item, node => node.text !== undefined && shown(node)).map(node => String(node.text)) }
         function hasText(item, value) { const all = texts(item); return all.indexOf(value) >= 0 || all.indexOf(TextWrap.pretty(value)) >= 0 }    // chữ vẽ qua text-wrap: pretty (TextWrap.js)
@@ -116,7 +116,7 @@ Item {
             reply(appPath, peerApp())
             const page = makeStudio()
             compare(page.view, "own")
-            verify(!shown(one(page, "peerBar")))
+            compare(all(page, "peerBar").length, 0, "local Studio does not construct a peer bar")
             Nav.openPeerStudio(peerId)
             compare(calls("GET", "/api/peers/" + peerId + "/studio/api/app").length, 1)
             compare(page.view, "open")
@@ -127,7 +127,7 @@ Item {
             one(page, "peerHome").clicked()
             compare(Nav.studioPeer, "")
             compare(page.view, "own")
-            tryVerify(function() { return !shown(one(page, "peerBar")) })
+            tryVerify(function() { return all(page, "peerBar").length === 0 }, 5000, "closed peer bar is released after its exit")
         }
         // Drive actual Qt animations through every frame. A busy real clock
         // may skip all intermediate frames, even with a property signal spy.
@@ -154,14 +154,19 @@ Item {
         function test_peerBarOpensAndClosesByHeight() {
             Theme.reduceMotion = false
             reply(appPath, peerApp())
+            DesktopApi.delayed = true
             const page = makeStudio()
-            const bar = one(page, "peerBar")
+            Nav.studioPeer = peerId
+            one(page, "peerBar")
+            const content = one(page, "studioContent")
             const full = 16 + 32 + 1
-            const middle = function() { return bar.height > 2 && bar.height < full - 2 }
-            expectMotion(bar, "height", function() { Nav.studioPeer = peerId }, middle,
-                         function() { return bar.height >= full - 0.5 }, "bar must expand through intermediate heights")
-            expectMotion(bar, "height", function() { Nav.studioPeer = "" }, middle,
-                         function() { return bar.height === 0 }, "bar must collapse through intermediate heights")
+            const middle = function() { return content.y > 2 && content.y < full - 2 }
+            compare(content.y, 0)
+            expectMotion(content, "y", function() { DesktopApi.finish() }, middle,
+                         function() { return content.y >= full - 0.5 }, "bar must expand through intermediate heights")
+            expectMotion(content, "y", function() { Nav.studioPeer = "" }, middle,
+                         function() { return content.y === 0 }, "bar must collapse through intermediate heights")
+            tryVerify(function() { return all(page, "peerBar").length === 0 })
         }
         function test_peerListenOnlyExplainsWhere() {
             reply(appPath, peerApp({listenOnly: true}))

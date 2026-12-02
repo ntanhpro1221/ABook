@@ -53,7 +53,8 @@ Item {
                 VisualReady.render(this, host.Window.window, page, qtVisualReady)
                 const body = findChild(page, "settingsContent").children[0]
                 tryCompare(body, "previous", group)
-                tryCompare(body, "phase", 1)
+                tryVerify(function() { return page.contentReady && page.contentPage !== null && body.previous === group && !body.swapping })
+                compare(body.phase, 0, "the completed swap resets its animation clock")
                 VisualReady.waitForSettledFrame(this, host.Window.window, host, qtVisualReady)
                 const labels = allText(page)
                 for (const label of expected) verify(labels.includes(label), group + " missing " + label)

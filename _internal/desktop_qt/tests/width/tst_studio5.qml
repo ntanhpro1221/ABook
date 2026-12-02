@@ -179,7 +179,7 @@ Item {
             tryVerify(function() { return all(page, "projectHeader").filter(shown).length > 0 }, 3000)
             return page
         }
-        function screenOf(page) { return page.projectScreenList.parent }
+        function screenOf(page) { tryVerify(function() { return page.projectScreenList !== null }); return page.projectScreenList.parent }
         function exportDlg(page) { return all(page, "exportBook").filter(shown)[0] }
         function applyDlg(page) { return all(page, "applyChanges").filter(shown)[0] }
         function openExport(b, width) {
@@ -418,7 +418,10 @@ Item {
             tryVerify(function() { return hasPart(dlg, "2/4 chương có audio (1 chương mất file) - không có trong bản xuất.") }, 3000)
             compare(one(dlg, "confirm_go").text, "Lưu và xuất")
             verify(one(dlg, "confirm_go").enabled)
-            verify(has(dlg, "exportKindLine"))
+            const selectedLine = one(dlg, "exportKindLine")
+            tryVerify(function() { return selectedLine.target !== null }, 5000, "initial selected export row must exist")
+            compare(selectedLine.target.objectName, "exportKind_mp3", "the initial choice has an underline before any interaction")
+            tryVerify(function() { return shown(selectedLine) })
             noCut(dlg)
             both("export_form", page)
         }

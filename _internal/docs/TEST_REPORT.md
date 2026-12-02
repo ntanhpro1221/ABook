@@ -8,6 +8,13 @@ to `26aee0e5552bae39eb99716864dc81d5a9bbaf6351dc68b3f7f3f9666b5eabf3` (85 entrie
 
 Local evidence before the release campaign:
 
+- Cold Qt route and popup tests wait for the real asynchronous owner before checking actions, geometry and pixels.
+  Regression controls reject an abruptly released peer bar, a missing initial export underline and fewer than four complete
+  chapter rows in the short stacked book page; restoring each fix passes its original assertion. The peer bar survives its exit
+  animation, the export indicator observes delegate creation, and the short-page cover leaves room for the current-chapter action.
+  Player skeleton delegates reference their named column during incubation; a transient null visual parent must not emit QML type errors.
+  One obsolete QQmlApplication.screens lint allowance was removed after the current SDK stopped reporting it.
+
 - Pending audit follows an inline component's owner only when its own declarations and every instance prove a direct root binding.
   Sixteen regressions pass, including foreign owners, continued expressions, nested declarations and comments. The product inventory
   sees 173 controls, 168 covered and the same five reviewed menu/query exceptions; no missing controls or stale reviews.

@@ -884,8 +884,8 @@
     }
   },
   "_internal/desktop_qt/tests/width/tst_d2.qml": {
-    "sha256": "0ad109975d981639d2f8323ce12384815a2118e4bbb765048d6c3e1126b2a0b0",
-    "reason": "desktop_qt/tests/width/tst_d2.qml: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "590ddaad512e07981949073604df36a291e53c9a8c3c18e2bd920a0d612f455f",
+    "reason": "desktop_qt/tests/width/tst_d2.qml: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Qt regression review: technical code/test changes read directly; non-ASCII public text is unchanged except removal of the obsolete indicator comment and stale lint allowance. Existing Corpus evidence is exact; no new Corpus approval."
   },
   "_internal/desktop_qt/tests/width/tst_d2_settings.qml": {
     "sha256": "d302ba945a693a3c056dfaefb1b71db924c38325d8f9eea98cf670b65c633e0d",
@@ -911,8 +911,8 @@
     "reason": "desktop_qt/tools/audiotap_check.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/desktop_qt/tools/check_qml_members.py": {
-    "sha256": "f363080d10c2acf365055ece16078be1a4fbc309530aac6e76772ad0cec7c7e2",
-    "reason": "desktop_qt/tools/check_qml_members.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
+    "sha256": "bdcf9073c953e09e7e90ce828ce63ac06e930ed448e02e20ab9b928dd3c1d483",
+    "reason": "desktop_qt/tools/check_qml_members.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Qt regression review: technical code/test changes read directly; non-ASCII public text is unchanged except removal of the obsolete indicator comment and stale lint allowance. Existing Corpus evidence is exact; no new Corpus approval."
   },
   "_internal/desktop_qt/tools/check_text_cut.py": {
     "sha256": "481d067cb751d97593eecd5b233ace97aaa41163c361a5202e555f8b96b4dc8b",
@@ -1277,8 +1277,8 @@
     "reason": "Production interruption instructions and continuity limits; operational guidance rather than book text."
   },
   "_internal/docs/TEST_REPORT.md": {
-    "sha256": "8a68d7adf43cfc740deba86a9b15c7d2ae75cfbe82b2ecf45088dad7a4bb22cd",
-    "reason": "_internal/docs/TEST_REPORT.md: Individually inspected desktop integration technical spans. All 180 flagged Vietnamese blocks match exact approved source. New desktop test evidence and limitations are English engineering text. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval. Music focus/preview verification: flagged technical spans match the exact approved source or differ only in numeric references; no new Corpus approval. Pending owner and Qt harness verification: flagged technical spans match the exact approved source or differ only in numeric references; no new Corpus approval.",
+    "sha256": "dba28ee584829661f32e2d05228b38e4e47c868824a5ada03c7fe39d06b32a98",
+    "reason": "_internal/docs/TEST_REPORT.md: Individually inspected desktop integration technical spans. All 180 flagged Vietnamese blocks match exact approved source. New desktop test evidence and limitations are English engineering text. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval. Music focus/preview verification: flagged technical spans match the exact approved source or differ only in numeric references; no new Corpus approval. Pending owner and Qt harness verification: flagged technical spans match the exact approved source or differ only in numeric references; no new Corpus approval. Qt regression review: technical code/test changes read directly; non-ASCII public text is unchanged except removal of the obsolete indicator comment and stale lint allowance. Existing Corpus evidence is exact; no new Corpus approval. Qt regression review: technical code/test changes read directly; non-ASCII public text is unchanged except removal of the obsolete indicator comment and stale lint allowance. Existing Corpus evidence is exact; no new Corpus approval.",
     "rules": [
       "long-vietnamese"
     ]
@@ -1342,8 +1342,8 @@
     ]
   },
   "_internal/docs/UI_PARITY_QT.md": {
-    "sha256": "e276e1fc1f0226a519a28948758c9bdf2ea6deb78dec448e5efe5ed3de0375ce",
-    "reason": "_internal/docs/UI_PARITY_QT.md: Individually inspected desktop integration technical spans. 24 flagged blocks match exact approved source; eleven change numeric references/counts only. The three remaining generated differences add the existing UI labels Nghe xong and Da luu or reorder an existing image-read error label. They are app-label inventory tables, not narrative. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval.",
+    "sha256": "9f55f6a9ce15523da74d612e6cda9bfaf0650931dfbc62a44c6c2a95808c2329",
+    "reason": "_internal/docs/UI_PARITY_QT.md: Individually inspected desktop integration technical spans. 24 flagged blocks match exact approved source; eleven change numeric references/counts only. The three remaining generated differences add the existing UI labels Nghe xong and Da luu or reorder an existing image-read error label. They are app-label inventory tables, not narrative. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval. Qt regression review: technical code/test changes read directly; non-ASCII public text is unchanged except removal of the obsolete indicator comment and stale lint allowance. Existing Corpus evidence is exact; no new Corpus approval. Qt regression review: technical code/test changes read directly; non-ASCII public text is unchanged except removal of the obsolete indicator comment and stale lint allowance. Existing Corpus evidence is exact; no new Corpus approval.",
     "rules": [
       "long-vietnamese"
     ]

@@ -72,6 +72,7 @@ Item {
             click(findChild(made, "nowMore"))
             tryCompare(findChild(made, "nowMoreMenu"), "open", true)
             first.signalName = "bookRequested"; first.target = made
+            tryVerify(function() { const row = findChild(made, "nowBookPage"); return row !== null && row.visible })
             click(findChild(made, "nowBookPage"))
             compare(first.count, 1)
             tryCompare(findChild(made, "nowMoreMenu"), "open", false)

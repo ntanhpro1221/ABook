@@ -10,6 +10,7 @@ Item {
     id: root
     property var kinds: Logic.KINDS
     property string value: "mp3"
+    property int rowRevision: 0
     signal picked(string value)
     implicitHeight: column.height
     height: implicitHeight
@@ -28,6 +29,8 @@ Item {
         width: root.width
         Repeater {
             id: rows
+            onItemAdded: ++root.rowRevision
+            onItemRemoved: ++root.rowRevision
             model: root.kinds
             delegate: Item {
                 id: row
@@ -80,8 +83,8 @@ Item {
     }
     // Gạch chân của hàng đang chọn: trượt giữa các hàng; giảm chuyển động thì nhảy
     Rectangle { id: exportKindLine;
-        // rows.count trong biểu thức: tính lại khi các hàng vừa dựng xong (itemAt không báo đổi)
-        readonly property Item target: rows.count > 0 ? rows.itemAt(root.selectedIndex) : null
+        // Count can precede delegate creation; insertion/removal must also update the selected target.
+        readonly property Item target: { root.rowRevision; return rows.itemAt(root.selectedIndex) }
         objectName: "exportKindLine"
         Reveal { shown: exportKindLine.target !== null }
         x: 0

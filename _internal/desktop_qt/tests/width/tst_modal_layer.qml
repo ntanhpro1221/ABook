@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "ModalLayer.js" as ModalLayer
+import "VisualReady.js" as VisualReady
 import ABook
 
 // Lớp của mọi hộp thoại và bảng nổi: mở ra thì không phần tử nào của trang được vẽ đè lên mặt hộp, dù hộp khai báo ở đâu. Cảnh thử cố ý "khó":
@@ -116,6 +117,15 @@ Item {
 
         function root() { return host.Window.window.contentItem }
         function waitShown(layer, value) { tryCompare(layer, "shown", value, 3000) }
+        function openLayer(layer) {
+            layer.show()
+            waitShown(layer, 1)
+            VisualReady.waitSettled(this, root(), qtVisualReady, "opened layer must have panel geometry: " + layer.objectName, function() {
+                const panel = ModalLayer.panelOf(layer)
+                return panel !== undefined && panel.width > 0 && panel.height > 0
+            })
+            VisualReady.waitForSettledFrame(this, host.Window.window, root(), qtVisualReady)
+        }
 
         // LazyPopup builds its layer on first use; build every one so each layer is still checked
         function materialize(item) {
@@ -134,6 +144,10 @@ Item {
             const made = createTemporaryObject(factory, scene.holder, {})
             verify(made !== null)
             if (made.width === 0) { made.width = host.width; made.height = host.height }      // màn dựng riêng không có chỗ neo: cho đủ khổ cửa sổ
+            if (factory === studioScreen) {
+                made.openProject("layer-fixture")
+                tryVerify(function() { return findChild(made, "projectScreen") !== null })
+            }
             materialize(made)
             const own = ModalLayer.layersIn(root(), []).filter(layer => known.indexOf(layer) < 0)
             verify(own.length > 0, "no Modal or Popover found inside the component")
@@ -148,8 +162,7 @@ Item {
             const toast = createTemporaryObject(toastStack, root(), {})
             verify(toast !== null)
             for (const layer of layers) {
-                layer.show()
-                waitShown(layer, 1)
+                openLayer(layer)
                 const panel = ModalLayer.panelOf(layer)
                 verify(panel !== undefined && panel.width > 0 && panel.height > 0, "an open layer must have a panel with a size")
                 const point = panel.mapToItem(root(), 8, 8)
@@ -198,6 +211,7 @@ Item {
         function test_everyLayerWearsTheSharedShadow_data() { return layerTypes() }
         function test_everyLayerWearsTheSharedShadow(data) {
             for (const layer of build(data.factory)) {
+                openLayer(layer)
                 const panel = ModalLayer.panelOf(layer)
                 // FloatingPanel records the surface in a padded composition item.
                 const paint = panel.surfaceData === undefined ? panel.children : panel.surfaceData
@@ -209,6 +223,8 @@ Item {
                 fuzzyCompare(origin.y, 0, .01, data.tag + " shadow y")
                 fuzzyCompare(shadows[0].target.width, panel.width, .01, data.tag + " shadow width")
                 fuzzyCompare(shadows[0].target.height, panel.height, .01, data.tag + " shadow height")
+                layer.close()
+                waitShown(layer, 0)
             }
         }
         // Mỗi lớp tự đặt mình ở gốc cửa sổ, không để chỗ khai báo quyết định thứ tự vẽ

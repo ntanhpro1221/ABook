@@ -15711,61 +15711,61 @@
     "id": "837cb08cc58dff3a977c",
     "kind": "pending",
     "path": "desktop_qt/qml/BookPage.qml",
-    "line": 64,
+    "line": 65,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + id, null, function(data, error) { if (!error && id === root.book.bookId) root.fullBook = data })",
     "occurrence": 1,
-    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
+    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
   },
   {
     "id": "7d25ff271ae75b3e8573",
     "kind": "pending",
     "path": "desktop_qt/qml/BookPage.qml",
-    "line": 72,
+    "line": 73,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + bookId, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
+    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
   },
   {
     "id": "bbe3ef32dfbb09cf74a9",
     "kind": "pending",
     "path": "desktop_qt/qml/BookPage.qml",
-    "line": 151,
+    "line": 152,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + id + \"/finished\", active ? {finished: finished, record: active.id} : {finished: finished}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
+    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
   },
   {
     "id": "2fa12780254251d8ecd6",
     "kind": "pending",
     "path": "desktop_qt/qml/BookPage.qml",
-    "line": 166,
+    "line": 167,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + id + \"/favorite\", active ? {favorite: favorite, record: active.id} : {favorite: favorite}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
+    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
-    "reason": "Book page heart (Qt): writes the shown listening record, the heart follows the server state after the reply. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
+    "reason": "Book page heart (Qt): writes the shown listening record, the heart follows the server state after the reply. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
   },
   {
     "id": "6fee1b77cd5db713d5b8",
     "kind": "pending",
     "path": "desktop_qt/qml/BookPage.qml",
-    "line": 298,
+    "line": 299,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + id + \"/chapters/\" + chapterId + \"/done\", body, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
+    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
   },
   {
     "id": "5c92264f2dc698b8f35c",
@@ -16650,10 +16650,10 @@
     "line": 38,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + Player.bookId + \"/favorite\", {favorite: favorite}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "32b16a398a78b398697f84f75fb9745d8954dd5bb9d6adf44221e2bead5a4689",
+    "source_sha256": "288dff95cc11534eae511174b01b3136d6a6f27ee398fecdc3614839af1e19e5",
     "disposition": "pending",
     "guard": "existing favorite pending/captured player request",
-    "reason": "Now Playing heart (Qt): one request at a time; the chip changes when the library carries the stored value. Desktop merge 0.4.181: Lazy panel and readiness work preserves the favorite request body and completion handling; no new destructive authority is added."
+    "reason": "Now Playing heart (Qt): one request at a time; the chip changes when the library carries the stored value. Desktop merge 0.4.181: Lazy panel and readiness work preserves the favorite request body and completion handling; no new destructive authority is added. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications peer-bar exit retention and explicit skeleton column ownership changed."
   },
   {
     "id": "0e0bc76e7e0400226213",

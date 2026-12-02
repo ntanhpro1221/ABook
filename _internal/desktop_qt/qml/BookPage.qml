@@ -35,7 +35,8 @@ Item {
     }
     readonly property real leftWidth: Math.min(width < Theme.widthExpanded ? Math.max(0, width - 2 * Theme.margin) * 0.42 : 380, 320 + Math.max(0, width - Theme.widthExpanded) * 0.06)
     readonly property real compositionWidth: Math.max(0, Math.min(width - 2 * Theme.margin, 1360, leftWidth + Theme.s32 + Theme.listMeasure))
-    readonly property real compactCoverH: Math.min(150, height * 0.25)
+    // Short stacked windows also reserve space for the current-chapter action and chapter rows.
+    readonly property real compactCoverH: Math.min(150, height * 0.20)
     readonly property real wideCoverH: Math.max(0, Math.min(height * 0.4, stage.height - info.height - Theme.s16))
     readonly property real stackedHeight: Math.max(compactCoverH, info.height) + Theme.s24
 

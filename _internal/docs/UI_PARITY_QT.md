@@ -88,10 +88,10 @@ Mỗi cặp còn lại phải có giải thích trong ui_strings/qt_wording_revi
 | Thư viện | pause | Tạm dừng {} | Đọc {} | `qt/BookCell.qml:101` |
 | Trang sách | chevron-up | Thu gọn | Thu gọn / Xem thêm | `qt/BookMetadataDetails.qml:75` |
 | Trang sách | chevron-down | Xem thêm | Thu gọn / Xem thêm | `qt/BookMetadataDetails.qml:75` |
-| Trang sách | check-check | Chưa nghe xong | Chưa nghe / Đã nghe xong, Chưa nghe xong / Đã nghe xong | `qt/BookPage.qml:200` |
-| Trang sách | check-check | Đã nghe xong | Chưa nghe / Đã nghe xong, Chưa nghe xong / Đã nghe xong | `qt/BookPage.qml:200` |
-| Trang sách | circle-dashed | Chưa nghe | Chưa nghe / Đã nghe xong, Tạm dừng {} | `qt/BookPage.qml:336` |
-| Trang sách | check-check | Đã nghe xong | Chưa nghe / Đã nghe xong, Chưa nghe xong / Đã nghe xong | `qt/BookPage.qml:336` |
+| Trang sách | check-check | Chưa nghe xong | Chưa nghe / Đã nghe xong, Chưa nghe xong / Đã nghe xong | `qt/BookPage.qml:201` |
+| Trang sách | check-check | Đã nghe xong | Chưa nghe / Đã nghe xong, Chưa nghe xong / Đã nghe xong | `qt/BookPage.qml:201` |
+| Trang sách | circle-dashed | Chưa nghe | Chưa nghe / Đã nghe xong, Tạm dừng {} | `qt/BookPage.qml:337` |
+| Trang sách | check-check | Đã nghe xong | Chưa nghe / Đã nghe xong, Chưa nghe xong / Đã nghe xong | `qt/BookPage.qml:337` |
 | Trang sách | git-merge | Gộp | Gộp vào người khác | `qt/CastMerge.qml:163` |
 | Đang nghe | play | Nghe từ đầu chương | Dừng / Nghe thử, Nghe {} | `qt/ChapterList.qml:55` |
 | Đang nghe | book-open | Đọc chương này | Trang sách | `qt/ChapterList.qml:56` |
@@ -182,7 +182,7 @@ Nhãn ngắn (<= 6 chữ). **Chỉ Qt**: không có ở web cùng màn; `*` = we
 
 ### Đang nghe
 
-- chỉ Qt (17): Tạm dừng {}* (`qt/ChapterList.qml:35`); Đọc {}* (`qt/ChapterList.qml:35`); Đọc chương này* (`qt/ChapterList.qml:56`); Đọc* (`qt/ChapterReader.qml:15`); Chưa có chương để đọc. (`qt/ChapterReader.qml:35`); Đã nghe* (`qt/ChapterRow.qml:130`); Thêm tuỳ chọn: {}* (`qt/ChapterRow.qml:181`); Thêm tuỳ chọn* (`qt/NowPlaying.qml:282`); Giọng {}* (`qt/NowPlaying.qml:345`); Thử lại* (`qt/NowPlaying.qml:405`); Nhạc nền* (`qt/NowPlaying.qml:565`); Chỉnh* (`qt/NowPlaying.qml:757`); Âm thanh* (`qt/NowPlaying.qml:757`); Cửa sổ mini (`qt/NowPlaying.qml:766`); Gợi ý phần đọc* (`qt/ReadingSuggestions.qml:9`); Bỏ dòng (`qt/ReadingSuggestions.qml:58`); Đóng* (`qt/ReadingSuggestions.qml:81`)
+- chỉ Qt (17): Tạm dừng {}* (`qt/ChapterList.qml:35`); Đọc {}* (`qt/ChapterList.qml:35`); Đọc chương này* (`qt/ChapterList.qml:56`); Đọc* (`qt/ChapterReader.qml:15`); Chưa có chương để đọc. (`qt/ChapterReader.qml:35`); Đã nghe* (`qt/ChapterRow.qml:130`); Thêm tuỳ chọn: {}* (`qt/ChapterRow.qml:181`); Thêm tuỳ chọn* (`qt/NowPlaying.qml:282`); Giọng {}* (`qt/NowPlaying.qml:345`); Thử lại* (`qt/NowPlaying.qml:405`); Nhạc nền* (`qt/NowPlaying.qml:565`); Chỉnh* (`qt/NowPlaying.qml:758`); Âm thanh* (`qt/NowPlaying.qml:758`); Cửa sổ mini (`qt/NowPlaying.qml:767`); Gợi ý phần đọc* (`qt/ReadingSuggestions.qml:9`); Bỏ dòng (`qt/ReadingSuggestions.qml:58`); Đóng* (`qt/ReadingSuggestions.qml:81`)
 - chỉ web (15): Shift+← (`287`); Đã chọn tốc độ đọc {} (`522`); Phím (`525`); Đã chọn giọng {} (`789`); Hẹn giờ đã tắt tiếng lúc (`984`); Tiếng nhỏ dần (`1004`); Hẹn giờ ngủ trên {} (`1084`); Về chế độ nghe (`2170`); Chưa nghe · {} chương (`69`); Nghe tiếp · {} (`88`); Shift+→ (`106`); Chưa có audio (`116`); Chạm (`127`); Hẹn giờ ngủ: còn {} giây (`134`); Hẹn giờ ngủ: còn {} phút (`134`)
 
 ### Đọc theo
@@ -247,7 +247,7 @@ Nhãn ngắn (<= 6 chữ). **Chỉ Qt**: không có ở web cùng màn; `*` = we
 
 ### Studio máy khác
 
-- chỉ Qt (2): Studio* (`qt/StudioScreen.qml:279`); Đang tải dự án (`qt/StudioScreen.qml:280`)
+- chỉ Qt (2): Studio* (`qt/StudioScreen.qml:286`); Đang tải dự án (`qt/StudioScreen.qml:287`)
 - chỉ web (0): (không có)
 
 ### Thanh tiêu đề
@@ -269,7 +269,7 @@ Hợp lệ: `Theme.radiusControl / radiusCover / radiusSheet` (DESIGN.md 5.5, `d
 | nơi | radius |
 |---|---|
 | `qt/Button.qml:100` | `1` |
-| `qt/NowPlaying.qml:635` | `6` |
+| `qt/NowPlaying.qml:636` | `6` |
 
 ## e. Dấu thanh kiểu mới và dấu ba chấm cuối nhãn
 

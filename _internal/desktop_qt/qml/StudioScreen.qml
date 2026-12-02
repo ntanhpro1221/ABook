@@ -69,7 +69,14 @@ Item {
     Loader {
         id: bar
         width: root.width
-        active: root.peer !== ""
+        property bool retainDuringExit: false
+        active: root.peer !== "" || retainDuringExit
+        function releaseIfClosed() {
+            if (root.peer === "" && (!item || item.reveal === 0)) retainDuringExit = false
+        }
+        onLoaded: { retainDuringExit = true; releaseIfClosed() }
+        Connections { target: root; function onPeerChanged() { bar.releaseIfClosed() } }
+        Connections { target: bar.item; function onRevealChanged() { bar.releaseIfClosed() } }
         sourceComponent: PeerBar {
             objectName: "peerBar"
             width: root.width

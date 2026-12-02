@@ -112,14 +112,14 @@ TestCase {
         }
         compare(add.opening, false)
         add.openFile()
-        verify(add.item !== null)
+        tryVerify(function() { return add.ready && add.item !== null })
         const importer = add.item
         tryVerify(function() { return !add.opening })
         add.openFile()
         compare(add.item, importer, "pending imports keep the same owner")
         tryVerify(function() { return !add.opening })
         shortcuts.show()
-        verify(shortcuts.item.open)
+        tryVerify(function() { return shortcuts.ready && shortcuts.item.open })
         const dialog = shortcuts.item
         dialog.close()
         tryVerify(() => dialog.shown === 0)
@@ -129,7 +129,7 @@ TestCase {
         tryVerify(() => dialog.shown === 0)
         let answer = "pending"
         consent.ask({id: "local", online: false}, function(voice) { answer = voice.id })
-        compare(answer, "local", "first-use action forwards its callback synchronously")
+        tryVerify(function() { return answer === "local" }, 5000, "first-use action forwards its callback after the owner is ready")
         verify(consent.item !== null)
         consent.dismiss()
         Api.notice = ""

@@ -29,7 +29,7 @@ Item {
         function callsLike(method, pattern) { return DesktopApi.requests.filter(r => r.method === method && pattern.test(r.path)) }
         // gồm cả hộp / bảng nổi do `item` mở (WindowLayer nằm ở gốc cửa sổ, không còn là con của trang)
         function all(item, name) { return ModalLayer.findAll(item, name) }
-        function one(item, name) { const found = all(item, name); verify(found.length > 0, "thiếu " + name); return found.filter(shown)[0] || found[0] }
+        function one(item, name) { tryVerify(function() { return all(item, name).length > 0 }, 5000, "thiếu " + name); const found = all(item, name); return found.filter(shown)[0] || found[0] }
         function shown(item) { for (let node = item; node; node = node.parent) if (!node.visible || node.opacity === 0) return false; return true }
         function texts(item) { return ModalLayer.collect(item, node => node.text !== undefined && shown(node)).map(node => String(node.text)) }
         function hasText(item, value) { const all = texts(item); return all.indexOf(value) >= 0 || all.indexOf(TextWrap.pretty(value)) >= 0 }    // chữ vẽ qua text-wrap: pretty (TextWrap.js)
@@ -188,13 +188,13 @@ Item {
             reply("GET /api/library", library([]))
             const page = makeStudio()
             verify(shown(one(page, "projectsSkeleton")))
-            verify(!shown(one(page, "projectsEmpty")))
+            compare(all(page, "projectsEmpty").filter(shown).length, 0, "loading has no empty-state pixels")
             DesktopApi.finish()
             tryVerify(function() { return shown(one(page, "projectsEmpty")) })
             compare(one(one(page, "projectsEmpty"), "emptyTitle").text, "Chưa có dự án")
             compare(one(page, "newProjectEmpty").text, "Dự án mới")
             verify(!shown(one(page, "newProject")))
-            tryVerify(function() { return !shown(one(page, "projectsSkeleton")) })
+            tryVerify(function() { return all(page, "projectsSkeleton").filter(shown).length === 0 })
             both("projects_empty", page)
             // lỗi mạng: lời nói thẳng + Thử lại
             DesktopApi.delayed = false

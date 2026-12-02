@@ -289,7 +289,10 @@ Item {
         }
         function test_studioCentred() {
             const page = make(studioFactory, sizes()[2])
+            tryVerify(function() { return !page.waitingForList && findChild(page, "projectsHeader") !== null })
+            tryVerify(function() { return !findChild(page, "studioHeader").visible })
             for (let c of page.children) {
+                if (!c.visible || (c.item !== undefined && c.item === null)) continue
                 if (c.objectName === "studioContentSlide") {
                     compare(c.x, 0)
                     compare(c.width, page.width)

@@ -88,7 +88,7 @@ Item {
                     if (d.state === "history") { Player.jumpTo(2, 0); Player.pause() }
                     findChild(page, "nowMore").clicked()
                     if (d.state === "muted") Player.toggleMute()
-                    if (d.state === "keys") findChild(page, "nowKeys").clicked()
+                    if (d.state === "keys") { tryVerify(function() { return findChild(page, "nowKeys") !== null }); findChild(page, "nowKeys").clicked() }
                 }
                 if (d.state === "speed") {
                     // The existing speed chip has the accessible label, no duplicate button.
@@ -115,8 +115,14 @@ Item {
                         row.menuRequested(findChild(row, "chapterMore"))
                     }
                 }
-                if (d.state === "reader") findChild(page, "chapterReader").begin("width", 3)
-                if (d.state === "suggestions") { findChild(page, "nowMore").clicked(); findChild(page, "nowSuggestionsButton").clicked() }
+                if (d.state === "reader") {
+                    if (page.wide) page.sidePage = 0
+                    else findChild(page, "nowChapters").clicked()
+                    tryVerify(function() { return findChild(page, page.wide ? "nowChapterList" : "nowChapterListPopover") !== null })
+                    findChild(page, page.wide ? "nowChapterList" : "nowChapterListPopover").readRequested(3)
+                    tryVerify(function() { const reader = findChild(page, "chapterReader"); return reader !== null && reader.open })
+                }
+                if (d.state === "suggestions") { findChild(page, "nowMore").clicked(); tryVerify(function() { return findChild(page, "nowSuggestionsButton") !== null }); findChild(page, "nowSuggestionsButton").clicked() }
                 if (["finished", "caught-up", "recommendations"].indexOf(d.state) >= 0) {
                     WidthNet.setBook(Fixture.playerBook(d.state !== "caught-up"))
                     Player.open("width", 2, 0, true); WidthNet.finishChapter()
