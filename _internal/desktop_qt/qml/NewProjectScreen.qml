@@ -33,18 +33,20 @@ FocusScope {
     }
     // Một lần khi mở từ "Dự án mới": hộp chọn của máy này (thư mục, dán đường dẫn, kéo thả vẫn nằm ngay trang khi bạn huỷ)
     property bool pickedOnOpen: false
+    property bool initialized: false
     function maybePick() {
-        if (!pickOnOpen || pickedOnOpen || !form) return
+        if (!initialized || !pickOnOpen || pickedOnOpen || !form) return
         pickedOnOpen = true
         if (form.dialogs && !ready && !(form.draft.paths && form.draft.paths.length)) Later.call(root, function() { source.chooseFiles(false) })
     }
     onPickOnOpenChanged: if (pickOnOpen) { pickedOnOpen = false; maybePick() }
     function maybePickContinuation() {
-        if (!form || !form.continuationPickPending) return
+        if (!initialized || !form || !form.continuationPickPending) return
         form.continuationPickPending = false
         Later.call(root, function() { source.chooseFiles(false) })
     }
-    Component.onCompleted: { maybePick(); maybePickContinuation() }
+    Component.onCompleted: { initialized = true; maybePick(); maybePickContinuation() }
+    onFormChanged: { maybePick(); maybePickContinuation() }
     Listen {
         target: root.form
         function onPickRequested() { root.maybePickContinuation() }
@@ -194,7 +196,7 @@ FocusScope {
                     id: create
                     objectName: "newCreate"
                     anchors.verticalCenter: parent.verticalCenter
-                    kind: "primary"
+                    kind: root.ready ? "primary" : "outline"
                     size: "lg"
                     icon: root.draft.startNow && !root.noStudio ? "wand-sparkles" : "mic"
                     text: root.gate.label || (root.draft.startNow && !root.noStudio ? S.s_bat_dau_b3cacc46 : S.s_tao_sach_af3aeee3)

@@ -545,7 +545,7 @@ FocusScope {
                 Collapse {
                     width: parent.width
                     open: !!root.book && Precast.bannerShown(root.book, root.tab)
-                    PrecastBanner { book: root.book; onOpened: root.pickTab("precast") }
+                    PrecastBanner { book: root.book; primaryAvailable: root.primary === null; onOpened: root.pickTab("precast") }
                 }
                 Collapse {
                     width: parent.width
@@ -790,6 +790,7 @@ FocusScope {
             }
             StudioPanels {
                 id: panels
+                primaryAvailable: root.primary === null
                 x: 8
                 y: backWrap.height + parent.innerHeight
                 width: root.contentW

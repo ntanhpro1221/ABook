@@ -156,6 +156,29 @@ Item {
         function createBody() { const list = calls("POST", "/api/books"); verify(list.length > 0, "chưa gọi tạo sách"); return list[list.length - 1].body }
 
         // ================= 1. nguồn =================
+        function test_primaryFollowsSourceReadiness() {
+            for (const mode of ["light", "dark"]) for (const dialogs of [false, true]) {
+                Theme.mode = mode
+                Api.info = {version: "test", studio: {installed: true}, dialogs: dialogs}
+                const page = openBuilder()
+                function check() {
+                    const primaries = ModalLayer.collect(page, node => node.primary === true && node.activated !== undefined && shown(node))
+                    verify(primaries.length <= 1, "Multiple primary actions: " + primaries.map(node => node.objectName).join(", "))
+                }
+                check()
+                page.newStore.setPaths([folder])
+                tryCompare(page.newStore, "ready", true, 3000)
+                // Check while the source closes and the create footer fades in.
+                check()
+                VisualReady.waitForSettledFrame(this, host.Window.window, page, qtVisualReady)
+                check()
+                page.newStore.reset()
+                tryCompare(page.newStore, "ready", false, 3000)
+                check()
+                page.destroy()
+            }
+            Theme.mode = "auto"
+        }
         function test_emptyBuilderAndPickOnOpen() {
             const page = openBuilder()
             compare(one(page, "newHeader").title, "Tạo sách nói")

@@ -14,6 +14,7 @@ FocusScope {
     property var store: null
     property var work: null
     property var book: null
+    property bool primaryAvailable: true
     property var caps: ({})
     property string step: "cast"
     property bool introOpen: false
@@ -384,7 +385,7 @@ FocusScope {
                     width: parent.width
                     layoutDirection: Qt.RightToLeft
                     spacing: 8
-                    Button { objectName: "precastNext"; text: S.s_tiep_tuc_87a7ae88; onActivated: root.next() }
+                    Button { objectName: "precastNext"; kind: root.primaryAvailable ? "primary" : "outline"; text: S.s_tiep_tuc_87a7ae88; onActivated: root.next() }
                     Button { objectName: "precastSkip"; text: S.s_bo_qua_buoc_nay_128392ff; kind: "ghost"; onActivated: root.next() }
                 }
             }

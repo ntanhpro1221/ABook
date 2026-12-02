@@ -33,16 +33,30 @@ FocusScope {
     property var menuBook: ({})
     readonly property alias header: header
     readonly property alias list: list
-    readonly property alias dialogs: dialogs
+    readonly property var dialogs: dialogsLoader.item
     readonly property alias rowKeys: rowModel
 
+    property bool modelInitialized: false
     function sync() {
+        modelInitialized = true
         const rows = Logic.tableRows(books)
         const byKey = {}
         for (const row of rows) byKey[row.key] = row
-        tableData = {rows: rows, byKey: byKey}
+        // Update survivors while removed delegates still own their last payload.
+        // ListView starts removal synchronously; their snapshots outlive byKey.
         // Chỉ thêm / bỏ / dời đúng hàng đổi: hàng còn lại giữ nguyên bản (chỗ cuộn, rê chuột, phần đang mở)
-        for (let i = rowModel.count - 1; i >= 0; --i) if (!byKey[rowModel.get(i).key]) rowModel.remove(i)
+        for (let i = rowModel.count - 1; i >= 0; --i) if (!byKey[rowModel.get(i).key]) {
+            const outgoing = list.itemAtIndex(i)
+            if (outgoing) outgoing.retiring = true
+            rowModel.remove(i)
+        }
+        tableData = {rows: rows, byKey: byKey}
+        if (rowModel.count === 0) {
+            // One range notification on first load; later polls still reconcile
+            // stable keys in place so scroll, focus and outgoing payload survive.
+            rowModel.append(rows.map(row => ({key: row.key})))
+            return
+        }
         for (let i = 0; i < rows.length; ++i) {
             if (i < rowModel.count && rowModel.get(i).key === rows[i].key) continue
             let from = -1
@@ -52,7 +66,7 @@ FocusScope {
         }
     }
     onBooksChanged: sync()
-    Component.onCompleted: sync()
+    Component.onCompleted: if (!modelInitialized) sync()
     ListModel { id: rowModel }
 
     function bookById(id) {
@@ -125,15 +139,20 @@ FocusScope {
         }
 
         // ---- khung chờ ----
-        EditBookSkeleton {
-            objectName: "projectsSkeleton"
-            Reveal { shown: root.loading }
+        Loader {
+            id: skeletonLoader
+            active: skeletonReveal.shown || skeletonReveal.progress > 0
+            Reveal { id: skeletonReveal; target: skeletonLoader; shown: root.loading }
             x: 0
             y: head.y + (head.visible ? head.height : 0) + 12
             width: root.contentW
-            shape: "rows"
-            count: 5
-            label: S.s_dang_tai_danh_sach_du_an_269d378e
+            sourceComponent: EditBookSkeleton {
+                objectName: "projectsSkeleton"
+                width: skeletonLoader.width
+                shape: "rows"
+                count: 5
+                label: S.s_dang_tai_danh_sach_du_an_269d378e
+            }
         }
 
         // ---- bảng ----
@@ -153,13 +172,24 @@ FocusScope {
             cacheBuffer: 600
             add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionMedium } }
             remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionFastOut } }
-            displaced: Transition { NumberAnimation { properties: "y"; duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard } }
+            displaced: Transition { enabled: !Theme.reduceMotion; NumberAnimation { properties: "y"; duration: Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard } }
             delegate: Item {
                 id: cell
                 required property string key
-                readonly property var row: root.tableData.byKey[key] || ({})
+                objectName: "projectCell_" + key
+                property bool retiring: false
+                ListView.onRemove: retiring = true
+                property var retainedRow: ({})
+                readonly property var currentRow: retiring ? undefined : root.tableData.byKey[key]
+                readonly property var row: currentRow || retainedRow
+                onCurrentRowChanged: if (currentRow) retainedRow = currentRow
+                Component.onCompleted: if (currentRow) retainedRow = currentRow
                 width: ListView.view.width
-                height: body.item ? body.item.height : 0
+                // Nested Loaders also incubate while this screen is loading.
+                // A zero-height placeholder makes ListView request the entire
+                // model before any row body is ready, defeating virtualization.
+                // Reserve one normal row until its measured height is available.
+                height: body.item ? body.item.height : row.kind === "group" ? 36 : 60
                 Loader {
                     id: body
                     width: parent.width
@@ -218,33 +248,43 @@ FocusScope {
             message: S.s_chua_tai_duoc_danh_sach_du_an_ban_hay_kiem_7f4ca36c
             onRetry: root.store.loadLibrary()
         }
-        EmptyState {
-            id: projectsMissing
-            objectName: "projectsMissing"
-            Reveal { target: projectsMissing; shown: root.rootMissing }
-            x: 0
-            y: 48 - 56
-            fillHeight: parent.height - y      // màn trạng thái (web `fill`)
-            width: root.contentW
-            icon: "folder-x"
-            title: root.local && root.store && root.store.libraryData && root.store.libraryData.root
-                   ? S.s_khong_thay_thu_muc_thu_vien_a160d7be + Logic.folderName(root.store.libraryData.root) + "”" : S.s_khong_thay_thu_muc_thu_vien_8c2af7eb
-            text: S.s_o_chua_cam_hay_thu_muc_da_doi_ten_cam_lai_713e694c
-            Button { Reveal { shown: root.local } text: S.s_chon_thu_muc_1fe47e38; icon: "settings"; onActivated: if (Nav.stack) Nav.stack.show(2) }
-            OnComputerPill { Reveal { shown: !root.local } verb: S.s_chon_lai_thu_muc_thu_vien_2d290748; computer: root.store ? root.store.computerName : S.s_may_tinh_8eafc226 }
+        Loader {
+            id: projectsMissingLoader
+            x: 0; y: 48 - 56
+            width: root.contentW; height: parent.height - y
+            active: projectsMissingReveal.shown || projectsMissingReveal.progress > 0
+            Reveal { id: projectsMissingReveal; target: projectsMissingLoader; shown: root.rootMissing }
+            sourceComponent: EmptyState {
+                id: projectsMissing
+                objectName: "projectsMissing"
+                y: 0
+                fillHeight: parent.height      // màn trạng thái (web `fill`)
+                width: root.contentW
+                icon: "folder-x"
+                title: root.local && root.store && root.store.libraryData && root.store.libraryData.root
+                       ? S.s_khong_thay_thu_muc_thu_vien_a160d7be + Logic.folderName(root.store.libraryData.root) + "”" : S.s_khong_thay_thu_muc_thu_vien_8c2af7eb
+                text: S.s_o_chua_cam_hay_thu_muc_da_doi_ten_cam_lai_713e694c
+                Button { Reveal { shown: root.local } text: S.s_chon_thu_muc_1fe47e38; icon: "settings"; onActivated: if (Nav.stack) Nav.stack.show(2) }
+                OnComputerPill { Reveal { shown: !root.local } verb: S.s_chon_lai_thu_muc_thu_vien_2d290748; computer: root.store ? root.store.computerName : S.s_may_tinh_8eafc226 }
+            }
         }
-        EmptyState {
-            id: projectsEmpty
-            objectName: "projectsEmpty"
-            Reveal { target: projectsEmpty; shown: root.empty }
-            x: 0
-            y: 48 - 56
-            fillHeight: parent.height - y      // màn trạng thái (web `fill`)
-            width: root.contentW
-            icon: "clapperboard"
-            title: S.s_chua_co_du_an_dd6cd3d2
-            text: S.s_bien_mot_truyen_thanh_sach_noi_nhieu_giong_3e0bcdc1
-            Button { objectName: "newProjectEmpty"; text: S.s_du_an_moi_992d22b2; icon: "plus"; size: "lg"; onActivated: root.newRequested() }
+        Loader {
+            id: projectsEmptyLoader
+            x: 0; y: 48 - 56
+            width: root.contentW; height: parent.height - y
+            active: projectsEmptyReveal.shown || projectsEmptyReveal.progress > 0
+            Reveal { id: projectsEmptyReveal; target: projectsEmptyLoader; shown: root.empty }
+            sourceComponent: EmptyState {
+                id: projectsEmpty
+                objectName: "projectsEmpty"
+                y: 0
+                fillHeight: parent.height      // màn trạng thái (web `fill`)
+                width: root.contentW
+                icon: "clapperboard"
+                title: S.s_chua_co_du_an_dd6cd3d2
+                text: S.s_bien_mot_truyen_thanh_sach_noi_nhieu_giong_3e0bcdc1
+                Button { objectName: "newProjectEmpty"; text: S.s_du_an_moi_992d22b2; icon: "plus"; size: "lg"; onActivated: root.newRequested() }
+            }
         }
 
     }
@@ -253,7 +293,7 @@ FocusScope {
     ProjectMenu {
         id: menu
         objectName: "projectMenu"
-        onPicked: key => dialogs.perform(key, root.bookById(root.menuId))
+        onPicked: key => dialogsLoader.perform(key, root.bookById(root.menuId))
     }
     ProjectMenu {
         id: studioMenu
@@ -261,12 +301,51 @@ FocusScope {
         items: [Logic.item("openExisting", "folder-open", S.s_mo_du_an_co_san_344c8318)]
         onPicked: root.store.openExisting(function(id) { root.projectOpened(id) })
     }
-    StudioDialogs {
-        id: dialogs
-        store: root.store
-        local: root.local
-        computer: root.store ? root.store.computerName : S.s_may_tinh_8eafc226
-        onListenRequested: id => root.listenRequested(id)
-        onNewProjectRequested: (mode, id) => root.newProjectRequested(mode, id)
+    // The list does not construct export/rename/confirmation trees on entry.
+    // One retained dialog owner and one newest intent are the admission limits.
+    QtObject { id: pendingDialog; function close() { dialogsLoader.cancel() } }
+    Loader {
+        id: dialogsLoader
+        active: false
+        asynchronous: true
+        property int generation: 0
+        property var pending: null
+        property bool layerOpen: false
+        function cancel() {
+            ++generation; pending = null
+            if (layerOpen) { Nav.closedLayer(pendingDialog); layerOpen = false }
+            if (!item) active = false
+        }
+        function flush() {
+            if (!item || !pending) return
+            const request = pending
+            pending = null
+            if (layerOpen) { Nav.closedLayer(pendingDialog); layerOpen = false }
+            if (request.generation === generation) item.perform(request.key, request.book)
+        }
+        function perform(key, book) {
+            pending = {generation: ++generation, key: key, book: book}
+            if (!active) {
+                setSource(Qt.resolvedUrl("StudioDialogs.qml"), {store: root.store,
+                    local: Qt.binding(function() { return root.local }),
+                    computer: Qt.binding(function() { return root.store ? root.store.computerName : S.s_may_tinh_8eafc226 })})
+                active = true
+            }
+            if (!item && !layerOpen) { Nav.openLayer(pendingDialog); layerOpen = true }
+            Later.incubate(dialogsLoader)
+            flush()
+        }
+        onLoaded: flush()
+        onStatusChanged: {
+            if (status === Loader.Loading) Later.incubate(dialogsLoader)
+            else if (status === Loader.Error) cancel()
+        }
+        Component.onDestruction: if (layerOpen) Nav.closedLayer(pendingDialog)
+    }
+    onVisibleChanged: if (!visible) dialogsLoader.cancel()
+    Connections {
+        target: dialogsLoader.item
+        function onListenRequested(id) { root.listenRequested(id) }
+        function onNewProjectRequested(mode, id) { root.newProjectRequested(mode, id) }
     }
 }
