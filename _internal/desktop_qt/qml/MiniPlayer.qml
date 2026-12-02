@@ -8,6 +8,9 @@ import "TextWrap.js" as TextWrap
 Rectangle {
     id: root
     property var windowMode: null
+    // Main owns the surface opacity; consume the same clock for interaction.
+    // Applying opacity again here would square the crossfade.
+    enabled: !windowMode || (!windowMode.transitioning && (windowMode.miniOpacity === undefined || windowMode.miniOpacity > 0))
     // Khi lấp cả cửa sổ: cửa sổ tự là tấm (Windows 11 tự bo góc cửa sổ), tấm vuông không viền - bo thêm thì lộ nền cửa sổ ở góc.
     property bool framed: true
     property string bookTitle: Player.bookTitle
@@ -50,14 +53,14 @@ Rectangle {
         y: 4
         IconButton {
             objectName: "miniPin"
-            width: 28; height: 28; iconSize: 16
+            width: 32; height: 32; iconSize: 16
             icon: root.windowMode && !root.windowMode.pinned ? "pin-off" : "pin"
             tip: S.s_ghim_tren_cung_2407176d
             onActivated: if (root.windowMode) root.windowMode.pinned = !root.windowMode.pinned
         }
         IconButton {
             objectName: "miniExpand"
-            width: 28; height: 28; iconSize: 16
+            width: 32; height: 32; iconSize: 16
             icon: "maximize-2"; tip: S.s_mo_rong_65e38618
             onActivated: if (root.windowMode) root.windowMode.expand()
         }
@@ -99,5 +102,24 @@ Rectangle {
         anchors.bottom: parent.bottom
         height: 12
     }
-    LazyPopup { id: output; sourceComponent: OutputPopover { anchorItem: deviceButton } }
+    LazyPopup {
+        id: output
+        QtObject {
+            id: pendingOutput
+            function close() { output.close() }
+            function dismiss() { output.dismiss() }
+        }
+        onOpenChanged: {
+            Nav.closedLayer(pendingOutput)
+            if (open && !ready) Nav.openLayer(pendingOutput)
+        }
+        onReadyChanged: if (ready) Nav.closedLayer(pendingOutput)
+        Component.onDestruction: Nav.closedLayer(pendingOutput)
+        sourceComponent: OutputPopover { anchorItem: deviceButton }
+    }
+    Listen {
+        target: Player
+        function onBookChanged() { output.dismiss() }
+        function onLoadedChanged() { if (!Player.loaded) output.dismiss() }
+    }
 }

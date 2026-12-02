@@ -3,7 +3,7 @@ import { MusicArt } from "./MusicArt";
 import * as DropdownMenu from "@/shared/DropdownMenu";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, CircleAlert, Download, Loader2, Music2, Play, Search, Square, X } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "../shared/toast";
 import { useBookMusic } from "../listen/EditBook";
@@ -27,6 +27,35 @@ import { DownloadControl } from "./DownloadControl";
 import { TickingValue } from "../shared/TickingValue";
 import { ListeningProgress } from "./ListeningProgress";
 import { Pause } from "lucide-react";
+import { isPage, scrollParent } from "../shared/scrollMemory";
+
+/** Reserve a real footer slot, including wrapped preview text, outside the list viewport. */
+export function MusicViewport({ children, footer }: { children: ReactNode; footer: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+  useLayoutEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const scroller = scrollParent(node);
+    const measure = () => {
+      const top = node.getBoundingClientRect().top;
+      const page = isPage(scroller);
+      const origin = page ? 0 : scroller.getBoundingClientRect().top;
+      const viewport = page ? window.innerHeight : scroller.clientHeight;
+      const offset = top - origin + (page ? window.scrollY : scroller.scrollTop);
+      setHeight(Math.max(1, viewport - offset));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    window.addEventListener("resize", measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
+  }, []);
+  return <div ref={root} data-music-viewport className="page-x mx-auto flex min-h-0 max-w-[1180px] flex-col overflow-hidden" style={{ height }}>
+    <div data-music-scroll className="min-h-0 flex-1 overflow-y-auto pb-16">{children}</div>
+    <div data-music-footer className="shrink-0">{footer}</div>
+  </div>;
+}
 
 /** Màn "Nhạc" (đích cấp cao nhất, docs/DESIGN.md mục Nhạc): "Đã lưu" (bài đã lưu + Nhạc của tôi) | "Kho nhạc" (cả danh mục: tìm, lọc,
  *  nghe thử, tải về). `?pick=<mã sách>&scene=<khoá đoạn>`: CHẾ ĐỘ CHỌN mở từ "Đổi bài" của một đoạn - mỗi bài có nút "Dùng", chọn xong
@@ -42,7 +71,7 @@ export function MusicScreen() {
   // Bài đang mở chi tiết: một chỗ cho cả dòng bài lẫn thanh "Đang nghe thử" (bấm thân thanh mở đúng bài đang nghe thử, như bấm dòng của nó).
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <div className="page-x mx-auto max-w-[1180px] pb-16">
+    <MusicViewport footer={<PreviewBar preview={preview} onOpen={setOpen} docked />}>
       <ScreenHeader
         title={picking ? S.s_chon_bai_cho_doan_840afc40 : S.s_nhac_0e4413e9}
         back={picking ? { label: S.s_quay_lai_6d793582, onClick: () => navigate(-1) } : undefined}
@@ -61,8 +90,7 @@ export function MusicScreen() {
           </TabsPanels>
         </Tabs>
       )}
-      <PreviewBar preview={preview} onOpen={setOpen} />
-    </div>
+    </MusicViewport>
   );
 }
 
@@ -71,12 +99,12 @@ export function MusicScreen() {
  *  nên cú bấm vào chỗ trống / phần đệm của thanh không lọt xuống dòng bài nằm dưới. Tên đọc của nút thân thanh là chính dòng chữ (trạng thái Đang đệm /
  *  Đã tạm dừng / Đang nghe thử · tên bài), gợi ý "Mở" nằm ở mô tả - như Qt (Accessible.description) và Android (onClickLabel). Tên bài dài xuống dòng,
  *  không cắt. */
-export function PreviewBar({ preview, onOpen }: { preview: LibraryPreview; onOpen: (link: string) => void }) {
+export function PreviewBar({ preview, onOpen, docked = false }: { preview: LibraryPreview; onOpen: (link: string) => void; docked?: boolean }) {
   const playing = preview.playing;
   return (
     <>
     {preview.error ? <InlineError message={preview.error} onRetry={preview.retry} /> : null}
-    <MotionPresence open={playing !== null} className="sticky bottom-3 z-10 mt-4">
+    <MotionPresence open={playing !== null} className={docked ? "z-10 pb-3 pt-4" : "sticky bottom-3 z-10 mt-4"}>
       <div role="status" data-preview-bar className="mx-auto flex max-w-[560px] items-center gap-1 rounded-cover border border-line bg-panel py-1 pl-1 pr-2 shadow-float">
         <button type="button" data-preview-open onClick={() => { if (playing) onOpen(playing.link); }}
           aria-description={S.s_mo_741bd2c2}

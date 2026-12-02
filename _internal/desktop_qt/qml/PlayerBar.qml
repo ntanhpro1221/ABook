@@ -26,10 +26,31 @@ Item {
     property real appear: Player.loaded ? 1 : 0
     signal openRequested()
     signal bookRequested()
+    property int voiceAlertGeneration: 0
+    function cancelVoiceAlert() { ++voiceAlertGeneration; voice.dismiss(); Nav.closedLayer(voiceAlertPending) }
+    QtObject {
+        id: voiceAlertPending
+        function close() { root.cancelVoiceAlert() }
+        function dismiss() { root.cancelVoiceAlert() }
+    }
+    function voiceFromAlert() {
+        const generation = ++voiceAlertGeneration
+        const book = Player.bookId
+        root.openRequested()
+        Nav.closedLayer(voiceAlertPending)
+        Nav.openLayer(voiceAlertPending)
+        voice.ensure(function(owner) {
+            Nav.closedLayer(voiceAlertPending)
+            if (generation === root.voiceAlertGeneration && Player.loaded && Player.bookId === book)
+                owner.fromAlert()
+        })
+    }
+    Component.onDestruction: cancelVoiceAlert()
     Listen {
         target: Player
+        function onBookChanged() { root.cancelVoiceAlert(); more.dismiss(); sleep.dismiss(); music.dismiss(); output.dismiss(); audioFx.dismiss() }
         function onLoadedChanged() {
-            if (!Player.loaded) { more.close(); sleep.close(); music.close(); voice.close(); output.close() }
+            if (!Player.loaded) { root.cancelVoiceAlert(); more.close(); sleep.close(); music.close(); output.close(); audioFx.close() }
         }
     }
 
@@ -145,10 +166,24 @@ Item {
     Column {
         id: alerts; x: Theme.margin; width: parent.width - 2 * Theme.margin
         PlayerFade { width: parent.width }
-        PlayerAlert { width: parent.width; onVoiceRequested: { root.openRequested(); voice.ensure().fromAlert() } onSettingsRequested: root.settingsRequested("voice") }
+        PlayerAlert { width: parent.width; onVoiceRequested: root.voiceFromAlert(); onSettingsRequested: root.settingsRequested("voice") }
     }
     // Bảng nổi của nút "…": Popover tự đặt ở gốc cửa sổ nên phủ cả bề mặt nội dung, Back / tiêu điểm khớp với các bảng của NowPlaying
-    LazyPopup {
+    component DeferredPopup: LazyPopup {
+        id: deferred
+        QtObject {
+            id: pendingLayer
+            function close() { deferred.close() }
+            function dismiss() { deferred.dismiss() }
+        }
+        onOpenChanged: {
+            Nav.closedLayer(pendingLayer)
+            if (open && !ready) Nav.openLayer(pendingLayer)
+        }
+        onReadyChanged: if (ready) Nav.closedLayer(pendingLayer)
+        Component.onDestruction: Nav.closedLayer(pendingLayer)
+    }
+    DeferredPopup {
         id: more; objectName: "barMoreMenu"
         sourceComponent: Popover {
         anchorItem: moreButton; panelWidth: 320
@@ -165,9 +200,9 @@ Item {
         }
         }
     }
-    LazyPopup { id: sleep; sourceComponent: SleepPopover { anchorItem: moreButton } }
-    LazyPopup { id: music; sourceComponent: MusicPopover { anchorItem: moreButton } }
-    LazyPopup { id: voice; sourceComponent: PlayerVoicePopover { anchorItem: moreButton; onSettingsRequested: root.settingsRequested("voice") } }
-    LazyPopup { id: output; sourceComponent: OutputPopover { anchorItem: deviceButton } }
-    LazyPopup { id: audioFx; sourceComponent: Popover { closeGuard: action => audioSettings.requestClose(action); anchorItem: moreButton; panelWidth: 360; maxHeight: 760; AudioFxPanel { id:audioSettings; openMusic: () => { audioFx.close(); music.show() } } } }
+    DeferredPopup { id: sleep; sourceComponent: SleepPopover { anchorItem: moreButton } }
+    DeferredPopup { id: music; sourceComponent: MusicPopover { anchorItem: moreButton } }
+    DeferredPopup { id: voice; sourceComponent: PlayerVoicePopover { anchorItem: moreButton; onSettingsRequested: root.settingsRequested("voice") } }
+    DeferredPopup { id: output; sourceComponent: OutputPopover { anchorItem: deviceButton } }
+    DeferredPopup { id: audioFx; sourceComponent: Popover { closeGuard: action => audioSettings.requestClose(action); anchorItem: moreButton; panelWidth: 360; maxHeight: 760; AudioFxPanel { id:audioSettings; openMusic: () => { audioFx.close(); music.show() } } } }
 }
