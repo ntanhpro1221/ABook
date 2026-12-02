@@ -104,7 +104,7 @@ export function RemoteDevicesPanel() {
       <InlineError open={Boolean(problem || query.error)} message={problem || (query.error as Error | null)?.message || ""} onRetry={() => void scan()} />
       {query.data?.phones.map((phone) => <DeviceControls key={phone.device} phone={phone} receivedAt={query.data.receivedAt} />)}
       <MotionPresence open={Boolean(query.data && !query.data.phones.length)}><p className="text-sm text-fg-2">{S.s_chua_thay_thiet_bi_192c6e9e}</p></MotionPresence>
-      <Button icon={RefreshCw} loading={searching} onClick={() => void scan()}>{S.s_tim_lai_635fcbe8}</Button>
+      <Button size="sm" className="edge-start-action" icon={RefreshCw} loading={searching} onClick={() => void scan()}>{S.s_tim_lai_635fcbe8}</Button>
     </div>
   </SettingsBlock>;
 }

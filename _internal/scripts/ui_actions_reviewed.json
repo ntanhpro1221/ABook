@@ -774,10 +774,10 @@
     "line": 43,
     "statement": "const send = async (body: Parameters<typeof command.mutate>[0][\"command\"]) => {",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
     "id": "480d4e0f9dd58c62f654",
@@ -786,10 +786,10 @@
     "line": 52,
     "statement": "const load = async () => {",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
     "id": "597719ffcc84fe86a57d",
@@ -798,10 +798,10 @@
     "line": 70,
     "statement": "<MotionPresence open={canLoad}><Button size=\"sm\" disabled={busy} onClick={() => void load()}>{S.s_phat_tren_0_1_757da6a7(phone.name, \"\")}</Button></MotionPresence>",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
     "id": "ed9dd1f286ba733dec6c",
@@ -810,10 +810,10 @@
     "line": 72,
     "statement": "<Button size=\"sm\" icon={SkipBack} disabled={busy} onClick={() => void send({ action: \"previous\" })}>{S.s_chuong_truoc_4750f9e9}</Button>",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
     "id": "d19715392ba665c60c37",
@@ -822,10 +822,10 @@
     "line": 73,
     "statement": "<Button size=\"sm\" disabled={busy} onClick={() => void send({ action: \"skip\", seconds: -15 })}>{S.s_lui_0_giay_tren_1_6411e9f1(15, phone.name)}</Button>",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
     "id": "1eaa120dd085b99afbb3",
@@ -834,10 +834,10 @@
     "line": 74,
     "statement": "<Button size=\"sm\" disabled={busy} onClick={() => void send({ action: \"skip\", seconds: 15 })}>{S.s_toi_0_giay_tren_1_d0423a29(15, phone.name)}</Button>",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
     "id": "3d857c3c1221925f0dea",
@@ -846,10 +846,10 @@
     "line": 75,
     "statement": "<Button size=\"sm\" icon={phone.playing ? Pause : Play} disabled={busy} onClick={() => void send({ action: phone.playing ? \"pause\" : \"play\" })}>",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
     "id": "c76bf1409fba9396e5c6",
@@ -858,10 +858,10 @@
     "line": 78,
     "statement": "<Button size=\"sm\" icon={SkipForward} disabled={busy} onClick={() => void send({ action: \"next\" })}>{S.s_chuong_sau_17d1bd20}</Button>",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
     "id": "51e13ddbdc1c1413fd19",
@@ -870,22 +870,22 @@
     "line": 95,
     "statement": "const scan = async () => {",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
-    "id": "83eeea0ae8417e5e5023",
+    "id": "b21d022e57e151342104",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
     "line": 107,
-    "statement": "<Button icon={RefreshCw} loading={searching} onClick={() => void scan()}>{S.s_tim_lai_635fcbe8}</Button>",
+    "statement": "<Button size=\"sm\" className=\"edge-start-action\" icon={RefreshCw} loading={searching} onClick={() => void scan()}>{S.s_tim_lai_635fcbe8}</Button>",
     "occurrence": 1,
-    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
+    "source_sha256": "e54b9347f45f13988a7a96c5994f5d187ab21ed570e0b0b3cc5c148ed50ef114",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. Gallery focus/scan layout review: API bodies, pending/session ownership and confirmation guards are unchanged; only spacing, title compensation and the scan button size/alignment changed."
   },
   {
     "id": "12aef537c1a20c250c7f",

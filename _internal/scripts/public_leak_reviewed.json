@@ -1277,8 +1277,8 @@
     "reason": "Production interruption instructions and continuity limits; operational guidance rather than book text."
   },
   "_internal/docs/TEST_REPORT.md": {
-    "sha256": "6034a7c758dd5712bdb9b09ad8580993c3bbb64d863e3e4e0a469431dd2134de",
-    "reason": "_internal/docs/TEST_REPORT.md: Individually inspected desktop integration technical spans. All 180 flagged Vietnamese blocks match exact approved source. New desktop test evidence and limitations are English engineering text. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval.",
+    "sha256": "037e9dac8955b28817b9401f49b7c2915e9a018ee100b75d5482510819e4f0c0",
+    "reason": "_internal/docs/TEST_REPORT.md: Individually inspected desktop integration technical spans. All 180 flagged Vietnamese blocks match exact approved source. New desktop test evidence and limitations are English engineering text. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval. Music focus/preview verification: flagged technical spans match the exact approved source or differ only in numeric references; no new Corpus approval.",
     "rules": [
       "long-vietnamese"
     ]

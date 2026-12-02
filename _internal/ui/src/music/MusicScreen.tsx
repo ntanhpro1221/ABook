@@ -30,7 +30,7 @@ import { Pause } from "lucide-react";
 import { isPage, scrollParent } from "../shared/scrollMemory";
 import { useFadeScroller } from "../shared/scrollFade";
 
-/** Reserve a real footer slot, including wrapped preview text, outside the list viewport. */
+/** Reserve a footer outside the list; the scroll gutter leaves room for the four-pixel focus outline. */
 export function MusicViewport({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const fade = useFadeScroller<HTMLDivElement>();
   const root = useRef<HTMLDivElement>(null);
@@ -53,8 +53,8 @@ export function MusicViewport({ children, footer }: { children: ReactNode; foote
     window.addEventListener("resize", measure);
     return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
   }, []);
-  return <div ref={root} data-music-viewport className="page-x mx-auto flex min-h-0 max-w-[1180px] flex-col overflow-hidden" style={{ height }}>
-    <div ref={fade.ref} style={fade.style} data-music-scroll className="min-h-0 flex-1 overflow-y-auto pb-16">{children}</div>
+  return <div ref={root} data-music-viewport className="page-x mx-auto flex min-h-0 max-w-[1180px] flex-col py-1" style={{ height }}>
+    <div ref={fade.ref} style={fade.style} data-music-scroll className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2 pb-16">{children}</div>
     <div data-music-footer className="shrink-0">{footer}</div>
   </div>;
 }
@@ -74,7 +74,9 @@ export function MusicScreen() {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <MusicViewport footer={<PreviewBar preview={preview} onOpen={setOpen} docked />}>
+      {/* Offset the viewport's top focus gutter so the shared title baseline stays in place. */}
       <ScreenHeader
+        className="pt-2 sm:pt-7"
         title={picking ? S.s_chon_bai_cho_doan_840afc40 : S.s_nhac_0e4413e9}
         back={picking ? { label: S.s_quay_lai_6d793582, onClick: () => navigate(-1) } : undefined}
       />
@@ -97,7 +99,7 @@ export function MusicScreen() {
 }
 
 /** Thanh nhỏ "Đang nghe thử · tên · ■" ở đáy màn trong lúc nghe thử. Bấm thân thanh mở chi tiết của chính bài đang nghe thử - cùng `onOpen` mà dòng bài
- *  gọi; nút ■ chỉ dừng nghe thử. Thanh là lớp nổi đè lên danh sách: không lớp nào của nó được `pointer-events-none` (luật L12, scripts/ui_parity_rules.py),
+ *  gọi; nút ■ chỉ dừng nghe thử. Thanh có chân trang riêng: không lớp nào của nó được `pointer-events-none` (luật L12, scripts/ui_parity_rules.py),
  *  nên cú bấm vào chỗ trống / phần đệm của thanh không lọt xuống dòng bài nằm dưới. Tên đọc của nút thân thanh là chính dòng chữ (trạng thái Đang đệm /
  *  Đã tạm dừng / Đang nghe thử · tên bài), gợi ý "Mở" nằm ở mô tả - như Qt (Accessible.description) và Android (onClickLabel). Tên bài dài xuống dòng,
  *  không cắt. */

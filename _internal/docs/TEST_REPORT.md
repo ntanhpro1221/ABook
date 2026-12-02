@@ -8,6 +8,11 @@ to `26aee0e5552bae39eb99716864dc81d5a9bbaf6351dc68b3f7f3f9666b5eabf3` (85 entrie
 
 Local evidence before the release campaign:
 
+- The final gallery exposed music viewport focus outlines clipped at its horizontal edge and a device scan button with inset ink.
+  The scroll gutter now reserves four pixels for focus without shifting the content column; the footer stays outside the list.
+  The preview browser check verifies the complete last row, footer separation, padding hit-testing and opening the current track.
+  It also detects injected footer overlap and pointer pass-through, restores both styles and verifies healthy recovery in both themes and widths.
+
 - P4 catalog/design/gate selection: 287 passed; TLS/flakiness selection: 28 passed.
 - Integrated JVM selection: 130 passed, zero failures/errors/skips. It covers new-document Save, nonempty-provider refusal,
   TLS route/deadline observers, book details, confirmed cast volume, templates and the existing book controls.

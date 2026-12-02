@@ -1,7 +1,7 @@
-// Real Chromium hit-testing for the floating "Đang nghe thử" bar over the music list (gallery desktop/music-library-previewing).
-// The DOM test (PreviewBar.dom.test.tsx) cannot lay anything out, so a click on the bar's padding there proves nothing; here the browser
-// decides what is under each point. For every padding / gap point of the bar: elementFromPoint lands inside [data-preview-bar], a track row
-// really lies under that point (elementsFromPoint), and a real mouse click there neither opens a track nor stops the preview.
+// Real Chromium hit-testing for the "Đang nghe thử" bar (gallery desktop/music-library-previewing).
+// The DOM test cannot lay anything out. Chromium checks the reserved footer and complete last row, then hit-tests every padding/gap
+// point: elementFromPoint lands inside [data-preview-bar], and a real click neither opens a track nor stops the preview.
+// Negative controls must detect an overlapping footer and pointer pass-through before healthy interaction resumes.
 // A click on the bar body opens the previewing track. The title line wraps (no ellipsis).
 // node scripts/check_preview_bar.mjs --dist <gallery build> --out <evidence dir>
 import assert from "node:assert/strict";
@@ -28,6 +28,35 @@ try {
         await waitUntil(cdp, sid, "Boolean(window.__gallery?.ready && document.querySelector('[data-preview-bar]'))", 30000, id);
         await evaluate(cdp, sid, "document.fonts.ready");
         await evaluate(cdp, sid, STILL);
+        const docked = await evaluate(cdp, sid, "Boolean(document.querySelector('[data-music-footer] [data-preview-bar]'))");
+        let footerEvidence;
+        if (docked) {
+          await evaluate(cdp, sid, "(() => { const s = document.querySelector('[data-music-scroll]'); s.scrollTop = s.scrollHeight; })()");
+          await evaluate(cdp, sid, STILL);
+          await waitUntil(cdp, sid, "(() => { const s = document.querySelector('[data-music-scroll]'); return s.scrollHeight - s.clientHeight - s.scrollTop <= 1; })()", 5000, "the last music rows are reached");
+          const measureFooter = () => evaluate(cdp, sid, `(() => {
+            const s = document.querySelector('[data-music-scroll]').getBoundingClientRect();
+            const f = document.querySelector('[data-music-footer]').getBoundingClientRect();
+            const v = document.querySelector('[data-music-viewport]').getBoundingClientRect();
+            const rows = [...document.querySelectorAll('[data-music-scroll] [role=listitem], [data-music-scroll] li')];
+            const last = rows.at(-1)?.getBoundingClientRect();
+            return { scrollTop: s.top, scrollBottom: s.bottom, footerTop: f.top, footerBottom: f.bottom,
+              viewportBottom: v.bottom, windowBottom: window.innerHeight, rowCount: rows.length,
+              lastTop: last?.top, lastBottom: last?.bottom };
+          })()`);
+          const footerFits = (e) => e.rowCount > 0 && e.lastTop >= e.scrollTop - 0.5 && e.lastBottom <= e.scrollBottom + 0.5
+            && e.scrollBottom <= e.footerTop + 0.5 && e.footerBottom <= e.viewportBottom + 0.5 && e.viewportBottom <= e.windowBottom + 0.5;
+          footerEvidence = await measureFooter();
+          assert(footerFits(footerEvidence), `${width}x${height} ${theme}: the complete last row and footer must fit without overlap: ${JSON.stringify(footerEvidence)}`);
+          // Prove the layout assertion detects a footer shifted over the list.
+          try {
+            await evaluate(cdp, sid, "document.querySelector('[data-music-footer]').style.transform = 'translateY(-16px)'");
+            assert.equal(footerFits(await measureFooter()), false, "negative control: overlapping footer must fail");
+          } finally {
+            await evaluate(cdp, sid, "document.querySelector('[data-music-footer]').style.removeProperty('transform')");
+          }
+          assert(footerFits(await measureFooter()), "footer layout recovers after the negative control");
+        }
         const info = await evaluate(cdp, sid, `(() => {
           const bar = document.querySelector('[data-preview-bar]');
           const body = bar.querySelector('[data-preview-open]');
@@ -64,10 +93,26 @@ try {
         for (const [name, point] of Object.entries(info.points)) {
           assert(point.inside, `${width}x${height} ${theme} ${name}: the point lands on ${point.hit}, not on the bar's own padding`);
         }
-        assert(Object.values(info.points).some((p) => p.rowUnder), `${width}x${height}: no track row lies under the bar - the check would prove nothing`);
+        if (docked) assert(Object.values(info.points).every((p) => !p.rowUnder), "the footer reserves space instead of covering a track row");
+        else assert(Object.values(info.points).some((p) => p.rowUnder), `${width}x${height}: a floating bar must be tested over a real track row`);
+        // Healthy hit-testing is established above before introducing the fault.
+        try {
+          await evaluate(cdp, sid, "document.querySelector('[data-preview-bar]').style.pointerEvents = 'none'");
+          const leaked = await evaluate(cdp, sid, `(() => {
+            const bar = document.querySelector('[data-preview-bar]');
+            return ${JSON.stringify(Object.values(info.points).map(({ x, y }) => [x, y]))}.some(([x, y]) => !bar.contains(document.elementFromPoint(x, y)));
+          })()`);
+          assert(leaked, "negative control: pointer pass-through must be detected");
+        } finally {
+          await evaluate(cdp, sid, "document.querySelector('[data-preview-bar]').style.removeProperty('pointer-events')");
+        }
+        assert(await evaluate(cdp, sid, `(() => { const bar = document.querySelector('[data-preview-bar]'); return ${JSON.stringify(Object.values(info.points).map(({ x, y }) => [x, y]))}.every(([x, y]) => bar.contains(document.elementFromPoint(x, y))); })()`), "all padding points recover after the pointer negative control");
         const crop = await cdp.send("Page.captureScreenshot", { format: "png", clip: info.clip }, sid);
         const file = `${id.replaceAll("/", "__")}-${width}-${theme}-bar@2x.png`;
         writeFileSync(path.join(args.out, file), Buffer.from(crop.data, "base64"));
+        const viewportFile = `${id.replaceAll("/", "__")}-${width}-${theme}-viewport@2x.png`;
+        const viewportShot = await cdp.send("Page.captureScreenshot", { format: "png" }, sid);
+        writeFileSync(path.join(args.out, viewportFile), Buffer.from(viewportShot.data, "base64"));
         const realClick = async ([x, y]) => {
           await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1, buttons: 1 }, sid);
           await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1, buttons: 0 }, sid);
@@ -81,7 +126,8 @@ try {
         }
         await realClick(info.body);
         await waitUntil(cdp, sid, opened, 5000, "the bar body opens the previewing track");
-        results.push({ width, height, theme, file, points: info.points, text: info.text });
+        results.push({ width, height, theme, file, viewportFile, points: info.points, text: info.text, docked, footer: footerEvidence,
+          negativeControls: { pointerPassThrough: true, ...(docked ? { footerOverlap: true } : {}) } });
         console.log(`PASS ${width}x${height} ${theme}: ${Object.keys(info.points).length} padding points stay in the bar, body opens the track`);
       } catch (error) {
         console.error(await evaluate(cdp, sid, "JSON.stringify({gallery:window.__gallery, text:document.body.innerText.slice(-1500)})"));
