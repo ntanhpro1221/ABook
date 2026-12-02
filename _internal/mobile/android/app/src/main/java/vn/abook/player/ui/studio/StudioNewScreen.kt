@@ -252,6 +252,7 @@ private fun StartStep(state: StudioNewState) {
     val hint = state.hint
     val models = state.models
     LazyColumn(Modifier.fillMaxSize().fadeEdges(list).testTag("studio_new_start"), state = list, contentPadding = PaddingValues(bottom = Dim.s16)) {
+        item("templates", "field") { StudioTemplateSection(state) }
         item("title", "field") {
             Column(Modifier.fillMaxWidth().padding(top = Dim.s8)) {
                 BookField(StudioNewText.TITLE_LABEL, state.title, state::editTitle, "studio_new_title")

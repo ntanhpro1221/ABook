@@ -82,6 +82,17 @@ Item {
     readonly property var recordRows: Records.singleActions(fullBook)
     readonly property bool loaded: fullBook.id !== undefined
     readonly property bool listening: Player.loaded && Player.bookId === root.book.bookId
+    function jumpToCurrent() {
+        const chapterId = root.listening ? Player.chapterId : bookDetail.point().chapterId
+        if (!chapterId) return
+        root.tab = 0
+        const volume = (root.fullBook.volumes || []).find(item => item.chapters.some(chapter => chapter.id === chapterId))
+        if (volume) bookDetail.selectedVolume = volume.id
+        Later.call(root, function() {
+            const row = bookDetail.chapters.rowOf(chapterId)
+            if (row >= 0) list.positionViewAtIndex(row, ListView.Center)
+        })
+    }
     readonly property bool speaks: Api.voiceList.length > 0
     readonly property bool textOnly: fullBook.stage === "text"
     readonly property bool moreMenu: items.hasItems || root.recordRows.length > 0 || root.canToggleFinished
@@ -330,7 +341,9 @@ Item {
                 onClicked: {
                     chapterMenu.close()
                     const c = parent.c
-                    root.renameRequested(root.fullBook, {id: c.chapterId, title: c.title, subtitle: c.subtitle, fullTitle: c.fullTitle})
+                    const original = (root.fullBook.chapters || []).find(chapter => chapter.id === c.chapterId)
+                    root.renameRequested(root.fullBook, {id: c.chapterId, title: c.title, subtitle: c.subtitle, fullTitle: c.fullTitle,
+                                         sourceTitle: original ? original.sourceTitle : ""})
                 }
             }
         }
@@ -590,7 +603,17 @@ Item {
                 index: root.paneIndex
                 onPicked: index => root.tab = index
             }
-            readonly property real headHeight: tabs.height
+            Collapse {
+                id: jumpSection
+                y: tabs.height; width: parent.width
+                open: root.paneIndex === 0 && (root.listening || bookDetail.hasPoint)
+                Button {
+                    objectName: "bookJumpCurrent"
+                    width: parent.width; text: S.s_dang_nghe_9310d8cf; icon: "arrow-down"; kind: "ghost"
+                    onActivated: root.jumpToCurrent()
+                }
+            }
+            readonly property real headHeight: tabs.height + jumpSection.height
             readonly property int fade: Theme.reduceMotion ? Math.min(Theme.motionFast, 120) : Theme.motionMedium
             ListView {
                 id: list

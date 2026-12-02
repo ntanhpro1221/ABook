@@ -237,6 +237,12 @@ function isSpeech(line: Line): boolean {
   return line.kind === "dialogue" || line.kind === "thought";
 }
 
+/** Distinguish a chapter awaiting analysis from an empty filtered result. */
+export function scriptEmptyTitle(total: number, who: string | null, label: string, filter: string): string {
+  if (total === 0) return S.s_chua_co_kich_ban_0692980e;
+  return who ? S.s_khong_co_cau_nao_cua_0_o_muc_nay_6a7fe340(label) : filter === "doubt" ? S.s_may_khong_nghi_cau_nao_trong_chuong_nay_89a0a346 : S.s_chuong_nay_chi_co_loi_ke_39589983;
+}
+
 /** Câu hiện ra theo bộ lọc; "Máy nghi" giữ câu nói liền trước mỗi chỗ nghi làm ngữ cảnh (mờ). Chip người nói (`who`) LỌC: chỉ câu nói của người
  *  ấy (đang chờ đổi người thì tính theo người mới), kể cả khi lọc "Máy nghi" (soát UX a23 B18). */
 export function visibleLines(lines: Line[], filter: Filter, who: string | null): { line: Line; context: boolean }[] {
@@ -1398,10 +1404,10 @@ function ChapterScriptView({
     return (
       <MotionRegion><EmptyState
         icon={BookOpenText}
-        title={who ? S.s_khong_co_cau_nao_cua_0_o_muc_nay_6a7fe340(label) : filter === "doubt" ? S.s_may_khong_nghi_cau_nao_trong_chuong_nay_89a0a346 : S.s_chuong_nay_chi_co_loi_ke_39589983}
+        title={scriptEmptyTitle(script.lines.length, who, label, filter)}
         className="py-10"
       >
-        {who ? S.s_bam_lai_ten_o_tren_de_xem_moi_nguoi_noi_1edb333f : filter === "doubt" ? S.s_chon_ca_chuong_de_doc_lai_toan_bo_940e0db5 : S.s_khong_co_cau_noi_nao_de_gan_nguoi_48cf1ced}
+        {!script.lines.length ? S.s_kich_ban_hien_ra_khi_may_da_phan_tich_xong_6fe414dd : who ? S.s_bam_lai_ten_o_tren_de_xem_moi_nguoi_noi_1edb333f : filter === "doubt" ? S.s_chon_ca_chuong_de_doc_lai_toan_bo_940e0db5 : S.s_khong_co_cau_noi_nao_de_gan_nguoi_48cf1ced}
       </EmptyState></MotionRegion>
     );
   }

@@ -9,7 +9,7 @@ import { FoldRows } from "@/shared/FoldRows";
 import { AnimatedRows, LoadingCrossfade, MotionPresence, Reveal } from "@/shared/MotionPresence";
 import * as DropdownMenu from "@/shared/DropdownMenu";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, AudioLines, BookOpen, BookOpenText, Check, CheckCheck, ChevronDown, CircleDashed, CloudDownload, FileDown, GitMerge, History, Hourglass, Laptop, Loader2, MoreHorizontal, Pause, Pencil, Play, Plus, RotateCcw, Save, Search, Share2, SlidersHorizontal, TextCursorInput, Trash2, UserRound } from "lucide-react";
+import { ArrowDown, ArrowRightLeft, AudioLines, BookOpen, BookOpenText, Check, CheckCheck, ChevronDown, CircleDashed, CloudDownload, FileDown, GitMerge, History, Hourglass, Laptop, Loader2, MoreHorizontal, Pause, Pencil, Play, Plus, RotateCcw, Save, Search, Share2, SlidersHorizontal, TextCursorInput, Trash2, UserRound } from "lucide-react";
 import { memo, useId, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { toast } from "@/shared/toast";
@@ -303,12 +303,33 @@ export function ChapterGroups({ book, currentChapter, onDone, onRename, prepared
 }) {
   const chapters = book.chapters ?? [];
   const [selectedVolume, setSelectedVolume] = useState<number | null>(null);
+  const chapterList = useRef<HTMLDivElement>(null);
+  const jumpPending = useRef(false);
+  const revealCurrent = () => {
+    const row = chapterList.current?.querySelector<HTMLElement>(`[data-chapter="${currentChapter}"]`);
+    if (row && !row.closest("[inert]")) { reveal(scrollParent(row), row); jumpPending.current = false; }
+  };
+  useLayoutEffect(() => { if (jumpPending.current) revealCurrent(); }, [selectedVolume, currentChapter]);
+  const jump = () => {
+    jumpPending.current = true;
+    const volume = book.volumes?.find(item => item.chapters.some(chapter => chapter.id === currentChapter));
+    if (volume && selectedVolume !== volume.id) { setSelectedVolume(volume.id); return; }
+    const fold = chapterList.current?.querySelector<HTMLButtonElement>('[data-current-group="true"] button[aria-expanded="false"]');
+    if (fold) { fold.click(); return; }
+    revealCurrent();
+  };
+  const withJump = (children: ReactNode) => <div ref={chapterList}>
+    {chapters.some(chapter => chapter.id === currentChapter) && <Button variant="ghost" onClick={jump} data-testid="book-jump-current">
+      <ArrowDown className="size-4" />{S.s_dang_nghe_9310d8cf}
+    </Button>}
+    {children}
+  </div>;
   const groups = chaptersByPart(chapters, book.parts);
   const actions = useChapterActions(book, onDone, onRename);
   const list = { book, actions, renamable: Boolean(onRename), prepared, currentChapter, layout };
   if ((book.volumes?.length ?? 0) > 1) {
     const selected = book.volumes?.find(volume => volume.id === selectedVolume);
-    return <MotionRegion motionKey={selected?.id ?? "volumes"} slideIndex={selected ? 1 : 0} className="mt-2">
+    return withJump(<MotionRegion motionKey={selected?.id ?? "volumes"} slideIndex={selected ? 1 : 0} className="mt-2">
       <MotionPresence open={Boolean(onRename)}><VolumeEditor book={book} /></MotionPresence>
       {selected ? <>
         <Button variant="ghost" onClick={() => setSelectedVolume(null)}>{S.s_volumes}</Button>
@@ -328,21 +349,24 @@ export function ChapterGroups({ book, currentChapter, onDone, onRename, prepared
           </button></div>;
         })}
       </div>}
-    </MotionRegion>;
+    </MotionRegion>);
   }
   // Sách không chia phần: một danh sách phẳng ngay dưới tab - không gấp trong một khối "Danh sách chương" lặp lại tên tab.
   if (groups.length === 1 && !groups[0].heading) {
-    return <div className="mt-2"><MotionPresence open={Boolean(onRename)}><VolumeEditor book={book} /></MotionPresence><ChapterGroupList {...list} chapters={groups[0].chapters} memory={`book.${book.id}.0`} /></div>;
+    return withJump(<div className="mt-2"><MotionPresence open={Boolean(onRename)}><VolumeEditor book={book} /></MotionPresence><ChapterGroupList {...list} chapters={groups[0].chapters} memory={`book.${book.id}.0`} /></div>);
   }
   // Sách một quyển chia nhiều phần cũng mở được trình sửa quyển - như máy tính (EditBook.qml) và nhánh không chia phần ở trên (soát 0.4.173 B11).
-  return <><MotionPresence open={Boolean(onRename)}><VolumeEditor book={book} /></MotionPresence>{groups.map((group, index) => (
+  return withJump(<><MotionPresence open={Boolean(onRename)}><VolumeEditor book={book} /></MotionPresence>{groups.map((group, index) => (
+            <div key={group.heading ?? index} data-current-group={group.chapters.some(chapter => chapter.id === currentChapter)}>
             <Fold key={group.heading ?? index} storageKey={`book.${book.id}.chapters.${index}`} title={group.heading || S.s_danh_sach_chuong_7fa755f9} summary={S.s_0_chuong_1_6fd924b9(group.chapters.length, group.chapters.some(chapter => chapter.id === currentChapter) ? S.s_dang_nghe_a38a21a6 : "")} defaultOpen={group.chapters.length <= 4 || group.chapters.some(chapter => chapter.id === currentChapter)} onOpened={(element) => {
               const row = element.querySelector(`[data-chapter="${CSS.escape(String(currentChapter))}"]`);
               if (row && !row.closest("[inert]")) reveal(scrollParent(row), row);
+              jumpPending.current = false;
             }} heading="h3" className="mt-3">
               <ChapterGroupList {...list} chapters={group.chapters} heading={group.heading} memory={`book.${book.id}.${index}`} />
             </Fold>
-          ))}</>;
+            </div>
+          ))}</>);
 }
 
 /** Sách vài nghìn chương: chỉ dựng các chương gần màn hình (shared/Windowed); chương đang nghe luôn có sẵn. Chương mới về (sách đang
