@@ -51,7 +51,13 @@ Item {
         goList()
         if (peer) ask(); else asked++
     }
-    Component.onCompleted: { shownKey = screenKey; navigationReady = true; if (peer) ask() }
+    Component.onCompleted: {
+        shownKey = screenKey; navigationReady = true
+        // Publish the lightweight shell before compiling route descendants.
+        Later.call(root, function() { root.contentRequested = true })
+        if (peer) ask()
+    }
+    property bool contentRequested: false
     // Máy kia im: hỏi lại mỗi 5 giây, thôi sau 30 phút (watchUntilBack)
     Timer {
         interval: Peer.WATCH_EVERY_MS
@@ -60,16 +66,20 @@ Item {
         onTriggered: { root.watchedMs += interval; root.ask() }
     }
 
-    PeerBar {
+    Loader {
         id: bar
-        objectName: "peerBar"
         width: root.width
-        open: root.view === "open"
-        name: root.peerInfo && root.peerInfo.peer ? root.peerInfo.peer.name : ""
-        listenOnly: Boolean(root.peerInfo && root.peerInfo.listenOnly)
-        contentX: (root.width - root.bodyWidth) / 2
-        contentWidth: root.bodyWidth
-        onHome: root.home()
+        active: root.peer !== ""
+        sourceComponent: PeerBar {
+            objectName: "peerBar"
+            width: root.width
+            open: root.view === "open"
+            name: root.peerInfo && root.peerInfo.peer ? root.peerInfo.peer.name : ""
+            listenOnly: Boolean(root.peerInfo && root.peerInfo.listenOnly)
+            contentX: (root.width - root.bodyWidth) / 2
+            contentWidth: root.bodyWidth
+            onHome: root.home()
+        }
     }
     // ---- dữ liệu và đường đi ----
     StudioStore {
@@ -138,16 +148,18 @@ Item {
         swap.change(function() { root.shownKey = target }, back)
     }
     ContentSlide {
-        id: swap; objectName: "studioContentSlide"; x: 0; y: bar.height; width: root.width; height: root.height - y
+        id: swap; objectName: "studioContentSlide"; x: 0; y: (bar.item ? bar.item.height : 0); width: root.width; height: root.height - y
         sourceItem: content.visible ? content : body
     }
     readonly property string shownView: shownKey.indexOf("route:") === 0 ? (peer ? "open" : "own") : shownKey
+    readonly property bool waitingForList: (shownView === "own" || shownView === "open")
+        && shownKey === "route:list" && projectsLoader.status !== Loader.Ready
 
     // ---- danh sách / trang dự án / chỗ giữ cho trình tạo ----
     Item {
         id: content
         objectName: "studioContent"
-        y: bar.height
+        y: bar.item ? bar.item.height : 0
         width: parent.width
         height: parent.height - y
         Reveal { shown: root.shownView === "own" || root.shownView === "open" }
@@ -180,7 +192,7 @@ Item {
             id: projectsLoader
             objectName: "studioProjectsLoader"
             anchors.fill: parent
-            active: root.view === "own" || root.view === "open"
+            active: root.contentRequested && (root.view === "own" || root.view === "open")
             asynchronous: true
             function beginLoad() {
                 setSource(Qt.resolvedUrl("ProjectsScreen.qml"), {store: dataStore, objectName: "projectsScreen"})
@@ -260,14 +272,16 @@ Item {
     ScreenHeader {
         id: header
         objectName: "studioHeader"
-        Reveal { target: header; shown: !content.visible }
-        x: (parent.width - root.bodyWidth) / 2
-        y: bar.height
-        width: root.bodyWidth
+        Reveal { target: header; shown: !content.visible || root.waitingForList }
+        x: (parent.width - width) / 2
+        y: bar.item ? bar.item.height : 0
+        width: root.waitingForList ? Math.min(root.width - 2 * Theme.margin, 1180) : root.bodyWidth
         title: S.s_studio_0aa91af2
+        subtitle: root.waitingForList ? S.s_dang_tai_danh_sach_du_an_269d378e : ""
     }
-    Item {
+    Loader {
         id: body
+        active: root.shownView !== "own" && root.shownView !== "open"
         objectName: "studioBody"
         x: (parent.width - root.bodyWidth) / 2
         y: header.y + header.height
@@ -277,30 +291,33 @@ Item {
         opacity: Theme.reduceMotion ? root.phase : 1
         transform: Translate { x: swap.incomingShift }
         // Thiết bị này chỉ được nghe ở máy kia (StudioClosed): nói bật quyền ở đâu
-        EmptyState {
-            id: studioClosed
-            objectName: "studioClosed"
-            Reveal { target: studioClosed; shown: root.shownView === "closed" }
-            y: 0           // màn trạng thái: khối đứng giữa thân màn (web `fill`)
-            fillHeight: parent.height
-            width: parent.width
-            icon: "clapperboard"
-            title: Peer.listenOnlyLine(Peer.listenOnlyOwner(root.peerInfo))
-            text: S.s_sach_cua_may_ay_van_nghe_duoc_o_thu_vien_04fff8ae
-            Button { objectName: "studioClosedLibrary"; text: S.s_ve_thu_vien_992fad7b; onActivated: { root.home(); if (Nav.stack) Nav.stack.show(0) } }
-        }
-        // Chưa vào được Studio của máy kia (PeerTrouble): lời máy chủ; máy ấy im thì tự mở lại khi nó trả lời
-        EmptyState {
-            id: peerTrouble
-            objectName: "peerTrouble"
-            Reveal { target: peerTrouble; shown: root.shownView === "trouble" }
-            y: 0           // màn trạng thái: khối đứng giữa thân màn (web `fill`)
-            fillHeight: parent.height
-            width: parent.width
-            icon: "laptop"
-            title: root.trouble
-            text: root.silent ? S.s_studio_tu_mo_khi_may_ay_tra_loi_lai_f4f4f246 : ""
-            Button { objectName: "peerTroubleHome"; text: S.s_ve_may_nay_d9404884; onActivated: root.home() }
+        sourceComponent: Item {
+                width: body.width; height: body.height
+            EmptyState {
+                id: studioClosed
+                objectName: "studioClosed"
+                Reveal { target: studioClosed; shown: root.shownView === "closed" }
+                y: 0           // màn trạng thái: khối đứng giữa thân màn (web `fill`)
+                fillHeight: parent.height
+                width: parent.width
+                icon: "clapperboard"
+                title: Peer.listenOnlyLine(Peer.listenOnlyOwner(root.peerInfo))
+                text: S.s_sach_cua_may_ay_van_nghe_duoc_o_thu_vien_04fff8ae
+                Button { objectName: "studioClosedLibrary"; text: S.s_ve_thu_vien_992fad7b; onActivated: { root.home(); if (Nav.stack) Nav.stack.show(0) } }
+            }
+            // Chưa vào được Studio của máy kia (PeerTrouble): lời máy chủ; máy ấy im thì tự mở lại khi nó trả lời
+            EmptyState {
+                id: peerTrouble
+                objectName: "peerTrouble"
+                Reveal { target: peerTrouble; shown: root.shownView === "trouble" }
+                y: 0           // màn trạng thái: khối đứng giữa thân màn (web `fill`)
+                fillHeight: parent.height
+                width: parent.width
+                icon: "laptop"
+                title: root.trouble
+                text: root.silent ? S.s_studio_tu_mo_khi_may_ay_tra_loi_lai_f4f4f246 : ""
+                Button { objectName: "peerTroubleHome"; text: S.s_ve_may_nay_d9404884; onActivated: root.home() }
+            }
         }
     }
 }

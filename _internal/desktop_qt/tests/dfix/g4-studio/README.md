@@ -50,3 +50,29 @@ primary-action check in two themes at widths 480 and 1280.
 Native timings and soak evidence are external to the repository. Offscreen clock
 tests are not a native animation, frame presentation or installed-application RAM
 certificate. NewProjectStore's IO-v1 migration must be integrated from G2 separately.
+
+The shell publishes its Studio heading before requesting list construction on the
+next owner-aware event-loop turn. Local Studio does not create peer-only surfaces.
+ProjectsScreen reserves a 60 px book row or a 36 px group row while a nested Loader
+is incubating; the completed body still supplies its measured, wrapping height.
+Without this reservation, zero-height delegates can admit the entire model before
+any row body completes. The 200-row regression checks the viewport/cache-derived
+ceiling during incubation, then scrolls to the long title at the end. It fails on
+ffeb6cabc with 200 delegates against a ceiling of 34 at the test size.
+
+Initial row keys append as one range; subsequent updates still reconcile stable
+keys. Normal/broken row branches, completed-row progress/status controls and list
+empty/skeleton/setup surfaces are created only when needed. Reveal/Collapse keep
+their exiting body alive through every positive fade sample. Their existing motion
+tokens and the 600 px list cache buffer are unchanged.
+
+NewProjectScreen waits for component completion before scheduling an initial picker
+intent: a Later callback can otherwise run between incubation slices, before the
+NewSource form binding has finished, and that binding can cancel the queued picker.
+The existing exactly-once picker regression exercises this ordering.
+
+Use the deterministic-clock cases with offscreen/software. The threaded native
+renderer owns a different animation driver; do not install the manual driver over
+it. Native checks use the real-clock row-fade case and the readiness/viewport/CTA
+cases instead. The full manual-clock/native trial is preserved as a harness failure,
+not silently converted to passes or skipped by weakening its assertions.

@@ -13,6 +13,14 @@ Item {
     Component { id: projectsFactory; App.ProjectsScreen { width: host.width; height: host.height } }
     Component { id: storeFactory; App.StudioStore { active: false } }
     Component { id: studioFactory; App.StudioScreen { width: host.width; height: host.height } }
+    Component { id: incubatedProjects; Loader {
+        asynchronous: true
+        width: host.width; height: host.height
+        property var store
+        sourceComponent: App.ProjectsScreen { store: parent.store }
+        onStatusChanged: if (status === Loader.Loading) Later.incubate(this)
+    } }
+    Component { id: rowFactory; App.ProjectRow { width: 1000 } }
     Component { id: sampleFactory; App.CastSample { clipId: "g4-fixture" } }
     Component { id: bannerFactory; App.PrecastBanner { width: 800 } }
     Component { id: sourceFactory; App.NewDrop { width: 800 } }
@@ -124,6 +132,86 @@ Item {
             compare(neighbor.row.book.title, "Updated")
             compare(page.rowKeys.count, 2)
         }
+        function cells(item) {
+            let result = []
+            for (const child of item.children || []) {
+                if (child.objectName.indexOf("projectCell_") === 0) result.push(child)
+                result = result.concat(cells(child))
+            }
+            return result
+        }
+        function test_incubatedListKeepsViewportBounded() {
+            const store = createTemporaryObject(storeFactory, host)
+            const books = []
+            for (let i = 0; i < 200; ++i) books.push(book("bounded" + i))
+            books[199].title = "Last project " + "long title ".repeat(30)
+            store.libraryData = {books: books, rootMissing: false}
+            store.libraryLoading = false
+            const loader = createTemporaryObject(incubatedProjects, host, {store: store})
+            let largest = 0
+            const started = Date.now()
+            while (loader.status !== Loader.Ready && Date.now() - started < 10000) {
+                largest = Math.max(largest, cells(loader).length)
+                wait(1)
+            }
+            compare(loader.status, Loader.Ready)
+            const page = loader.item, list = page.list
+            compare(page.rowKeys.count, 200)
+            const limit = Math.ceil((list.height + 2 * list.cacheBuffer) / 60) + 3
+            largest = Math.max(largest, cells(loader).length)
+            verify(largest <= limit, "Incubation constructed " + largest + " delegates for a viewport bounded by " + limit)
+            list.positionViewAtEnd()
+            tryVerify(() => list.itemAtIndex(199) !== null)
+            const last = list.itemAtIndex(199)
+            compare(last.row.book.title, books[199].title)
+            tryVerify(() => last.height > 60)
+            verify(cells(loader).length <= limit)
+            list.positionViewAtBeginning()
+            tryVerify(() => list.itemAtIndex(0) !== null)
+            compare(list.itemAtIndex(0).row.book.id, "bounded0")
+        }
+        function test_rowBranchesKeepFadePayloadUntilExit() {
+            const row = createTemporaryObject(rowFactory, host, {book: book("branch")})
+            compare(findChild(row, "brokenLine"), null)
+            verify(findChild(row, "projectRowButton"))
+            qtAnimationClock.begin()
+            row.book = Object.assign(book("branch"), {broken: "Fixture failure", brokenKind: "busy"})
+            tick(24)
+            verify(findChild(row, "brokenLine"))
+            verify(findChild(row, "projectRowButton"), "Normal branch disappeared before its fade ended")
+            tick(200)
+            compare(findChild(row, "normalProjectBody").item, null)
+            row.book = book("branch")
+            tick(24)
+            verify(findChild(row, "brokenLine"), "Broken branch disappeared before its fade ended")
+            tick(200)
+            compare(findChild(row, "brokenProjectBody").item, null)
+            verify(findChild(row, "projectRowButton"))
+        }
+        function test_nativeRowBranchesKeepContentUntilRealFadeEnds() {
+            const row = createTemporaryObject(rowFactory, host, {book: book("real-fade")})
+            const normal = findChild(row, "normalProjectBody"), broken = findChild(row, "brokenProjectBody")
+            const original = normal.item
+            row.book = Object.assign(book("real-fade"), {broken: "Fixture failure", brokenKind: "busy"})
+            compare(normal.item, original)
+            let started = Date.now()
+            while (normal.opacity > 0 && Date.now() - started < 3000) {
+                compare(normal.item, original, "Normal content must outlive every positive fade sample")
+                wait(1)
+            }
+            compare(normal.opacity, 0); compare(normal.item, null)
+            const outgoing = broken.item
+            verify(outgoing)
+            row.book = book("real-fade")
+            compare(broken.item, outgoing)
+            started = Date.now()
+            while (broken.opacity > 0 && Date.now() - started < 3000) {
+                compare(broken.item, outgoing, "Broken content must outlive every positive fade sample")
+                wait(1)
+            }
+            compare(broken.opacity, 0); compare(broken.item, null)
+            verify(normal.item)
+        }
         function test_previewDemandAndInvisibleActivity() {
             const sample = createTemporaryObject(sampleFactory, host)
             const vu = findChild(sample, "castSampleVu")
@@ -163,6 +251,8 @@ Item {
             const page = createTemporaryObject(studioFactory, host)
             verify(page); const list = findChild(page, "studioProjectsLoader")
             verify(list); compare(list.asynchronous, true)
+            compare(list.item, null)
+            verify(findChild(page, "studioHeader").visible, "The first shell must identify Studio while its list incubates")
             tryVerify(() => page.projectsScreenModel !== null, 5000)
             page.openNew("continue", "obsolete"); page.goList()
             tryVerify(() => page.newStore !== null, 5000)
