@@ -121,6 +121,48 @@ Item {
         function both(make) { for (const mode of ["light", "dark"]) { Theme.mode = mode; make() } }
 
         // ---- hành vi ----
+        function test_remoteVolumeAndSleepUseTheSelectedRenderer() {
+            install(baseSync(), [])
+            server.remote = [{device: "fixture-speaker", name: "Speaker A", via: "cast", bookId: "fixture-book", chapterId: 1,
+                chapterTitle: "Chapter 1", bookTitle: "Original fixture", playing: false, acks: [], volume: 30,
+                capabilities: {rates: [1], volume: true, sleep: true}}]
+            DesktopApi.responses["POST /api/remote/fixture-speaker"] = function(body) {
+                if (body.action === "volume") server.remote[0].volume = body.level
+                return {status: 200, data: {id: "one"}}
+            }
+            const page = make({width: 412})
+            tryVerify(() => byName(page, "remoteDevice_fixture-speaker") !== null)
+            const row = byName(page, "remoteDevice_fixture-speaker")
+            const slider = byName(row, "remoteVolume_fixture-speaker")
+            verify(slider.visible)
+            slider.value = 44; slider.moved()
+            compare(request("POST", "/api/remote/fixture-speaker").slice(-1)[0].body.level, 44)
+            byText(row, S.s_het_chuong_f1d590bb).activated()
+            verify(request("POST", "/api/remote/fixture-speaker").slice(-1)[0].body.endOfChapter)
+            server.remote[0].volume = null
+            server.remote[0].capabilities.volume = false
+            page.loadPlayers()
+            verify(!slider.visible)
+            page.destroy()
+        }
+        function test_p2DeviceEvidenceShots() {
+            for (const width of [412, 1100]) for (const mode of ["light", "dark"]) {
+                Theme.mode = mode
+                install(baseSync(), [computer({error: "Fixture network unavailable"})])
+                server.remote = [
+                    {device: "fixture-speaker", name: "Living room speaker with a long device name", via: "cast", bookId: "fixture-book", chapterId: 1,
+                        chapterTitle: "Chapter 1", bookTitle: "Original layout fixture", playing: false, acks: [], volume: 30,
+                        sleep: {kind: "minutes", minutes: 30, left: 1800, counting: false}, capabilities: {rates: [1], volume: true, sleep: true}},
+                    {device: "fixture-idle", name: "Idle speaker", via: "cast", bookId: "", chapterId: null, acks: []}
+                ]
+                const page = make({width: width, x: 0})
+                tryVerify(() => byName(page, "remoteDevice_fixture-speaker") !== null)
+                const panel = byName(page, "remotePlayersPanel")
+                shot("p2_remote_" + width, panel)
+                verify(panel.width <= width)
+                page.destroy()
+            }
+        }
         function test_missingLastSeenAndRepairKeepPairingIntact() {
             const sync = baseSync()
             sync.devices[0].lastSeen = 0

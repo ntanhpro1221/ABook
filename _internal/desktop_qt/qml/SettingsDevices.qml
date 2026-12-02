@@ -13,6 +13,7 @@ Column {
     property var remotePending: ({})
     property string remoteProblem: ""
     property bool remoteSearching: false
+    Component.onCompleted: root.loadPlayers()
     DevicesRows { id: remoteRows }
     UiActivity { id: activity; target: root; onResumed: root.loadPlayers() }
     function loadPlayers() {
@@ -65,6 +66,7 @@ Column {
     Timer { interval: 1500; repeat: true; running: activity.running; onTriggered: root.loadPlayers() }
     Timer { id: scanWait; interval: 2500; onTriggered: { root.remoteSearching = false; root.loadPlayers() } }
     SectionBlock {
+        objectName: "remotePlayersPanel"
         width: Theme.listWidth(parent, parent.width)
         title: S.s_phat_tren_681e16e1
         SettingsItem {
@@ -126,7 +128,11 @@ Column {
                         Column {
                             width: parent.width; spacing: Theme.s8
                             visible: remoteRow.hasBook && remoteRow.device.via === "cast"
-                            Text { text: S.s_hen_gio_ngu_21073488; color: Theme.text2; font.pixelSize: Theme.sizeBodySmall }
+                            Text {
+                                width: parent.width; wrapMode: Text.Wrap
+                                text: S.s_hen_gio_ngu_21073488 + " · " + (!remoteRow.device.sleep ? S.s_tat_3286064e : remoteRow.device.sleep.kind === "chapter" ? S.s_het_chuong_f1d590bb : S.s_0_phut_2596d212(Math.ceil(remoteRow.device.sleep.left / 60)))
+                                color: Theme.text2; font.pixelSize: Theme.sizeBodySmall
+                            }
                             Text { text: Values.formatNumber(Values.SPECS.speed, 1) + "×"; color: Theme.text2; font.pixelSize: Theme.sizeCaption }
                             Flow {
                                 width: parent.width; spacing: Theme.s8
@@ -162,6 +168,11 @@ Column {
                                     width: 14; height: 14; radius: width / 2; color: Theme.text
                                     border.width: remoteVolume.activeFocus ? 2 : 0; border.color: Theme.focus
                                 }
+                            }
+                            Text {
+                                visible: remoteVolume.visible
+                                text: S.s_am_luong_0_0a64b489(Math.round(remoteVolume.value))
+                                color: Theme.text2; font.pixelSize: Theme.sizeCaption
                             }
                         }
                     }
