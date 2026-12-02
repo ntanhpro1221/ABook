@@ -29,7 +29,7 @@ Item {
     readonly property real compositeBytes: _composite ? _composite.pixelBytes : 0
     property int maxLivePages: 16
     // Only an owner that exports its state and declares a byte charge may be
-    // evicted. Unmigrated owners remain explicit pinned residency, not cache.
+    // evicted. Owners without that contract stay explicitly pinned, not cached.
     property real cacheByteLimit: 16 * 1024 * 1024
     property int cacheTtlMs: 30000
     property real stateByteLimit: 256 * 1024
