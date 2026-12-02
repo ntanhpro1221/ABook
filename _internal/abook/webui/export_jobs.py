@@ -28,16 +28,28 @@ def audio_snapshot(project: Path) -> dict[str, str]:
 
 def _history(project: Path) -> list[dict[str, Any]]:
     try:
-        return json.loads((project / HISTORY).read_text(encoding="utf-8"))
-    except FileNotFoundError:
+        records = json.loads((project / HISTORY).read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
         return []
+    if not isinstance(records, list):
+        return []
+    # A damaged receipt must never make a chapter appear unchanged. Ignore
+    # unusable rows; export without a usable receipt defaults to the full book.
+    return [item for item in records if isinstance(item, dict)
+            and isinstance(item.get("target"), str) and isinstance(item.get("kind"), str)
+            and isinstance(item.get("chapters"), dict)
+            and all(isinstance(key, str) and key.isascii() and key.isdigit() and int(key) > 0
+                    and isinstance(digest, str) for key, digest in item["chapters"].items())]
 
 
-def remember_export(project: Path, kind: str, target: str, chapters: dict[str, str]) -> None:
+def remember_export(project: Path, kind: str, target: str, chapters: dict[str, str], *,
+                    known_chapters: list[str] | None = None) -> None:
     from ..io_utils import atomic_write_json
     with _HISTORY_LOCK:
         records = [item for item in _history(project) if item["target"] != target]
-        records.append({"kind": kind, "target": target, "chapters": chapters, "createdAt": time.time()})
+        records.append({"kind": kind, "target": target, "chapters": chapters,
+                        "knownChapters": list(chapters) if known_chapters is None else known_chapters,
+                        "createdAt": time.time()})
         atomic_write_json(project / HISTORY, records)
 
 
@@ -47,8 +59,18 @@ def export_history(project: Path) -> list[dict[str, Any]]:
         if not records:
             return []
         current = audio_snapshot(project)
-        return [{**item, "changed": [int(key) for key, digest in item["chapters"].items() if current.get(key) != digest]}
-                for item in records]
+        result = []
+        for item in records:
+            saved = item["chapters"]
+            known = item.get("knownChapters")
+            # Older receipts predate explicit subset scope. Re-exporting an
+            # extra chapter is safer than silently omitting newly ready audio.
+            if not isinstance(known, list) or not all(isinstance(key, str) for key in known):
+                known = list(saved)
+            changed = {int(key) for key, digest in saved.items() if current.get(key) != digest}
+            changed.update(int(key) for key in current if key not in known)
+            result.append({**item, "changed": sorted(changed)})
+        return result
 
 
 class Cancelled(Exception):

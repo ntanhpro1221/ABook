@@ -304,7 +304,8 @@ def export_book(project_root: Path, target_root: Path, *, cover: str | None = No
     sources = [(full_title, path) for _id, full_title, path in listed]
     from .export_jobs import audio_snapshot, remember_export
     selected_ids = {item[0] for item in listed}
-    snapshot = {} if facts.package else {key: digest for key, digest in audio_snapshot(project_root).items() if int(key) in selected_ids}
+    all_audio = {} if facts.package else audio_snapshot(project_root)
+    snapshot = {key: digest for key, digest in all_audio.items() if int(key) in selected_ids}
     numbering = [numbered[item[0]] for item in listed]
     noted: dict[str, Any] = {}
     try:
@@ -326,7 +327,7 @@ def export_book(project_root: Path, target_root: Path, *, cover: str | None = No
         raise
     # Ảnh bìa hỏng: bản xuất mang bìa vẽ từ tên - giao diện nói một câu (coverBroken).
     if not facts.package:
-        remember_export(project_root, "mp3", str(folder), snapshot)
+        remember_export(project_root, "mp3", str(folder), snapshot, known_chapters=list(all_audio))
     return {"folder": str(folder), "files": files, "chaptersTotal": facts.total, **noted,
             **({"coverBroken": True} if real is not None and usable_cover(real) is None else {})}
 

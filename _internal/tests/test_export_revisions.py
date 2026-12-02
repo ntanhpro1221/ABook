@@ -1,5 +1,8 @@
 from pathlib import Path
 
+import json
+import pytest
+
 from abook.webui import export, export_jobs, store
 from tests.test_webui_listen_and_sync import make_project
 
@@ -42,3 +45,31 @@ def test_mp3_only_selected_chapters_keep_their_original_number(tmp_path, monkeyp
     assert calls[0][2:] == (2, 2)
     assert export_jobs.export_history(project)[0]["changed"] == []
     assert set(export_jobs.export_history(project)[0]["chapters"]) == {"2"}
+
+
+def test_newly_ready_chapters_are_changed_but_an_intentional_subset_is_not(tmp_path, monkeypatch):
+    current = {"1": "a" * 64}
+    monkeypatch.setattr(export_jobs, "audio_snapshot", lambda _: dict(current))
+    export_jobs.remember_export(tmp_path, "mp3", "first", current)
+    current["2"] = "b" * 64
+    assert export_jobs.export_history(tmp_path)[0]["changed"] == [2]
+    export_jobs.remember_export(tmp_path, "mp3", "subset", {"2": current["2"]}, known_chapters=list(current))
+    assert export_jobs.export_history(tmp_path)[1]["changed"] == []
+    current["3"] = "c" * 64
+    assert export_jobs.export_history(tmp_path)[1]["changed"] == [3]
+
+
+@pytest.mark.parametrize("contents", ['{', '{}', '[null]', '[{"kind":"mp3","target":"out","chapters":{"bad":"sha"}}]'])
+def test_damaged_receipts_do_not_block_a_full_export(tmp_path, contents):
+    (tmp_path / export_jobs.HISTORY).write_text(contents, encoding="utf-8")
+    assert export_jobs.export_history(tmp_path) == []
+    export_jobs.remember_export(tmp_path, "mp3", "new", {"1": "a" * 64})
+    assert json.loads((tmp_path / export_jobs.HISTORY).read_text(encoding="utf-8"))[0]["target"] == "new"
+
+
+def test_legacy_receipt_and_invalid_checksum_never_hide_new_audio(tmp_path, monkeypatch):
+    (tmp_path / export_jobs.HISTORY).write_text(json.dumps([
+        {"kind": "mp3", "target": "out", "chapters": {"1": "invalid"}}
+    ]), encoding="utf-8")
+    monkeypatch.setattr(export_jobs, "audio_snapshot", lambda _: {"1": "a" * 64, "2": "b" * 64})
+    assert export_jobs.export_history(tmp_path)[0]["changed"] == [1, 2]
