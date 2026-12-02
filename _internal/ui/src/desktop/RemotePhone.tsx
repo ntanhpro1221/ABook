@@ -3,6 +3,7 @@ import { TickingValue } from "@/shared/TickingValue";
 import { MotionRegion } from "@/shared/MotionRegion";
 import { MotionPresence, Reveal } from "@/shared/MotionPresence";
 import * as DropdownMenu from "@/shared/DropdownMenu";
+import * as Slider from "@radix-ui/react-slider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Cast, Laptop, Loader2, MonitorSmartphone, MonitorSpeaker, Pause, Play, RefreshCw, Smartphone, Speaker, Tv, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
@@ -63,6 +64,8 @@ export interface RemotePhone {
   cover: CoverImage | null;
   /** Hẹn giờ tắt của loa / TV (`via` cast) - máy này đếm theo phiên phát (webui/cast.py). */
   sleep?: RemoteSleep | null;
+  /** Confirmed device Master volume; absent when remote control is unavailable. */
+  volume?: number | null;
 }
 
 interface RemoteView {
@@ -75,6 +78,7 @@ type RemoteCommand =
   | { action: "skip" | "seek"; seconds: number }
   | { action: "jump"; chapterId: number; seconds: number }
   | { action: "rate"; rate: number }
+  | { action: "volume"; level: number }
   | { action: "load"; bookId: string; chapterId: number; seconds: number; record?: string }
   | RemoteSleepCommand;
 
@@ -270,6 +274,9 @@ function RemoteBar({ phone, receivedAt, onDismiss }: { phone: RemotePhone; recei
           {phone.via === "cast" && (
             <RemoteSleepMenu sleep={remoteSleepMode(phone.sleep, receivedAt)} name={phone.name} onSet={(request) => send(remoteSleepCommand(request))} />
           )}
+          {phone.via === "cast" && phone.volume != null && (
+            <RemoteVolume value={phone.volume} disabled={command.isPending} onCommit={(level) => send({ action: "volume", level })} />
+          )}
         </div>
         <div className="hidden w-28 text-right text-xs text-fg-2 md:block">
           <TickingValue>{formatClock(at)} / {formatClock(phone.duration)}</TickingValue>
@@ -294,6 +301,19 @@ function RemoteBar({ phone, receivedAt, onDismiss }: { phone: RemotePhone; recei
       </div>
     </MotionRegion>
   );
+}
+
+export function RemoteVolume({ value, disabled, onCommit }: { value: number; disabled: boolean; onCommit: (level: number) => void }) {
+  const [draft, setDraft] = useState<number | null>(null);
+  useEffect(() => { if (!disabled) setDraft(null); }, [value, disabled]);
+  return <Slider.Root min={0} max={100} step={1} value={[draft ?? value]} disabled={disabled}
+    className="relative flex h-10 w-24 touch-none items-center"
+    onKeyDown={(event) => event.stopPropagation()}
+    onValueChange={([level]) => setDraft(level)} onValueCommit={([level]) => onCommit(level)}>
+    <Slider.Track className="relative h-1 grow rounded-full bg-line-strong"><Slider.Range className="absolute h-full rounded-full bg-accent" /></Slider.Track>
+    <Slider.Thumb aria-label={S.s_am_luong_5dafca26} aria-valuetext={S.s_am_luong_0_0a64b489(draft ?? value)}
+      className="block size-4 rounded-full bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" />
+  </Slider.Root>;
 }
 
 /**

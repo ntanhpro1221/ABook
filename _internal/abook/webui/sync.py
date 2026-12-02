@@ -79,8 +79,8 @@ REDELIVER_SECONDS = 5
 # "stop": dừng hẳn và trả thiết bị (Google Cast: đóng ứng dụng phát) - chỉ "Nghe trên máy này" gửi cho loa / TV Cast.
 # "sleep": hẹn giờ tắt - chỉ loa / TV (webui/cast.py đếm theo đồng hồ của phiên phát); máy khác tự có hẹn giờ của nó.
 REMOTE_ACTIONS = frozenset({"play", "pause", "toggle", "skip", "seek", "next", "previous", "jump", "rate", "load", "stop",
-                            "sleep"})
-CAST_ONLY_ACTIONS = frozenset({"sleep"})
+                            "sleep", "volume"})
+CAST_ONLY_ACTIONS = frozenset({"sleep", "volume"})
 # Mã sách: library.book_id (24 hex), hay mã phía điện thoại (cuốn nhập từ file, cuốn ghép từ điện thoại khác).
 BOOK_ID = re.compile(r"[A-Za-z0-9_-]{1,700}")
 LOCAL_PLAYER = "local"  # trình phát trong giao diện của chính máy này, một "thiết bị" của Remote riêng
@@ -153,6 +153,11 @@ def remote_command(body: dict[str, Any], *, cast: bool = False) -> dict[str, Any
             command["record"] = _text(body["record"], 100)
     if action == "rate":
         command["rate"] = _number(body.get("rate"), 0.5, 3.0)
+    if action == "volume":
+        level = body.get("level")
+        if isinstance(level, bool) or not isinstance(level, int) or not 0 <= level <= 100:
+            raise ValueError("âm lượng phải từ 0 tới 100")
+        command["level"] = level
     if action == "sleep":
         # Một trong hai: `minutes` > 0 (đếm khi đang phát) hay `endOfChapter`; không có gì = tắt hẹn giờ.
         if body.get("endOfChapter") is True:
@@ -700,7 +705,7 @@ class SyncApp:
         return [{"id": item["device"], "name": item["name"], "kind": item["kind"], "protocol": item["protocol"],
                  "stream": True, "books": [],
                  "state": {key: item[key] for key in PLAYER_STATE} if item["bookId"] else None, "acks": [],
-                 "age": item["age"], "sleep": item["sleep"]} for item in self.cast.view()]
+                 "age": item["age"], "sleep": item["sleep"], "volume": item.get("volume")} for item in self.cast.view()]
 
     def cast_send(self, device: str, command: dict[str, Any]) -> dict[str, Any]:
         if self.cast is None or not self.cast.owns(device):

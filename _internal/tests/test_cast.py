@@ -475,6 +475,12 @@ def test_a_paired_phone_sees_and_drives_the_speakers_of_this_computer(tmp_path: 
             _until(lambda: device.fetches)
             playing = _until(lambda: [item for item in renderers() if item["state"] and item["state"]["playing"]])[0]
             assert playing["state"]["bookId"] == book_id(project) and playing["state"]["chapterId"] == 1
+            assert playing["volume"] == 30
+            status, _data, _ = _sync_request(port, "POST", f"/sync/v1/cast/{tv['id']}", token,
+                                             body={"action": "volume", "level": 44})
+            assert status == 200 and device.volume == 44 and renderers()[0]["volume"] == 44
+            status, _data, _ = _sync_request(port, "POST", "/sync/v1/player", token, body={"action": "volume", "level": 44})
+            assert status == 400
             status, _data, _ = _sync_request(port, "POST", f"/sync/v1/cast/{tv['id']}", token,
                                              body={"action": "sleep", "minutes": 30})
             assert status == 200 and renderers()[0]["sleep"]["minutes"] == 30

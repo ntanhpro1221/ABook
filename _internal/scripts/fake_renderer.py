@@ -49,7 +49,7 @@ class UPnPError(Exception):
 
 class FakeRenderer:
     def __init__(self, name: str = "Loa giả lập", *, host: str = "127.0.0.1", speed: float = 1.0, pause: bool = True,
-                 report_position: bool = True, fetch_bytes: int | None = None) -> None:
+                 report_position: bool = True, fetch_bytes: int | None = None, volume_control: bool = True) -> None:
         self.name, self.host, self.speed = name, host, speed
         self.pause_supported, self.report_position = pause, report_position
         self.fetch_bytes = fetch_bytes  # None: tải hết file; số: chỉ tải chừng ấy byte (bài thử nhanh)
@@ -57,6 +57,7 @@ class FakeRenderer:
         self.actions: list[tuple[str, dict[str, str]]] = []
         self.fetches: list[dict[str, Any]] = []
         self.volume = 30
+        self.volume_control = volume_control
         self._lock = threading.Lock()
         self._state = "NO_MEDIA_PRESENT"
         self._uri = ""
@@ -188,6 +189,8 @@ class FakeRenderer:
         with self._lock:
             self.actions.append((action, args))
             if service == RC:
+                if not self.volume_control:
+                    raise UPnPError(401, "Invalid Action")
                 if action == "GetVolume":
                     return {"CurrentVolume": self.volume}
                 if action == "SetVolume":
