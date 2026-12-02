@@ -30,6 +30,22 @@ async function enter(id: string, value: string) {
   });
 }
 
+it("offers re-pairing without revoking the existing peer or reusing its old code", async () => {
+  client.setQueryData(["computers"], { name: "This computer", computers: [
+    { id: "peer-a", name: "Peer A", host: "192.168.1.20", port: 47630, error: "Certificate changed" },
+  ] });
+  localStorage.setItem("abook.fold.other-computers.peer-a", "1");
+  localStorage.setItem("abook.fold.other-computers.pair", "0");
+  await act(() => root.render(<QueryClientProvider client={client}><TooltipProvider><OtherComputers /></TooltipProvider></QueryClientProvider>));
+  const repair = [...host.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === S.s_ghep_may_601e4c98)!;
+  vi.mocked(api).mockClear();
+  await act(() => repair.click());
+  expect(host.querySelector<HTMLInputElement>("#other-computer-address")?.value).toBe("192.168.1.20:47630");
+  expect(host.querySelector<HTMLInputElement>("#other-computer-code")?.value).toBe("");
+  expect(document.activeElement).toBe(host.querySelector("#other-computer-code"));
+  expect(api).not.toHaveBeenCalled();
+});
+
 it("shows the certificate before a manual code can be sent with confirmation", async () => {
   const fingerprint = "0123456789abcdef".repeat(4);
   vi.mocked(api).mockImplementation(async (path, options) => {

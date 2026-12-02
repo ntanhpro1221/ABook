@@ -235,6 +235,12 @@ Column {
                                 onStopWaiting: id => root.stopWaiting(id)
                                 onUnpair: target => root.startUnpair(target)
                                 onBluetooth: (id, address) => root.setBluetooth(id, address)
+                                onPairAgain: target => {
+                                    pairFold.expanded = true
+                                    codeField.text = ""
+                                    root.confirmation = null
+                                    root.choose(Logic.isBluetoothHost(target.host) ? target.host : (target.host.indexOf(":") >= 0 ? "[" + target.host + "]" : target.host) + ":" + target.port)
+                                }
                             }
                         }
                     }
@@ -249,6 +255,7 @@ Column {
                 text: S.s_ngoai_nha_nghe_sach_da_tai_hoac_noi_mang_r_43556c4f
             }
             DevicesFold {
+                id: pairFold
                 objectName: "pairFold"
                 width: parent.width
                 storageKey: "other-computers.pair"

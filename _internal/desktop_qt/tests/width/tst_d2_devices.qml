@@ -121,6 +121,21 @@ Item {
         function both(make) { for (const mode of ["light", "dark"]) { Theme.mode = mode; make() } }
 
         // ---- hành vi ----
+        function test_missingLastSeenAndRepairKeepPairingIntact() {
+            const sync = baseSync()
+            sync.devices[0].lastSeen = 0
+            install(sync, [computer({error: "Certificate changed"})])
+            Platform.setSetting("fold.other-computers.c0ffee000001", "1")
+            const page = make({width: 412})
+            verify(shown(page, S.s_chua_thay_thiet_bi_192c6e9e))
+            const repair = byName(page, "repairPairing")
+            repair.activated()
+            compare(request("DELETE", "/api/computers/c0ffee000001").length, 0)
+            compare(byName(page, "addressField").text, "192.168.1.40:47630")
+            compare(byName(page, "codeField").text, "")
+            verify(byName(byName(page, "pairedComputers"), "pairFold").expanded)
+            page.destroy()
+        }
         function test_deviceBooksKeepRowAndDownloadProgress() {
             install(baseSync(), [computer()])
             server.books = [{id: "fixture-book", title: "Original fixture", remote: {device: "c0ffee000001"}},
@@ -190,7 +205,7 @@ Item {
             compare(post[0].body.enabled, true)
             tryVerify(function() { return shown(page, "Máy đã ghép") })
             tryVerify(function() { return shown(page, "Ghép thiết bị") })
-            tryVerify(function() { return shown(page, "Máy cùng mạng thấy máy này là “NGDtuanh-PC”.") })
+            tryVerify(function() { return shown(page, "Máy cùng mạng thấy máy này là “NGDtuanh-PC”. · " + S.s_0_thiet_bi_da_ghep_2fe2b8a5(0)) })
         }
         function test_syncOnThenOffAnnounces() {
             install(baseSync(), [])

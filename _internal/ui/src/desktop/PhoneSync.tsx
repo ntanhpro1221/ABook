@@ -241,7 +241,7 @@ export function PhoneSync() {
           <span className="block text-body font-medium">{SYNC_SWITCH_LABEL}</span>
           <span className={cn("mt-1 block text-xs leading-snug", failing ? "text-danger" : "text-fg-2")}>
             {sync.enabled
-              ? S.s_may_cung_mang_thay_may_nay_la_0_ad5d3423(sync.name)
+              ? `${S.s_may_cung_mang_thay_may_nay_la_0_ad5d3423(sync.name)} · ${S.s_0_thiet_bi_da_ghep_2fe2b8a5(sync.devices.length)}`
               : failing
                 ? sync.error || S.s_chua_mo_duoc_cong_dong_bo_8f2a1744
                 : S.s_dang_tat_may_khac_khong_thay_may_nay_8924a002}
@@ -339,11 +339,11 @@ export function PhoneSync() {
                 {deviceRows.map(({ key, state, item: device, ref }) => (
                   // Điện thoại hẹp + công tắc "Điều khiển sản xuất": hàng tự xuống dòng thay vì bóp tên máy còn "NGDtuanh-…".
                   <li key={key} ref={ref} className="motion-row" data-state={state} inert={state === "exit"}>
-                  <Fold storageKey={`phone-sync.device.${device.id}`} title={<OneLineFit>{device.name}</OneLineFit>} summary={S.s_lan_cuoi_0_97f1a485(formatRelative(device.lastSeen))} bodyClassName="flex flex-wrap items-start gap-3 pb-3">
+                  <Fold storageKey={`phone-sync.device.${device.id}`} title={<OneLineFit>{device.name}</OneLineFit>} summary={device.lastSeen ? S.s_lan_cuoi_0_97f1a485(formatRelative(device.lastSeen)) : S.s_chua_thay_thiet_bi_192c6e9e} bodyClassName="flex flex-wrap items-start gap-3 pb-3">
                     <Smartphone className="mt-line-icon glyph shrink-0 text-fg-3" />
                     <div className="min-w-0 flex-1 basis-44">
                       <OneLineFit className="text-sm font-medium">{device.name}</OneLineFit>
-                      <div data-motion-live className="text-xs text-fg-2">{S.s_ket_noi_lan_cuoi_1ffb25d2}{formatRelative(device.lastSeen)}{S.s_ghep_ngay_04227336}{formatDate(device.pairedAt)}
+                      <div data-motion-live className="text-xs text-fg-2">{device.lastSeen ? `${S.s_ket_noi_lan_cuoi_1ffb25d2}${formatRelative(device.lastSeen)}` : S.s_chua_thay_thiet_bi_192c6e9e}{S.s_ghep_ngay_04227336}{formatDate(device.pairedAt)}
                       </div>
                     </div>
                     <Reveal when={sync.remoteStudio}><label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs text-fg-2">{S.s_dieu_khien_san_xuat_a7babdec}<Switch

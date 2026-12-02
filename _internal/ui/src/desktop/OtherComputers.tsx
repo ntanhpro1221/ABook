@@ -3,7 +3,7 @@ import { settled } from "@/shared/usePendingAction";
 import { S } from "../shared/strings.generated";
 import { MotionRegion } from "@/shared/MotionRegion";
 import { AnimatedRows, MotionPresence } from "@/shared/MotionPresence";
-import { Fold } from "@/shared/Collapse";
+import { Fold, writeFold } from "@/shared/Collapse";
 import * as DropdownMenu from "@/shared/DropdownMenu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bluetooth, Clapperboard, Laptop, Moon, Radar, RefreshCw, Smartphone, Stethoscope, Unplug } from "lucide-react";
@@ -81,6 +81,7 @@ export function OtherComputers() {
     wasWaking.current = waking;
   }, [waking, client]);
   const [address, setAddress] = useState("");
+  const [pairPanel, setPairPanel] = useState(0);
   const [code, setCode] = useState("");
   const [confirmation, setConfirmation] = useState<{ fingerprint: string; short: string; address: string; code: string } | null>(null);
   const confirm = confirmation?.address === address && confirmation.code === code ? confirmation : null;
@@ -153,6 +154,7 @@ export function OtherComputers() {
     onError: (error: Error) => toast.error(S.s_chua_tim_duoc_9359cd73, { description: error.message }),
   });
   const codeInput = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (pairPanel) codeInput.current?.focus(); }, [pairPanel]);
   // Hộp "Chẩn đoán" của một điện thoại đã ghép (nhật ký + tình trạng, lấy qua kết nối đã ghép).
   const [diagnosing, setDiagnosing] = useState<Computer | null>(null);
   const lastDiagnosing = useRef(diagnosing);
@@ -215,7 +217,11 @@ export function OtherComputers() {
                 )}
               </div>
               {/* Điện thoại không có chú giải khi rê chuột: ba nút chỉ có biểu tượng thành ba nút có chữ, xuống hàng riêng (soát UX a11). */}
-              <div className="ml-auto flex shrink-0 items-center gap-1 max-sm:w-full max-sm:justify-end max-sm:gap-2">
+              <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center gap-1 max-sm:w-full max-sm:justify-end max-sm:gap-2">
+              {computer.error && <Button size="sm" onClick={() => {
+                setAddress(isBluetoothHost(computer.host) ? computer.host : `${computer.host.includes(":") ? `[${computer.host}]` : computer.host}:${computer.port}`);
+                setCode(""); setConfirmation(null); writeFold("other-computers.pair", true); setPairPanel(value => value + 1);
+              }}>{S.s_ghep_may_601e4c98}</Button>}
               {/* Studio của máy tính ấy ngay trong app này, bằng ghép sẵn có - không ghép lần hai (webui/peer_studio.py). */}
               {computer.kind === "computer" && (
                 <Button
@@ -249,7 +255,7 @@ export function OtherComputers() {
         </AnimatedRows>
         </div>
       </MotionPresence>
-      <Fold storageKey="other-computers.pair" title={S.s_ghep_may_601e4c98} summary={S.s_co_sach_tren_may_khac_3b7cdd88} bodyClassName="space-y-3 pb-3">
+      <Fold key={pairPanel} storageKey="other-computers.pair" title={S.s_ghep_may_601e4c98} summary={S.s_co_sach_tren_may_khac_3b7cdd88} bodyClassName="space-y-3 pb-3">
       <div className="space-y-2">
         <Button variant="ghost" icon={Radar} loading={discover.isPending} onClick={() => discover.mutate()}>{S.s_tu_tim_3f09ad05}</Button>
         {discover.data &&

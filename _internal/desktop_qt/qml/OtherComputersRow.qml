@@ -30,6 +30,7 @@ Collapse {
     signal stopWaiting(string id)
     signal unpair(var computer)
     signal bluetooth(string id, string address)
+    signal pairAgain(var computer)
 
     open: present && entered
     Component.onCompleted: entered = true
@@ -55,7 +56,7 @@ Collapse {
             Item {
                 id: body
                 width: parent.width
-                readonly property bool inline: 32 + 160 + 12 + group.width <= width
+                readonly property bool inline: 32 + 160 + 12 + group.preferredWidth <= width
                 readonly property real lineHeight: Math.max(40, infoColumn.height)
                 height: inline ? lineHeight : lineHeight + 12 + group.height
                 Icon { x: 0; y: body.lineHeight / 2 - 10; name: "laptop"; size: 20; color: Theme.text2 }
@@ -107,12 +108,15 @@ Collapse {
                         font.pixelSize: 12
                     }
                 }
-                Row {
+                Flow {
                     id: group
+                    readonly property real preferredWidth: children.reduce((sum, child) => sum + (child.visible ? child.width + spacing : 0), 0)
+                    width: Math.min(preferredWidth, body.width)
                     spacing: 4
                     x: body.inline ? body.width - width : body.width - width
                     y: body.inline ? (body.lineHeight - height) / 2 : body.lineHeight + 12
                     // Studio của máy tính ấy ngay trong app này, bằng ghép sẵn có - không ghép lần hai (webui/peer_studio.py).
+                    Button { objectName: "repairPairing"; Reveal { shown: Boolean(root.computer.error) } size: "sm"; kind: "ghost"; text: S.s_ghep_may_601e4c98; onActivated: root.pairAgain(root.computer) }
                     Button { objectName: "openStudio"; Reveal { shown: root.computer.kind === "computer" } size: "sm"; kind: "ghost"; icon: "clapperboard"; text: S.s_mo_studio_84ec0a81; Accessible.name: S.s_mo_studio_cua_57fcc890 + (root.computer.name || ""); onActivated: root.openStudio(root.rowId) }
                     Button { objectName: "diagnose"; Reveal { shown: root.computer.kind === "phone" } size: "sm"; kind: "ghost"; icon: "stethoscope"; text: S.s_chan_doan_906791d5; Accessible.name: S.s_chan_doan_738cc26b + (root.computer.name || ""); onActivated: root.diagnose(root.computer) }
                     OtherComputersBluetooth {
