@@ -13,37 +13,66 @@ Item {
     property var pending: null
     property int generation: 0
     property bool capturing: false
+    property var queuedApply: null
+    property bool queuedBackwards: false
     readonly property bool running: capturing || movement.running
     readonly property real incomingShift: Theme.reduceMotion ? 0 : direction * width * (1 - phase)
     clip: true
     z: 90
     onVisibleChanged: if (!visible) complete()
+    Component.onDestruction: if (image) Later.releaseGrab(image)
+
+    function _setImage(next) {
+        const previous = image
+        if (next) Later.ownGrab(root, next)
+        image = next
+        if (previous) Later.releaseGrab(previous)
+    }
 
     function complete() {
         generation++
         movement.stop()
-        if (pending) { const apply = pending; pending = null; apply() }
-        capturing = false; phase = 1; image = null
+        const apply = queuedApply || pending
+        queuedApply = null; pending = null
+        if (apply) apply()
+        capturing = false; phase = 1; _setImage(null)
     }
     function change(apply, backwards) {
-        complete()
-        direction = backwards ? -1 : 1
-        const source = sourceItem
-        if (!source || source.width <= 0 || source.height <= 0) { apply(); return }
-        const at = source.mapToItem(root, 0, 0)
-        from = Qt.rect(at.x, at.y, source.width, source.height)
         pending = apply
+        queuedBackwards = Boolean(backwards)
+        if (capturing) return
+        if (movement.running) movement.pause()
+        // Capture the common visual parent, including the outgoing image and
+        // translated incoming surface. Capturing sourceItem alone drops part
+        // of an interrupted composite. The root clips the parent's rectangle.
+        const source = sourceItem ? root.parent : null
+        if (!source || source.width <= 0 || source.height <= 0) {
+            pending = null
+            movement.stop(); phase = 1; _setImage(null)
+            apply()
+            return
+        }
+        const at = source.mapToItem(root, 0, 0)
+        const nextFrom = Qt.rect(at.x, at.y, source.width, source.height)
         capturing = true
         const mine = ++generation
         const started = source.grabToImage(function(result) {
-            if (mine !== root.generation) return
-            root.image = result
+            if (mine !== root.generation) { Later.releaseGrab(result); return }
+            movement.stop()
+            root.direction = root.queuedBackwards ? -1 : 1
+            root.from = nextFrom
+            root._setImage(result)
+            root.phase = 0
             const next = root.pending; root.pending = null
             if (next) next()
-            root.capturing = false; root.phase = 0
+            root.capturing = false
             movement.restart()
         })
-        if (!started) { pending = null; capturing = false; apply(); phase = 1 }
+        if (!started) {
+            pending = null; capturing = false
+            if (movement.paused) movement.resume()
+            apply()
+        }
     }
     Image {
         cache: false
@@ -57,6 +86,14 @@ Item {
         id: movement; target: root; property: "phase"; to: 1
         duration: Theme.reduceMotion ? Theme.motionFast : Theme.motionMedium
         easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard
-        onFinished: root.image = null
+        onFinished: {
+            root._setImage(null)
+            if (root.queuedApply) Later.call(root, function() {
+                const apply = root.queuedApply
+                const backwards = root.queuedBackwards
+                root.queuedApply = null
+                if (apply) root.change(apply, backwards)
+            })
+        }
     }
 }

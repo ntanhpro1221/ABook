@@ -83,7 +83,7 @@ Item {
         radius: root.ringRadius + root.ringMargin
         color: "transparent"
         border.width: 2
-        border.color: Theme.accent
+        border.color: Theme.focus
         Reveal { shown: (root.activeFocus || root.externalFocus) && Platform.keyboardNav }
     }
 }

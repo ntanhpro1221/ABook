@@ -4,6 +4,9 @@
 #include <QJSValue>
 #include <QObject>
 #include <QThread>
+#include <QPointer>
+#include <QtCore/private/qabstractanimation_p.h>
+#include <QtQuick/private/qsgrenderloop_p.h>
 #include <functional>
 
 // Only motion-contract tests opt into this clock. Real scheduler delays must
@@ -12,6 +15,7 @@ class TestAnimationClock : public QAnimationDriver {
     Q_OBJECT
     qint64 m_elapsed = 0;
     bool m_installed = false;
+    QPointer<QAnimationDriver> m_previous;
 public:
     using QAnimationDriver::QAnimationDriver;
     ~TestAnimationClock() override { end(); }
@@ -19,6 +23,14 @@ public:
     Q_INVOKABLE void begin() {
         Q_ASSERT(!m_installed);
         QCoreApplication::processEvents();
+        // The threaded render loop owns the GUI animation driver on native
+        // backends. install() does not replace it: it merely warns and fails.
+        // Borrow that driver's slot, then restore it when the contract ends.
+        auto *driver = QSGRenderLoop::instance()->animationDriver();
+        if (driver && QUnifiedTimer::instance()->canUninstallAnimationDriver(driver)) {
+            m_previous = driver;
+            driver->uninstall();
+        }
         m_elapsed = 0;
         install();
         m_installed = true;
@@ -56,5 +68,7 @@ public:
         if (!m_installed) return;
         uninstall();
         m_installed = false;
+        if (m_previous) m_previous->install();
+        m_previous = nullptr;
     }
 };

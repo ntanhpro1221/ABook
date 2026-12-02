@@ -1,40 +1,71 @@
 import QtQuick
 import ABook
 
-// Thân của một nhóm Cài đặt (GroupBody của desktop/SettingsScreen.tsx): mỗi nhóm một file, dựng khi mở. Đổi nhóm = mờ qua (cái cũ mờ hết rồi
-// cái mới mới hiện, trượt 16 px vào), không hai lớp chồng nhau; giảm chuyển động thì chỉ mờ.
 Item {
     id: root
     property string group: ""
-    signal studioRequested()        // nhóm Studio: "Xem tiến độ cài", "Sửa / Cập nhật Studio" -> màn Studio
-    property string previous: group
-    property real phase: 1
-    property int direction: 1
-    property bool entering: false
-    readonly property Item page: loader.item
-    implicitHeight: loader.item ? loader.item.implicitHeight : 0
+    signal studioRequested()
+    property string previous: ""
+    property string requested: group
+    property int front: 0
+    property bool swapping: false
+    property real phase: 0
+    readonly property Item page: front === 0 ? first.item : second.item
+    readonly property bool loading: (front === 0 ? second : first).status === Loader.Loading
+    readonly property bool ready: page !== null
+    implicitHeight: Math.max(first.item ? first.item.implicitHeight : 0, second.item ? second.item.implicitHeight : 0)
     height: implicitHeight
-    onGroupChanged: {
-        if (transition.running) transition.complete()
-        const keys = ["voice", "listen", "sleep", "look", "devices", "studio", "advanced"]
-        direction = keys.indexOf(group) >= keys.indexOf(previous) ? 1 : -1
-        entering = false
+    function component(key) { return ({voice: voice, listen: listen, sleep: sleep, look: look, devices: devices, studio: studio, advanced: advanced})[key] || null }
+    function request() {
+        requested = group
+        if (swapping || loading || requested === previous) return
+        const incoming = front === 0 ? second : first
+        incoming.route = requested
+        incoming.sourceComponent = component(requested)
+        incoming.active = incoming.sourceComponent !== null
+        if (incoming.active) Later.incubate(incoming)
+    }
+    function arrived(loader) {
+        if (loader.route !== group) { loader.active = false; loader.sourceComponent = null; Later.call(root, root.request); return }
+        swapping = true
+        phase = 0
         transition.start()
     }
-    SequentialAnimation {
+    onGroupChanged: request()
+    Component.onCompleted: request()
+    NumberAnimation {
         id: transition
-        NumberAnimation { target: root; property: "phase"; to: 0; duration: root.previous === "" ? 0 : Theme.motionFastOut }
-        // Read the requested group at the swap; a bound PropertyAction value
-        // can still contain the old group when onGroupChanged starts it.
-        ScriptAction { script: { root.previous = root.group; root.entering = true } }
-        NumberAnimation { target: root; property: "phase"; to: 1; duration: Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeDecelerate }
+        target: root; property: "phase"; to: 1
+        duration: Theme.reduceMotion ? Math.min(120, Theme.motionReduced) : Theme.motionMedium
+        easing.type: Easing.OutCubic
+        onFinished: {
+            const old = root.front === 0 ? first : second
+            root.front = 1 - root.front
+            root.previous = root.front === 0 ? first.route : second.route
+            old.active = false
+            old.sourceComponent = null
+            root.swapping = false
+            root.phase = 0
+            Later.call(root, root.request)
+        }
     }
     Loader {
-        id: loader
+        id: first
+        property string route: ""
         width: root.width
-        opacity: root.phase
-        transform: Translate { x: Theme.reduceMotion ? 0 : (root.entering ? 1 : -1) * root.direction * 16 * (1 - root.phase) }
-        sourceComponent: ({voice: voice, listen: listen, sleep: sleep, look: look, devices: devices, studio: studio, advanced: advanced})[root.previous] || null
+        asynchronous: true; active: false
+        onStatusChanged: if (status === Loader.Loading) Later.incubate(first)
+        opacity: root.swapping ? (root.front === 0 ? 1 - root.phase : root.phase) : (root.front === 0 ? 1 : 0)
+        onLoaded: root.arrived(first)
+    }
+    Loader {
+        id: second
+        property string route: ""
+        width: root.width
+        asynchronous: true; active: false
+        onStatusChanged: if (status === Loader.Loading) Later.incubate(second)
+        opacity: root.swapping ? (root.front === 1 ? 1 - root.phase : root.phase) : (root.front === 1 ? 1 : 0)
+        onLoaded: root.arrived(second)
     }
     Component { id: voice; SettingsVoice {} }
     Component { id: listen; SettingsListen {} }
