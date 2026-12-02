@@ -68,6 +68,46 @@ S09 offline music selection remains deferred. Studio's raw SQLite chapter label 
 package original names and the existing revert path remain available. See CATALOG_GATES_181.md for the catalog audit and limits.
 
 
+### Desktop integration after the 21:3x release go-ahead
+
+The release tree also integrates desktop commit `9a6ef8a95` (G0, G2, G1, G4, G3 and G5),
+preserving P4's cast/ACK/record/ownership fixes and local text-book reading editor.
+The 85-file quality hash remains `26aee0e5552bae39eb99716864dc81d5a9bbaf6351dc68b3f7f3f9666b5eabf3`.
+The desktop package's earlier 84-file hash is its own pre-P5 baseline, not the release hash.
+
+Desktop package evidence uses Qt 6.11.3 test targets on a private Windows desktop, AMD 610M,
+D3D11/threaded, no vsync and a wall-clock animation driver. It is fixture render/readback evidence,
+not display FPS, installed-app RAM or a new audio-quality measurement. The 30-cycle fixture soak
+passed its WS/commit/slope budgets; 360 UI images and 72 ProviderKey images have checked hashes.
+These package results do not replace the required full gate on the final combined release tree.
+
+The release explicitly defers first-changed-pixel <=33 ms certification, cold indexing for 2,000/5,000 books,
+negative-origin fractional-DPR window geometry at 125/150%, real fresh/reopen startup, and whole-app
+cache accounting. Sleep completion median increased from 324.437 to 389.118 ms in the fixture even
+though its active render gaps above 33 ms fell from 15 to zero. Native dialogs, physical DPI/hotplug,
+the full 449-state matrix and real audio/profile/record soak remain unverified. No blanket desktop
+performance or complete acceptance claim follows from the package measurements.
+
+Combined-tree local checks passed: PlayerLine 24, Devices 36, AddBook 31 and recording review 10;
+the three original cast-review cases also passed (five cases including setup/cleanup). The six desktop
+groups passed 43/6/26/41/19/32 cases; typecheck and 39 Vitest cases across eight files passed, including
+the new web music-preview checks. These are local receipts, not a full release certificate.
+The first configure attempt stopped at stale Qt parity before tests. The first G2 focus run lacked its
+documented keyboard fixture flag; with that flag it passed all 26 cases. No assertion was removed.
+
+Image inspection found a real compact-sidebar regression: an expanded preference could leave clipped
+Studio progress text in the icon rail. The new regression failed before the fix and the complete Sidebar
+suite then passed 17 cases. Progress now follows the actual expanded/peek panel, retaining its fade.
+
+The worker matrix captured content.x/page.width before the animated sidebar finished changing width.
+The adapted probe keeps those geometry bindings live and checks their boundaries. Its 12 configurations
+passed 32 cases each and produced 360 PNG/tree pairs with matching SHA and physical pixel dimensions.
+Seventy-five representative narrow/wide images were inspected. The discarded QuickTest readback crops
+fractional-DPR software images; the accepted capture uses G2's raw Qt-window helper. A disabled-button
+layer artifact remains specific to the software capture: the current source renders the complete label
+in two private-desktop native RHI checks (four cases including setup/cleanup). The observed native DPR
+was 2.09375, so this does not certify physical 125/150% DPI or hotplug. The full final release gate is pending.
+
 ## 2026-12-02 - 0.4.180, timeout pytest
 
 Gate6 reached the original 7200-second pytest deadline with 14178 pass markers,

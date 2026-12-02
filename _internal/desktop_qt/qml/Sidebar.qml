@@ -163,7 +163,7 @@ Item {
             height: Math.max(0, chip.y - y - Theme.s8)
             contentHeight: production.height + update.height + imports.height
             clip: true; boundsBehavior: Flickable.StopAtBounds
-            Reveal { target: productionScroll; shown: root.expanded || root.peek }
+            Reveal { target: productionScroll; shown: (root.expanded && !root.compact) || root.peek }
             SidebarProgress {
                 id: production; width: parent.width; height: implicitHeight
                 openProject: root.openProject

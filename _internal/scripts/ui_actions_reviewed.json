@@ -15594,10 +15594,10 @@
     "line": 85,
     "statement": "Api.call(method, route, body, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "aadb3fbbbae6b96a3733d1be7c4f5db6e097ce159f5816f19a64983cc649e387",
+    "source_sha256": "7015b4828328a509330c0f9beaa466cf82b7807c4ca141cf724cfd7635b025e5",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, pending, working",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement."
+    "guard": "busy, generation and explicit replacement decision",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement. Desktop merge 0.4.181: Only border and selection-link geometry changed in the desktop merge; request/replacement owners and explicit Keep/Replace remain."
   },
   {
     "id": "af49df2e4950153e0d85",
@@ -15606,10 +15606,10 @@
     "line": 220,
     "statement": "Api.quiet(\"GET\", \"/api/listen/books/\" + encodeURIComponent(outcome.id), null, function(book, error) {",
     "occurrence": 1,
-    "source_sha256": "aadb3fbbbae6b96a3733d1be7c4f5db6e097ce159f5816f19a64983cc649e387",
+    "source_sha256": "7015b4828328a509330c0f9beaa466cf82b7807c4ca141cf724cfd7635b025e5",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, pending, working",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement."
+    "guard": "busy, generation and explicit replacement decision",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement. Desktop merge 0.4.181: Only border and selection-link geometry changed in the desktop merge; request/replacement owners and explicit Keep/Replace remain."
   },
   {
     "id": "8a873b33a644eb4c58fb",
@@ -15714,10 +15714,10 @@
     "line": 64,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + id, null, function(data, error) { if (!error && id === root.book.bookId) root.fullBook = data })",
     "occurrence": 1,
-    "source_sha256": "6d95068f69cd0a0f5bf05b3f5a5000dcc9bbf1fda8fe9a3bf9c34e6b6d6bddb8",
+    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; ProgressBar, bookProgress, bookProgressLine, progress, progressLine, progressOf",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority."
+    "guard": "captured book/record and existing mutation pending owners",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
   },
   {
     "id": "7d25ff271ae75b3e8573",
@@ -15726,10 +15726,10 @@
     "line": 72,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + bookId, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "6d95068f69cd0a0f5bf05b3f5a5000dcc9bbf1fda8fe9a3bf9c34e6b6d6bddb8",
+    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; ProgressBar, bookProgress, bookProgressLine, progress, progressLine, progressOf",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority."
+    "guard": "captured book/record and existing mutation pending owners",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
   },
   {
     "id": "bbe3ef32dfbb09cf74a9",
@@ -15738,10 +15738,10 @@
     "line": 151,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + id + \"/finished\", active ? {finished: finished, record: active.id} : {finished: finished}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "6d95068f69cd0a0f5bf05b3f5a5000dcc9bbf1fda8fe9a3bf9c34e6b6d6bddb8",
+    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; ProgressBar, bookProgress, bookProgressLine, progress, progressLine, progressOf",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority."
+    "guard": "captured book/record and existing mutation pending owners",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
   },
   {
     "id": "2fa12780254251d8ecd6",
@@ -15750,10 +15750,10 @@
     "line": 166,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + id + \"/favorite\", active ? {favorite: favorite, record: active.id} : {favorite: favorite}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "6d95068f69cd0a0f5bf05b3f5a5000dcc9bbf1fda8fe9a3bf9c34e6b6d6bddb8",
+    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
     "disposition": "pending",
-    "guard": "root.hearting blocks repeated taps until the reply; loadFull/refreshLibrary render the stored state; record-gone reloads",
-    "reason": "Book page heart (Qt): writes the shown listening record, the heart follows the server state after the reply. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority."
+    "guard": "captured book/record and existing mutation pending owners",
+    "reason": "Book page heart (Qt): writes the shown listening record, the heart follows the server state after the reply. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
   },
   {
     "id": "6fee1b77cd5db713d5b8",
@@ -15762,10 +15762,10 @@
     "line": 298,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + id + \"/chapters/\" + chapterId + \"/done\", body, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "6d95068f69cd0a0f5bf05b3f5a5000dcc9bbf1fda8fe9a3bf9c34e6b6d6bddb8",
+    "source_sha256": "2ac5881b2ca08c5cd18ee22f34f939dfabbc8240b558a88edcb1360c978faa13",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; ProgressBar, bookProgress, bookProgressLine, progress, progressLine, progressOf",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority."
+    "guard": "captured book/record and existing mutation pending owners",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved."
   },
   {
     "id": "5c92264f2dc698b8f35c",
@@ -15879,61 +15879,61 @@
     "id": "bc1a3d43b13dd16d2ae7",
     "kind": "pending",
     "path": "desktop_qt/qml/CoverEditor.qml",
-    "line": 27,
+    "line": 54,
     "statement": "function request(method, body, done) { return store.request(method, \"/api/books/\" + book.id + \"/cover\", body, done) }",
     "occurrence": 1,
-    "source_sha256": "fb007dacd273740d0077494b832c4b10ef2638d1e5902070f614333ff060754b",
+    "source_sha256": "94f67ba094de27cd37bc6ba6a7909ab1ce908b8c61b0b2bdfa8576b47303f6cd",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, coverBusy, working",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
+    "guard": "busy, generation, book/peer identity; DestructiveConfirm",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Desktop merge 0.4.181: Async image reads cancel on owner/book/peer changes. Cover PUT/DELETE still own working and generation, and deletion retains its explicit confirmation."
   },
   {
     "id": "7b16bc15e2a6d84c4619",
     "kind": "destructive",
     "path": "desktop_qt/qml/CoverEditor.qml",
-    "line": 45,
+    "line": 75,
     "statement": "request(\"DELETE\", null, function(status, data) {",
     "occurrence": 1,
-    "source_sha256": "fb007dacd273740d0077494b832c4b10ef2638d1e5902070f614333ff060754b",
+    "source_sha256": "94f67ba094de27cd37bc6ba6a7909ab1ce908b8c61b0b2bdfa8576b47303f6cd",
     "disposition": "confirmation",
-    "guard": "CoverEditor removeConfirm / StudioCover DestructiveConfirm",
-    "reason": "Removing the cover asks before changing the persisted image. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
+    "guard": "busy, generation, book/peer identity; DestructiveConfirm",
+    "reason": "Removing the cover asks before changing the persisted image. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Desktop merge 0.4.181: Async image reads cancel on owner/book/peer changes. Cover PUT/DELETE still own working and generation, and deletion retains its explicit confirmation."
   },
   {
     "id": "254fb536eddb73ec851c",
     "kind": "destructive",
     "path": "desktop_qt/qml/CoverEditor.qml",
-    "line": 189,
+    "line": 221,
     "statement": "onActivated: root.removeCover()",
     "occurrence": 1,
-    "source_sha256": "fb007dacd273740d0077494b832c4b10ef2638d1e5902070f614333ff060754b",
+    "source_sha256": "94f67ba094de27cd37bc6ba6a7909ab1ce908b8c61b0b2bdfa8576b47303f6cd",
     "disposition": "confirmation",
-    "guard": "CoverEditor removeConfirm / StudioCover DestructiveConfirm",
-    "reason": "Removing the cover asks before changing the persisted image. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
+    "guard": "busy, generation, book/peer identity; DestructiveConfirm",
+    "reason": "Removing the cover asks before changing the persisted image. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Desktop merge 0.4.181: Async image reads cancel on owner/book/peer changes. Cover PUT/DELETE still own working and generation, and deletion retains its explicit confirmation."
   },
   {
     "id": "e7c09723c1410f4dcb0a",
     "kind": "pending",
     "path": "desktop_qt/qml/CoverEditor.qml",
-    "line": 215,
+    "line": 247,
     "statement": "route: function(method, path, body, done) { return root.store.request(method, path, body, done) }",
     "occurrence": 1,
-    "source_sha256": "fb007dacd273740d0077494b832c4b10ef2638d1e5902070f614333ff060754b",
+    "source_sha256": "94f67ba094de27cd37bc6ba6a7909ab1ce908b8c61b0b2bdfa8576b47303f6cd",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, coverBusy, working",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
+    "guard": "busy, generation, book/peer identity; DestructiveConfirm",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Desktop merge 0.4.181: Async image reads cancel on owner/book/peer changes. Cover PUT/DELETE still own working and generation, and deletion retains its explicit confirmation."
   },
   {
     "id": "d281a1688ecaa26fc3c9",
     "kind": "destructive",
     "path": "desktop_qt/qml/CoverEditor.qml",
-    "line": 221,
+    "line": 253,
     "statement": "DestructiveConfirm { id: removeConfirm; objectName: \"studioCoverRemoveConfirm\"; title: S.s_bo_anh_bia_696c6692; description: S.s_irreversible_detail(root.book ? root.book.title || \"\" : \"\"); onAccepted: root.removeCoverConfirmed() }",
     "occurrence": 1,
-    "source_sha256": "fb007dacd273740d0077494b832c4b10ef2638d1e5902070f614333ff060754b",
+    "source_sha256": "94f67ba094de27cd37bc6ba6a7909ab1ce908b8c61b0b2bdfa8576b47303f6cd",
     "disposition": "confirmation",
-    "guard": "CoverEditor removeConfirm / StudioCover DestructiveConfirm",
-    "reason": "Removing the cover asks before changing the persisted image. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
+    "guard": "busy, generation, book/peer identity; DestructiveConfirm",
+    "reason": "Removing the cover asks before changing the persisted image. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Desktop merge 0.4.181: Async image reads cancel on owner/book/peer changes. Cover PUT/DELETE still own working and generation, and deletion retains its explicit confirmation."
   },
   {
     "id": "c6be688e39f166a82ba3",
@@ -15951,49 +15951,49 @@
     "id": "63be433d1ccda08ccf66",
     "kind": "pending",
     "path": "desktop_qt/qml/EditBook.qml",
-    "line": 94,
+    "line": 105,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + id, null, function(fresh, error) {",
     "occurrence": 1,
-    "source_sha256": "4404a715a59c4515b3c1756a26ee81c4339e599d8d4807c3b768fe13349c5740",
+    "source_sha256": "f5e5feec2d0c1e01ca76e6c32db95d9f0e08ca5ba375d94c38bc5abc98610fd7",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, savingMetadata",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "current book generation, request pending and cover confirmation",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation."
   },
   {
     "id": "7d61c4ce9b357f430ab1",
     "kind": "pending",
     "path": "desktop_qt/qml/EditBook.qml",
-    "line": 104,
+    "line": 115,
     "statement": "Api.call(method, \"/api/books/\" + bookId + suffix, body, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "4404a715a59c4515b3c1756a26ee81c4339e599d8d4807c3b768fe13349c5740",
+    "source_sha256": "f5e5feec2d0c1e01ca76e6c32db95d9f0e08ca5ba375d94c38bc5abc98610fd7",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, savingMetadata",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "current book generation, request pending and cover confirmation",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation."
   },
   {
     "id": "245ccc206eb79582a95b",
     "kind": "destructive",
     "path": "desktop_qt/qml/EditBook.qml",
-    "line": 295,
+    "line": 306,
     "statement": "onActivated: root.removeCover()",
     "occurrence": 1,
-    "source_sha256": "4404a715a59c4515b3c1756a26ee81c4339e599d8d4807c3b768fe13349c5740",
+    "source_sha256": "f5e5feec2d0c1e01ca76e6c32db95d9f0e08ca5ba375d94c38bc5abc98610fd7",
     "disposition": "confirmation",
-    "guard": "EditBook cover DestructiveConfirm and DiscardSheet / discard dialog",
-    "reason": "Cover removal and discarding saved edits have explicit object-specific confirmations. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "current book generation, request pending and cover confirmation",
+    "reason": "Cover removal and discarding saved edits have explicit object-specific confirmations. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation."
   },
   {
     "id": "16933171519c1e852e5e",
     "kind": "destructive",
     "path": "desktop_qt/qml/EditBook.qml",
-    "line": 444,
+    "line": 451,
     "statement": "DestructiveConfirm { id: removeConfirm; objectName: \"editCoverRemoveConfirm\"; title: S.s_bo_anh_bia_696c6692; description: S.s_irreversible_detail(root.book ? root.book.title || \"\" : \"\"); onAccepted: root.removeCoverConfirmed() }",
     "occurrence": 1,
-    "source_sha256": "4404a715a59c4515b3c1756a26ee81c4339e599d8d4807c3b768fe13349c5740",
+    "source_sha256": "f5e5feec2d0c1e01ca76e6c32db95d9f0e08ca5ba375d94c38bc5abc98610fd7",
     "disposition": "confirmation",
-    "guard": "EditBook cover DestructiveConfirm and DiscardSheet / discard dialog",
-    "reason": "Cover removal and discarding saved edits have explicit object-specific confirmations. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "current book generation, request pending and cover confirmation",
+    "reason": "Cover removal and discarding saved edits have explicit object-specific confirmations. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation."
   },
   {
     "id": "253585c3c7f1d48cd2a3",
@@ -16155,37 +16155,37 @@
     "id": "a1e319eb0a2d8e545b4f",
     "kind": "destructive",
     "path": "desktop_qt/qml/ImportChapters.qml",
-    "line": 190,
+    "line": 192,
     "statement": "onTextChanged: if (length > 160) remove(160, length)",
     "occurrence": 1,
-    "source_sha256": "2dfacb5f6f3e3dc1ceda1dad4cccfc64a3d901296f1b8119bae1482078253366",
+    "source_sha256": "3d240f464da565f17641fa3686caa00888f3ef5e1aea404bfd3add18a4c93cdd",
     "disposition": "internal",
-    "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
-    "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
+    "guard": "TextInput length >160",
+    "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Desktop merge 0.4.181: The remove call only trims excess characters in the local text input. Async source-picker changes do not turn it into stored chapter deletion."
   },
   {
     "id": "c9ae76fa186712330b06",
     "kind": "pending",
     "path": "desktop_qt/qml/Main.qml",
-    "line": 82,
+    "line": 109,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + id, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "f5b488b62e4d42359ae8bdd31ad74e2f9e76e65e162a056dfc220042c1ed6726",
+    "source_sha256": "7c0bb940d76f2305a4913992b4765a134ad731764a20caee1c9052cb1cd10ccf",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; Loading, pending, pendingFiles",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
+    "guard": "captured book identity and read-only application refresh",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. Desktop merge 0.4.181: The inspected calls fetch book/application metadata. Screen-stack and window-mode changes preserve their existing reply identity guards."
   },
   {
     "id": "154fb23af149d009c2b5",
     "kind": "pending",
     "path": "desktop_qt/qml/Main.qml",
-    "line": 385,
+    "line": 449,
     "statement": "if (name === \"abook-update\") Api.call(\"GET\", \"/api/app\", null, function(data, error) { if (!error) Api.info = data })",
     "occurrence": 1,
-    "source_sha256": "f5b488b62e4d42359ae8bdd31ad74e2f9e76e65e162a056dfc220042c1ed6726",
+    "source_sha256": "7c0bb940d76f2305a4913992b4765a134ad731764a20caee1c9052cb1cd10ccf",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; Loading, pending, pendingFiles",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard."
+    "guard": "captured book identity and read-only application refresh",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. Desktop merge 0.4.181: The inspected calls fetch book/application metadata. Screen-stack and window-mode changes preserve their existing reply identity guards."
   },
   {
     "id": "839fcd74729978555a9e",
@@ -16260,160 +16260,172 @@
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads."
   },
   {
+    "id": "85adebc0d31ab57b10d4",
+    "kind": "destructive",
+    "path": "desktop_qt/qml/MusicLibraryLogic.js",
+    "line": 16,
+    "statement": "if (!wanted.has(model.get(i).key)) model.remove(i)",
+    "occurrence": 1,
+    "source_sha256": "b6a64587919e0b6c7cd913cab6a38194e1cfbe5b8cfbb8a03dde85e283be83eb",
+    "disposition": "internal",
+    "guard": "keyed ListModel reconciliation only",
+    "reason": "Removing an absent keyed delegate changes the in-memory presentation model only, while the retained exit payload owns its animation; no library/file mutation occurs."
+  },
+  {
     "id": "660a36503a7417e6f9e5",
     "kind": "pending",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 38,
+    "line": 42,
     "statement": "Api.quiet(\"GET\", \"/api/music/library\" + Logic.libraryQuery(forSaved ? Logic.noFilters() : effective, forSaved), null, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, loading, previewLoading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "485fb14a64c3b24b2dfd",
     "kind": "pending",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 46,
+    "line": 53,
     "statement": "function loadMeta() { Api.quiet(\"GET\", \"/api/music/library/meta\", null, function(data, problem) { if (!problem) meta = data }) }",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, loading, previewLoading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "63580d02e9c71debd82d",
     "kind": "pending",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 47,
+    "line": 54,
     "statement": "function pollDownloads() { Api.quiet(\"GET\", \"/api/music/library/downloads\", null, function(data, problem) { if (!problem) { const was = busy; downloads = data; if (was && !busy) refresh() } }) }",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, loading, previewLoading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "fd59f89de875c0fc3d1f",
     "kind": "pending",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 51,
+    "line": 58,
     "statement": "Api.quiet(\"POST\", \"/api/music/library/save\", {links: links}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, loading, previewLoading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "06db7e2ac926d73ec0dc",
     "kind": "destructive",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 56,
+    "line": 63,
     "statement": "function unsave(links) {",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "internal",
-    "guard": "Declaration; the invoked call site is independently inventoried",
-    "reason": "A declaration/signature is not an executing UI action. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "A declaration/signature is not an executing UI action. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "c151ddb7ac9e880a865a",
     "kind": "pending",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 57,
+    "line": 64,
     "statement": "Api.quiet(\"POST\", \"/api/music/library/unsave\", {links: links}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, loading, previewLoading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "1a1eba6d678aa67c99b8",
     "kind": "pending",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 63,
+    "line": 70,
     "statement": "Api.quiet(\"POST\", \"/api/music/library/cancel\", {links: links}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, loading, previewLoading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "a40120169b36a3ff8bcb",
     "kind": "pending",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 74,
+    "line": 81,
     "statement": "Api.quiet(\"PUT\", \"/api/books/\" + encodeURIComponent(pickBook) + \"/music\", {pins: (function() { const pins = {}; pins[pickScene] = link; return pins })()}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, loading, previewLoading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "2b1d1f7131525e8ff40e",
     "kind": "pending",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 82,
+    "line": 89,
     "statement": "Api.quiet(\"PUT\", \"/api/books/\" + encodeURIComponent(pickBook) + \"/music\", {ban: [link]}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, loading, previewLoading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "c4ccff7e968500ed6810",
     "kind": "destructive",
     "path": "desktop_qt/qml/MusicScreen.qml",
-    "line": 262,
+    "line": 355,
     "statement": "onUnsave: root.unsave([detail.link])",
     "occurrence": 1,
-    "source_sha256": "d760c2d92f6e7a3c3727448c0199d72b040e664f553d6af155dc49d22bad0e9c",
+    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
     "disposition": "confirmation",
-    "guard": "DownloadControl / TrackRow / TrackSheet DestructiveConfirm; cancel incomplete transfer is exempt",
-    "reason": "Complete music download removal is confirmed with track title and size. Cancelling an unfinished download discards partial bytes immediately. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged."
+    "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
+    "reason": "Complete music download removal is confirmed with track title and size. Cancelling an unfinished download discards partial bytes immediately. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
   },
   {
     "id": "59c233eed2e5c73b6eb9",
     "kind": "destructive",
     "path": "desktop_qt/qml/MusicTrackDetail.qml",
-    "line": 28,
+    "line": 30,
     "statement": "signal unsave()",
     "occurrence": 1,
-    "source_sha256": "25453dac8e2b48728fcf67a7de4e3c13278969318a8a98f84e956e2eade8a3bf",
+    "source_sha256": "fdbdd3aac679710e5710335eb95a8d02ae89414818f1d6e12c90c2edf65ded8b",
     "disposition": "internal",
-    "guard": "Declaration; the invoked call site is independently inventoried",
-    "reason": "A declaration/signature is not an executing UI action. Combined-source review: the download button gained tabular digits (check_ticks T4); this action and its guard are unchanged."
+    "guard": "captured detail link, reload owner and DestructiveConfirm",
+    "reason": "A declaration/signature is not an executing UI action. Combined-source review: the download button gained tabular digits (check_ticks T4); this action and its guard are unchanged. Desktop merge 0.4.181: The preview layout changed; detail reload and the explicit confirmation before emitting unsave retain their original owners."
   },
   {
     "id": "29d917903c35d8b43bfc",
     "kind": "pending",
     "path": "desktop_qt/qml/MusicTrackDetail.qml",
-    "line": 52,
+    "line": 55,
     "statement": "Api.quiet(\"GET\", path, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "25453dac8e2b48728fcf67a7de4e3c13278969318a8a98f84e956e2eade8a3bf",
+    "source_sha256": "fdbdd3aac679710e5710335eb95a8d02ae89414818f1d6e12c90c2edf65ded8b",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; MusicListeningProgress, loading, pending, previewLoading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: the download button gained tabular digits (check_ticks T4); this action and its guard are unchanged."
+    "guard": "captured detail link, reload owner and DestructiveConfirm",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: the download button gained tabular digits (check_ticks T4); this action and its guard are unchanged. Desktop merge 0.4.181: The preview layout changed; detail reload and the explicit confirmation before emitting unsave retain their original owners."
   },
   {
     "id": "5920c6952c6b8ebc09eb",
     "kind": "destructive",
     "path": "desktop_qt/qml/MusicTrackDetail.qml",
-    "line": 62,
+    "line": 65,
     "statement": "onAccepted: root.unsave()",
     "occurrence": 1,
-    "source_sha256": "25453dac8e2b48728fcf67a7de4e3c13278969318a8a98f84e956e2eade8a3bf",
+    "source_sha256": "fdbdd3aac679710e5710335eb95a8d02ae89414818f1d6e12c90c2edf65ded8b",
     "disposition": "confirmation",
-    "guard": "DownloadControl / TrackRow / TrackSheet DestructiveConfirm; cancel incomplete transfer is exempt",
-    "reason": "Complete music download removal is confirmed with track title and size. Cancelling an unfinished download discards partial bytes immediately. Combined-source review: the download button gained tabular digits (check_ticks T4); this action and its guard are unchanged."
+    "guard": "captured detail link, reload owner and DestructiveConfirm",
+    "reason": "Complete music download removal is confirmed with track title and size. Cancelling an unfinished download discards partial bytes immediately. Combined-source review: the download button gained tabular digits (check_ticks T4); this action and its guard are unchanged. Desktop merge 0.4.181: The preview layout changed; detail reload and the explicit confirmation before emitting unsave retain their original owners."
   },
   {
     "id": "c9bb0977a48049c0a5d1",
@@ -16602,10 +16614,22 @@
     "line": 59,
     "statement": "function request(method, path, body, done) { return store ? store.request(method, path, body, done) : 0 }",
     "occurrence": 1,
-    "source_sha256": "fcc52b84c6d056813f9724756ae4e071ade8aaeecc39dfa01f1cc29e027a656e",
+    "source_sha256": "0fb632ea5f2f6a767409838316857036a49f405ba4888e2d867b545b584dc0dd",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; continuationPickPending, hintLoading, progress, templateBusy, uploading",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads."
+    "guard": "uploading, currentUpload(job), captured store/peer, sequential sourceIo",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Desktop merge 0.4.181: The async file read and POST both recheck the same upload job/store/peer. Cancel stops owned IO; completion retains files already uploaded and reports the original partial result."
+  },
+  {
+    "id": "1a844ec602171775d757",
+    "kind": "pending",
+    "path": "desktop_qt/qml/NewProjectStore.qml",
+    "line": 315,
+    "statement": "job.store.request(\"POST\", \"/api/sources/upload\", {folder: group.folder, name: picked.name, data: result.data}, function(status, reply) {",
+    "occurrence": 1,
+    "source_sha256": "0fb632ea5f2f6a767409838316857036a49f405ba4888e2d867b545b584dc0dd",
+    "disposition": "pending",
+    "guard": "uploading, currentUpload(job), captured store/peer, sequential sourceIo",
+    "reason": "The async file read and POST both recheck the same upload job/store/peer. Cancel stops owned IO; completion retains files already uploaded and reports the original partial result."
   },
   {
     "id": "a913b5dcb1717094fa6e",
@@ -16623,13 +16647,13 @@
     "id": "8bd919c7ed8c75adc2b8",
     "kind": "pending",
     "path": "desktop_qt/qml/NowPlaying.qml",
-    "line": 33,
+    "line": 38,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + Player.bookId + \"/favorite\", {favorite: favorite}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "e04181c7f5df89d05bc8f05109a4e1bd29e6202c4d7a1b6bfe61c683982e8323",
+    "source_sha256": "32b16a398a78b398697f84f75fb9745d8954dd5bb9d6adf44221e2bead5a4689",
     "disposition": "pending",
-    "guard": "root.hearting blocks repeated taps until the reply; refreshLibrary brings the stored state to currentBook",
-    "reason": "Now Playing heart (Qt): one request at a time; the chip changes when the library carries the stored value."
+    "guard": "existing favorite pending/captured player request",
+    "reason": "Now Playing heart (Qt): one request at a time; the chip changes when the library carries the stored value. Desktop merge 0.4.181: Lazy panel and readiness work preserves the favorite request body and completion handling; no new destructive authority is added."
   },
   {
     "id": "0e0bc76e7e0400226213",
@@ -16794,10 +16818,10 @@
     "line": 31,
     "statement": "signal unpair(var computer)",
     "occurrence": 1,
-    "source_sha256": "f6cd621f0e5ec498ac6af0e8736a007d594096eb3798afabe5994d05c8273579",
+    "source_sha256": "8742417e1ee34fc0b81388e96ca44d9e5eeb4557476264a285b5a96d626dcfb1",
     "disposition": "internal",
-    "guard": "Declaration; the invoked call site is independently inventoried",
-    "reason": "A declaration/signature is not an executing UI action. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors."
+    "guard": "downloadPending, current job state and parent unpair confirmation",
+    "reason": "A declaration/signature is not an executing UI action. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. Desktop merge 0.4.181: The merged row keeps P4 retained exit motion and G5 minimum hit areas. Download callbacks still own pending/errors; unpair remains a signal handled by the parent confirmation."
   },
   {
     "id": "09fcb5fb114f68e3ae68",
@@ -16806,10 +16830,10 @@
     "line": 130,
     "statement": "IconButton { objectName: \"unpairComputer\"; icon: \"unplug\"; tip: S.s_bo_ghep_9139fc92 + (root.computer.name || \"\"); Accessible.name: S.s_bo_ghep_9139fc92 + (root.computer.name || \"\"); onActivated: root.unpair(root.computer) }",
     "occurrence": 1,
-    "source_sha256": "f6cd621f0e5ec498ac6af0e8736a007d594096eb3798afabe5994d05c8273579",
+    "source_sha256": "8742417e1ee34fc0b81388e96ca44d9e5eeb4557476264a285b5a96d626dcfb1",
     "disposition": "confirmation",
-    "guard": "useUnpair / DevicesUnpair / DeviceSheets ForgetPage and revoke confirmation",
-    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors."
+    "guard": "downloadPending, current job state and parent unpair confirmation",
+    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. Desktop merge 0.4.181: The merged row keeps P4 retained exit motion and G5 minimum hit areas. Download callbacks still own pending/errors; unpair remains a signal handled by the parent confirmation."
   },
   {
     "id": "d8ad196650ac89b3aa7f",
@@ -16818,10 +16842,10 @@
     "line": 162,
     "statement": "Api.call(method, \"/api/listen/books/\" + encodeURIComponent(modelData.id) + \"/download\", method === \"POST\" ? {} : null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "f6cd621f0e5ec498ac6af0e8736a007d594096eb3798afabe5994d05c8273579",
+    "source_sha256": "8742417e1ee34fc0b81388e96ca44d9e5eeb4557476264a285b5a96d626dcfb1",
     "disposition": "pending",
-    "guard": "downloadPending guard and current job running/resumable state",
-    "reason": "Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors."
+    "guard": "downloadPending, current job state and parent unpair confirmation",
+    "reason": "Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. Desktop merge 0.4.181: The merged row keeps P4 retained exit motion and G5 minimum hit areas. Download callbacks still own pending/errors; unpair remains a signal handled by the parent confirmation."
   },
   {
     "id": "56d77c87cf7965aa93bc",
@@ -17035,21 +17059,21 @@
     "statement": "store.request(\"PUT\", \"/api/books/\" + book.id + \"/metadata\", metadataDraft, function(status, data) {",
     "occurrence": 1,
     "disposition": "pending",
-    "guard": "metadataBusy blocks duplicate writes and drives the save-button pending state.",
-    "reason": "Only optional descriptive fields are submitted. Failure stays in the open editor; success refreshes project metadata without changing audio.",
-    "source_sha256": "f1ea92046c073fa5b33b65a6d3a6638922711f9ed95e61b9f4a70f3a8296361b"
+    "guard": "metadata pending owner and active project",
+    "reason": "Only optional descriptive fields are submitted. Failure stays in the open editor; success refreshes project metadata without changing audio. Desktop merge 0.4.181: Only pending-indicator presentation changed; project metadata PUT retains the original draft and request owner.",
+    "source_sha256": "6d8a3d1b7180e8580351106116d4849a21c89e1f12d68ed52eb0102aefbe4c48"
   },
   {
-    "id": "1d6a14902ffc350b39e3",
+    "id": "399cc97220efcde0e94a",
     "kind": "destructive",
     "path": "desktop_qt/qml/ProjectsScreen.qml",
-    "line": 45,
-    "statement": "for (let i = rowModel.count - 1; i >= 0; --i) if (!byKey[rowModel.get(i).key]) rowModel.remove(i)",
+    "line": 51,
+    "statement": "rowModel.remove(i)",
     "occurrence": 1,
-    "source_sha256": "dd850f989db62dff189161c20ad635a3376c7a8f0b843fa126683fc1dc95a442",
+    "source_sha256": "1ccf329f75a456e8f36c240b0b47968d450631a07451368047102503f2c33e1c",
     "disposition": "internal",
-    "guard": "In-memory collection entry lifecycle",
-    "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source."
+    "guard": "keyed rowModel reconciliation only",
+    "reason": "The removed row is an in-memory view entry, retains its outgoing payload, and does not delete a Studio project. Project deletion remains in the existing dialogs."
   },
   {
     "id": "552e8ce7db1c8355967d",
@@ -17058,10 +17082,10 @@
     "line": 36,
     "statement": "Api.quiet(\"PUT\", path(), {key: secret.text.trim(), region: regionField.text.trim()}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "2fc56b7661c86ab4c96ac9bb4be41975820f0c7ca7892de4dbe10ed219687ef2",
+    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads."
+    "guard": "busy disables save/check/remove and explicit key-removal confirmation",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
   },
   {
     "id": "573b7c8ff5a740839b47",
@@ -17070,10 +17094,10 @@
     "line": 45,
     "statement": "Api.quiet(\"POST\", path() + \"/check\", {}, function(checked, error) {",
     "occurrence": 1,
-    "source_sha256": "2fc56b7661c86ab4c96ac9bb4be41975820f0c7ca7892de4dbe10ed219687ef2",
+    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads."
+    "guard": "busy disables save/check/remove and explicit key-removal confirmation",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
   },
   {
     "id": "dc3851bb92da8a74aed2",
@@ -17082,10 +17106,10 @@
     "line": 58,
     "statement": "Api.quiet(\"PUT\", path(), {key: secret.text.trim() || \"\", region: regionField.text.trim()}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "2fc56b7661c86ab4c96ac9bb4be41975820f0c7ca7892de4dbe10ed219687ef2",
+    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads."
+    "guard": "busy disables save/check/remove and explicit key-removal confirmation",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
   },
   {
     "id": "dfdbbc311168924cdc41",
@@ -17094,10 +17118,10 @@
     "line": 67,
     "statement": "Api.quiet(\"DELETE\", path(), null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "2fc56b7661c86ab4c96ac9bb4be41975820f0c7ca7892de4dbe10ed219687ef2",
+    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
     "disposition": "confirmation",
-    "guard": "VoiceSettings useDestructiveConfirm / ProviderKey removeConfirm / VoiceSheets key confirmation",
-    "reason": "Provider credentials are deleted only after the object-specific confirmation."
+    "guard": "busy disables save/check/remove and explicit key-removal confirmation",
+    "reason": "Provider credentials are deleted only after the object-specific confirmation. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
   },
   {
     "id": "414f174c0be6bfa6cfae",
@@ -17106,34 +17130,34 @@
     "line": 67,
     "statement": "Api.quiet(\"DELETE\", path(), null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "2fc56b7661c86ab4c96ac9bb4be41975820f0c7ca7892de4dbe10ed219687ef2",
+    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads."
+    "guard": "busy disables save/check/remove and explicit key-removal confirmation",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
   },
   {
     "id": "790b421226fb95a91084",
     "kind": "destructive",
     "path": "desktop_qt/qml/ProviderKey.qml",
-    "line": 179,
+    "line": 191,
     "statement": "onActivated: root.remove()",
     "occurrence": 1,
-    "source_sha256": "2fc56b7661c86ab4c96ac9bb4be41975820f0c7ca7892de4dbe10ed219687ef2",
+    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
     "disposition": "confirmation",
-    "guard": "VoiceSettings useDestructiveConfirm / ProviderKey removeConfirm / VoiceSheets key confirmation",
-    "reason": "Provider credentials are deleted only after the object-specific confirmation."
+    "guard": "busy disables save/check/remove and explicit key-removal confirmation",
+    "reason": "Provider credentials are deleted only after the object-specific confirmation. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
   },
   {
     "id": "1a86817bd7d2426f391a",
     "kind": "destructive",
     "path": "desktop_qt/qml/ProviderKey.qml",
-    "line": 198,
+    "line": 210,
     "statement": "DestructiveConfirm { id: removeConfirm; objectName: \"keyRemoveConfirm\"; title: S.s_xoa_khoa_2ec6cb1a; description: S.s_khoa_0_se_bi_xoa_khoi_may_nay_va_cac_giong_735b6db2(root.info.name || \"\"); onAccepted: root.removeConfirmed() }",
     "occurrence": 1,
-    "source_sha256": "2fc56b7661c86ab4c96ac9bb4be41975820f0c7ca7892de4dbe10ed219687ef2",
+    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
     "disposition": "confirmation",
-    "guard": "VoiceSettings useDestructiveConfirm / ProviderKey removeConfirm / VoiceSheets key confirmation",
-    "reason": "Provider credentials are deleted only after the object-specific confirmation."
+    "guard": "busy disables save/check/remove and explicit key-removal confirmation",
+    "reason": "Provider credentials are deleted only after the object-specific confirmation. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
   },
   {
     "id": "6bae86fdee080ceb8e87",
@@ -17298,10 +17322,10 @@
     "line": 122,
     "statement": "for (let i = lineModel.count - 1; i >= 0; --i) if (!next[lineModel.get(i).key]) lineModel.remove(i)",
     "occurrence": 1,
-    "source_sha256": "e57948da525479aad8acb4148cbd946385091d46a172d8b70155b81f75746540",
+    "source_sha256": "f436ff3418f68a017aeecb7d91d7be30e4fa9be7e8401fa183581cfef71b34e6",
     "disposition": "internal",
-    "guard": "In-memory collection entry lifecycle",
-    "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru2): exclusiveTap lines removed (buttons in a TapShield layer hold their tap on their own); this action and its guard are unchanged. 0.4.181 integration: Empty chapter and empty filter are distinguished; edit actions unchanged."
+    "guard": "keyed lineModel reconciliation only",
+    "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru2): exclusiveTap lines removed (buttons in a TapShield layer hold their tap on their own); this action and its guard are unchanged. 0.4.181 integration: Empty chapter and empty filter are distinguished; edit actions unchanged. Desktop merge 0.4.181: Removing a stale view entry does not remove a source sentence or recording; retained delegates preserve their exit payload while Studio mutation commands remain unchanged."
   },
   {
     "id": "94b8138f1ea118beca2f",
@@ -17355,13 +17379,13 @@
     "id": "667a39e364701bf232be",
     "kind": "pending",
     "path": "desktop_qt/qml/SettingsScreen.qml",
-    "line": 60,
+    "line": 63,
     "statement": "Api.call(\"GET\", \"/api/sync\", null, function(data, error) { if (!error) root.sync = data })",
     "occurrence": 1,
-    "source_sha256": "1833cc5c28416f52ca98695cdeecdc8c9392a57a9befa651a595974f7387a829",
+    "source_sha256": "54402a9f06bda5a86dce86335e76b6c5c9f271531ff291655c60948c08655a24",
     "disposition": "pending",
-    "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; ",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
+    "guard": "read-only sync fetch with asynchronous group readiness",
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Desktop merge 0.4.181: The metadata fetch remains read-only. Loading/ready properties and PendingIndicator do not add a mutation or bypass a group owner."
   },
   {
     "id": "90a842e81f588305311d",
@@ -17799,25 +17823,25 @@
     "id": "23495db38cef9c887345",
     "kind": "pending",
     "path": "desktop_qt/qml/VolumeEditor.qml",
-    "line": 50,
+    "line": 64,
     "statement": "Api.call(\"PUT\", \"/api/books/\" + id + \"/volumes\", {volumes: definitions}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "fb16bb608c32f734736eb8e88c83f67cc27d3cc97f0b84f5b62ea6ba5ab074a0",
+    "source_sha256": "fcf916211e43d602e8a17c64107cb62ba04a9b549a0652cde12f42564e4ee384",
     "disposition": "pending",
-    "guard": "save busy owner, disabled inputs, error/retry and finally/callback release; delayed Button/PrimaryButton indicator",
-    "reason": "Volume writes serialize under the editor busy owner; QML generation guards reject stale callbacks. Draft removal changes only local boundaries before explicit save. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged."
+    "guard": "imageIo loading, busy, generation and loaded book identity",
+    "reason": "Volume writes serialize under the editor busy owner; QML generation guards reject stale callbacks. Draft removal changes only local boundaries before explicit save. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Desktop merge 0.4.181: Sequential volume/cover writes capture the validated draft/book and reject stale generations. Async image completion checks book and volume identity before changing only the draft."
   },
   {
     "id": "de5e0e3e0affa68b7ad2",
     "kind": "pending",
     "path": "desktop_qt/qml/VolumeEditor.qml",
-    "line": 62,
+    "line": 77,
     "statement": "Api.call(\"PUT\", \"/api/books/\" + id + \"/volumes/\" + v.id + \"/cover\", {image: v.image}, function(saved, failure) {",
     "occurrence": 1,
-    "source_sha256": "fb16bb608c32f734736eb8e88c83f67cc27d3cc97f0b84f5b62ea6ba5ab074a0",
+    "source_sha256": "fcf916211e43d602e8a17c64107cb62ba04a9b549a0652cde12f42564e4ee384",
     "disposition": "pending",
-    "guard": "save busy owner, disabled inputs, error/retry and finally/callback release; delayed Button/PrimaryButton indicator",
-    "reason": "Volume writes serialize under the editor busy owner; QML generation guards reject stale callbacks. Draft removal changes only local boundaries before explicit save. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged."
+    "guard": "imageIo loading, busy, generation and loaded book identity",
+    "reason": "Volume writes serialize under the editor busy owner; QML generation guards reject stale callbacks. Draft removal changes only local boundaries before explicit save. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Desktop merge 0.4.181: Sequential volume/cover writes capture the validated draft/book and reject stale generations. Async image completion checks book and volume identity before changing only the draft."
   },
   {
     "id": "5e7c03e5aab0c23affa4",

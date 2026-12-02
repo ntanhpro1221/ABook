@@ -19,6 +19,8 @@ hai trường hợp do chính bạn bật:
 
 - **Giữ bản đã lưu**: trên Android, Lưu thay đổi xuất một file sách mới qua hộp chọn của hệ thống, giữ nguyên các file trước đó. Khi nhập một bản thu khác của cuốn đã có, app hỏi Giữ nguyên hoặc Thay bằng file này.
 
+- **Máy tính dễ thao tác hơn**: đổi màn, đóng hộp và chuyển trình phát thu nhỏ giữ nội dung trong lúc chuyển động; chọn ảnh hoặc gửi chương không giữ giao diện chờ đọc hết file. Các nút, ô khoá giọng và vòng focus rõ hơn ở cửa sổ hẹp.
+
 - **Nghe**: thư viện xếp theo bộ truyện, văn bản chạy theo lời đọc, chế độ đọc sách, ảnh bìa (tìm bìa trên mạng khi bạn
   bấm), hẹn giờ ngủ, lịch sử nghe, xuất MP3 có tag. Một cuốn có thể có nhiều hồ sơ nghe: mỗi người trong
   nhà một chỗ nghe riêng, hay nghe lại từ đầu mà vẫn giữ lần trước.

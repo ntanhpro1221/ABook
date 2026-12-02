@@ -47,6 +47,23 @@ Item {
             compare(sb.toggleButton.tip, "Thu gọn (Ctrl+B)")
         }
 
+        function test_compactRailHidesProgressUntilThePanelOpens() {
+            const error = findChild(sb, "sidebarError")
+            verify(error !== null)
+            error.open = true
+            tryVerify(() => error.visible)
+            // A narrow work area keeps the user's expanded preference but only
+            // exposes the icon rail. A clipped fragment of the progress message
+            // must not remain painted beside the navigation icons.
+            sb.compact = true
+            tryCompare(sb.panel, "width", 56)
+            tryVerify(() => !error.visible)
+            compare(sb.expanded, true)
+            sb.peek = true
+            tryCompare(sb.panel, "width", 232)
+            tryVerify(() => error.visible)
+        }
+
         function test_toggleCollapsesExpandsAndPersists() {
             sb.toggle()
             compare(sb.expanded, false)
