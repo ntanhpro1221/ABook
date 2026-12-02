@@ -20,7 +20,7 @@ Item {
                 return {status: 200, data: {id: "current", how: "conflict", source: "D:/example.abook"}}
             }}
         }
-        function cleanup() { Nav.layers = [] }
+        function cleanup() { Nav.layers = []; Theme.mode = "auto"; host.width = 900 }
         function make() {
             // Load the worktree source even when reusing a previously built test harness.
             const component = Qt.createComponent(Qt.resolvedUrl("../../qml/AddBook.qml"))
@@ -58,6 +58,21 @@ Item {
             findChild(item, "packageReplace").activated()
             tryVerify(() => review.problem !== ""); verify(review.open); compare(opened.length, 0)
             findChild(item, "packageKeep").activated(); compare(opened, ["current"])
+        }
+        function test_capture_data() {
+            return [{tag: "narrow_light", width: 412, mode: "light"}, {tag: "narrow_dark", width: 412, mode: "dark"},
+                    {tag: "desktop_light", width: 1280, mode: "light"}, {tag: "desktop_dark", width: 1280, mode: "dark"}]
+        }
+        function test_capture(sample) {
+            host.width = sample.width; Theme.mode = sample.mode
+            const item = make(); item.openFile()
+            tryCompare(findChild(item, "packageRecordingReview"), "open", true)
+            VisualReady.render(test, host.Window.window, host, qtVisualReady)
+            const target = VisualReady.grabTarget(host.Window.window, host)
+            const file = Qt.resolvedUrl("../../build/p3shots/recording_" + sample.tag + ".png").toString()
+                .replace(/^file:\/\/\/([A-Za-z]:)/, "$1").replace(/^file:\/\//, "")
+            grabImage(target).save(file)
+            verify(qtUiTree.save(file, target))
         }
     }
 }

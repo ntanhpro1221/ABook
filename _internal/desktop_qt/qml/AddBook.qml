@@ -250,7 +250,7 @@ Modal {
         property bool saving: false
         property string problem: ""
         title: result && result.how === "older" ? S.s_file_nay_cu_hon_ban_dang_co_afc4d520 : S.s_file_nay_co_ban_thu_khac_6036a451
-        description: S.s_chinh_sua_va_cho_nghe_cua_ban_van_duoc_giu_287783a6
+        description: TextWrap.pretty(S.s_chinh_sua_va_cho_nghe_cua_ban_van_duoc_giu_287783a6)
         dismissable: !saving
         keepOpen: function() { return saving }
         function begin(data, done) { result = data; completed = done; saving = false; problem = ""; show() }
