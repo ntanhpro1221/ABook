@@ -17,7 +17,7 @@ it("groups books by identity and controls the same resumable download job in eac
   const animate = vi.spyOn(HTMLElement.prototype, "animate").mockImplementation(() => ({ cancel: vi.fn(), finished: Promise.resolve() }) as unknown as Animation);
   const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
-  client.setQueryData(["listen", "library"], [
+  client.setQueryData(["devices", "library"], [
     { id: "book-a", title: "Original fixture A", remote: { device: "a", computer: "Peer A" } },
     { id: "book-b", title: "Original fixture B", remote: { device: "b", computer: "Peer B" } },
   ]);

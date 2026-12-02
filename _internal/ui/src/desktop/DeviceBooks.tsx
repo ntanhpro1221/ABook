@@ -8,11 +8,11 @@ import { InlineError } from "@/shared/ui";
 
 /** Existing virtual books and download jobs, grouped by the paired device identity. */
 export function DeviceBooks({ device }: { device: string }) {
-  const { data, error, refetch } = useQuery({ queryKey: ["listen", "library"], queryFn: async () => {
+  const { data, error, refetch } = useQuery({ queryKey: ["devices", "library"], queryFn: async () => {
     const books = await api<ListenBook[]>("/api/listen/library");
     if (!Array.isArray(books)) throw new Error(S.s_chua_mo_duoc_danh_sach_92a6ce82);
     return books;
-  } });
+  }, refetchInterval: 5000 });
   const books = (Array.isArray(data) ? data : []).filter(book => typeof book.remote === "object" && book.remote?.device === device);
   if (error && !books.length) return <InlineError message={(error as Error).message} onRetry={() => void refetch()} />;
   if (!books.length) return null;

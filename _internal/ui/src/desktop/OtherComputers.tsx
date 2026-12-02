@@ -97,6 +97,7 @@ export function OtherComputers() {
   const done = (view: ComputersView) => {
     client.setQueryData(["computers"], view);
     void client.invalidateQueries({ queryKey: ["listen", "library"] });
+    void client.invalidateQueries({ queryKey: ["devices", "library"] });
   };
   const pair = useMutation({
     mutationFn: (fingerprint: string = "") => api<ComputersView>("/api/computers", { method: "POST", body: { address, code, fingerprint } }),
