@@ -15,12 +15,6 @@ import re
 
 INTERNAL = Path(__file__).resolve().parents[1]
 BASELINE = INTERNAL / "tests/fixtures/flaky_patterns.json"
-# Hai file Android mà nhánh dev/tlsleak đang viết lại (timer TLS): luật hạn-giờ-thật bỏ qua chúng để hai nhánh không xung đột.
-# Bỏ khỏi danh sách này (và sửa hai file theo docs/WALLCLOCK_TESTS.md) khi tlsleak đã vào.
-WALLCLOCK_DEFERRED = {
-    "mobile/android/app/src/test/java/vn/abook/player/TlsRouteResolverTest.kt",
-    "mobile/android/app/src/test/java/vn/abook/player/net/FastConnectTest.kt",
-}
 WALLCLOCK_RULES = {"elapsed-bound", "fixed-deadline", "raw-waitfor", "qt-visual-wall-wait", "qt-literal-timeout", "qt-fuzzy-settle"}
 
 
@@ -336,8 +330,7 @@ def scan(root=INTERNAL, sources=None):
         relative = path.relative_to(root).as_posix()
         text = sources[relative] if sources and relative in sources else path.read_text(encoding="utf-8-sig")
         patterns = python_patterns(text) if path.suffix == ".py" else other_patterns(text, suffix_of(relative, path.suffix))
-        findings.extend(Finding(relative, line, rule, code) for line, rule, code in patterns
-                        if not (rule in WALLCLOCK_RULES and relative in WALLCLOCK_DEFERRED))
+        findings.extend(Finding(relative, line, rule, code) for line, rule, code in patterns)
     return sorted(findings, key=lambda f: (f.path, f.line, f.rule))
 
 

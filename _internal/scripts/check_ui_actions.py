@@ -53,7 +53,7 @@ def icon_findings(root: Path = ROOT) -> list[str]:
     for path in (root / "mobile/android/app/src/main/java/vn/abook/player/ui").rglob("*.kt"):
         text = path.read_text(encoding="utf-8")
         for match in re.finditer(r"SwapContent\(([^\n]+)\)\s*\{\s*(\w+)\s*->", text):
-            arguments, value = match.group(1), match.group(2)
+            arguments = match.group(1)
             body = text[match.end():match.end() + 240]
             icon_only = re.match(r"\s*(?:if\s*\([^\n]+\)\s*)?(?:\w*Icon|\w*Glyph)\(", body)
             if icon_only and "inPlace = true" not in arguments:

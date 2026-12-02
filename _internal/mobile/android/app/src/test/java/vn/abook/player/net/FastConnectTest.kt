@@ -38,6 +38,7 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLException
 import javax.net.ssl.SSLServerSocket
 import javax.net.ssl.SSLSocket
+import vn.abook.player.TestTime
 import javax.net.ssl.TrustManagerFactory
 
 /**
@@ -93,9 +94,9 @@ class FastConnectTest {
             when (address.address) {
                 in refused -> throw ConnectException("không tới được ${address.address.hostAddress}")
                 in dead -> {
-                    val end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(if (timeoutMs > 0) timeoutMs.toLong() else 60_000)
+                    // A black hole never completes. The real race owns its deadline
+                    // and must close the losing socket, including on timeout.
                     while (!socket.isClosed) {
-                        if (System.nanoTime() - end >= 0) throw SocketTimeoutException("treo ${address.address.hostAddress}")
                         Thread.sleep(5)
                     }
                     throw SocketException("đã đóng")
@@ -122,7 +123,7 @@ class FastConnectTest {
         val net = Net(server.localPort, dead = setOf(blackhole))
         val fast = FastConnect(resolver(blackhole, live), net).track()
         val (socket, ms) = timed { fast.connect("abook.test", 443, HANG_MS) }
-        assertTrue("mất $ms ms", ms < QUICK_MS)
+        assertTrue("mất $ms ms", ms < TestTime.ms(QUICK_MS, blockedMs = HANG_MS.toLong()))
         assertTrue(socket.isConnected && !socket.isClosed)
         // Cuộc đua trả về ngay khi địa chỉ sống thắng, còn luồng thử địa chỉ mù có thể ghi nhận lần thử của nó sau đó, và máy bận thì có thể ghi nhận
         // TRƯỚC (bước so le chỉ cho biết lúc luồng được giao việc, không phải lúc nó chạy): chờ cả hai rồi so như tập. Thứ tự thử là việc của
@@ -140,7 +141,7 @@ class FastConnectTest {
         val net = Net(server.localPort, refused = setOf(blackhole))
         val fast = FastConnect(resolver(blackhole, live), net, staggerMs = 60_000).track()
         val (socket, ms) = timed { fast.connect("abook.test", 443, 5000) }
-        assertTrue("mất $ms ms", ms < QUICK_MS) // bước so le 60 giây: chờ bước ấy thì mất đủ 60 giây
+        assertTrue("mất $ms ms", ms < TestTime.ms(QUICK_MS, blockedMs = HANG_MS.toLong())) // bước so le 60 giây: chờ bước ấy thì mất đủ 60 giây
         socket.close()
     }
 
@@ -177,7 +178,7 @@ class FastConnectTest {
         val (error, ms) = timed { try { fast.connect("abook.test", 443, 600); null } catch (e: SocketTimeoutException) { e } }
         assertNotNull("phải hết hạn", error)
         assertTrue("hạn chung 600 ms, mất $ms", ms >= 550)
-        assertTrue("mất $ms", ms < QUICK_MS)
+        assertTrue("mất $ms", ms < TestTime.ms(QUICK_MS, blockedMs = HANG_MS.toLong()))
         // "Chung" đo bằng hạn mỗi cuộc thử được trao, không bằng đồng hồ tường (máy bận kéo giãn đồng hồ): cuộc thử sau xuất phát sau bước so le nên chỉ
         // còn phần dư của CÙNG hạn; hạn riêng cho từng cuộc thử thì hai hạn bằng nhau.
         waitUntil("cả hai cuộc thử đã ghi nhận") { net.budgets.size == 2 } // luồng của cuộc thử sau có thể chưa kịp chạy khi hạn đã hết (máy bận)
@@ -294,7 +295,7 @@ class FastConnectTest {
             connection.inputStream.use { String(it.readBytes()) }
         }
         assertEquals("ok", body)
-        assertTrue("mất $ms ms", ms < QUICK_MS)
+        assertTrue("mất $ms ms", ms < TestTime.ms(QUICK_MS, blockedMs = HANG_MS.toLong()))
         assertEquals("abook.test:${http.port}", http.requests.single()["host"])
         assertEquals("GET /path?q=1 HTTP/1.1", http.requests.single()["request-line"]) // proxy đổi dạng tuyệt đối về dạng thường
     }
@@ -424,7 +425,7 @@ class FastConnectTest {
             connection.inputStream.use { String(it.readBytes()) }
         }
         assertEquals("ok", body)
-        assertTrue("mất $ms ms", ms < QUICK_MS)
+        assertTrue("mất $ms ms", ms < TestTime.ms(QUICK_MS, blockedMs = HANG_MS.toLong()))
         assertEquals(listOf("abook.test"), http.serverNames.toList()) // SNI là tên gốc, không phải 127.0.0.1
         assertEquals("abook.test:${http.port}", http.requests.single()["host"])
         // Không còn socket mồ côi trong kênh sau khi dùng: socket thắng đã được trao cho kênh (chỉ hai cuộc thử: mù + thắng).
@@ -475,7 +476,7 @@ class FastConnectTest {
         // Cả hai địa chỉ mù: cuộc đua ở open() báo hết hạn đúng loại, không chờ tới lúc đọc.
         val (error, ms) = timed { try { fast.open("https://abook.test/", 500); null } catch (e: SocketTimeoutException) { e } }
         assertNotNull(error)
-        assertTrue("mất $ms ms", ms < QUICK_MS)
+        assertTrue("mất $ms ms", ms < TestTime.ms(QUICK_MS, blockedMs = HANG_MS.toLong()))
     }
 
     @Test fun theTunnelServesOnlyTargetsThatWereRegistered() {

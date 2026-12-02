@@ -51,11 +51,11 @@ class TlsRouteResolverTest {
         try {
             val jobs = (1..3).map {
                 callers.submit(java.util.concurrent.Callable {
-                    start.await(30, TimeUnit.SECONDS)
+                    start.await(TestTime.seconds(30), TimeUnit.SECONDS)
                     resolver.resolve("offline", targets) { attempts.incrementAndGet(); false }
                 })
             }
-            jobs.forEach { assertNull(it.get(30, TimeUnit.SECONDS)) }
+            jobs.forEach { assertNull(it.get(TestTime.seconds(30), TimeUnit.SECONDS)) }
             assertNull(resolver.resolve("offline", targets) { fail("negative cache bypassed"); true })
             assertEquals(8, attempts.get())
         } finally { callers.shutdownNow(); resolver.close() }
@@ -70,14 +70,14 @@ class TlsRouteResolverTest {
             val slow = callers.submit(java.util.concurrent.Callable {
                 resolver.resolve("slow", targets.take(2)) {
                     started.countDown()
-                    release.await(30, TimeUnit.SECONDS)
+                    release.await(TestTime.seconds(30), TimeUnit.SECONDS)
                     false
                 }
             })
-            assertTrue(started.await(30, TimeUnit.SECONDS))
+            assertTrue(started.await(TestTime.seconds(30), TimeUnit.SECONDS))
             assertEquals(targets.last(), resolver.resolve("healthy", listOf(targets.last())) { true })
             release.countDown()
-            assertNull(slow.get(30, TimeUnit.SECONDS))
+            assertNull(slow.get(TestTime.seconds(30), TimeUnit.SECONDS))
         } finally { release.countDown(); callers.shutdownNow(); resolver.close() }
     }
 
@@ -91,11 +91,11 @@ class TlsRouteResolverTest {
                 assertNull(resolver.resolve("stuck", targets) {
                     attempts.incrementAndGet()
                     started.countDown()
-                    release.await(60, TimeUnit.SECONDS)
+                    release.await(TestTime.seconds(60), TimeUnit.SECONDS)
                     false
                 })
             }
-            assertTrue(started.await(30, TimeUnit.SECONDS)) // hết hạn trước khi luồng kịp chạy thì job vẫn giữ chỗ, chỉ là chưa đếm
+            assertTrue(started.await(TestTime.seconds(30), TimeUnit.SECONDS)) // hết hạn trước khi luồng kịp chạy thì job vẫn giữ chỗ, chỉ là chưa đếm
             assertEquals(2, attempts.get())
         } finally { release.countDown(); resolver.close() }
     }
@@ -156,12 +156,12 @@ class TlsRouteResolverTest {
         val probe: (String) -> Boolean = {
             attempts.incrementAndGet()
             entered.countDown()
-            release.await(30, TimeUnit.SECONDS)
+            release.await(TestTime.seconds(30), TimeUnit.SECONDS)
             true
         }
         try {
             val first = caller.submit(java.util.concurrent.Callable { resolver.resolve("waiter-success", targets.take(1), probe) })
-            assertTrue(entered.await(30, TimeUnit.SECONDS))
+            assertTrue(entered.await(TestTime.seconds(30), TimeUnit.SECONDS))
             // The waiter runs on main; release only once it is parked on the shared round, else it would lead a new one.
             val waiter = Thread.currentThread()
             val releaser = Thread {
@@ -171,9 +171,9 @@ class TlsRouteResolverTest {
             releaser.start()
             try {
                 assertEquals(targets.first(), resolver.resolve("waiter-success", targets.take(1), probe))
-                assertEquals(targets.first(), first.get(30, TimeUnit.SECONDS))
+                assertEquals(targets.first(), first.get(TestTime.seconds(30), TimeUnit.SECONDS))
                 assertEquals(1, attempts.get())
-            } finally { release.countDown(); releaser.join(TimeUnit.SECONDS.toMillis(30)) }
+            } finally { release.countDown(); releaser.join(TestTime.ms(30_000)) }
         } finally { release.countDown(); caller.shutdownNow(); resolver.close() }
     }
 
