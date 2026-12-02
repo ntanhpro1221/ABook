@@ -2,8 +2,8 @@ import QtQuick
 import ABook
 
 // Routes incubate one page at a time and retain the previous scene until ready.
-// An interrupt queues the latest intent without forcing the visible composite
-// to an endpoint. Shared-cover Push/Back keeps its reversible 350 ms clock;
+// An interrupt freezes and captures the displayed composite, then retargets
+// that one outgoing surface. Shared-cover Push/Back keeps its 350 ms clock;
 // ordinary Push/Back uses 300/200 ms. Reduced motion uses only a <=120 ms fade.
 Item {
     id: root
@@ -13,8 +13,8 @@ Item {
     property int current: -1
     property int depth: 0
     readonly property bool canPop: depth > 1
-    readonly property bool animating: seq.running || slide.running || containerMotion.running
-    readonly property bool loading: _creating || _dispatching || _pending !== null
+    readonly property bool animating: _capturing || seq.running || slide.running || containerMotion.running
+    readonly property bool loading: _capturing || _creating || _dispatching || _pending !== null
     readonly property bool ready: !loading && current >= 0 && _top(current) !== null
     readonly property bool busy: loading || animating
     property var sectionOrder: [0, 3, 1, 2]
@@ -23,13 +23,78 @@ Item {
     property bool _dispatching: false
     property var _incubator: null
     property var _pending: null
+    property bool _capturing: false
+    property Item _composite: null
+    property int _captureGeneration: 0
+    readonly property real compositeBytes: _composite ? _composite.pixelBytes : 0
     property int maxLivePages: 16
+    // Only an owner that exports its state and declares a byte charge may be
+    // evicted. Unmigrated owners remain explicit pinned residency, not cache.
+    property real cacheByteLimit: 16 * 1024 * 1024
+    property int cacheTtlMs: 30000
+    property real stateByteLimit: 256 * 1024
+    property var _cache: ({})
+    property var _savedStates: ({})
+    readonly property real cachedBytes: Object.values(_cache).reduce((sum, entry) => sum + entry.bytes, 0)
+    readonly property real savedStateBytes: Object.values(_savedStates).reduce((sum, entry) => sum + entry.bytes, 0)
+    readonly property int pinnedPages: {
+        let count = 0
+        for (const key of Object.keys(_stacks)) if (Number(key) !== current && !_cache[key]) count += _stacks[key].length
+        return count
+    }
     readonly property int livePages: {
         let count = 0
         for (const key of Object.keys(_stacks)) count += _stacks[key].length
         return count
     }
     signal failed(string reason)
+    signal cacheEvicted(int index, string reason)
+    signal cacheRetained(int index, string reason)
+    function _retainCacheOwner(index, reason) {
+        const cache = Object.assign({}, _cache); delete cache[index]; _cache = cache
+        cacheRetained(Number(index), reason)
+        return false
+    }
+    function _byteLength(value) { return unescape(encodeURIComponent(JSON.stringify(value))).length }
+    function _cacheOwner(index) {
+        const stack = _stacks[index]
+        if (!stack || stack.length !== 1 || Number(index) === current || stack[0].visible) return null
+        const owner = stack[0].content
+        const policy = owner ? owner.navigationCache : null
+        if (!policy || !policy.canEvict || !Number.isFinite(policy.costBytes) || policy.costBytes <= 0 ||
+            typeof policy.save !== "function" || typeof policy.restore !== "function") return null
+        return policy
+    }
+    function _evict(index, reason) {
+        const policy = _cacheOwner(index)
+        if (!policy) return _retainCacheOwner(index, "owner-busy")
+        let state, bytes
+        try { state = JSON.parse(JSON.stringify(policy.save())); bytes = _byteLength(state) }
+        catch (error) { return _retainCacheOwner(index, "state-export-failed") }
+        const previous = _savedStates[index]
+        if (bytes + savedStateBytes - (previous ? previous.bytes : 0) > stateByteLimit) return _retainCacheOwner(index, "state-byte-limit")
+        const saved = Object.assign({}, _savedStates); saved[index] = {value: state, bytes: bytes}; _savedStates = saved
+        const stacks = Object.assign({}, _stacks), retiring = stacks[index]
+        delete stacks[index]; _stacks = stacks
+        const cache = Object.assign({}, _cache); delete cache[index]; _cache = cache
+        retiring[0].destroy()
+        cacheEvicted(Number(index), reason)
+        return true
+    }
+    function trimCache() {
+        // Wall time is only used for cache retention, never animation timing.
+        const now = Date.now(), cache = {}
+        for (const key of Object.keys(_stacks)) {
+            const policy = _cacheOwner(key)
+            if (policy) cache[key] = {bytes: policy.costBytes, since: _cache[key] ? _cache[key].since : now}
+        }
+        _cache = cache
+        for (const key of Object.keys(cache).sort((a,b) => cache[a].since - cache[b].since)) {
+            if (now - cache[key].since >= cacheTtlMs) _evict(key, "ttl")
+            else if (cachedBytes > cacheByteLimit || livePages >= maxLivePages) _evict(key, "budget")
+        }
+    }
+    Timer { interval: Math.max(1, Math.min(1000, root.cacheTtlMs)); repeat: true; running: Object.keys(root._cache).length > 0; onTriggered: root.trimCache() }
     function sectionDirection(from, to) { return sectionOrder.indexOf(to) > sectionOrder.indexOf(from) ? "peerDown" : "peerUp" }
     signal reselected(int index)          // chọn lại mục đang mở ở thanh bên: màn gốc tự về đầu (Studio: về danh sách dự án)
 
@@ -87,6 +152,9 @@ Item {
             property real dx: 0
             property real dy: 0
             property real zoom: 1
+            property var capture: null
+            property real pixelBytes: 0
+            Image { anchors.fill: parent; source: wrapper.capture ? wrapper.capture.url : ""; cache: false }
             anchors.fill: parent
             visible: false
             scale: zoom
@@ -104,6 +172,7 @@ Item {
         return s && s.length ? s[s.length - 1] : null
     }
     function _create(request, comp, props, done) {
+        trimCache()
         if (!comp || livePages >= maxLivePages) { failed("Page admission limit or missing component"); return }
         _creating = true
         const wrapper = wrapperComp.createObject(root)
@@ -125,6 +194,17 @@ Item {
             if (status === Component.Ready && request.generation === root.generation) {
                 wrapper.content = incubator.object
                 wrapper.content.anchors.fill = wrapper
+                if (request.kind === "show" && root._savedStates[request.index]) {
+                    const policy = wrapper.content.navigationCache
+                    try {
+                        if (!policy || typeof policy.restore !== "function") throw new Error("Missing state restore contract")
+                        policy.restore(root._savedStates[request.index].value)
+                    } catch (error) {
+                        wrapper.destroy(); root.failed("Cache state restore failed: " + error); root._drain(); return
+                    }
+                    if (request.generation !== root.generation) { wrapper.destroy(); root._drain(); return }
+                    const states = Object.assign({}, root._savedStates); delete states[request.index]; root._savedStates = states
+                }
                 done(wrapper)
             } else {
                 wrapper.destroy()
@@ -138,7 +218,40 @@ Item {
     function _request(action) {
         action.generation = ++generation
         _pending = action
+        if (animating && !_capturing) _captureCurrent()
         _drain()
+    }
+    function _captureCurrent() {
+        // Pause at the event boundary. A readback completion is a separate
+        // readiness boundary, never permission to finish the previous motion.
+        _capturing = true
+        if (seq.running) seq.pause()
+        if (slide.running) slide.pause()
+        if (containerMotion.running) containerMotion.pause()
+        const mine = ++_captureGeneration
+        const started = root.grabToImage(function(result) {
+            if (mine !== root._captureGeneration) return
+            seq.stop(); slide.stop(); containerMotion.stop()
+            const retired = root._destroyOut ? root._out : null
+            for (const wrapper of [root._out, root._in]) if (wrapper) wrapper.visible = false
+            if (root._coverFrom) root._coverFrom.opacity = 1
+            if (root._coverTo) root._coverTo.opacity = 1
+            root._coverFrom = null; root._coverTo = null; root._container = false
+            if (root._composite) root._composite.destroy()
+            if (retired && retired !== root._composite) retired.destroy()
+            root._composite = wrapperComp.createObject(root, {capture: result, visible: true})
+            root._composite.pixelBytes = Math.ceil(root.width * Screen.devicePixelRatio) * Math.ceil(root.height * Screen.devicePixelRatio) * 4
+            root._out = null; root._in = null; root._destroyOut = false
+            root._stage = 2; root._capturing = false
+            root._drain()
+        })
+        if (!started) {
+            _capturing = false
+            if (seq.paused) seq.resume()
+            if (slide.paused) slide.resume()
+            if (containerMotion.paused) containerMotion.resume()
+            failed("Composite capture could not start")
+        }
     }
     function _drain() {
         if (_creating || _dispatching || animating || !_pending) return
@@ -199,6 +312,7 @@ Item {
         w.dx = 0
         w.dy = 0
         w.zoom = 1
+        if (w.content && w.content.transitionProgress !== undefined) w.content.transitionProgress = 1
     }
 
     // ---- API ----
@@ -209,7 +323,10 @@ Item {
     function popToRoot() { _request({kind: "root"}) }
     function _pop(all) {
         const stack = _stacks[current]
-        if (!stack || stack.length < 2) return
+        if (!stack || stack.length < 2) {
+            if (_composite && stack && stack.length) _run(_composite, stack[0], "back", true)
+            return
+        }
         const next = stack.slice()
         const outgoing = next.pop()
         if (all) while (next.length > 1) next.pop().destroy()
@@ -222,6 +339,13 @@ Item {
 
     // ---- chuyển cảnh ----
     function _run(outW, inW, kind, destroyOut) {
+        if (_composite) {
+            // A popped route is no longer retained by a stack. Its pixels are
+            // already in the composite, so retire that owner as well as the
+            // snapshot; otherwise interrupted Back leaks an orphaned page.
+            if (destroyOut && outW && outW !== _composite) outW.destroy()
+            outW = _composite; destroyOut = true
+        }
         _out = outW
         _in = inW
         _destroyOut = destroyOut
@@ -235,7 +359,7 @@ Item {
             return
         }
         const reduced = Theme.reduceMotion
-        if (kind === "forward" || kind === "back") {
+        if (!_composite && (kind === "forward" || kind === "back")) {
             _neutral(outW)
             _neutral(inW)
             inW.visible = true
@@ -262,8 +386,8 @@ Item {
             inDy0 = 0
             _neutral(outW)
             _neutral(inW)
-            _startCover(kind === "back" ? outW.content.transitionCover : inW.transitionSource,
-                        kind === "back" ? outW.transitionSource : inW.content.transitionCover)
+            if (!_composite) _startCover(kind === "back" ? outW.content.transitionCover : inW.transitionSource,
+                                        kind === "back" ? outW.transitionSource : inW.content.transitionCover)
             inW.dx = inDx0
             inW.visible = true
             _stage = 1
@@ -297,6 +421,7 @@ Item {
         _in = null
         _out = null
         _stage = 2
+        trimCache()
         Later.call(root, root._drain)
     }
     function _coverBox(item, relativeTo) {
@@ -334,6 +459,7 @@ Item {
             _out.visible = false
             _neutral(_out)
             if (_destroyOut) _out.destroy()
+            if (_out === _composite) _composite = null
         }
         _done()
     }

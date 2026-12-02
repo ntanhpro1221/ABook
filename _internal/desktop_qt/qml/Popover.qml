@@ -30,6 +30,9 @@ WindowLayer {
     property var opener: null
     property bool focusPending: false
     property real panelLimit: Math.max(0, height - 16)
+    property rect _placement: Qt.rect(0, 0, 0, 0)
+    property rect _nextPlacement: Qt.rect(0, 0, 0, 0)
+    property real _layoutOpacity: 1
     default property alias content: holder.data
     readonly property real contentHeight: holder.childrenRect.height
     visible: shown > 0
@@ -66,6 +69,8 @@ WindowLayer {
 
     function show() {
         if (open) return
+        relayout.stop()
+        _layoutOpacity = 1
         opener = Window.window ? Window.window.activeFocusItem : null
         place()
         focusPending = true
@@ -124,14 +129,23 @@ WindowLayer {
     function place() {
         if (!anchorItem) return
         const a = anchorItem.mapToItem(root, 0, 0)
-        const h = Math.min(maxHeight, contentHeight + 2 * pad, Math.max(0, root.height - 16))
+        const wantedHeight = Math.min(maxHeight, contentHeight + 2 * pad, Math.max(0, root.height - 16))
         const aboveRoom = Math.max(0, a.y - Theme.s8 - 8)
         const belowRoom = Math.max(0, root.height - a.y - anchorItem.height - Theme.s8 - 8)
-        if (!open) below = h > aboveRoom && (h <= belowRoom || belowRoom > aboveRoom)
+        if (!open) below = wantedHeight > aboveRoom && (wantedHeight <= belowRoom || belowRoom > aboveRoom)
         panelLimit = below ? belowRoom : aboveRoom
-        panel.x = Math.max(8, Math.min(root.width - panel.width - 8, a.x + anchorItem.width / 2 - panel.width / 2))
-        panel.y = Math.max(8, Math.min(root.height - h - 8, below ? a.y + anchorItem.height + Theme.s8 : a.y - Math.min(h, panelLimit) - Theme.s8))
+        const h = Math.min(wantedHeight, panelLimit)
+        const next = Qt.rect(Math.max(8, Math.min(root.width - panel.width - 8, a.x + anchorItem.width / 2 - panel.width / 2)),
+                             Math.max(8, Math.min(root.height - h - 8, below ? a.y + anchorItem.height + Theme.s8 : a.y - h - Theme.s8)), panel.width, h)
+        _nextPlacement = next
+        if (open && shown > 0 && Theme.reduceMotion && !_samePlacement(next, _placement)) {
+            // Reduced motion never interpolates geometry. Keep the displayed
+            // rectangle, fade out, apply the newest layout while invisible,
+            // then fade in. Repeated measurements coalesce at the midpoint.
+            if (!relayout.running) relayout.start()
+        } else _placement = next
     }
+    function _samePlacement(a, b) { return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height }
 
     Backdrop { onDismissed: root.close() }      // bấm ra ngoài chỉ đóng bảng, không tới thứ nằm dưới (như DropdownMenu của web)
 
@@ -139,8 +153,10 @@ WindowLayer {
         id: panel
         objectName: "popoverPanel"
         width: Math.min(root.panelWidth, Math.max(0, root.width - 16))
-        height: Math.min(root.maxHeight, root.panelLimit, holder.childrenRect.height + 2 * root.pad)
-        opacity: root.shown
+        x: root._placement.x
+        y: root._placement.y
+        height: root._placement.height
+        opacity: root.shown * root._layoutOpacity
         Behavior on x { enabled: root.contentAlive && !Theme.reduceMotion; NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
         Behavior on y { enabled: root.contentAlive && !Theme.reduceMotion; NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
         Behavior on height { enabled: root.contentAlive && !Theme.reduceMotion; NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
@@ -171,5 +187,12 @@ WindowLayer {
             SmoothWheel { flick: viewport }
         }
         Scrollbar { target: viewport }
+    }
+    SequentialAnimation {
+        id: relayout
+        NumberAnimation { target: root; property: "_layoutOpacity"; to: 0; duration: 60 }
+        ScriptAction { script: root._placement = root._nextPlacement }
+        NumberAnimation { target: root; property: "_layoutOpacity"; to: 1; duration: 60 }
+        onFinished: if (!root._samePlacement(root._placement, root._nextPlacement)) root.place()
     }
 }

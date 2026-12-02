@@ -779,6 +779,15 @@ if(MSVC)
     target_compile_options(WindowChromeTests PRIVATE /W3 /utf-8)
 endif()
 add_test(NAME WindowChromeTests COMMAND WindowChromeTests)
+
+# Explicit native-only harness: requires a verified private desktop and a
+# process-local screen/DPR fixture. It is deliberately not a default ctest.
+qt_add_executable(G0WindowMatrixTests tests/dfix/g0-foundation/window_matrix.cpp src/windowchrome.cpp src/windowchrome.h)
+target_include_directories(G0WindowMatrixTests PRIVATE src)
+target_link_libraries(G0WindowMatrixTests PRIVATE Qt6::Test Qt6::Quick Qt6::GuiPrivate Qt6::QmlPrivate QWindowKit::Quick user32 dwmapi)
+if(MSVC)
+    target_compile_options(G0WindowMatrixTests PRIVATE /W3 /utf-8)
+endif()
 # Bộ dò khay THẬT (icon ẩn từ lúc thêm, xem tools/tray_probe.cpp): chạm Explorer thật nên không phải ctest, chạy tay bằng tools/tray_probe.py
 qt_add_executable(TrayProbe tools/tray_probe.cpp src/trayicon.h "${CMAKE_CURRENT_BINARY_DIR}/appicon.rc")
 target_include_directories(TrayProbe PRIVATE src)

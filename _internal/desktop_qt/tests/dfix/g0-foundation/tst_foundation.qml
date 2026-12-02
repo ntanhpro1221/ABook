@@ -8,6 +8,7 @@ Item {
     width: 1000; height: 700
     Item { id: anchor; x: 450; y: 280; width: 40; height: 40 }
     Component { id: pageFactory; Rectangle { color: "#456789" } }
+    Component { id: coverPageFactory; Rectangle { property alias transitionCover: cover; property real transitionProgress: 1; property var died: null; Component.onDestruction: if (died) died(); Rectangle { id: cover; x: 40; y: 80; width: 80; height: 120; color: "#e09547" } } }
     Component { id: stackFactory; App.ScreenStack { width: 1000; height: 700; roots: [pageFactory, pageFactory, pageFactory, pageFactory] } }
     Component { id: modalFactory; Modal { title: "Fixture"; Rectangle { width: 200; height: 100 } } }
     Component { id: popFactory; Popover { id: popup; anchorItem: anchor; property real bodyHeight: 100; Rectangle { width: 220; height: popup.bodyHeight } } }
@@ -21,6 +22,16 @@ Item {
     Component { id: switchFactory; Switch { onToggled: value => checked = value } }
     Component { id: markFactory; ImportBox { onToggled: value => checked = value } }
     Component { id: spyFactory; SignalSpy {} }
+    Component {
+        id: cachePage
+        Rectangle {
+            id: cached
+            property int position: 0
+            property string payload: "x".repeat(4096)
+            property var navigationCache: ({costBytes: 8192, canEvict: true,
+                save: () => ({position: cached.position}), restore: state => { cached.position = state.position }})
+        }
+    }
     Component {
         id: contentSlideFactory
         Item {
@@ -79,6 +90,32 @@ Item {
             accepted(); verify(popup.open, "a guard reply from the old lifetime cannot close a reopened owner")
             popup.dismiss(); tryCompare(popup, "contentAlive", false)
         }
+        function test_reducedPopoverRelayoutFadesWithoutGeometryTween() {
+            Theme.reduceMotion = true
+            const popup = createTemporaryObject(popFactory, host)
+            popup.show(); tryCompare(popup, "shown", 1)
+            const panel = findChild(popup, "popoverPanel")
+            const y = panel.y, height = panel.height
+            const geometryAlphas = []
+            panel.yChanged.connect(() => geometryAlphas.push(panel.opacity))
+            panel.heightChanged.connect(() => geometryAlphas.push(panel.opacity))
+            qtAnimationClock.begin()
+            popup.bodyHeight = 470
+            compare(panel.y, y); compare(panel.height, height)
+            // Deliver the deferred placement and prime its animation clock.
+            qtAnimationClock.step(1)
+            let oldY = panel.y, oldH = panel.height
+            for (let i=0; i<13; ++i) {
+                qtAnimationClock.step(10)
+                if (panel.y !== oldY || panel.height !== oldH)
+                    verify(geometryAlphas.length > 0 && geometryAlphas.every(alpha => alpha <= .001), "geometry changes only at the invisible fade boundary")
+                verify(panel.y >= 8 && panel.y + panel.height <= host.height - 8 + 1)
+                compare(panel.scale, 1)
+                oldY = panel.y; oldH = panel.height
+            }
+            verify(panel.height > height)
+            compare(panel.opacity, 1)
+        }
         function test_lazyIntentsCancelAndRetain() {
             const popup = createTemporaryObject(popupFactory, host)
             let called = 0
@@ -96,6 +133,29 @@ Item {
             tryCompare(owner, "shown", 1)
             owner.dismiss()
             tryCompare(popup, "contentAlive", false)
+        }
+        function test_lazyPendingBackCancelsIntentWithoutClosingTheUnderlyingRoute() {
+            let underlyingClosed = 0
+            const underlying = {route:true, close: () => ++underlyingClosed}
+            Nav.openLayer(underlying)
+            const popup = createTemporaryObject(popupFactory, host, {capturePendingBack:true})
+            popup.show()
+            verify(!popup.ready)
+            compare(Nav.layers.length,2)
+            Nav.back()
+            compare(underlyingClosed,0); compare(popup.open,false)
+            compare(Nav.layers.length,1)
+            tryCompare(popup,"ready",true)
+            compare(popup.item.open,false)
+            popup.show(); tryCompare(popup.item,"shown",1)
+            compare(Nav.layers.length,2)
+            Nav.back(); compare(underlyingClosed,0)
+            tryCompare(popup,"contentAlive",false)
+            compare(Nav.layers.length,1)
+            const callerOwned = createTemporaryObject(popupFactory, host)
+            callerOwned.show()
+            compare(Nav.layers.length,1,"default policy does not duplicate G3's caller-owned pending layer")
+            callerOwned.dismiss(); tryCompare(callerOwned,"ready",true)
         }
         function test_stackDirectionsAndStaleCreation() {
             const stack = createTemporaryObject(stackFactory, host)
@@ -141,6 +201,92 @@ Item {
             tryCompare(stack, "busy", false, 5000); compare(stack.current, 2)
             compare(stack._top(2).dy, 0)
         }
+        function test_interruptionRetargetsBeforeOldClockCompletes() {
+            const stack = createTemporaryObject(stackFactory, host)
+            stack.show(0); tryCompare(stack, "busy", false)
+            host.Window.window.update()
+            verify(waitForRendering(stack))
+            qtAnimationClock.begin()
+            stack.show(1); tryCompare(stack, "loading", false)
+            qtAnimationClock.step(1); qtAnimationClock.step(64)
+            const incoming = stack._in, outgoing = stack._out
+            incoming.content.color = "#9a6732"
+            outgoing.content.color = "#123456"
+            const y = incoming.dy, oldY = outgoing.dy, alpha = incoming.opacity
+            verify(y > 0)
+            const before = grabImage(stack)
+            stack.show(2)
+            compare(incoming.dy, y); compare(outgoing.dy, oldY); compare(incoming.opacity, alpha)
+            verify(grabImage(stack).equals(before), "event boundary preserves the entire painted composite")
+            // No animation time passes: serialization would never get here.
+            tryCompare(stack, "current", 2, 3000)
+            tryCompare(stack, "loading", false, 3000)
+            verify(stack._composite && stack._composite.capture)
+            compare(stack._out, stack._composite)
+            verify(grabImage(stack).equals(before), "the outgoing snapshot is the displayed composite")
+            verify(!incoming.visible && !outgoing.visible)
+            verify(stack.compositeBytes > 0)
+            stack.show(0)
+            tryCompare(stack, "current", 0, 3000)
+            verify(qtAnimationClock.advanceUntil(() => !stack.busy, 1000))
+            compare(stack._composite, null); compare(stack.compositeBytes, 0)
+        }
+        function test_cacheByteBudgetTtlAndStateRestore() {
+            const stack = createTemporaryObject(stackFactory, host, {roots: [cachePage,cachePage,cachePage,cachePage], cacheByteLimit: 8192, cacheTtlMs: 100000})
+            stack.show(0); tryCompare(stack, "busy", false)
+            stack.rootContent(0).position = 731
+            stack.show(1); tryCompare(stack, "busy", false)
+            compare(stack.cachedBytes, 8192)
+            stack.show(2); tryCompare(stack, "busy", false)
+            verify(stack.cachedBytes <= stack.cacheByteLimit)
+            compare(stack.rootContent(0), null)
+            verify(stack.savedStateBytes > 0 && stack.savedStateBytes <= stack.stateByteLimit)
+            stack.show(0); tryCompare(stack, "busy", false)
+            compare(stack.rootContent(0).position, 731)
+            stack.cacheTtlMs = 40
+            tryCompare(stack, "cachedBytes", 0, 2000)
+            compare(stack.livePages, 1)
+            compare(stack.rootContent(0).position, 731)
+        }
+        function test_interruptedCoverBackRetiresThePoppedOwner() {
+            const stack = createTemporaryObject(stackFactory, host, {roots: [coverPageFactory,pageFactory]})
+            stack.show(0); tryCompare(stack, "busy", false)
+            qtAnimationClock.begin()
+            let retired = 0
+            stack.push(coverPageFactory, {died: () => ++retired}, stack.rootContent(0).transitionCover)
+            tryCompare(stack, "loading", false)
+            const book = stack.topPage(0)
+            qtAnimationClock.step(1); qtAnimationClock.step(80)
+            verify(stack._container && stack.coverT > 0 && stack.coverT < 1)
+            const progress = stack.coverT
+            stack.pop()
+            compare(stack.coverT, progress)
+            tryCompare(stack, "depth", 1)
+            tryVerify(() => retired === 1)
+            verify(qtAnimationClock.advanceUntil(() => !stack.busy, 1000))
+            compare(stack.livePages, 1); compare(stack._composite, null)
+            compare(stack.rootContent(0).transitionCover.opacity, 1)
+            compare(stack.rootContent(0).transitionProgress, 1)
+        }
+        function test_cacheNeverEvictsBusyOrUnexportableState() {
+            const stack = createTemporaryObject(stackFactory, host, {roots:[cachePage,cachePage],cacheByteLimit:0,stateByteLimit:0})
+            const retained = createTemporaryObject(spyFactory, host, {target:stack,signalName:"cacheRetained"})
+            stack.show(0); tryCompare(stack,"busy",false)
+            const owner = stack.rootContent(0)
+            owner.position = 901
+            owner.navigationCache.canEvict = false
+            stack.show(1); tryCompare(stack,"busy",false)
+            compare(stack.rootContent(0), owner); compare(stack.cachedBytes,0); compare(stack.pinnedPages,1)
+            owner.navigationCache.canEvict = true
+            stack.trimCache()
+            compare(stack.rootContent(0),owner); compare(stack.cachedBytes,0)
+            compare(retained.count,1)
+            stack.stateByteLimit = 1024
+            stack.trimCache()
+            compare(stack.rootContent(0),null)
+            stack.show(0); tryCompare(stack,"busy",false)
+            compare(stack.rootContent(0).position,901)
+        }
         function test_innerContentSlideCoalescesWithoutBoundaryJump() {
             const box = createTemporaryObject(contentSlideFactory, host)
             verify(waitForRendering(box))
@@ -152,6 +298,9 @@ Item {
             compare(box.slide.phase, phase); compare(box.slide.image, image)
             box.slide.change(() => { box.route = 3 }, false)
             compare(box.slide.phase, phase); compare(box.slide.image, image)
+            // A real composite capture can finish with the old clock paused.
+            // Serialization until phase==1 would leave route 1 here forever.
+            tryCompare(box, "route", 3, 3000)
             verify(qtAnimationClock.advanceUntil(() => box.route === 3 && !box.slide.running, 1500))
             compare(box.slide.image, null)
         }

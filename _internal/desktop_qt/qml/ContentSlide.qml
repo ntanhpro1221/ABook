@@ -30,28 +30,41 @@ Item {
         capturing = false; phase = 1; image = null
     }
     function change(apply, backwards) {
-        if (running) {
-            queuedApply = apply
-            queuedBackwards = Boolean(backwards)
+        pending = apply
+        queuedBackwards = Boolean(backwards)
+        if (capturing) return
+        if (movement.running) movement.pause()
+        // Capture the common visual parent, including the outgoing image and
+        // translated incoming surface. Capturing sourceItem alone drops part
+        // of an interrupted composite. The root clips the parent's rectangle.
+        const source = sourceItem ? root.parent : null
+        if (!source || source.width <= 0 || source.height <= 0) {
+            pending = null
+            movement.stop(); phase = 1; image = null
+            apply()
             return
         }
-        direction = backwards ? -1 : 1
-        const source = sourceItem
-        if (!source || source.width <= 0 || source.height <= 0) { apply(); return }
         const at = source.mapToItem(root, 0, 0)
-        from = Qt.rect(at.x, at.y, source.width, source.height)
-        pending = apply
+        const nextFrom = Qt.rect(at.x, at.y, source.width, source.height)
         capturing = true
         const mine = ++generation
         const started = source.grabToImage(function(result) {
             if (mine !== root.generation) return
+            movement.stop()
+            root.direction = root.queuedBackwards ? -1 : 1
+            root.from = nextFrom
             root.image = result
+            root.phase = 0
             const next = root.pending; root.pending = null
             if (next) next()
-            root.capturing = false; root.phase = 0
+            root.capturing = false
             movement.restart()
         })
-        if (!started) { pending = null; capturing = false; apply(); phase = 1 }
+        if (!started) {
+            pending = null; capturing = false
+            if (movement.paused) movement.resume()
+            apply()
+        }
     }
     Image {
         cache: false

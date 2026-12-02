@@ -7,8 +7,20 @@
 #include <QRectF>
 #include <QGuiApplication>
 #include <QScreen>
+#include <qpa/qplatformwindow.h>
+#ifdef Q_OS_WIN
+#define NOMINMAX
+#include <windows.h>
+#endif
 
 WindowChrome::WindowChrome(QObject *parent) : QObject(parent), m_agent(new QWK::QuickWindowAgent(this)) {}
+
+static QRectF inwardRect(const QRectF &rect) {
+    const qreal left = qCeil(rect.left()), top = qCeil(rect.top());
+    // QScreen rounds native work areas to logical integers. Reserve one
+    // logical pixel at the far edges before the inverse DPI conversion.
+    return QRectF(left, top, qMax(qreal(1), qFloor(rect.right())-left-1), qMax(qreal(1), qFloor(rect.bottom())-top-1));
+}
 
 bool WindowChrome::attach(QQuickWindow *window, QQuickItem *titleBar, QQuickItem *minimize, QQuickItem *maximize, QQuickItem *close) {
     if (!m_agent->setup(window))
@@ -19,25 +31,56 @@ bool WindowChrome::attach(QQuickWindow *window, QQuickItem *titleBar, QQuickItem
     m_agent->setSystemButton(QWK::WindowAgentBase::Maximize, maximize);
     m_agent->setSystemButton(QWK::WindowAgentBase::Close, close);
     connect(window, &QWindow::screenChanged, this, &WindowChrome::workAreaChanged);
-    for (auto *screen : QGuiApplication::screens())
+    for (auto *screen : QGuiApplication::screens()) {
         connect(screen, &QScreen::availableGeometryChanged, this, &WindowChrome::workAreaChanged);
+        connect(screen, &QScreen::logicalDotsPerInchChanged, this, &WindowChrome::workAreaChanged);
+        connect(screen, &QScreen::geometryChanged, this, &WindowChrome::workAreaChanged);
+    }
+    emit workAreaChanged();
     return true;
+}
+
+QMarginsF WindowChrome::effectiveFrameMargins(QQuickWindow *window) const {
+    if (!window) return {};
+    QMarginsF margins(window->frameMargins());
+#ifdef Q_OS_WIN
+    // QWindowKit removes Qt's reported frame margins, but QWindowsWindow's
+    // geometry/min-track conversion still includes the invisible Win32 border.
+    // Measure that conversion in native pixels rather than adding a guessed
+    // DPI-scaled border constant to the QML minimum size.
+    if (window->handle()) {
+        const auto hwnd = reinterpret_cast<HWND>(window->winId());
+        RECT outer{};
+        if (!IsIconic(hwnd) && !IsZoomed(hwnd) && GetWindowRect(hwnd, &outer)) {
+            const auto native = window->handle()->geometry();
+            const qreal dpr = window->devicePixelRatio();
+            const QMarginsF actual((native.x()-outer.left)/dpr, (native.y()-outer.top)/dpr,
+                                  (outer.right-native.x()-native.width())/dpr, (outer.bottom-native.y()-native.height())/dpr);
+            if (actual.left() >= 0 && actual.top() >= 0 && actual.right() >= 0 && actual.bottom() >= 0 &&
+                actual.left() < 128 && actual.top() < 128 && actual.right() < 128 && actual.bottom() < 128)
+                m_frameMargins = actual;
+        }
+        margins = QMarginsF(qMax(margins.left(), m_frameMargins.left()), qMax(margins.top(), m_frameMargins.top()),
+                            qMax(margins.right(), m_frameMargins.right()), qMax(margins.bottom(), m_frameMargins.bottom()));
+    }
+#endif
+    return margins;
 }
 
 QRectF WindowChrome::clientWorkArea(QQuickWindow *window) const {
     const auto *screen = window && window->screen() ? window->screen() : QGuiApplication::primaryScreen();
     const QRectF area = screen ? screen->availableGeometry() : QRect(0, 0, 1280, 800);
-    return window ? area.marginsRemoved(QMarginsF(window->frameMargins())) : area;
+    return inwardRect(window ? area.marginsRemoved(effectiveFrameMargins(window)) : area);
 }
 
 QRectF WindowChrome::fitRect(QQuickWindow *window, const QRectF &rect) const {
     const auto *screen = QGuiApplication::screenAt(rect.center().toPoint());
-    const auto margins = window ? QMarginsF(window->frameMargins()) : QMarginsF();
-    const QRectF area = screen ? QRectF(screen->availableGeometry()).marginsRemoved(margins) : clientWorkArea(window);
-    const qreal width = qBound(qreal(1), rect.width(), qMax(qreal(1), area.width()));
-    const qreal height = qBound(qreal(1), rect.height(), qMax(qreal(1), area.height()));
-    return QRectF(qBound(area.left(), rect.x(), area.right() - width),
-                  qBound(area.top(), rect.y(), area.bottom() - height), width, height);
+    const auto margins = effectiveFrameMargins(window);
+    const QRectF area = screen ? inwardRect(QRectF(screen->availableGeometry()).marginsRemoved(margins)) : clientWorkArea(window);
+    const qreal width = qBound(qreal(1), qreal(qFloor(rect.width())), area.width());
+    const qreal height = qBound(qreal(1), qreal(qFloor(rect.height())), area.height());
+    return QRectF(qBound(area.left(), qreal(qRound(rect.x())), area.right() - width),
+                  qBound(area.top(), qreal(qRound(rect.y())), area.bottom() - height), width, height);
 }
 
 void WindowChrome::keepClickable(QQuickItem *item) {

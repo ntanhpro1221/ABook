@@ -488,15 +488,14 @@ Window {
         x = rect.x; y = rect.y; width = rect.width; height = rect.height
         if (saved[4] === 1) visibility = Window.Maximized
     }
-    Listen {
-        target: chrome
-        function onWorkAreaChanged() {
-            win.clientArea = chrome.clientWorkArea(win)
-            if (windowMode.transitioning || windowMode.mini || win.visibility !== Window.Windowed) return
-            const rect = chrome.fitRect(win, Qt.rect(win.x, win.y, win.width, win.height))
-            win.x = rect.x; win.y = rect.y; win.width = rect.width; win.height = rect.height
-        }
+    function refitWindow() {
+        clientArea = chrome.clientWorkArea(win)
+        if (windowMode.transitioning || windowMode.mini || visibility !== Window.Windowed) return
+        const rect = chrome.fitRect(win, Qt.rect(x, y, width, height))
+        x = rect.x; y = rect.y; width = rect.width; height = rect.height
     }
+    Listen { target: chrome; function onWorkAreaChanged() { win.refitWindow() } }
+    onVisibilityChanged: if (visibility === Window.Windowed) Later.call(win, win.refitWindow)
     onClosing: close => windowMode.closeRequested(close, tray && tray.available && !Bench.enabled)
     Listen {
         target: Qt.application
@@ -506,6 +505,7 @@ Window {
     Component.onCompleted: {
         if (!chrome.attach(win, titleBar, titleBar.minimizeButton, titleBar.maximizeButton, titleBar.closeButton))
             console.warn(S.s_windowchrome_khong_gan_duoc_khung_cua_so_b990d2d6)
+        clientArea = chrome.clientWorkArea(win)
         chrome.keepClickable(sidebar.toggleButton)       // nút thu / mở thanh bên nằm trong dải kéo được
         Theme.mode = Platform.setting("themeMode", "auto")
         Nav.stack = stack

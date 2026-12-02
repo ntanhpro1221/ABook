@@ -48,6 +48,13 @@ WindowLayer {
 
     function show() {
         if (open) return
+        // Hidden positioners have not necessarily received a polish pass.
+        // Resolve their implicit heights before the first visible fade frame;
+        // otherwise a reduced-motion dialog recenters during its entrance.
+        body.ensurePolished()
+        heading.ensurePolished()
+        footerBox.ensurePolished()
+        panel.ensurePolished()
         opener = Window.window ? Window.window.activeFocusItem : null
         open = true
         Nav.openLayer(root)

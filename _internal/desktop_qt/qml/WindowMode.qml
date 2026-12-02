@@ -30,6 +30,11 @@ Item {
     property real _targetMode: 0
     property real geometryProgress: 1
     readonly property bool transitioning: geometry.running
+    onWorkAreaChanged: {
+        if (!window || workArea.width <= 0 || workArea.height <= 0) return
+        if (transitioning) moveTo(_targetRect)
+        else if (mini) moveTo(Qt.rect(window.x, window.y, window.width, window.height))
+    }
     function fit(rect) {
         if (fitGeometry) return fitGeometry(rect)
         const area = Platform.workArea(window, Qt.point(rect.x + rect.width / 2, rect.y + rect.height / 2))

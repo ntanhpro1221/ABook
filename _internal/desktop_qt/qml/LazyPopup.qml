@@ -14,6 +14,17 @@ Loader {
     property int generation: 0
     property bool _requestedOpen: false
     property var _callbacks: []
+    // Opt in only when the caller does not already own a pending Back layer.
+    // Ready owners still register/close their own Nav layer and close guard.
+    property bool capturePendingBack: false
+    property QtObject _pendingBackLayer: QtObject { function close() { root.close() } }
+    function _syncPendingBack() {
+        if (capturePendingBack && active && _requestedOpen && !ready) {
+            if (Nav.layers.indexOf(_pendingBackLayer) < 0) Nav.openLayer(_pendingBackLayer)
+        } else Nav.closedLayer(_pendingBackLayer)
+    }
+    onCapturePendingBackChanged: _syncPendingBack()
+    Component.onDestruction: Nav.closedLayer(_pendingBackLayer)
     signal failed()
     function ensure(done) {
         if (ready) { if (done) done(item); return item }
@@ -24,6 +35,7 @@ Loader {
     function show() {
         if (ready) { _requestedOpen = false; item.show() }
         else { _requestedOpen = true; ensure() }
+        _syncPendingBack()
     }
     function toggle() { open ? close() : show() }
     function close() {
@@ -31,18 +43,21 @@ Loader {
         else _requestedOpen = false
         ++generation
         _callbacks = []
+        _syncPendingBack()
     }
     function dismiss() {
         if (ready) item.dismiss()
         _requestedOpen = false
         ++generation
         _callbacks = []
+        _syncPendingBack()
     }
-    onActiveChanged: if (active) Later.incubate(root)
+    onActiveChanged: { if (active) Later.incubate(root); _syncPendingBack() }
     onLoaded: {
         const requested = _requestedOpen
         _requestedOpen = false
         if (requested) item.show()
+        _syncPendingBack()
         const callbacks = _callbacks
         _callbacks = []
         for (const callback of callbacks) if (callback.generation === generation) callback.done(item)
@@ -52,6 +67,7 @@ Loader {
         else if (status === Loader.Error) {
             _requestedOpen = false
             _callbacks = []
+            _syncPendingBack()
             failed()
         }
     }

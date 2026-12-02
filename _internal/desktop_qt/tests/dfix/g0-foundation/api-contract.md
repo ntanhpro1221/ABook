@@ -22,9 +22,11 @@ modified here. closed keeps its former meaning for every existing listener.
 Normal durations remain Modal 220/150 ms and Popover 120/90 ms. Reduced motion
 uses fade <=120 ms with no translation or scale animation. Popover keeps its
 initial placement side, constrains its height to that side's room and animates
-normal x/y/height changes from their displayed values. Moving ancestor transforms,
-reduced-mode content-size changes and the full placement matrix remain acceptance
-work; do not infer they passed from the normal relayout unit test.
+normal x/y/height changes from their displayed values. A reduced-mode relayout retains the current rectangle, fades out in 60 ms,
+commits the newest placement at zero opacity, and fades in in 60 ms. Geometry is
+never interpolated in reduced mode. The placement clamp uses the bounded panel
+height rather than the unbounded content height. Arbitrary moving ancestor
+transforms remain outside the direct-anchor signal contract.
 
 ## LazyPopup
 
@@ -39,6 +41,11 @@ before ensure returns. Otherwise it runs on GUI only for the still-current
 generation. ensure() without a callback starts creation and returns item or null.
 Close/dismiss cancels queued callbacks and pending open intent. Repeated show
 coalesces, toggle operates on intent, errors clear pending work and emit failed.
+Round 3 adds `capturePendingBack`, default false. When true, an accepted show
+intent owns one cancellable Nav layer until its real owner is shown. Back cancels
+the pending intent without closing the underlying route. Ready-owner closed and
+close-guard semantics stay unchanged. G3 and G4 already provide caller-owned
+pending layers and must leave this option false to avoid duplicate layers.
 There is one owner creation and one retained owner per LazyPopup. Owner caching
 preserves owner jobs and exit state; there is no automatic owner eviction.
 
@@ -49,7 +56,9 @@ The test now waits for ready. G3 MUST migrate the former before integration:
 
 G3 must also scope the alert to its current Player session and cancel on teardown.
 The old voice.ensure().fromAlert() is incompatible with nullable async readiness.
-Do not merge this API into an integration branch without that consumer migration.
+REQUESTS.md from G3 reports that its own branch has completed this migration;
+that is a consumer report, not an integrated-runtime verification in G0.
+Integration must include that G3 change.
 
 ## ScreenStack
 
@@ -65,23 +74,51 @@ There is at most one incubator and one latest pending route. Stale creation is
 destroyed before it can be selected or deliver the request callback. Missing,
 unready or failed components emit failed and retain the current scene.
 
-ContentSlide uses the same latest-intent serialization for inner page changes.
-An interrupt coalesces the newest request and lets the current visual finish
-naturally. It does not call complete(), _finish() or neutralize a visible page at
-the event boundary. This preserves the shared-cover composite without readback.
-It DOES NOT implement immediate composite retargeting. That stricter acceptance
-criterion is still open. A normal transition paints one outgoing and one incoming
-page. Push/Back is 300/200 ms; shared cover stays 350 ms both ways. Reduced mode
-uses opacity-only movement <=120 ms with endpoints in [0,1].
+Round 3 adds composite interruption without changing any v1 method or signal.
+ScreenStack pauses the old clocks at the request boundary and asynchronously
+captures its own Qt surface (including the shared cover). The latest generation
+then retargets that single outgoing image toward the ready incoming page. No old
+animation is completed. At most one capture is in flight; subsequent requests
+coalesce during that capture. ContentSlide captures its common visual parent so
+the old image and translated live content both survive interruption. The parent
+must contain the source and ContentSlide, as in the existing callers; the overlay
+clips its parent's captured rectangle. This performs GPU readback, not a promise
+of zero capture latency. The event boundary and snapshot boundary are tested
+separately. Capture/ready time is reported separately from GUI submit time.
+Normal uninterrupted Push/Back remains 300/200 ms, shared cover 350 ms, and
+reduced mode remains an opacity-only fade <=120 ms.
 
-The admission ceiling is 16 retained route entries, including roots and child routes.
-The loading wrapper and a retiring outgoing owner are transient overhead; livePages
-counts route entries, not every QObject/delegate in a page. Four
-roots retain their unexported user/scroll state; there is no root TTL eviction.
-This is an item ceiling, NOT a byte-bounded cache. A byte/TTL policy needs a
-verified state-export contract from the screen owners before hidden roots can be
-evicted. The 30-cycle 200-book fixture ended with four roots and zero pending
-create/intent. Its RAM results are in evidence; they are not installed-app RAM.
+The route admission ceiling stays 16. Round 3 adds an opt-in hidden-root cache:
+
+    property var navigationCache: ({
+        costBytes: measuredConservativeRetainedBytes,
+        canEvict: noOwnerJobsOrDirtyUnexportedState,
+        save: () => serializableState,
+        restore: state => restoreStateBeforePresentation(state)
+    })
+
+The cache admits only hidden roots of depth one. `canEvict` must include the
+owner's pending jobs, payloads, draft and focus/scroll state. Export/restore is
+synchronous and bounded; state must round-trip through JSON. Restore completes
+before a recreated root can become selected. Failures retain the previous scene
+and saved state. A generation change during restore discards that creation.
+Unknown owners and deeper stacks are pinned; G0 never destroys their state.
+G1/G3/G4/G5 own the screen declarations and must publish measured byte charges
+and state hooks before their roots become evictable.
+
+Additive controls: cacheByteLimit=16 MiB, cacheTtlMs=30000, stateByteLimit=256 KiB.
+cachedBytes counts declared charges; savedStateBytes counts UTF-8 JSON bytes.
+trimCache() expires eligible roots and applies LRU byte/item pressure. The timer
+stops when no eligible hidden roots remain. cacheEvicted(index, reason) reports
+`ttl` or `budget`. cacheRetained(index, reason) reports a pinned owner on
+owner-busy, state-export-failed or state-byte-limit. Such an owner is never
+discarded to make accounting look successful. pinnedPages is explicit excluded
+residency; cachedBytes is
+NOT total QObject memory or installed-app RAM. compositeBytes estimates the
+current snapshot's uncompressed physical RGBA payload (DPR included), separate
+from cache charges; one previous snapshot may coexist with its replacement until
+the capture callback. GPU upload/staging and allocator overhead require process
+RAM measurement. No source content is downsampled to meet a cache budget.
 
 Main exposes a lightweight loading response. NowPlaying uses asynchronous Loader
 creation, generation-guarded open intent, a cancellable pending Nav layer and the
@@ -117,8 +154,17 @@ WindowChrome adds clientWorkArea(window) and fitRect(window, rect), in logical
 coordinates including native frame margins. WindowMode accepts optional
 fitGeometry(rect) and workArea properties; legacy callers fall back to Platform.
 Main uses frame-aware bounds for initial/restore sizing and a compact sidebar on
-narrow windows. Work-area signals refit ordinary windows. Full Windows outer-rect,
-minimum-track, DPI/display and restore matrices remain unaccepted.
+narrow windows. Work-area signals refit ordinary windows. Round 3 measures the native platform geometry versus GetWindowRect because
+QWindowKit can report Qt frameMargins=0 while Win32 still adds its invisible
+border. Fit/minimum bounds round inward and reserve one logical far-edge pixel
+for QScreen's native/logical rounding. Main refreshes bounds after attach and
+normal restore; work-area/DPI changes refit the shell and retarget WindowMode.
+The isolated native matrix uses real Win32/QWindowKit and process-local screen
+notifications at Qt DPR 1/1.25/1.5; it never changes physical OS display settings.
+GetDpiForWindow is logged independently: Qt scale-factor coverage must not be
+misreported as changing the monitor's real Win32 DPI to 96/120/144.
+Physical display removal and live user-DPI changes still require integration
+validation. The geometry harness is not a complete Main+G3 content-layout audit.
 
 ## Navigation controls, hit areas and activity
 
@@ -156,7 +202,45 @@ imageDataAsync(file,done), fileBase64Async(local,done), cancelIo(jobId), GUI-onc
 {ok,data,error} callbacks, caller generation and bounded workers/queue.
 
 Software deterministic motion tests and native real-time audits are different
-checks. Qt's threaded scene-graph animation driver conflicts with the synthetic
-test clock in two native unit cases; their failures are preserved, not disabled.
+checks. The test animation clock now borrows the native render loop driver's installed
+slot and restores it afterward. install() alone had merely warned without
+replacing the installed driver. The reduced Modal also polishes its hidden
+positioners before opening; its geometry no longer recenters on the first
+native frame. The former failures and new passing logs are both retained.
 The source commit is a tested component/API handoff, not full G0 acceptance. See
 the final result for measured numbers and explicit remaining criteria.
+
+## Compatibility revision - round 3
+
+This is an additive revision of the API v1 released at 677f801d5. Public method
+names, nullable readiness, closed/exitFinished meanings, opacity properties and
+consumer migration requirements remain unchanged. No consumer must adopt the
+cache hooks to keep its existing state. Cache migration is required to claim
+byte/TTL-bounded hidden-root residency for that owner.
+
+## G4 scheduling request - investigation boundary
+
+G4 reports a 200-row Studio list ready median of 2411.434 ms while GUI submit
+remains bounded. Later's shared pump requests 2 ms every 4 ms and stops when
+incubation ends. Neither compilation/JS nor a nested component completion can
+be preempted by that request budget. No per-pump slice/gap trace was supplied,
+so this report does not assign the full delay to scheduling or increase the
+global budget. A source-level candidate in G4 ProjectsScreen is the cell's
+`height: body.item ? body.item.height : 0` with an inner Loader: verify live
+delegate admission and zero-height cells during incubation before tuning the
+pump. This is an unverified hypothesis; G4 owns the delegate and full state
+export. Record shell-ready, model-ready, first usable rows and incubation work
+separately. G0 has not changed G4's files or claimed a completion improvement.
+
+G1's selected-weight request is implemented additively in FilterRow: selected
+text uses weightMedium (500), other labels use weightRegular (400). Each slot is
+measured at weightMedium, so emphasis never changes the row geometry. Existing
+options/value/picked, scrolling and keyboard behavior stay compatible.
+
+Round 3 retention validation is not fully accepted. The 30-cycle interrupted
+Back fixture ended at private WS 209.734 MiB versus baseline 185.621 MiB, above
+the permitted 204.183 MiB. Commit and last-ten-cycle slopes passed. Composite
+bytes and pending work returned to zero, which does not prove that allocator/
+render resources meet the WS budget. No working-set trim or forced collection
+was used. That soak preceded only the final FilterRow font-weight change; its
+source delta is recorded. See the delivery report for all remaining criteria.

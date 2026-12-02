@@ -24,6 +24,25 @@ Item {
         name: "FilterRow"
         when: windowShown
         function cleanup() { Theme.reduceMotion = false }
+        function test_selectedWeightKeepsEverySlotAndKeyboardContract() {
+            const row = createTemporaryObject(factory, host, {width:900})
+            verify(waitForPolish(host.Window.window))
+            const tabs = row.options.map((option,index) => findChild(row,"filterTab_"+index))
+            const geometry = tabs.map(tab => [tab.x,tab.width])
+            for (let selected=0; selected<tabs.length; ++selected) {
+                row.value = row.options[selected].value
+                verify(waitForPolish(host.Window.window))
+                compare(tabs.map(tab => [tab.x,tab.width]),geometry)
+                for (let index=0; index<tabs.length; ++index) {
+                    const word = tabs[index].children.find(child => child.text === row.options[index].label)
+                    verify(word)
+                    compare(word.font.weight,index===selected ? Theme.weightMedium : Theme.weightRegular)
+                }
+            }
+            tabs[6].forceActiveFocus(); keyClick(Qt.Key_Left)
+            compare(row.value,"split")
+            verify(tabs[5].activeFocus)
+        }
         function test_sevenFiltersScrollAndKeyboardSelectionStaysVisible() {
             Theme.reduceMotion = true
             const row = createTemporaryObject(factory, host)

@@ -32,4 +32,6 @@ signals:
 private:
     QWK::QuickWindowAgent *m_agent = nullptr;
     QQuickItem *m_titleBar = nullptr;
+    QMarginsF effectiveFrameMargins(QQuickWindow *window) const;
+    mutable QMarginsF m_frameMargins;
 };
