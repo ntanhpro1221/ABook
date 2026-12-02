@@ -4,6 +4,7 @@ import "../../qml/TextWrap.js" as TextWrap
 import "../../qml/UiStrings.js" as S
 import "VisualReady.js" as VisualReady
 import ABook
+import "../../qml" as Source
 
 // Cài đặt › Thiết bị (SettingsDevices = PhoneSync + OtherComputers): hành vi (bật tắt kết nối, ghép bằng mã, đổi tên, bỏ ghép, máy tính khác,
 // tên dài xuống dòng, Back đối xứng) và ảnh sáng + tối ghi ra build/d2shots/settings_devices_*.png. Máy chủ giả đặt vào DesktopApi giả.
@@ -12,7 +13,7 @@ Item {
     width: 1100
     height: 1700
     Rectangle { anchors.fill: parent; color: Theme.bg }
-    Component { id: devicesFactory; SettingsDevices {} }
+    Component { id: devicesFactory; Source.SettingsDevices {} }
 
     TestCase {
         id: test
@@ -45,6 +46,9 @@ Item {
         function install(sync, computers) {
             server = {sync: sync, computers: computers || [], unsent: {books: [], changes: 0, sendable: true}, bluetooth: [{name: "Tai nghe của bạn", address: "AA:BB:CC:DD:EE:01", kind: "phone", services: ["release"]}]}
             DesktopApi.responses = {
+                "GET /api/remote": function() { return {status: 200, data: {phones: server.remote || []}} },
+                "GET /api/listen/library": function() { return {status: 200, data: server.books || []} },
+                "POST /api/cast/scan": function() { return {status: 200, data: {scanning: true}} },
                 "GET /api/sync": function() { return {status: 200, data: server.sync} },
                 "POST /api/sync": function(body) { server.sync = Object.assign({}, server.sync, {enabled: body.enabled, wanted: body.enabled, devices: body.enabled ? server.sync.devices : []}); return {status: 200, data: server.sync} },
                 "POST /api/sync/pairing": function() { server.sync = Object.assign({}, server.sync, {pairing: {code: "483920", expiresAt: Date.now() / 1000 + 300, pairString: "483920-" + server.sync.fingerprint}}); return {status: 200, data: server.sync} },
@@ -117,6 +121,30 @@ Item {
         function both(make) { for (const mode of ["light", "dark"]) { Theme.mode = mode; make() } }
 
         // ---- hành vi ----
+        function test_remoteDevicesStayReachableWhenPausedOrIdle() {
+            install(baseSync(), [])
+            server.remote = [
+                {device: "fixture-phone", name: "Phone A", via: "remote", bookId: "fixture-book", chapterId: 1,
+                    chapterTitle: "Chapter 1", bookTitle: "Original fixture", playing: false, acks: []},
+                {device: "fixture-idle", name: "Idle speaker", via: "cast", bookId: "", chapterId: null, acks: []}
+            ]
+            DesktopApi.responses["POST /api/remote/fixture-phone"] = function() { return {status: 200, data: {id: "one"}} }
+            const page = make()
+            tryVerify(() => byName(page, "remoteDevice_fixture-phone") !== null)
+            verify(shown(page, "Idle speaker"))
+            verify(shown(page, S.s_chua_co_gi_adba6b1d))
+            const row = byName(page, "remoteDevice_fixture-phone")
+            byText(row, S.s_phat_343e7e48).activated()
+            compare(request("POST", "/api/remote/fixture-phone").length, 1)
+            verify(row.pending)
+            verify(!byText(row, S.s_phat_343e7e48).enabled)
+            server.remote[0].acks = [{id: "one", ok: false, message: "Renderer unavailable"}]
+            page.loadPlayers()
+            compare(byName(page, "remoteDevice_fixture-phone"), row)
+            verify(!row.pending)
+            verify(shown(page, "Renderer unavailable"))
+            page.destroy()
+        }
         function test_syncOffBody() {
             install(baseSync({enabled: false, wanted: false, devices: [], addresses: [], awayAddresses: [], bluetooth: null, fingerprint: ""}), [])
             const page = make()

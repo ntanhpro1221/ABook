@@ -17,6 +17,7 @@ import { SYNC_SWITCH_LABEL } from "@/shared/syncSwitch";
 import { OneLineFit } from "@/shared/OneLineFit";
 
 import { Reveal } from "../shared/MotionPresence";
+import { RemoteDevicesPanel } from "./RemoteDevicesPanel";
 // Hợp đồng với server (webui/server.py: sync_view). Máy chủ đồng bộ chỉ chạy khi người dùng bật; mã ghép nối chỉ
 // có khi người dùng bấm "Ghép thiết bị mới", sống 5 phút, dùng một lần, sai 5 lần là bị huỷ. Cùng mã ghép cả điện
 // thoại lẫn trình duyệt của Studio từ xa (webui/remote_studio.py).
@@ -408,6 +409,7 @@ export function PhoneSync() {
 
         </form>
       </Dialog>
+      <RemoteDevicesPanel />
     </MotionRegion>
   );
 }
