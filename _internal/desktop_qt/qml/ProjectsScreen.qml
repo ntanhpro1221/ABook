@@ -33,16 +33,22 @@ FocusScope {
     property var menuBook: ({})
     readonly property alias header: header
     readonly property alias list: list
-    readonly property alias dialogs: dialogs
+    readonly property var dialogs: dialogsLoader.item
     readonly property alias rowKeys: rowModel
 
     function sync() {
         const rows = Logic.tableRows(books)
         const byKey = {}
         for (const row of rows) byKey[row.key] = row
-        tableData = {rows: rows, byKey: byKey}
+        // Update survivors while removed delegates still own their last payload.
+        // ListView starts removal synchronously; their snapshots outlive byKey.
         // Chỉ thêm / bỏ / dời đúng hàng đổi: hàng còn lại giữ nguyên bản (chỗ cuộn, rê chuột, phần đang mở)
-        for (let i = rowModel.count - 1; i >= 0; --i) if (!byKey[rowModel.get(i).key]) rowModel.remove(i)
+        for (let i = rowModel.count - 1; i >= 0; --i) if (!byKey[rowModel.get(i).key]) {
+            const outgoing = list.itemAtIndex(i)
+            if (outgoing) outgoing.retiring = true
+            rowModel.remove(i)
+        }
+        tableData = {rows: rows, byKey: byKey}
         for (let i = 0; i < rows.length; ++i) {
             if (i < rowModel.count && rowModel.get(i).key === rows[i].key) continue
             let from = -1
@@ -153,11 +159,18 @@ FocusScope {
             cacheBuffer: 600
             add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionMedium } }
             remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionFastOut } }
-            displaced: Transition { NumberAnimation { properties: "y"; duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard } }
+            displaced: Transition { enabled: !Theme.reduceMotion; NumberAnimation { properties: "y"; duration: Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard } }
             delegate: Item {
                 id: cell
                 required property string key
-                readonly property var row: root.tableData.byKey[key] || ({})
+                objectName: "projectCell_" + key
+                property bool retiring: false
+                ListView.onRemove: retiring = true
+                property var retainedRow: ({})
+                readonly property var currentRow: retiring ? undefined : root.tableData.byKey[key]
+                readonly property var row: currentRow || retainedRow
+                onCurrentRowChanged: if (currentRow) retainedRow = currentRow
+                Component.onCompleted: if (currentRow) retainedRow = currentRow
                 width: ListView.view.width
                 height: body.item ? body.item.height : 0
                 Loader {
@@ -253,7 +266,7 @@ FocusScope {
     ProjectMenu {
         id: menu
         objectName: "projectMenu"
-        onPicked: key => dialogs.perform(key, root.bookById(root.menuId))
+        onPicked: key => dialogsLoader.perform(key, root.bookById(root.menuId))
     }
     ProjectMenu {
         id: studioMenu
@@ -261,12 +274,51 @@ FocusScope {
         items: [Logic.item("openExisting", "folder-open", S.s_mo_du_an_co_san_344c8318)]
         onPicked: root.store.openExisting(function(id) { root.projectOpened(id) })
     }
-    StudioDialogs {
-        id: dialogs
-        store: root.store
-        local: root.local
-        computer: root.store ? root.store.computerName : S.s_may_tinh_8eafc226
-        onListenRequested: id => root.listenRequested(id)
-        onNewProjectRequested: (mode, id) => root.newProjectRequested(mode, id)
+    // The list does not construct export/rename/confirmation trees on entry.
+    // One retained dialog owner and one newest intent are the admission limits.
+    QtObject { id: pendingDialog; function close() { dialogsLoader.cancel() } }
+    Loader {
+        id: dialogsLoader
+        active: false
+        asynchronous: true
+        property int generation: 0
+        property var pending: null
+        property bool layerOpen: false
+        function cancel() {
+            ++generation; pending = null
+            if (layerOpen) { Nav.closedLayer(pendingDialog); layerOpen = false }
+            if (!item) active = false
+        }
+        function flush() {
+            if (!item || !pending) return
+            const request = pending
+            pending = null
+            if (layerOpen) { Nav.closedLayer(pendingDialog); layerOpen = false }
+            if (request.generation === generation) item.perform(request.key, request.book)
+        }
+        function perform(key, book) {
+            pending = {generation: ++generation, key: key, book: book}
+            if (!active) {
+                setSource(Qt.resolvedUrl("StudioDialogs.qml"), {store: root.store,
+                    local: Qt.binding(function() { return root.local }),
+                    computer: Qt.binding(function() { return root.store ? root.store.computerName : S.s_may_tinh_8eafc226 })})
+                active = true
+            }
+            if (!item && !layerOpen) { Nav.openLayer(pendingDialog); layerOpen = true }
+            Later.incubate(dialogsLoader)
+            flush()
+        }
+        onLoaded: flush()
+        onStatusChanged: {
+            if (status === Loader.Loading) Later.incubate(dialogsLoader)
+            else if (status === Loader.Error) cancel()
+        }
+        Component.onDestruction: if (layerOpen) Nav.closedLayer(pendingDialog)
+    }
+    onVisibleChanged: if (!visible) dialogsLoader.cancel()
+    Connections {
+        target: dialogsLoader.item
+        function onListenRequested(id) { root.listenRequested(id) }
+        function onNewProjectRequested(mode, id) { root.newProjectRequested(mode, id) }
     }
 }

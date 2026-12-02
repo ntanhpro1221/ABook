@@ -71,7 +71,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
         }
         Item { Reveal { shown: root.current && Player.playing && !(root.playable && root.hot) } width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter
-               Vu { anchors.centerIn: parent; color: Theme.accent } }
+               Vu { wanted: root.current && Player.playing && !(root.playable && root.hot); anchors.centerIn: parent; color: Theme.accent } }
         Icon { Reveal { shown: root.playable && (!(root.current && Player.playing) || root.hot) } name: root.current && Player.playing ? "pause" : "play"; size: 16; color: Theme.text; anchors.verticalCenter: parent.verticalCenter }
     }
     Column {

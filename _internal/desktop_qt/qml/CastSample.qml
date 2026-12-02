@@ -18,6 +18,8 @@ Interactive {
     signal requested()
     readonly property bool active: clipId !== "" && Clip.current === clipId
     readonly property bool loading: busy || (active && Clip.loading)
+    readonly property bool playing: active && !loading && !Clip.paused
+    UiActivity { id: activity; target: root; wanted: root.loading }
     readonly property int fade: Theme.reduceMotion ? Math.min(Theme.motionFast, 120) : Theme.motionFast
     implicitWidth: 36
     implicitHeight: 36
@@ -49,12 +51,14 @@ Interactive {
         color: Theme.accentText
         opacity: root.loading ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: root.fade } }
-        RotationAnimator on rotation { running: root.loading && Nav.uiVisible && !Theme.reduceMotion; from: 0; to: 360; duration: Theme.spinMs; loops: Animation.Infinite }
+        RotationAnimator on rotation { running: activity.running && !Theme.reduceMotion; from: 0; to: 360; duration: Theme.spinMs; loops: Animation.Infinite }
     }
     Vu {
+        objectName: "castSampleVu"
         anchors.centerIn: parent
         color: Theme.accentText
-        opacity: root.active && !root.loading ? 1 : 0
+        wanted: root.playing
+        opacity: root.playing ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: root.fade } }
     }
 }

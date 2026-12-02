@@ -12,6 +12,7 @@ Item {
     id: root
     property var form: null
     property bool dragging: false
+    property bool primaryAvailable: true
     property bool advanced: false
     property string typed: ""
     signal folderRequested()
@@ -100,7 +101,7 @@ Item {
                     y: 24
                     x: (parent.width - width) / 2
                     spacing: 8
-                    Button { objectName: "newUploadFiles"; text: S.s_chon_file_f43fd47b; icon: "upload"; enabled: !root.form || !root.form.uploading; onActivated: root.filesRequested() }
+                    Button { objectName: "newUploadFiles"; kind: root.primaryAvailable && root.browser ? "primary" : "outline"; text: S.s_chon_file_f43fd47b; icon: "upload"; enabled: !root.form || !root.form.uploading; onActivated: root.filesRequested() }
                     Button { objectName: "newUploadFolder"; text: S.s_chon_thu_muc_1fe47e38; icon: "folder"; kind: "ghost"; enabled: !root.form || !root.form.uploading; onActivated: root.folderRequested() }
                 }
             }
@@ -145,7 +146,7 @@ Item {
                     y: 24
                     x: (parent.width - width) / 2
                     spacing: 8
-                    Button { objectName: "newPickFolder"; text: S.s_chon_thu_muc_1fe47e38; icon: "folder"; onActivated: root.folderRequested() }
+                    Button { objectName: "newPickFolder"; kind: root.primaryAvailable && root.dialogs && !root.browser ? "primary" : "outline"; text: S.s_chon_thu_muc_1fe47e38; icon: "folder"; onActivated: root.folderRequested() }
                     Button { objectName: "newPickFiles"; text: S.s_chon_tung_file_c6f96077; icon: "file-text"; kind: "ghost"; onActivated: root.filesRequested() }
                 }
             }
@@ -178,6 +179,7 @@ Item {
                     Button {
                         id: pasteButton
                         objectName: "newPathGo"
+                        kind: root.primaryAvailable && !root.browser && !root.dialogs ? "primary" : "outline"
                         text: S.s_lay_chuong_8869b554
                         enabled: root.path !== "" && !(root.form && root.form.scanning)
                         onActivated: root.submitPath()

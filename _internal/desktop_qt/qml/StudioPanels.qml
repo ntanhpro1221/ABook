@@ -8,6 +8,7 @@ Item {
     objectName: "studioPanels"
     property var store: null
     property var book: null
+    property bool primaryAvailable: true
     property var work: null
     property var caps: ({})                     // việc làm được với một người: rename / merge / gender / voice / unmerge / narrator
     property string precastStep: "cast"
@@ -102,6 +103,7 @@ Item {
     Component {
         id: precastPanel
         PrecastReview {
+            primaryAvailable: root.primaryAvailable
             store: root.store
             work: root.work
             book: root.book

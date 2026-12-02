@@ -46,6 +46,8 @@ Item {
     function home() { Nav.studioPeer = "" }
     onPeerChanged: {
         peerInfo = null; trouble = ""; silent = false; watchedMs = 0
+        ++newGeneration; pendingNew = null
+        newLoader.active = false
         goList()
         if (peer) ask(); else asked++
     }
@@ -78,9 +80,9 @@ Item {
         libraryWanted: (root.view === "own" || root.view === "open") && root.route === "list"
     }
     readonly property var studioStore: dataStore
-    readonly property var projectsScreenModel: projects.rowKeys
-    readonly property string projectsKind: projects.kind
-    readonly property var projectsList: projects.list
+    readonly property var projectsScreenModel: projectsLoader.item ? projectsLoader.item.rowKeys : null
+    readonly property string projectsKind: projectsLoader.item ? projectsLoader.item.kind : ""
+    readonly property var projectsList: projectsLoader.item ? projectsLoader.item.list : null
     readonly property string shownTab: projectLoader.item ? projectLoader.item.shownTab : ""
     readonly property var projectScreenList: projectLoader.item ? projectLoader.item.list : null
     property string route: "list"           // "list" | "project" | "new"
@@ -89,8 +91,8 @@ Item {
     property bool newAfterPeer: false       // "Tạo trên <máy>": vào Studio của máy ấy rồi mở thẳng trình tạo
     property bool pickNow: false            // tới từ nút "Dự án mới": mở luôn hộp chọn file
     readonly property var newStore: newLoader.item
-    function goList() { route = "list"; newMode = ""; pickNow = false }
-    function openProject(id) { dataStore.openBook(id); route = "project"; pickNow = false }
+    function goList() { ++newGeneration; pendingNew = null; pendingTab = ""; route = "list"; newMode = ""; pickNow = false }
+    function openProject(id) { ++newGeneration; pendingNew = null; dataStore.openBook(id); route = "project"; pickNow = false }
     // Mở dự án vừa mở ở một tab (lời mời "Duyệt" -> tab=precast của web): trang đã dựng thì chọn ngay, chưa thì chọn khi Loader dựng xong
     property string pendingTab: ""
     function openProjectTab(tab) {
@@ -98,13 +100,22 @@ Item {
         else pendingTab = tab
     }
     // Trình tạo dựng muộn (lần đầu mở) và sống tiếp để nháp không mất khi rời trang; "Sửa thiết lập" / "Làm tiếp" điền sẵn từ máy chủ một lần
+    property int newGeneration: 0
+    property var pendingNew: null
+    function applyNewIntent() {
+        const request = pendingNew
+        if (!newStore || !request || request.generation !== newGeneration || request.peer !== peer || route !== "new") return
+        pendingNew = null
+        if (request.mode === "redo") newStore.loadRedo(request.id)
+        else if (request.mode === "continue") newStore.loadContinuation(request.id)
+    }
     function openNew(mode, id) {
         newMode = mode || ""
-        newLoader.active = true
         pickNow = !newMode
         route = "new"
-        if (newMode === "redo") newStore.loadRedo(id)
-        else if (newMode === "continue") newStore.loadContinuation(id)
+        pendingNew = {generation: ++newGeneration, peer: peer, mode: newMode, id: id}
+        newLoader.active = true
+        applyNewIntent()
     }
     onViewChanged: if (view === "open" && newAfterPeer) { newAfterPeer = false; openNew("", "") }
     onRouteChanged: {
@@ -143,53 +154,101 @@ Item {
         opacity: Theme.reduceMotion ? root.phase : 1
         transform: Translate { x: swap.incomingShift }
         // Dữ liệu của trình tạo sách: dựng muộn, sống tiếp khi rời trang (nháp không mất)
+        // Only the current route is incubated. The draft owner is retained;
+        // project/new visual trees are released after ContentSlide captures exit.
         Loader {
             id: newLoader
             active: false
-            sourceComponent: NewProjectStore {
-                store: dataStore
-                active: root.route === "new"
-                onCreated: id => root.openProject(id)
-                onLeaveRequested: id => { if (id) root.openProject(id); else root.goList() }
+            asynchronous: true
+            function beginLoad() {
+                setSource(Qt.resolvedUrl("NewProjectStore.qml"), {store: dataStore,
+                    active: Qt.binding(function() { return root.route === "new" })})
+                Later.incubate(newLoader)
+            }
+            onActiveChanged: if (active) beginLoad()
+            onStatusChanged: if (status === Loader.Loading) Later.incubate(newLoader)
+            onLoaded: {
+                root.applyNewIntent()
             }
         }
-        ProjectsScreen {
-            id: projects
-            objectName: "projectsScreen"
+        Connections {
+            target: newLoader.item
+            function onCreated(id) { root.openProject(id) }
+            function onLeaveRequested(id) { if (id) root.openProject(id); else root.goList() }
+        }
+        Loader {
+            id: projectsLoader
+            objectName: "studioProjectsLoader"
             anchors.fill: parent
-            Reveal { shown: root.shownKey === "route:list" }
+            active: root.view === "own" || root.view === "open"
+            asynchronous: true
+            function beginLoad() {
+                setSource(Qt.resolvedUrl("ProjectsScreen.qml"), {store: dataStore, objectName: "projectsScreen"})
+                Later.incubate(projectsLoader)
+            }
+            visible: root.shownKey === "route:list"
             enabled: visible
-            store: dataStore
-            onProjectOpened: id => root.openProject(id)
-            onNewRequested: root.openNew("", "")
-            onNewProjectRequested: (mode, id) => root.openNew(mode, id)
-            onListenRequested: id => root.listen(id)
+            Component.onCompleted: if (active) beginLoad()
+            onActiveChanged: if (active) beginLoad()
+            onStatusChanged: if (status === Loader.Loading) Later.incubate(projectsLoader)
+        }
+        Connections {
+            target: projectsLoader.item
+            function onProjectOpened(id) { root.openProject(id) }
+            function onNewRequested() { root.openNew("", "") }
+            function onNewProjectRequested(mode, id) { root.openNew(mode, id) }
+            function onListenRequested(id) { root.listen(id) }
         }
         Loader {
             id: projectLoader
+            objectName: "studioProjectLoader"
             anchors.fill: parent
             active: root.shownKey === "route:project"
-            onLoaded: if (root.pendingTab !== "") { item.pickTab(root.pendingTab); root.pendingTab = "" }
-            sourceComponent: ProjectScreen {
-                objectName: "projectScreen"
-                store: dataStore
-                onBackRequested: root.goList()
-                onListenRequested: id => root.listen(id)
-                onNewProjectRequested: (mode, id) => root.openNew(mode, id)
+            asynchronous: true
+            function beginLoad() {
+                setSource(Qt.resolvedUrl("ProjectScreen.qml"), {store: dataStore, objectName: "projectScreen"})
+                Later.incubate(projectLoader)
             }
+            onActiveChanged: if (active) beginLoad()
+            onStatusChanged: if (status === Loader.Loading) Later.incubate(projectLoader)
+            onLoaded: {
+                if (root.pendingTab !== "") { item.pickTab(root.pendingTab); root.pendingTab = "" }
+            }
+        }
+        Connections {
+            target: projectLoader.item
+            function onBackRequested() { root.goList() }
+            function onListenRequested(id) { root.listen(id) }
+            function onNewProjectRequested(mode, id) { root.openNew(mode, id) }
         }
         Loader {
             id: newScreenLoader
+            objectName: "studioNewLoader"
             anchors.fill: parent
-            active: newLoader.active && root.shownKey === "route:new"
-            sourceComponent: NewProjectScreen {
-                objectName: "newProjectScreen"
-                form: root.newStore
-                pickOnOpen: root.pickNow
-                onSetupRequested: root.goList()
-                onProjectRequested: id => root.openProject(id)
-                onPeerRequested: id => { root.newAfterPeer = true; Nav.openPeerStudio(id) }
+            active: !!newLoader.item && root.shownKey === "route:new"
+            asynchronous: true
+            function beginLoad() {
+                setSource(Qt.resolvedUrl("NewProjectScreen.qml"), {objectName: "newProjectScreen",
+                    form: Qt.binding(function() { return root.newStore }),
+                    pickOnOpen: Qt.binding(function() { return root.pickNow })})
+                Later.incubate(newScreenLoader)
             }
+            onActiveChanged: if (active) beginLoad()
+            onStatusChanged: if (status === Loader.Loading) Later.incubate(newScreenLoader)
+        }
+        Connections {
+            target: newScreenLoader.item
+            function onSetupRequested() { root.goList() }
+            function onProjectRequested(id) { root.openProject(id) }
+            function onPeerRequested(id) { root.newAfterPeer = true; Nav.openPeerStudio(id) }
+        }
+        PendingIndicator {
+            objectName: "studioLoading"
+            anchors.centerIn: parent
+            pending: visible
+            visible: (root.shownKey === "route:list" && projectsLoader.status === Loader.Loading)
+                || (root.shownKey === "route:project" && projectLoader.status === Loader.Loading)
+                || (root.shownKey === "route:new" && (!newLoader.item || newScreenLoader.status === Loader.Loading))
         }
     }
     function listen(id) {

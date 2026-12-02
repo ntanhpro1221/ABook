@@ -125,9 +125,9 @@ Column {
                 escapeLocal: true
                 onEscaped: root.close()
             }
-            Button { objectName: "newTemplateConfirm"; Reveal { shown: root.confirming } text: S.s_ghi_de_5e4cd1eb; kind: "primary"; size: "sm"; busy: root.busy; onActivated: root.submit() }
+            Button { objectName: "newTemplateConfirm"; Reveal { shown: root.confirming } text: S.s_ghi_de_5e4cd1eb; kind: "outline"; size: "sm"; busy: root.busy; onActivated: root.submit() }
             Button { objectName: "newTemplateRename"; Reveal { shown: root.confirming } text: S.s_dat_ten_khac_78e8f19c; kind: "ghost"; size: "sm"; onActivated: { root.confirming = false; nameField.forceActiveFocus() } }
-            Button { objectName: "newTemplateOk"; Reveal { shown: !root.confirming } text: S.s_luu_e91f26c0; kind: "primary"; size: "sm"; busy: root.busy; enabled: Templates.cleanName(root.name) !== ""; onActivated: root.submit() }
+            Button { objectName: "newTemplateOk"; Reveal { shown: !root.confirming } text: S.s_luu_e91f26c0; kind: "outline"; size: "sm"; busy: root.busy; enabled: Templates.cleanName(root.name) !== ""; onActivated: root.submit() }
             Button { objectName: "newTemplateCancel"; Reveal { shown: !root.confirming } text: S.s_huy_96732485; kind: "ghost"; size: "sm"; onActivated: root.close() }
         }
         Prose {

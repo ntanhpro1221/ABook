@@ -15,22 +15,28 @@ Column {
     readonly property string title: draft.title || ""
 
     // Mở hộp chọn: dựng muộn (NewPicker kéo theo FileDialog / FolderDialog)
-    function chooseFiles(add) { picker.active = true; if (picker.item) picker.item.chooseFiles(add); else pending = {files: true, add: add} }
-    function chooseFolder() { picker.active = true; if (picker.item) picker.item.chooseFolder(); else pending = {files: false, add: false} }
+    function chooseFiles(add) { pending = {files: true, add: add}; picker.active = true; flushPicker() }
+    function chooseFolder() { pending = {files: false, add: false}; picker.active = true; flushPicker() }
     property var pending: null
+    function flushPicker() {
+        if (!pending || !picker.item) return
+        const request = pending
+        pending = null
+        if (request.files) picker.item.chooseFiles(request.add); else picker.item.chooseFolder()
+    }
+    onFormChanged: { pending = null; picker.active = false }
     Loader {
         id: picker
         active: false
+        asynchronous: true
+        onActiveChanged: if (active) Later.incubate(picker)
+        onStatusChanged: if (status === Loader.Loading) Later.incubate(picker)
         sourceComponent: NewPicker {
             sourceHint: root.form && root.form.dialogs && root.draft.seed ? root.draft.seed.folder || "" : ""
             continuing: Boolean(root.draft.seed)
             onPicked: (paths, append) => root.form.picked(paths, append)
         }
-        onLoaded: {
-            if (!root.pending) return
-            if (root.pending.files) item.chooseFiles(root.pending.add); else item.chooseFolder()
-            root.pending = null
-        }
+        onLoaded: root.flushPicker()
     }
 
     Text { objectName: "newSourceTitle"; width: parent.width; text: S.s_nguon_truyen_ddecd9bb; color: Theme.text; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; font.pixelSize: Theme.sizeSection; font.weight: Theme.weightMedium }
@@ -67,6 +73,7 @@ Column {
             objectName: "newDrop"
             width: parent.width
             form: root.form
+            primaryAvailable: !root.hasFiles
             dragging: root.dragging
             onFolderRequested: root.chooseFolder()
             onFilesRequested: root.chooseFiles(false)

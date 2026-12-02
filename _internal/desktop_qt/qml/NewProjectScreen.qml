@@ -45,6 +45,7 @@ FocusScope {
         Later.call(root, function() { source.chooseFiles(false) })
     }
     Component.onCompleted: { maybePick(); maybePickContinuation() }
+    onFormChanged: { maybePick(); maybePickContinuation() }
     Listen {
         target: root.form
         function onPickRequested() { root.maybePickContinuation() }
@@ -194,7 +195,7 @@ FocusScope {
                     id: create
                     objectName: "newCreate"
                     anchors.verticalCenter: parent.verticalCenter
-                    kind: "primary"
+                    kind: root.ready ? "primary" : "outline"
                     size: "lg"
                     icon: root.draft.startNow && !root.noStudio ? "wand-sparkles" : "mic"
                     text: root.gate.label || (root.draft.startNow && !root.noStudio ? S.s_bat_dau_b3cacc46 : S.s_tao_sach_af3aeee3)
