@@ -9,6 +9,7 @@ import time
 import uuid
 import json
 from pathlib import Path
+from pathlib import PureWindowsPath
 from typing import Any, Callable
 
 from . import humanize
@@ -43,12 +44,14 @@ def _history(project: Path) -> list[dict[str, Any]]:
 
 
 def remember_export(project: Path, kind: str, target: str, chapters: dict[str, str], *,
-                    known_chapters: list[str] | None = None) -> None:
+                    known_chapters: list[str] | None = None,
+                    artifacts: dict[str, dict[str, str]] | None = None) -> None:
     from ..io_utils import atomic_write_json
     with _HISTORY_LOCK:
         records = [item for item in _history(project) if item["target"] != target]
         records.append({"kind": kind, "target": target, "chapters": chapters,
                         "knownChapters": list(chapters) if known_chapters is None else known_chapters,
+                        **({"artifacts": artifacts} if artifacts is not None else {}),
                         "createdAt": time.time()})
         atomic_write_json(project / HISTORY, records)
 
@@ -68,9 +71,39 @@ def export_history(project: Path) -> list[dict[str, Any]]:
             if not isinstance(known, list) or not all(isinstance(key, str) for key in known):
                 known = list(saved)
             changed = {int(key) for key, digest in saved.items() if current.get(key) != digest}
+            if item["kind"] == "mp3":
+                changed.update(int(key) for key in saved if not _output_matches(item, key))
             changed.update(int(key) for key in current if key not in known)
             result.append({**item, "changed": sorted(changed)})
         return result
+
+
+def _output_matches(receipt: dict[str, Any], key: str) -> bool:
+    """An unchanged source alone cannot vouch for a missing or damaged export."""
+    from .. import book_paths
+    from ..io_utils import sha256_file
+
+    artifacts = receipt.get("artifacts")
+    entry = artifacts.get(key) if isinstance(artifacts, dict) else None
+    if not isinstance(entry, dict):
+        return False
+    name, digest = entry.get("file"), entry.get("sha256")
+    if not isinstance(name, str) or not name or name in {".", ".."} or PureWindowsPath(name).name != name or Path(name).name != name:
+        return False
+    if not isinstance(digest, str) or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+        return False
+    folder = Path(receipt["target"])
+    # Receipts travel with imported projects. Never probe a network or device
+    # path from one, or follow a receipt member outside its export directory.
+    if book_paths.network(str(folder)) or not folder.is_absolute():
+        return False
+    target = book_paths.safe_inside(folder, folder / name)
+    if target is None:
+        return False
+    try:
+        return sha256_file(target) == digest
+    except OSError:
+        return False
 
 
 class Cancelled(Exception):

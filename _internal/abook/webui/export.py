@@ -327,7 +327,13 @@ def export_book(project_root: Path, target_root: Path, *, cover: str | None = No
         raise
     # Ảnh bìa hỏng: bản xuất mang bìa vẽ từ tên - giao diện nói một câu (coverBroken).
     if not facts.package:
-        remember_export(project_root, "mp3", str(folder), snapshot, known_chapters=list(all_audio))
+        from ..io_utils import sha256_file
+
+        artifacts = {}
+        for chapter_id, full_title, _source in listed:
+            name = chapter_file_name(numbered[chapter_id], total_available, full_title)
+            artifacts[str(chapter_id)] = {"file": name, "sha256": sha256_file(folder / name)}
+        remember_export(project_root, "mp3", str(folder), snapshot, known_chapters=list(all_audio), artifacts=artifacts)
     return {"folder": str(folder), "files": files, "chaptersTotal": facts.total, **noted,
             **({"coverBroken": True} if real is not None and usable_cover(real) is None else {})}
 
