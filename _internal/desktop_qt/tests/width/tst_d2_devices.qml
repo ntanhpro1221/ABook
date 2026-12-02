@@ -4,6 +4,7 @@ import "../../qml/TextWrap.js" as TextWrap
 import "../../qml/UiStrings.js" as S
 import "VisualReady.js" as VisualReady
 import ABook
+import "../../qml" as Source
 
 // Cài đặt › Thiết bị (SettingsDevices = PhoneSync + OtherComputers): hành vi (bật tắt kết nối, ghép bằng mã, đổi tên, bỏ ghép, máy tính khác,
 // tên dài xuống dòng, Back đối xứng) và ảnh sáng + tối ghi ra build/d2shots/settings_devices_*.png. Máy chủ giả đặt vào DesktopApi giả.
@@ -12,7 +13,7 @@ Item {
     width: 1100
     height: 1700
     Rectangle { anchors.fill: parent; color: Theme.bg }
-    Component { id: devicesFactory; SettingsDevices {} }
+    Component { id: devicesFactory; Source.SettingsDevices {} }
 
     TestCase {
         id: test
@@ -45,6 +46,9 @@ Item {
         function install(sync, computers) {
             server = {sync: sync, computers: computers || [], unsent: {books: [], changes: 0, sendable: true}, bluetooth: [{name: "Tai nghe của bạn", address: "AA:BB:CC:DD:EE:01", kind: "phone", services: ["release"]}]}
             DesktopApi.responses = {
+                "GET /api/remote": function() { return {status: 200, data: {phones: server.remote || []}} },
+                "GET /api/listen/library": function() { return {status: 200, data: server.books || []} },
+                "POST /api/cast/scan": function() { return {status: 200, data: {scanning: true}} },
                 "GET /api/sync": function() { return {status: 200, data: server.sync} },
                 "POST /api/sync": function(body) { server.sync = Object.assign({}, server.sync, {enabled: body.enabled, wanted: body.enabled, devices: body.enabled ? server.sync.devices : []}); return {status: 200, data: server.sync} },
                 "POST /api/sync/pairing": function() { server.sync = Object.assign({}, server.sync, {pairing: {code: "483920", expiresAt: Date.now() / 1000 + 300, pairString: "483920-" + server.sync.fingerprint}}); return {status: 200, data: server.sync} },
@@ -117,6 +121,116 @@ Item {
         function both(make) { for (const mode of ["light", "dark"]) { Theme.mode = mode; make() } }
 
         // ---- hành vi ----
+        function test_remoteVolumeAndSleepUseTheSelectedRenderer() {
+            install(baseSync(), [])
+            server.remote = [{device: "fixture-speaker", name: "Speaker A", via: "cast", bookId: "fixture-book", chapterId: 1,
+                chapterTitle: "Chapter 1", bookTitle: "Original fixture", playing: false, acks: [], volume: 30,
+                capabilities: {rates: [1], volume: true, sleep: true}}]
+            DesktopApi.responses["POST /api/remote/fixture-speaker"] = function(body) {
+                if (body.action === "volume") server.remote[0].volume = body.level
+                return {status: 200, data: {id: "one"}}
+            }
+            const page = make({width: 412})
+            tryVerify(() => byName(page, "remoteDevice_fixture-speaker") !== null)
+            const row = byName(page, "remoteDevice_fixture-speaker")
+            const slider = byName(row, "remoteVolume_fixture-speaker")
+            verify(slider.visible)
+            slider.value = 44; slider.moved()
+            compare(request("POST", "/api/remote/fixture-speaker").slice(-1)[0].body.level, 44)
+            byText(row, S.s_het_chuong_f1d590bb).activated()
+            verify(request("POST", "/api/remote/fixture-speaker").slice(-1)[0].body.endOfChapter)
+            server.remote[0].volume = null
+            server.remote[0].capabilities.volume = false
+            page.loadPlayers()
+            verify(!slider.visible)
+            page.destroy()
+        }
+        function test_p2DeviceEvidenceShots() {
+            for (const width of [412, 1100]) for (const mode of ["light", "dark"]) {
+                Theme.mode = mode
+                install(baseSync(), [computer({error: "Fixture network unavailable"})])
+                server.remote = [
+                    {device: "fixture-speaker", name: "Living room speaker with a long device name", via: "cast", bookId: "fixture-book", chapterId: 1,
+                        chapterTitle: "Chapter 1", bookTitle: "Original layout fixture", playing: false, acks: [], volume: 30,
+                        sleep: {kind: "minutes", minutes: 30, left: 1800, counting: false}, capabilities: {rates: [1], volume: true, sleep: true}},
+                    {device: "fixture-idle", name: "Idle speaker", via: "cast", bookId: "", chapterId: null, acks: []}
+                ]
+                const page = make({width: width, x: 0})
+                tryVerify(() => byName(page, "remoteDevice_fixture-speaker") !== null)
+                const panel = byName(page, "remotePlayersPanel")
+                shot("p2_remote_" + width, panel)
+                verify(panel.width <= width)
+                page.destroy()
+            }
+        }
+        function test_missingLastSeenAndRepairKeepPairingIntact() {
+            const sync = baseSync()
+            sync.devices[0].lastSeen = 0
+            install(sync, [computer({error: "Certificate changed"})])
+            Platform.setSetting("fold.other-computers.c0ffee000001", "1")
+            const page = make({width: 412})
+            verify(shown(page, S.s_chua_thay_thiet_bi_192c6e9e))
+            const repair = byName(page, "repairPairing")
+            repair.activated()
+            compare(request("DELETE", "/api/computers/c0ffee000001").length, 0)
+            compare(byName(page, "addressField").text, "192.168.1.40:47630")
+            compare(byName(page, "codeField").text, "")
+            verify(byName(byName(page, "pairedComputers"), "pairFold").expanded)
+            page.destroy()
+        }
+        function test_deviceBooksKeepRowAndDownloadProgress() {
+            install(baseSync(), [computer()])
+            server.books = [{id: "fixture-book", title: "Original fixture", remote: {device: "c0ffee000001"}},
+                {id: "other-book", title: "Other peer", remote: {device: "other"}}]
+            let status = {state: "none", files: 2, filesDone: 0, bytes: 100, bytesDone: 0}
+            DesktopApi.responses["GET /api/listen/books/fixture-book/download"] = function() { return {status: 200, data: status} }
+            DesktopApi.responses["POST /api/listen/books/fixture-book/download"] = function() {
+                status = {state: "running", files: 2, filesDone: 1, bytes: 100, bytesDone: 100}
+                return {status: 200, data: status}
+            }
+            DesktopApi.responses["DELETE /api/listen/books/fixture-book/download"] = function() {
+                status = Object.assign({}, status, {state: "cancelled"}); return {status: 200, data: status}
+            }
+            Platform.setSetting("fold.other-computers.c0ffee000001", "1")
+            const page = make()
+            const row = byName(page, "deviceBook_fixture-book")
+            verify(row !== null)
+            verify(byName(page, "deviceBook_other-book") === null)
+            byText(row, S.s_tai_ve_9b5bdb44).activated()
+            compare(request("POST", "/api/listen/books/fixture-book/download").length, 1)
+            compare(row.fraction, 0.99)
+            // Re-reading the same library must not recreate an active row.
+            byName(page, "pairedComputers").loadBooks()
+            compare(byName(page, "deviceBook_fixture-book"), row)
+            byText(row, S.s_dung_11554138).activated()
+            compare(request("DELETE", "/api/listen/books/fixture-book/download").length, 1)
+            compare(row.status.state, "cancelled")
+            page.destroy()
+        }
+        function test_remoteDevicesStayReachableWhenPausedOrIdle() {
+            install(baseSync(), [])
+            server.remote = [
+                {device: "fixture-phone", name: "Phone A", via: "remote", bookId: "fixture-book", chapterId: 1,
+                    chapterTitle: "Chapter 1", bookTitle: "Original fixture", playing: false, acks: []},
+                {device: "fixture-idle", name: "Idle speaker", via: "cast", bookId: "", chapterId: null, acks: []}
+            ]
+            DesktopApi.responses["POST /api/remote/fixture-phone"] = function() { return {status: 200, data: {id: "one"}} }
+            const page = make()
+            tryVerify(() => byName(page, "remoteDevice_fixture-phone") !== null)
+            verify(shown(page, "Idle speaker"))
+            verify(shown(page, S.s_chua_co_gi_adba6b1d))
+            const row = byName(page, "remoteDevice_fixture-phone")
+            byText(row, S.s_phat_343e7e48).activated()
+            compare(request("POST", "/api/remote/fixture-phone").length, 1)
+            verify(row.pending)
+            verify(!byText(row, S.s_phat_343e7e48).enabled)
+            server.remote[0].acks = [{id: "one", ok: false, message: "Renderer unavailable"}]
+            page.loadPlayers()
+            compare(byName(page, "remoteDevice_fixture-phone"), row)
+            verify(!row.pending)
+            verify(shown(page, "Renderer unavailable"))
+            page.destroy()
+        }
         function test_syncOffBody() {
             install(baseSync({enabled: false, wanted: false, devices: [], addresses: [], awayAddresses: [], bluetooth: null, fingerprint: ""}), [])
             const page = make()
@@ -133,7 +247,7 @@ Item {
             compare(post[0].body.enabled, true)
             tryVerify(function() { return shown(page, "Máy đã ghép") })
             tryVerify(function() { return shown(page, "Ghép thiết bị") })
-            tryVerify(function() { return shown(page, "Máy cùng mạng thấy máy này là “NGDtuanh-PC”.") })
+            tryVerify(function() { return shown(page, "Máy cùng mạng thấy máy này là “NGDtuanh-PC”. · " + S.s_0_thiet_bi_da_ghep_2fe2b8a5(0)) })
         }
         function test_syncOnThenOffAnnounces() {
             install(baseSync(), [])

@@ -61,6 +61,13 @@ function useRemoteDownload(book: ListenBook) {
 }
 
 /** Mục trong menu của sách "Trên máy khác": tải về / dừng tải / đã tải (mờ đi). */
+export function RemoteDownloadButton({ book }: { book: ListenBook }) {
+  const { status, start, cancel, busy } = useRemoteDownload(book);
+  const { label, disabled } = downloadMenuLabel(status, computerOf(book));
+  return <Button size="sm" disabled={disabled || busy} loading={busy}
+    onClick={status?.state === "running" ? cancel : start}>{label}</Button>;
+}
+
 export function RemoteDownloadMenuItem({ book }: { book: ListenBook }) {
   const { status, start, cancel, busy } = useRemoteDownload(book);
   const { label, hint, disabled } = downloadMenuLabel(status, computerOf(book));

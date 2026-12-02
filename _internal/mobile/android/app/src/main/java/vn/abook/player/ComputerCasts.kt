@@ -140,7 +140,10 @@ object ComputerCasts : CastSource {
         val chapterId = state.getInt("chapterId")
         val known = chapters.takeIf { list -> list.any { it.id == chapterId } }
             ?: listOf(CastChapter(chapterId, state.optString("chapterTitle"), duration))
+        val volume = (entry.opt("volume") as? Number)?.toDouble()?.takeIf {
+            it.isFinite() && it in 0.0..100.0 && it == it.toInt().toDouble()
+        }?.toInt()
         return CastNow(RemotePlayers.CAST + entry.optString("id"), entry.optString("name"), bookId, state.optString("bookTitle"),
-            known, chapterId, position, duration, playing, buffering)
+            known, chapterId, position, duration, playing, buffering, volume)
     }
 }
