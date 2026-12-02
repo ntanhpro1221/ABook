@@ -33,20 +33,48 @@ FocusScope {
     readonly property bool failed: Backend.state === Backend.Failed
     readonly property bool loading: !failed && !Backend.libraryLoaded
     readonly property int total: Backend.library.count
-    property var books: {
-        Backend.library.revision
-        const rows = []
-        for (let i = 0; i < total; ++i) {
-            const b = Backend.library.book(i)
-            rows.push(Object.assign({}, b, {bookId: b.bookId || b.id || String(i)}))
+    // Mutable bookkeeping is private to this screen and never a query input.
+    property var snapshotState: ({revision: -1, rows: []})
+    property var books: readBooks()
+    function readBooks() {
+        const model = Backend.library, revision = model.revision, size = model.count
+        const state = snapshotState
+        const incremental = model.changedRows !== undefined && state.revision === revision - 1
+        const rows = incremental ? state.rows.slice(0, size) : new Array(size)
+        const changed = incremental ? model.changedRows : Array.from({length: size}, (_, i) => i)
+        for (const i of changed) {
+            const b = model.book(i)
+            rows[i] = Object.assign({}, b, {bookId: b.bookId || b.id || String(i)})
         }
+        state.revision = revision; state.rows = rows
         return rows
     }
     property string filter: "all"
     property string query: ""
+    property int queryGeneration: 0
+    property var pendingQuery: ({generation: 0, text: ""})
+    function queueQuery(text) {
+        // Small shelves already fit a UI turn; keep their immediate response.
+        if (books.length <= 200) { cancelQuery(); query = text; return }
+        pendingQuery = {generation: ++queryGeneration, text: text}
+        queryDelay.restart()
+    }
+    function cancelQuery() { ++queryGeneration; queryDelay.stop() }
+    onQueryChanged: cancelQuery()
+    Timer {
+        id: queryDelay
+        interval: 30
+        onTriggered: if (root.pendingQuery.generation === root.queryGeneration) root.query = root.pendingQuery.text
+    }
     property string sortOrder: "recent"
     readonly property var sortOptions: [{value: "recent", label: S.s_nghe_gan_day_2b222d97}, {value: "title", label: S.s_ten_sach_d54846eb}, {value: "author", label: S.s_tac_gia_0ec4731b}, {value: "added", label: S.s_moi_them_bcc59d6f}]
-    readonly property var filtered: LibraryLogic.sort(books.filter(b => LibraryLogic.matches(b, filter, query)), sortOrder)
+    property var indexState: ({value: null})
+    readonly property var searchIndex: {
+        const index = LibraryLogic.prepare(books, indexState.value)
+        indexState.value = index
+        return index
+    }
+    readonly property var filtered: LibraryLogic.select(searchIndex, filter, query, sortOrder)
     readonly property var sections: LibraryLogic.sections(filtered)
     readonly property var twins: LibraryLogic.twinIds(books)
     property var shownSections: []
@@ -68,9 +96,14 @@ FocusScope {
         const selection = selectionKey()
         const changed = selection !== appliedSelection
         const previousY = list.contentY
+        const focusedKey = shownSections[current] ? shownSections[current].key : ""
         shownSections = sections
         if (changed) { current = 0; list.positionViewAtBeginning() }
-        else list.contentY = previousY
+        else {
+            const restored = shownSections.findIndex(section => section.key === focusedKey)
+            current = restored >= 0 ? restored : Math.min(current, Math.max(0, shownSections.length - 1))
+            list.contentY = previousY
+        }
         appliedSelection = selection
         appliedFilter = selectedFilterIndex()
     }
@@ -141,22 +174,14 @@ FocusScope {
             width: parent.width
             height: Math.max(filters.height, trailing.height) + (stacked ? trailing.height + Theme.s8 : 0)
             readonly property bool stacked: filters.implicitWidth + trailing.width + Theme.s16 > width
-            Row {
+            FilterRow {
                 id: filters
-                Accessible.role: Accessible.Grouping
-                Accessible.name: S.s_loc_sach_bebccfba
-                spacing: Theme.s4
-                Repeater {
-                    model: [{value: "all", label: S.s_tat_ca_49c73a31}, {value: "listening", label: S.s_nghe_do_7e529071}, {value: "new", label: S.s_chua_nghe_2fbea4c8}, {value: "finished", label: S.s_xong_a6f4543a}, {value: "favorite", label: S.s_heart_favorite}]
-                    ChoiceChip {
-                        required property var modelData
-                        objectName: "filter_" + modelData.value
-                        text: modelData.label
-                        Accessible.name: modelData.value === "finished" ? S.s_nghe_xong_9480636e : modelData.label
-                        selected: root.filter === modelData.value
-                        onClicked: root.filter = modelData.value
-                    }
-                }
+                objectName: "libraryFilters"
+                width: parent.stacked ? parent.width : Math.min(implicitWidth, parent.width - trailing.width - Theme.s16)
+                label: S.s_loc_sach_bebccfba
+                options: [{value: "all", label: S.s_tat_ca_49c73a31}, {value: "listening", label: S.s_nghe_do_7e529071}, {value: "new", label: S.s_chua_nghe_2fbea4c8}, {value: "finished", label: S.s_nghe_xong_9480636e}, {value: "favorite", label: S.s_heart_favorite}]
+                value: root.filter
+                onPicked: value => root.filter = value
             }
             Row {
                 id: trailing
@@ -177,7 +202,7 @@ FocusScope {
             id: search
             width: parent.width
             function show() { open = true; Nav.openLayer(search); searchField.forceActiveFocus() }
-            function close() { if (!open) return; open = false; root.query = ""; Nav.closedLayer(search); searchButton.forceActiveFocus() }
+            function close() { if (!open) return; open = false; root.cancelQuery(); root.query = ""; searchField.text = ""; Nav.closedLayer(search); searchButton.forceActiveFocus() }
             Component.onDestruction: Nav.closedLayer(search)
             Row {
                 width: parent.width; spacing: Theme.s8
@@ -187,7 +212,7 @@ FocusScope {
                     label: S.s_tim_sach_1deb0125; placeholderText: S.s_ten_sach_tac_gia_giong_a003bb13
                     Accessible.description: S.s_go_khong_dau_cung_duoc_b7275695
                     text: root.query
-                    onTextChanged: root.query = text
+                    onTextChanged: if (text !== root.query) root.queueQuery(text)
                     escapeLocal: true; onEscaped: search.close()
                 }
                 IconButton { id: clear; objectName: "librarySearchClear"; icon: "x"; tip: root.query ? S.s_xoa_o_tim_0bafa7ad : S.s_dong_o_tim_1ba06fdf; onActivated: root.query ? root.query = "" : search.close() }

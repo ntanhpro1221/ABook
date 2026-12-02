@@ -306,7 +306,12 @@ Item {
         objectName: "chapterMenu"
         panelWidth: 220
         pad: 6
-        Column {
+        onExitFinished: { root.menuChapter = null; anchorItem = null }
+        Loader {
+            objectName: "chapterMenuContent"
+            width: parent.width
+            active: chapterMenu.contentAlive
+            sourceComponent: Column {
             width: parent.width
             readonly property var c: root.menuChapter || ({})
             // Cao đúng tổng các hàng đang hiện: bảng nổi đo chỗ (mở lên hay xuống) ngay lúc mở, khi `visible` của hàng còn đọc ra false
@@ -346,6 +351,7 @@ Item {
                                          sourceTitle: original ? original.sourceTitle : ""})
                 }
             }
+        }
         }
     }
     // Menu "…" của một người ở tab Nhân vật (CastMenu, dùng chung với Studio)
@@ -628,13 +634,15 @@ Item {
                 enabled: root.paneIndex === 0 && !root.volumePicker
                 Behavior on opacity { NumberAnimation { duration: chapterRegion.fade } }
                 model: bookDetail.chapters
+                reuseItems: true
+                cacheBuffer: 0
                 header: Item {
                     width: list.width
                     height: (root.fullBook.volumes || []).length > 1 ? volumeHeading.implicitHeight + Theme.s12 : 0
                     Column {
                         id: volumeHeading
                         width: parent.width; spacing: Theme.s8; visible: parent.height > 0
-                        Button { objectName: "bookVolumeBack"; text: S.s_volumes; onClicked: bookDetail.selectedVolume = -1 }
+                        Button { objectName: "bookVolumeBack"; text: S.s_volumes; kind: "ghost"; onClicked: bookDetail.selectedVolume = -1 }
                         Text {
                             objectName: "bookVolumeTitle"
                             width: parent.width
@@ -650,6 +658,12 @@ Item {
                     opacity: root.transitionReveal(Theme.bookListDelay)
                     transform: Translate { y: Theme.reduceMotion ? 0 : Theme.bookDrift * (1 - root.transitionReveal(Theme.bookListDelay)) }
                     required property var model
+                    readonly property int chapterId: model.chapterId
+                    onPooling: if (chapterMenu.anchorItem && root.menuChapter && root.menuChapter.chapterId === chapterId) {
+                        chapterMenu.close()
+                        chapterMenu.anchorItem = null
+                        list.forceActiveFocus()
+                    }
                     objectName: "bookChapterRow"
                     width: list.width
                     title: model.title

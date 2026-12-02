@@ -16,6 +16,7 @@ class LibraryModel : public QAbstractListModel {
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     /// Tăng mỗi lần danh sách được nạp lại: ô sách đọc theo hàng (book(row)) gắn vào đây để cập nhật.
     Q_PROPERTY(int revision READ revision NOTIFY revisionChanged)
+    Q_PROPERTY(QVariantList changedRows READ changedRows NOTIFY revisionChanged)
 
 public:
     enum Role {
@@ -37,6 +38,7 @@ public:
     void setError(const QString &message);
     QString error() const { return m_error; }
     int revision() const { return m_revision; }
+    QVariantList changedRows() const { return m_changedRows; }
 
     /// Mọi trường cho trang sách (QML đọc một lần khi mở).
     Q_INVOKABLE QVariantMap book(int row) const;
@@ -59,4 +61,5 @@ private:
     std::vector<Book> m_books;
     QString m_error;
     int m_revision = 0;
+    QVariantList m_changedRows;
 };
