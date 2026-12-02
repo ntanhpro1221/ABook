@@ -50,6 +50,7 @@ import { PICK_SOURCE } from "@/studio/pickSource";
 import { lazyComponent, preloadWhenIdle } from "@/shared/lazyScreen";
 import { desktopTextImport, httpSource } from "./httpSource";
 import { AudiobookDialogHost } from "./AudiobookDialog";
+import { PackageRecordingReviewProvider, usePackageRecordingReview } from "./PackageRecordingReview";
 import { AudiobookMenuItem, BookFileMenuItem, ExportJobHost, M4bMenuItem, Mp3MenuItem } from "./ExportBookFileJob";
 import { RemoteDownloadMenuItem, RemoteDownloadStatus } from "./RemoteDownload";
 import { OpenedInbox } from "./openedInbox";
@@ -263,6 +264,7 @@ const openedLibrary = (result: OpenedBook) => ({ queryKey: [result.how === "stud
 function useOpenedBook() {
   const navigate = useNavigate();
   const client = useQueryClient();
+  const reviewRecording = usePackageRecordingReview();
   return useCallback(
     (result: OpenedBook): boolean => {
       if (result.error) {
@@ -271,13 +273,12 @@ function useOpenedBook() {
       }
       if (!result.id) return false;
       if (result.how === "older" || result.how === "conflict") {
-        // Hai lựa chọn là "Thay bằng file này" (nút) và giữ bản đang có (đóng thông báo): không cần nút thứ hai.
-        toast.warning(OPENED_SAID[result.how], { description: S.s_chinh_sua_va_cho_nghe_cua_ban_van_duoc_giu_287783a6, duration: Infinity,
-          action: { label: S.s_thay_bang_file_nay_3140e07e, onClick: () => {
-            void api<OpenedBook>("/api/listen/open-book-file", { method: "POST", body: { path: result.source, allowOlder: true } })
-              .then((next) => { void client.invalidateQueries({ queryKey: ["listen"] }); navigate(`/book/${next.id}`); toast.success(S.s_da_thay_ban_sach_giu_chinh_sua_va_cho_nghe_d3a95558); })
-              .catch((error: Error) => toast.error(S.s_chua_thay_duoc_sach_8eebed8f, { description: error.message }));
-          } } });
+        reviewRecording({ title: OPENED_SAID[result.how], keep: () => navigate(`/book/${result.id}`), replace: async () => {
+          const next = await api<OpenedBook>("/api/listen/open-book-file", { method: "POST", body: { path: result.source, allowOlder: true } });
+          void client.invalidateQueries({ queryKey: ["listen"] });
+          navigate(`/book/${next.id}`);
+          toast.success(S.s_da_thay_ban_sach_giu_chinh_sua_va_cho_nghe_d3a95558);
+        } });
         return true;
       }
       if (result.how === "studio") {
@@ -302,7 +303,7 @@ function useOpenedBook() {
       if (result.how === "project" && result.edits) offerFold(client, result.id, result.edits);
       return true;
     },
-    [client, navigate],
+    [client, navigate, reviewRecording],
   );
 }
 
@@ -613,6 +614,7 @@ export function App() {
         >
           <ClipBridge>
             <MotionHashRouter>
+              <PackageRecordingReviewProvider>
               <OpenedBookListener local={!info.remote} />
               <UpdateListener />
               <ListenOnlyListener />
@@ -698,6 +700,7 @@ export function App() {
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Shell>
+              </PackageRecordingReviewProvider>
             </MotionHashRouter>
           </ClipBridge>
         </PlayerProvider>

@@ -159,10 +159,12 @@ function whoLabel(list, who) {
     const person = list.find(function(item) { return item.value === who })
     return person ? person.label : who === UNNAMED ? S.s_chua_ro_be464a5a : ""
 }
-function emptyTitle(who, label, filter) {
+function emptyTitle(who, label, filter, empty) {
+    if (empty) return S.s_chua_co_kich_ban_0692980e
     return who ? S.s_khong_co_cau_nao_cua_40cffaf6 + label + S.s_o_muc_nay_1eed1ee9 : filter === "doubt" ? S.s_may_khong_nghi_cau_nao_trong_chuong_nay_89a0a346 : S.s_chuong_nay_chi_co_loi_ke_39589983
 }
-function emptyText(who, filter) {
+function emptyText(who, filter, empty) {
+    if (empty) return S.s_kich_ban_hien_ra_khi_may_da_phan_tich_xong_6fe414dd
     return who ? S.s_bam_lai_ten_o_tren_de_xem_moi_nguoi_noi_1edb333f : filter === "doubt" ? S.s_chon_ca_chuong_de_doc_lai_toan_bo_940e0db5 : S.s_khong_co_cau_noi_nao_de_gan_nguoi_48cf1ced
 }
 

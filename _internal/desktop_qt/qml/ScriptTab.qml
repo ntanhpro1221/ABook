@@ -498,8 +498,8 @@ Item {
                     width: parent.width
                     height: visible ? implicitHeight + 40 : 0
                     icon: "book-open-text"
-                    title: Script.emptyTitle(root.who, Script.whoLabel(root.people, root.who), root.filter)
-                    text: Script.emptyText(root.who, root.filter)
+                    title: Script.emptyTitle(root.who, Script.whoLabel(root.people, root.who), root.filter, !!root.script && root.script.lines.length === 0)
+                    text: Script.emptyText(root.who, root.filter, !!root.script && root.script.lines.length === 0)
                 }
                 Column {
                     id: lines

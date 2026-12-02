@@ -13,6 +13,8 @@ export interface ListenChapter {
   title: string;
   subtitle: string;
   fullTitle: string;
+  /** Original source label, before the listener's chapter rename. Older packages may omit it. */
+  sourceTitle?: string;
   duration: number;
   available: boolean;
   /** Cả bộ trong một file .abook (phiên bản 3): số phần chứa chương này; sách một phần: không có. */

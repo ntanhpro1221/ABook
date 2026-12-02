@@ -42,6 +42,15 @@ const volumes = (rows: ListenChapter[]) => [
   { id: 2, number: 2, title: "Tập hai", cover: null, chapters: rows.slice(2) },
 ];
 
+it("jumps to the listening chapter inside its volume without starting playback", async () => {
+  const many = { ...book, volumes: volumes(book.chapters!) };
+  await render(<ChapterGroups book={many} currentChapter={3} onDone={() => {}} />);
+  expect(host.querySelector('[data-chapter="3"]')).toBeNull();
+  await act(() => host.querySelector<HTMLButtonElement>('[data-testid="book-jump-current"]')!.click());
+  expect(host.querySelector('[data-chapter="3"]')).not.toBeNull();
+  expect(host.textContent).toContain("Tập hai");
+});
+
 it("sách một quyển: danh sách chương thẳng, không có tầng quyển", async () => {
   await render(<ChapterGroups book={{ ...book, volumes: [{ id: 1, number: 1, title: "Quyển 1", cover: null, chapters: book.chapters! }] }} onDone={() => {}} />);
   expect(host.querySelector('[aria-label="Các quyển"]')).toBeNull();

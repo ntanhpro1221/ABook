@@ -268,6 +268,15 @@ it("V1: giữ lựa chọn gấp, đầu nhóm chỉ Đang nghe; mở xong hoạ
   expect(document.documentElement.scrollTop).toBeGreaterThan(0);
 });
 
+it("opens the folded part containing the listening chapter from the jump action", async () => {
+  localStorage.setItem("abook.fold.book.book.chapters.0", "0");
+  await render(<ChapterGroups book={parted()} currentChapter={5} onDone={() => {}} />);
+  expect(fold("Phần 1").getAttribute("aria-expanded")).toBe("false");
+  await act(() => host.querySelector<HTMLButtonElement>('[data-testid="book-jump-current"]')!.click());
+  expect(fold("Phần 1").getAttribute("aria-expanded")).toBe("true");
+  expect(host.querySelector('[data-chapter="5"]')?.closest("[inert]")).toBeNull();
+});
+
 it("V1: khôi phục chỗ cuộn sau layout và hoạt ảnh, huỷ khi rời trang", async () => {
   let finish!: () => void;
   const animation = { finished: new Promise<void>(resolve => { finish = resolve; }) } as unknown as Animation;

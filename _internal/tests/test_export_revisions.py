@@ -1,5 +1,9 @@
 from pathlib import Path
 
+import json
+import hashlib
+import pytest
+
 from abook.webui import export, export_jobs, store
 from tests.test_webui_listen_and_sync import make_project
 
@@ -42,3 +46,60 @@ def test_mp3_only_selected_chapters_keep_their_original_number(tmp_path, monkeyp
     assert calls[0][2:] == (2, 2)
     assert export_jobs.export_history(project)[0]["changed"] == []
     assert set(export_jobs.export_history(project)[0]["chapters"]) == {"2"}
+
+
+def test_newly_ready_chapters_are_changed_but_an_intentional_subset_is_not(tmp_path, monkeypatch):
+    current = {"1": "a" * 64}
+    monkeypatch.setattr(export_jobs, "audio_snapshot", lambda _: dict(current))
+    artifacts = {}
+    for key in ("1", "2"):
+        (tmp_path / f"{key}.mp3").write_bytes(key.encode())
+        artifacts[key] = {"file": f"{key}.mp3", "sha256": hashlib.sha256(key.encode()).hexdigest()}
+    export_jobs.remember_export(tmp_path, "mp3", str(tmp_path), current, artifacts={"1": artifacts["1"]})
+    current["2"] = "b" * 64
+    assert export_jobs.export_history(tmp_path)[0]["changed"] == [2]
+    export_jobs.remember_export(tmp_path, "mp3", str(tmp_path), {"2": current["2"]}, known_chapters=list(current), artifacts={"2": artifacts["2"]})
+    assert export_jobs.export_history(tmp_path)[0]["changed"] == []
+    current["3"] = "c" * 64
+    assert export_jobs.export_history(tmp_path)[0]["changed"] == [3]
+
+
+@pytest.mark.parametrize("damage", ["missing", "same-size", "legacy", "escape", "network"])
+def test_mp3_is_unchanged_only_with_a_valid_destination_receipt(tmp_path, monkeypatch, damage):
+    source = {"1": "a" * 64}
+    monkeypatch.setattr(export_jobs, "audio_snapshot", lambda _: source)
+    target = tmp_path / "1.mp3"
+    target.write_bytes(b"audio")
+    artifact = {"1": {"file": target.name, "sha256": hashlib.sha256(b"audio").hexdigest()}}
+    export_jobs.remember_export(tmp_path, "mp3", str(tmp_path), source, artifacts=artifact)
+    assert export_jobs.export_history(tmp_path)[0]["changed"] == []
+    if damage == "missing":
+        target.rename(tmp_path / "moved.mp3")
+    elif damage == "same-size":
+        target.write_bytes(b"other")
+    else:
+        records = json.loads((tmp_path / export_jobs.HISTORY).read_text(encoding="utf-8"))
+        if damage == "legacy":
+            records[0].pop("artifacts")
+        elif damage == "escape":
+            records[0]["artifacts"]["1"]["file"] = "../1.mp3"
+        else:
+            records[0]["target"] = "//unavailable-server/share"
+        (tmp_path / export_jobs.HISTORY).write_text(json.dumps(records), encoding="utf-8")
+    assert export_jobs.export_history(tmp_path)[0]["changed"] == [1]
+
+
+@pytest.mark.parametrize("contents", ['{', '{}', '[null]', '[{"kind":"mp3","target":"out","chapters":{"bad":"sha"}}]'])
+def test_damaged_receipts_do_not_block_a_full_export(tmp_path, contents):
+    (tmp_path / export_jobs.HISTORY).write_text(contents, encoding="utf-8")
+    assert export_jobs.export_history(tmp_path) == []
+    export_jobs.remember_export(tmp_path, "mp3", "new", {"1": "a" * 64})
+    assert json.loads((tmp_path / export_jobs.HISTORY).read_text(encoding="utf-8"))[0]["target"] == "new"
+
+
+def test_legacy_receipt_and_invalid_checksum_never_hide_new_audio(tmp_path, monkeypatch):
+    (tmp_path / export_jobs.HISTORY).write_text(json.dumps([
+        {"kind": "mp3", "target": "out", "chapters": {"1": "invalid"}}
+    ]), encoding="utf-8")
+    monkeypatch.setattr(export_jobs, "audio_snapshot", lambda _: {"1": "a" * 64, "2": "b" * 64})
+    assert export_jobs.export_history(tmp_path)[0]["changed"] == [1, 2]

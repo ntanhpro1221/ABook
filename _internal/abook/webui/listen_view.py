@@ -73,6 +73,8 @@ def _chapters(project_root: Path) -> list[dict[str, Any]]:
             "title": chapter["displayTitle"],
             "subtitle": subtitle,
             "fullTitle": chapter["fullTitle"],
+            # The stored source label is independent of the listener's rename.
+            "sourceTitle": chapter["title"],
             "duration": round(float(duration), 1),
             "available": bool(chapter["playable"]),
             "audioVersion": str(chapter["completedAt"] or ""),

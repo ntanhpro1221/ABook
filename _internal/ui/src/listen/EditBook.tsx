@@ -512,6 +512,9 @@ export function RenameChapterDialog({ book, chapter, onClose }: { book: ListenBo
           if (label.trim()) save.mutate({ title: label, subtitle: name });
         }}
       >
+        <Reveal when={chapter?.sourceTitle && chapter.sourceTitle !== chapterShownName(chapter)}>
+          <p className="break-words text-sm text-fg-2">{S.s_ten_goc_893370ef}{chapter?.sourceTitle}</p>
+        </Reveal>
         <label className="block text-sm">
           <span className="text-fg-2">{single ? S.s_ten_chuong_9edb6c28 : S.s_nhan_58861f44}</span>
           <input
