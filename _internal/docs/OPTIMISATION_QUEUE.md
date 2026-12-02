@@ -1,5 +1,7 @@
 # Hàng đợi tối ưu đã đo, xếp theo giá trị
 
+> Đối soát 02-12-2026: xem [catalog/cổng 181](CATALOG_GATES_181.md). Phần dưới là nhật ký và số đo theo mốc ghi tại từng mục; không suy trạng thái ship hay hiệu năng hiện tại từ nhãn cũ. Package hiện hành: `abook`; desktop native Qt.
+
 Mỗi mục dưới đây có một con số đo được đứng sau. Trạng thái ship ghi ở **từng mục** —
 câu "mỗi mục đều chưa ship" ở bản đầu đã cũ từ lúc mục 3 lên tàu; đừng tin phần mở đầu,
 đọc mục. Tài liệu này tồn tại vì các

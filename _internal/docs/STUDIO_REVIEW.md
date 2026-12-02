@@ -1,5 +1,7 @@
 # "Việc cần duyệt" - người can thiệp vào sản xuất mà không chặn dây chuyền
 
+> Đối soát 02-12-2026: xem [catalog/cổng 181](CATALOG_GATES_181.md). Phần dưới là nhật ký và số đo theo mốc ghi tại từng mục; không suy trạng thái ship hay hiệu năng hiện tại từ nhãn cũ. Package hiện hành: `abook`; desktop native Qt.
+
 Chủ sách, 27-09: *"quy trình sản xuất phải cho phép người dùng can thiệp ở mức sâu một cách dễ dàng, đơn giản, trên mọi
 khía cạnh, tại mọi thời điểm mà có thể cần người dùng, thậm chí sort các phần cần can thiệp theo mức độ để người dùng can
 thiệp ít nhất mà lại hiệu quả nhất, thậm chí đưa ra các option để chọn, mô tả vấn đề đang cần can thiệp. nhưng cũng không

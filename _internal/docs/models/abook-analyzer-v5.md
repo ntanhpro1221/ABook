@@ -30,7 +30,7 @@ từng cuốn.
 **Studio của ABook tự tải** khi cài hoặc khi bấm "Cập nhật Studio", không phải làm gì.
 
 Dùng tay: tải `abook-analyzer-v5.Q8_0.gguf` và `Modelfile` vào cùng một thư mục, kiểm SHA-256
-(`TODO_SHA256`), rồi chạy:
+(lấy SHA-256 từ manifest phát hành model tương ứng; trang này chưa có digest được xác minh), rồi chạy:
 
 ```
 ollama create abook-analyzer:v5 -f Modelfile
@@ -69,7 +69,7 @@ Cả hai model đo như app gửi prompt (9 đoạn trước).
 KTC là bootstrap theo CỤM TRUYỆN (2.000 lần lấy lại cả truyện). Các chương của cùng một truyện không độc lập với nhau,
 nên KTC theo chương sẽ hẹp giả. Hạt thứ hai (hạt 1) ra cùng hướng: Nhật 65,2, Hàn 74,7.
 
-Kiểm phụ tiếng Trung (Tam quốc diễn nghĩa 050-052 + 4 chương truyện mạng): TODO_ZH.
+Kiểm phụ tiếng Trung (Tam quốc diễn nghĩa 050-052 + 4 chương truyện mạng): chưa có kết quả được xác minh trong hồ sơ này. Không dùng các số Nhật/Hàn thay cho phép đo tiếng Trung.
 
 Thay đổi hành vi đã biết: v5 gán nhãn **nội tâm** cho cửa sổ hệ thống trong `[ ... ]` và lời thần giao cách cảm trong
 `≪ ... ≫`, và gán câu `≪ ... ≫` cho người nói ra nó. Khi nghe không thấy hại gì: giọng vẫn là của đúng người.

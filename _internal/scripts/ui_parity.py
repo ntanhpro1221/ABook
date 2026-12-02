@@ -448,7 +448,6 @@ def parse_element(src: str, i: int) -> tuple[Element | None, int]:
     if closed:
         return el, j
     n = len(src)
-    text_start = j
     while j < n:
         k = j
         while k < n and src[k] not in "<{":

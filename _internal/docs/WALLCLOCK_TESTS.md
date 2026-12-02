@@ -23,9 +23,11 @@ Hệ số: biến môi trường `ABOOK_TEST_TIME_SCALE`, mặc định **5** (m
 
 Máy dò: `scripts/flaky_patterns.py` có thêm ba luật không dung sai (`elapsed-bound`, `fixed-deadline`, `raw-waitfor`);
 `tests/test_test_flakiness.py::test_hard_wall_clock_limits_are_banned_outside_the_shared_helpers` đỏ nếu còn dòng nào, và baseline
-`tests/fixtures/flaky_patterns.json` không được chứa ba luật ấy. Hai file Android `TlsRouteResolverTest.kt` và `net/FastConnectTest.kt`
-nằm trong `WALLCLOCK_DEFERRED` vì nhánh `dev/tlsleak` đang viết lại chúng (còn `FastConnectTest.kt:80,95`: `nanoTime() + toNanos(..)`);
-khi tlsleak vào, sửa hai file theo bảng trên và bỏ chúng khỏi danh sách.
+`tests/fixtures/flaky_patterns.json` không được chứa ba luật ấy. Từ 0.4.181 không còn miễn trừ file Android:
+tlsleak đã có ở 0.4.180. TlsRouteResolver dùng đồng hồ giả cho cache và TestTime cho observer.
+FastConnect mô phỏng địa chỉ mù bằng socket không hoàn tất cho tới khi cuộc đua thật đóng nó;
+không có deadline mô phỏng thứ hai. Cận hoàn tất đi qua TestTime và luôn thấp hơn thời gian
+chặn 60 giây; cận dưới của timeout giao thức giữ nguyên.
 
 QML (bản dựng 0.4.174: `Studio2::test_coverEditorSetsAndRemovesTheCover` và trước đó `Studio1::test_longTitlesWrapAtBothWidths`
 hỏng 'finite visual transitions must finish' sau 5 s giờ thật ở VisualReady.js:73): chờ hoạt cảnh không bao giờ là `tryVerify`

@@ -1425,7 +1425,8 @@ def run_gate(selected: list[Check], directory: Path, runner=run_process, inject:
                                      + repr(str(cwd.parent.parent)) + "; raise SystemExit(pytest.main("
                                      + repr(check.command[5:]) + "))")
                         row["command"] = command
-                execution = run_on_mains(check.name, lambda: runner(command, cwd, check.timeout), directory, power)
+                execution = run_on_mains(check.name, lambda command=command, cwd=cwd, check=check:
+                                         runner(command, cwd, check.timeout), directory, power)
                 row["returncode"] = execution.returncode
                 row["timed_out"] = execution_timed_out(execution)
                 log = directory / (check.name + ".log")

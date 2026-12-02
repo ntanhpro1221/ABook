@@ -152,6 +152,16 @@ def test_java_home_is_not_a_shared_temp_directory():
     assert list(other_patterns('val keytool = File(System.getProperty("java.home"), "bin/keytool")', ".kt")) == []
 
 
+@pytest.mark.parametrize("name", ["TlsRouteResolverTest.kt", "net/FastConnectTest.kt"])
+def test_shipped_tls_tests_cannot_bypass_deadline_rules(tmp_path, name):
+    path = tmp_path / "mobile/android/app/src/test/java/vn/abook/player" / name
+    path.parent.mkdir(parents=True)
+    path.write_text("val end = System.nanoTime() + 123\n", encoding="utf-8")
+    assert "fixed-deadline" in {finding.rule for finding in scan(tmp_path)}
+    path.write_text("val end = System.nanoTime() + TestTime.nanos(123)\n", encoding="utf-8")
+    assert "fixed-deadline" not in {finding.rule for finding in scan(tmp_path)}
+
+
 def test_elapsed_measurements_are_inventoried_too():
     assert [rule for _, rule, _ in python_patterns("import time\ntime.monotonic()\ntime.perf_counter()\n")] == ["elapsed-clock", "elapsed-clock"]
     assert [rule for _, rule, _ in other_patterns("System.nanoTime()", ".kt")] == ["elapsed-clock"]
