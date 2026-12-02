@@ -6,10 +6,10 @@
     "line": 188,
     "statement": "const remove = async () => {",
     "occurrence": 1,
-    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
+    "source_sha256": "f94f336ef50a0881b2d3ba8b7aae1d916b1f3534fa88d23e2d6165cc598d9833",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "4be2c54041e9d2c14748",
@@ -18,10 +18,10 @@
     "line": 194,
     "statement": "const result = await api<{ ok: boolean; undo?: string }>(`/api/listen/books/${book.id}`, { method: \"DELETE\" });",
     "occurrence": 1,
-    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
+    "source_sha256": "f94f336ef50a0881b2d3ba8b7aae1d916b1f3534fa88d23e2d6165cc598d9833",
     "disposition": "confirmation",
     "guard": "Delete dialog / StudioConfirm or DeleteBookPage; trashUndo / UndoDelete after acceptance",
-    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
+    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "5df00973536e1af29d1a",
@@ -30,10 +30,10 @@
     "line": 214,
     "statement": "<Button variant=\"danger\" icon={Trash2} loading={busy} onClick={() => remove()}>{S.s_xoa_khoi_thu_vien_79dbd32b}</Button>",
     "occurrence": 1,
-    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
+    "source_sha256": "f94f336ef50a0881b2d3ba8b7aae1d916b1f3534fa88d23e2d6165cc598d9833",
     "disposition": "confirmation",
     "guard": "Delete dialog / StudioConfirm or DeleteBookPage; trashUndo / UndoDelete after acceptance",
-    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
+    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "6a3a615843c127818cd3",
@@ -42,22 +42,22 @@
     "line": 219,
     "statement": "description={book ? removeAsk(book) : \"\"}",
     "occurrence": 1,
-    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
+    "source_sha256": "f94f336ef50a0881b2d3ba8b7aae1d916b1f3534fa88d23e2d6165cc598d9833",
     "disposition": "confirmation",
     "guard": "Delete dialog / StudioConfirm or DeleteBookPage; trashUndo / UndoDelete after acceptance",
-    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
+    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
-    "id": "5c4c955783e5a015fee5",
+    "id": "65140faa546042ee5f99",
     "kind": "pending",
     "path": "ui/src/desktop/App.tsx",
     "line": 276,
-    "statement": "reviewRecording({ title: OPENED_SAID[result.how], keep: () => navigate(`/book/${result.id}`), replace: async () => {",
+    "statement": "reviewRecording({ title: result.how === \"older\" ? S.s_recording_review_older : S.s_recording_review_conflict, keep: () => navigate(`/book/${result.id}`), replace: async () => {",
     "occurrence": 1,
-    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
+    "source_sha256": "f94f336ef50a0881b2d3ba8b7aae1d916b1f3534fa88d23e2d6165cc598d9833",
     "disposition": "pending",
-    "guard": "PackageRecordingReview queue and busy guard; explicit Replace choice",
-    "reason": "Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
+    "guard": "PackageRecordingReview queue/busy, explicit Replace, valid result id without error before navigation",
+    "reason": "Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "f2521f95af40a56b9b6c",
@@ -66,10 +66,10 @@
     "line": 370,
     "statement": "const replay = async () => {",
     "occurrence": 1,
-    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
+    "source_sha256": "f94f336ef50a0881b2d3ba8b7aae1d916b1f3534fa88d23e2d6165cc598d9833",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "7402295cdb285d6a7a23",
@@ -78,10 +78,10 @@
     "line": 420,
     "statement": "async (path: string, session?: ReadSession) => {",
     "occurrence": 1,
-    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
+    "source_sha256": "f94f336ef50a0881b2d3ba8b7aae1d916b1f3534fa88d23e2d6165cc598d9833",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "bf19a790cd9bf0dc7ac8",
@@ -90,10 +90,10 @@
     "line": 441,
     "statement": "const run = async () => {",
     "occurrence": 1,
-    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
+    "source_sha256": "f94f336ef50a0881b2d3ba8b7aae1d916b1f3534fa88d23e2d6165cc598d9833",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "7a5c08271e7435852a97",
@@ -771,121 +771,121 @@
     "id": "1b3e984740e3aec42697",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 42,
+    "line": 43,
     "statement": "const send = async (body: Parameters<typeof command.mutate>[0][\"command\"]) => {",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "480d4e0f9dd58c62f654",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 51,
+    "line": 52,
     "statement": "const load = async () => {",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
-    "id": "5a1a7de1e6d59f8d1f72",
+    "id": "597719ffcc84fe86a57d",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 69,
-    "statement": "{canLoad && <Button size=\"sm\" disabled={busy} onClick={() => void load()}>{S.s_phat_tren_0_1_757da6a7(phone.name, \"\")}</Button>}",
+    "line": 70,
+    "statement": "<MotionPresence open={canLoad}><Button size=\"sm\" disabled={busy} onClick={() => void load()}>{S.s_phat_tren_0_1_757da6a7(phone.name, \"\")}</Button></MotionPresence>",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "ed9dd1f286ba733dec6c",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 71,
+    "line": 72,
     "statement": "<Button size=\"sm\" icon={SkipBack} disabled={busy} onClick={() => void send({ action: \"previous\" })}>{S.s_chuong_truoc_4750f9e9}</Button>",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "d19715392ba665c60c37",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 72,
+    "line": 73,
     "statement": "<Button size=\"sm\" disabled={busy} onClick={() => void send({ action: \"skip\", seconds: -15 })}>{S.s_lui_0_giay_tren_1_6411e9f1(15, phone.name)}</Button>",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "1eaa120dd085b99afbb3",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 73,
+    "line": 74,
     "statement": "<Button size=\"sm\" disabled={busy} onClick={() => void send({ action: \"skip\", seconds: 15 })}>{S.s_toi_0_giay_tren_1_d0423a29(15, phone.name)}</Button>",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "3d857c3c1221925f0dea",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 74,
+    "line": 75,
     "statement": "<Button size=\"sm\" icon={phone.playing ? Pause : Play} disabled={busy} onClick={() => void send({ action: phone.playing ? \"pause\" : \"play\" })}>",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "c76bf1409fba9396e5c6",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 77,
+    "line": 78,
     "statement": "<Button size=\"sm\" icon={SkipForward} disabled={busy} onClick={() => void send({ action: \"next\" })}>{S.s_chuong_sau_17d1bd20}</Button>",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "51e13ddbdc1c1413fd19",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 94,
+    "line": 95,
     "statement": "const scan = async () => {",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "83eeea0ae8417e5e5023",
     "kind": "pending",
     "path": "ui/src/desktop/RemoteDevicesPanel.tsx",
-    "line": 106,
+    "line": 107,
     "statement": "<Button icon={RefreshCw} loading={searching} onClick={() => void scan()}>{S.s_tim_lai_635fcbe8}</Button>",
     "occurrence": 1,
-    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
+    "source_sha256": "1be90c125cca6124761dc697377b4d129c4188f2b2fab782051a8d6e50d802c3",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "12aef537c1a20c250c7f",
@@ -1326,10 +1326,10 @@
     "line": 838,
     "statement": "if (dialog.kind === \"delete\") switchTo(() => mutations.removeRecord.mutateAsync(active.id), S.s_da_xoa_ho_so_0_54dabd55(active.name));",
     "occurrence": 1,
-    "source_sha256": "293aee6b9de5117bd7a681a73c2d2cb00769648cdf25913dcd9ad45b8c926f2c",
+    "source_sha256": "1425d3e6e7bdf745bba396e5041b2860b6acad6cbd459952a43043fcb835c3af",
     "disposition": "confirmation",
     "guard": "BookRecords ConfirmPage / BookScreen record Dialog / RecordDialogs Modal / DeleteBookPage",
-    "reason": "Deleting a listening profile explicitly describes loss of progress and history. Deleting a book uses the book confirmation. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
+    "reason": "Deleting a listening profile explicitly describes loss of progress and history. Deleting a book uses the book confirmation. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
   },
   {
     "id": "9afb04bc8bcc92ca4b0c",
@@ -1338,10 +1338,10 @@
     "line": 1139,
     "statement": "const restart = async () => {",
     "occurrence": 1,
-    "source_sha256": "293aee6b9de5117bd7a681a73c2d2cb00769648cdf25913dcd9ad45b8c926f2c",
+    "source_sha256": "1425d3e6e7bdf745bba396e5041b2860b6acad6cbd459952a43043fcb835c3af",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; LoadingCrossfade, Progress, busy, isLoading, loading, pending, pendingVoice, preparingBookId, progress, progressFill",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
   },
   {
     "id": "0cff7a6337a7b77585a3",
@@ -1350,10 +1350,10 @@
     "line": 1154,
     "statement": "action: { label: S.s_quay_lai_cho_cu_fea69b14, onClick: () => void playBook(book, before.chapter.id, before.at) },",
     "occurrence": 1,
-    "source_sha256": "293aee6b9de5117bd7a681a73c2d2cb00769648cdf25913dcd9ad45b8c926f2c",
+    "source_sha256": "1425d3e6e7bdf745bba396e5041b2860b6acad6cbd459952a43043fcb835c3af",
     "disposition": "internal",
     "guard": "Async interface/helper boundary; concrete activation inventoried separately",
-    "reason": "This signature supplies work to a model or component; declaring it starts no user operation. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
+    "reason": "This signature supplies work to a model or component; declaring it starts no user operation. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
   },
   {
     "id": "066bfd62238e7b1506cd",
@@ -1362,10 +1362,10 @@
     "line": 1160,
     "statement": "const listenNow = async () => {",
     "occurrence": 1,
-    "source_sha256": "293aee6b9de5117bd7a681a73c2d2cb00769648cdf25913dcd9ad45b8c926f2c",
+    "source_sha256": "1425d3e6e7bdf745bba396e5041b2860b6acad6cbd459952a43043fcb835c3af",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; LoadingCrossfade, Progress, busy, isLoading, loading, pending, pendingVoice, preparingBookId, progress, progressFill",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
   },
   {
     "id": "1d74793870f93603ba4e",
@@ -1374,10 +1374,10 @@
     "line": 1308,
     "statement": "onSelect={() => void saver.save()}",
     "occurrence": 1,
-    "source_sha256": "293aee6b9de5117bd7a681a73c2d2cb00769648cdf25913dcd9ad45b8c926f2c",
+    "source_sha256": "1425d3e6e7bdf745bba396e5041b2860b6acad6cbd459952a43043fcb835c3af",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; LoadingCrossfade, Progress, busy, isLoading, loading, pending, pendingVoice, preparingBookId, progress, progressFill",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
   },
   {
     "id": "1d071d9ad59632b02e8b",
@@ -1386,10 +1386,10 @@
     "line": 1317,
     "statement": "onSelect={() => void sharer.share()}",
     "occurrence": 1,
-    "source_sha256": "293aee6b9de5117bd7a681a73c2d2cb00769648cdf25913dcd9ad45b8c926f2c",
+    "source_sha256": "1425d3e6e7bdf745bba396e5041b2860b6acad6cbd459952a43043fcb835c3af",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; LoadingCrossfade, Progress, busy, isLoading, loading, pending, pendingVoice, preparingBookId, progress, progressFill",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 castview): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. merge174 (castview dbffd7a49 + gather): narrator rows read the server cast.json, a voice-sample play button and one count line were added beside these statements; each statement and its guard are unchanged. Combined-source review (merge174e castview castfix3+castfix4): castview's cast.json validation, error boundaries and narrator rows sit beside this statement; the statement and its guard are unchanged. rel174: source re-pinned after an edit outside this statement (statement, guard and consequence unchanged). Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards. 0.4.181 integration: Jump-to-playing placement preserves existing book mutation guards."
   },
   {
     "id": "d2780dded4db9ad89245",
@@ -7674,10 +7674,10 @@
     "line": 65,
     "statement": "scope.launch { try { work() } finally { sending = null } }",
     "occurrence": 1,
-    "source_sha256": "1c139cb96d18627875709cdaa15f91bce7429241aa239acc925f996ef51078b5",
+    "source_sha256": "a4afdc1ac39922d0dffdfc7c316f06fd628c7dde54ca2a867427aec92d955a78",
     "disposition": "pending",
     "guard": "send(tag) sets sending = tag; every remote control passes pending = sending == tag (BusyRing / ButtonLead) and ui.busy blocks repeats",
-    "reason": "Local helper that runs one remote command at a time and clears its waiting state when the command ends, also on failure. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo."
+    "reason": "Local helper that runs one remote command at a time and clears its waiting state when the command ends, also on failure. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo."
   },
   {
     "id": "c8e57010418c5de50950",
@@ -7686,10 +7686,10 @@
     "line": 120,
     "statement": "{ minutes -> remoteMinutes = minutes.toInt(); if (!ui.busy) scope.launch { repo.send(remote, \"sleep\", minutes = minutes.toInt()) } },",
     "occurrence": 1,
-    "source_sha256": "1c139cb96d18627875709cdaa15f91bce7429241aa239acc925f996ef51078b5",
+    "source_sha256": "a4afdc1ac39922d0dffdfc7c316f06fd628c7dde54ca2a867427aec92d955a78",
     "disposition": "pending",
     "guard": "ViewModel/operation fields: busy; Components pending indicator",
-    "reason": "The model retains the operation and locks repeats; UI uses the shared pending parameter, loading content or progress owner. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo."
+    "reason": "The model retains the operation and locks repeats; UI uses the shared pending parameter, loading content or progress owner. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo."
   },
   {
     "id": "df259190d7ef05c12a25",
@@ -7698,10 +7698,10 @@
     "line": 139,
     "statement": "{ value -> if (!ui.busy) scope.launch { repo.send(remote, \"volume\", level = value.toInt()) } },",
     "occurrence": 1,
-    "source_sha256": "1c139cb96d18627875709cdaa15f91bce7429241aa239acc925f996ef51078b5",
+    "source_sha256": "a4afdc1ac39922d0dffdfc7c316f06fd628c7dde54ca2a867427aec92d955a78",
     "disposition": "pending",
     "guard": "ValuePicker enabled=!ui.busy and handler rechecks busy",
-    "reason": "The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo."
+    "reason": "The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo."
   },
   {
     "id": "c3e6cae5b4620e4e6779",
@@ -7710,10 +7710,10 @@
     "line": 161,
     "statement": "val apply = { scope.launch { repo.setNotices(on) }; Unit }",
     "occurrence": 1,
-    "source_sha256": "1c139cb96d18627875709cdaa15f91bce7429241aa239acc925f996ef51078b5",
+    "source_sha256": "a4afdc1ac39922d0dffdfc7c316f06fd628c7dde54ca2a867427aec92d955a78",
     "disposition": "pending",
     "guard": "ViewModel/operation fields: busy; Components pending indicator",
-    "reason": "The model retains the operation and locks repeats; UI uses the shared pending parameter, loading content or progress owner. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo."
+    "reason": "The model retains the operation and locks repeats; UI uses the shared pending parameter, loading content or progress owner. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo. 0.4.181 integration: The device volume picker only appears for a cast with confirmed volume; asynchronous command remains owned by CompanionRepo."
   },
   {
     "id": "0c5727624a13fce93a4c",
@@ -14259,13 +14259,13 @@
     "id": "041c9bbb32b9cf457224",
     "kind": "destructive",
     "path": "mobile/android/app/src/main/java/vn/abook/player/ui/studio/StudioTemplateSection.kt",
-    "line": 83,
+    "line": 85,
     "statement": "onConfirm = { deleting?.let { templates.delete(it) { deleting = null } } },",
     "occurrence": 1,
-    "source_sha256": "56f766da7e1924807221bb27d237586a48f7c4157d2d93a89b77b5f056561346",
+    "source_sha256": "8f42de6c4a5fbbe2d7c6b0fe6fc5693953a088105e6a55860258201f08258e06",
     "disposition": "confirmation",
     "guard": "DestructiveConfirm visible=deleting != null; pending=templates.busy",
-    "reason": "Delete is reachable only from its explicit confirmation; replacement has a separate confirmation. 0.4.181 integration: Delete is reachable only from its explicit confirmation; replacement has a separate confirmation."
+    "reason": "Delete is reachable only from its explicit confirmation; replacement has a separate confirmation. 0.4.181 integration: Delete is reachable only from its explicit confirmation; replacement has a separate confirmation. 0.4.181 integration: Delete is reachable only from its explicit confirmation; replacement has a separate confirmation. 0.4.181 integration: Delete is reachable only from its explicit confirmation; replacement has a separate confirmation."
   },
   {
     "id": "b86c9612d228f0950fbc",
@@ -15594,10 +15594,10 @@
     "line": 85,
     "statement": "Api.call(method, route, body, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "e0abe6f6e55a0c6b9e247f793849732b09b763369eac54a39ed357b1e52d2881",
+    "source_sha256": "aadb3fbbbae6b96a3733d1be7c4f5db6e097ce159f5816f19a64983cc649e387",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, pending, working",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement."
   },
   {
     "id": "af49df2e4950153e0d85",
@@ -15606,10 +15606,10 @@
     "line": 220,
     "statement": "Api.quiet(\"GET\", \"/api/listen/books/\" + encodeURIComponent(outcome.id), null, function(book, error) {",
     "occurrence": 1,
-    "source_sha256": "e0abe6f6e55a0c6b9e247f793849732b09b763369eac54a39ed357b1e52d2881",
+    "source_sha256": "aadb3fbbbae6b96a3733d1be7c4f5db6e097ce159f5816f19a64983cc649e387",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, pending, working",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement. 0.4.181 integration: Conflicting imports now await explicit Keep/Replace; generation and busy guard the replacement."
   },
   {
     "id": "8a873b33a644eb4c58fb",
@@ -16638,10 +16638,10 @@
     "line": 50,
     "statement": "Api.call(method, path, body, function(result, error) { if (error) Api.notice = before; done(result, error) })",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; bluetoothBusy, busy, busyChoice, pairBusy, refreshBusy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "dd50425e71dfeb0ff65c",
@@ -16650,10 +16650,10 @@
     "line": 84,
     "statement": "Api.quiet(\"POST\", \"/api/computers\", {address: address, code: code, fingerprint: fingerprint || \"\"}, function(view, error, detail) {",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; bluetoothBusy, busy, busyChoice, pairBusy, refreshBusy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "e30047a0d0e444b95d93",
@@ -16662,10 +16662,10 @@
     "line": 100,
     "statement": "Api.call(\"POST\", \"/api/computers/refresh\", null, function(view, error) { root.refreshBusy = false; if (!error) root.done(view) })",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; bluetoothBusy, busy, busyChoice, pairBusy, refreshBusy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "320564825957a408c90c",
@@ -16674,10 +16674,10 @@
     "line": 104,
     "statement": "Api.call(\"POST\", \"/api/computers/\" + id + \"/stop-waiting\", null, function(view, error) { root.refreshBusy = false; if (!error) root.done(view) })",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; bluetoothBusy, busy, busyChoice, pairBusy, refreshBusy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "088d87b8a5c00ae07fb7",
@@ -16686,10 +16686,10 @@
     "line": 108,
     "statement": "Api.call(\"POST\", \"/api/computers/\" + id + \"/bluetooth\", {address: bluetoothAddress}, function(view, error) {",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; bluetoothBusy, busy, busyChoice, pairBusy, refreshBusy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "bec31e9a7220212196d7",
@@ -16698,10 +16698,10 @@
     "line": 117,
     "statement": "Api.call(\"GET\", \"/api/computers/discover\", null, function(result, error) {",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; bluetoothBusy, busy, busyChoice, pairBusy, refreshBusy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "3e8284706ddbe9b78202",
@@ -16710,10 +16710,10 @@
     "line": 135,
     "statement": "Api.call(\"DELETE\", \"/api/computers/\" + computer.id + edits, null, function(view, error) {",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "confirmation",
     "guard": "useUnpair / DevicesUnpair / DeviceSheets ForgetPage and revoke confirmation",
-    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "fddf260a6b07cb7df129",
@@ -16722,10 +16722,10 @@
     "line": 135,
     "statement": "Api.call(\"DELETE\", \"/api/computers/\" + computer.id + edits, null, function(view, error) {",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; bluetoothBusy, busy, busyChoice, pairBusy, refreshBusy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "777bdee01bb073fedd3a",
@@ -16734,10 +16734,10 @@
     "line": 142,
     "statement": "Api.call(\"GET\", \"/api/computers/\" + computer.id + \"/unsent\", null, function(unsent, error) {",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; bluetoothBusy, busy, busyChoice, pairBusy, refreshBusy",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "f613cb4300e26956b187",
@@ -16746,10 +16746,10 @@
     "line": 144,
     "statement": "if (Logic.unpairCopy(computer.name, S.s_may_tinh_8eafc226, unsent, root.reachable(computer)) === null) {",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "confirmation",
     "guard": "useUnpair / DevicesUnpair / DeviceSheets ForgetPage and revoke confirmation",
-    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "3481851a21d7a7833439",
@@ -16758,10 +16758,10 @@
     "line": 145,
     "statement": "root.runUnpair(computer, null, function(problem) { root.say(problem ? S.s_chua_bo_ghep_duoc_7e3c5ca4 : Logic.unpairDone(computer.name)) })",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "confirmation",
     "guard": "useUnpair / DevicesUnpair / DeviceSheets ForgetPage and revoke confirmation",
-    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "46ff431f064cd0402c0a",
@@ -16770,22 +16770,22 @@
     "line": 161,
     "statement": "root.say(Logic.unpairDone(target.name))",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "confirmation",
     "guard": "useUnpair / DevicesUnpair / DeviceSheets ForgetPage and revoke confirmation",
-    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "575789e967921b283925",
     "kind": "destructive",
     "path": "desktop_qt/qml/OtherComputers.qml",
-    "line": 437,
+    "line": 441,
     "statement": "copy: root.asking ? Logic.unpairCopy(root.asking.computer.name, S.s_may_tinh_8eafc226, root.asking.unsent, root.reachable(root.asking.computer)) : null",
     "occurrence": 1,
-    "source_sha256": "29454e15e4cb47113b9caad56a323fdab910a2ee2de54d5156de38d23a4deb72",
+    "source_sha256": "2ccdf6509941f1cf025cd7885a63a009b2c0429259545e8f5760c90c3b3e7c41",
     "disposition": "confirmation",
     "guard": "useUnpair / DevicesUnpair / DeviceSheets ForgetPage and revoke confirmation",
-    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
+    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
   },
   {
     "id": "6bf832a7cb3ab05d34ed",
@@ -16794,10 +16794,10 @@
     "line": 31,
     "statement": "signal unpair(var computer)",
     "occurrence": 1,
-    "source_sha256": "ffa1a86e10f32be3a1642f4fcd2b01e6e9a21dfeb58ecc0b506628a4d7adbb9d",
+    "source_sha256": "f6cd621f0e5ec498ac6af0e8736a007d594096eb3798afabe5994d05c8273579",
     "disposition": "internal",
     "guard": "Declaration; the invoked call site is independently inventoried",
-    "reason": "A declaration/signature is not an executing UI action. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors."
+    "reason": "A declaration/signature is not an executing UI action. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors."
   },
   {
     "id": "09fcb5fb114f68e3ae68",
@@ -16806,10 +16806,10 @@
     "line": 130,
     "statement": "IconButton { objectName: \"unpairComputer\"; icon: \"unplug\"; tip: S.s_bo_ghep_9139fc92 + (root.computer.name || \"\"); Accessible.name: S.s_bo_ghep_9139fc92 + (root.computer.name || \"\"); onActivated: root.unpair(root.computer) }",
     "occurrence": 1,
-    "source_sha256": "ffa1a86e10f32be3a1642f4fcd2b01e6e9a21dfeb58ecc0b506628a4d7adbb9d",
+    "source_sha256": "f6cd621f0e5ec498ac6af0e8736a007d594096eb3798afabe5994d05c8273579",
     "disposition": "confirmation",
     "guard": "useUnpair / DevicesUnpair / DeviceSheets ForgetPage and revoke confirmation",
-    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors."
+    "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors."
   },
   {
     "id": "d8ad196650ac89b3aa7f",
@@ -16818,10 +16818,10 @@
     "line": 162,
     "statement": "Api.call(method, \"/api/listen/books/\" + encodeURIComponent(modelData.id) + \"/download\", method === \"POST\" ? {} : null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "ffa1a86e10f32be3a1642f4fcd2b01e6e9a21dfeb58ecc0b506628a4d7adbb9d",
+    "source_sha256": "f6cd621f0e5ec498ac6af0e8736a007d594096eb3798afabe5994d05c8273579",
     "disposition": "pending",
     "guard": "downloadPending guard and current job running/resumable state",
-    "reason": "Download/cancel/retry operates on the row peer and book, with pending reset and visible errors."
+    "reason": "Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors."
   },
   {
     "id": "56d77c87cf7965aa93bc",
@@ -17142,10 +17142,10 @@
     "line": 25,
     "statement": "Api.quiet(\"GET\", \"/api/books/\" + encodeURIComponent(id) + \"/readings\", null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "8ea75850ffc956c0444c96de5fcb0d8496c02bddcef19af15d8f42a151cb5a48",
+    "source_sha256": "55f453436598833018be4e3ec46d48c3c27012c5f10ea8af57afeed6eb6a2b63",
     "disposition": "pending",
     "guard": "ready/saving, generation, allowed book identity, fresh capabilities.readings and !link",
-    "reason": "Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks. 0.4.181 integration: Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks."
+    "reason": "Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks. 0.4.181 integration: Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks. 0.4.181 integration: Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks."
   },
   {
     "id": "d9a496ff66feb87e6353",
@@ -17154,10 +17154,10 @@
     "line": 40,
     "statement": "Api.quiet(\"GET\", \"/api/listen/books/\" + encodeURIComponent(id), null, function(meta, error) {",
     "occurrence": 1,
-    "source_sha256": "8ea75850ffc956c0444c96de5fcb0d8496c02bddcef19af15d8f42a151cb5a48",
+    "source_sha256": "55f453436598833018be4e3ec46d48c3c27012c5f10ea8af57afeed6eb6a2b63",
     "disposition": "pending",
     "guard": "ready/saving, generation, allowed book identity, fresh capabilities.readings and !link",
-    "reason": "Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks. 0.4.181 integration: Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks."
+    "reason": "Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks. 0.4.181 integration: Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks. 0.4.181 integration: Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks."
   },
   {
     "id": "d9eb028258e7b29d0584",
@@ -17166,10 +17166,10 @@
     "line": 46,
     "statement": "Api.quiet(\"PUT\", \"/api/books/\" + encodeURIComponent(id) + \"/readings\", {surface: word, spoken: said}, function(data, failure) {",
     "occurrence": 1,
-    "source_sha256": "8ea75850ffc956c0444c96de5fcb0d8496c02bddcef19af15d8f42a151cb5a48",
+    "source_sha256": "55f453436598833018be4e3ec46d48c3c27012c5f10ea8af57afeed6eb6a2b63",
     "disposition": "pending",
     "guard": "ready/saving, generation, allowed book identity, fresh capabilities.readings and !link",
-    "reason": "Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks. 0.4.181 integration: Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks."
+    "reason": "Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks. 0.4.181 integration: Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks. 0.4.181 integration: Only local pronunciation PUT; no Studio wishes, source-text replacement, audio write or seek. Close retires callbacks."
   },
   {
     "id": "9c77c6e8053d337ac1e0",
@@ -17310,10 +17310,10 @@
     "line": 22,
     "statement": "Api.quiet(\"GET\", \"/api/listen/books/\" + encodeURIComponent(id), null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "3dcbd856977cca4992677c25924827db7b4826e34071a614296da0d2494b309b",
+    "source_sha256": "6ef091a667e99e86c9868711369b0c47ed843fd003c74f4e1ab636027650156a",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
-    "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
+    "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
   },
   {
     "id": "3591a6a15a75bc0ba744",
@@ -17322,10 +17322,10 @@
     "line": 42,
     "statement": "Api.call(\"GET\", \"/api/remote\", null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "3dcbd856977cca4992677c25924827db7b4826e34071a614296da0d2494b309b",
+    "source_sha256": "6ef091a667e99e86c9868711369b0c47ed843fd003c74f4e1ab636027650156a",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
-    "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
+    "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
   },
   {
     "id": "ceafe3b9d2c03bed0dfc",
@@ -17334,10 +17334,10 @@
     "line": 69,
     "statement": "Api.call(\"POST\", \"/api/remote/\" + encodeURIComponent(device), body, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "3dcbd856977cca4992677c25924827db7b4826e34071a614296da0d2494b309b",
+    "source_sha256": "6ef091a667e99e86c9868711369b0c47ed843fd003c74f4e1ab636027650156a",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
-    "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
+    "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
   },
   {
     "id": "edfb7c17bdf5e3d3b73f",
@@ -17346,10 +17346,10 @@
     "line": 84,
     "statement": "Api.call(\"POST\", \"/api/cast/scan\", {}, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "3dcbd856977cca4992677c25924827db7b4826e34071a614296da0d2494b309b",
+    "source_sha256": "6ef091a667e99e86c9868711369b0c47ed843fd003c74f4e1ab636027650156a",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
-    "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
+    "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
   },
   {
     "id": "667a39e364701bf232be",

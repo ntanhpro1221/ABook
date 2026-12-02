@@ -97,12 +97,14 @@ Column {
             Column {
                 width: parent.width; spacing: Theme.s8
                 Text {
-                    width: parent.width; visible: text !== ""; text: root.remoteProblem
+                    width: parent.width; text: root.remoteProblem
+                    Reveal { shown: root.remoteProblem !== "" }
                     color: Theme.danger; font.pixelSize: Theme.sizeBodySmall; wrapMode: Text.Wrap
                     Accessible.role: Accessible.AlertMessage
                 }
                 Text {
-                    width: parent.width; visible: root.remotePlayers.length === 0
+                    width: parent.width
+                    Reveal { shown: root.remotePlayers.length === 0 }
                     text: S.s_chua_thay_thiet_bi_192c6e9e; color: Theme.text2; font.pixelSize: Theme.sizeBodySmall
                     wrapMode: Text.Wrap
                 }
@@ -117,8 +119,8 @@ Column {
                         readonly property bool hasBook: Boolean(device.bookId) && device.chapterId !== null
                         readonly property bool pending: Boolean(root.remotePending[device.device])
                         width: parent.width; spacing: Theme.s8
-                        visible: present
-                        Timer { running: !remoteRow.present; interval: 1; onTriggered: remoteRows.drop(remoteRow.rowId) }
+                        Reveal { target: remoteRow; shown: remoteRow.present }
+                        Timer { running: !remoteRow.present; interval: (Theme.reduceMotion ? Theme.motionReduced : Theme.motionFastOut) + 80; onTriggered: remoteRows.drop(remoteRow.rowId) }
                         objectName: "remoteDevice_" + device.device
                         Text {
                             width: parent.width; text: remoteRow.device.name
@@ -130,11 +132,14 @@ Column {
                             color: Theme.text2; font.pixelSize: Theme.sizeBodySmall; wrapMode: Text.Wrap
                         }
                         Text {
-                            visible: remoteRow.pending; text: S.s_dang_cho_4257d45b
+                            Reveal { shown: remoteRow.pending }
+                            text: S.s_dang_cho_4257d45b
                             color: Theme.text2; font.pixelSize: Theme.sizeCaption
                         }
                         Button {
-                            kind: "ghost"; visible: root.canLoad(remoteRow.device)
+                            id: remoteLoad
+                            kind: "ghost"
+                            Reveal { target: remoteLoad; shown: root.canLoad(remoteRow.device) }
                             enabled: !remoteRow.pending; text: S.s_phat_tren_681e16e1
                             onActivated: {
                                 const body = {action: "load", bookId: Player.bookId, chapterId: Player.chapterId, seconds: Player.clock.position}
@@ -143,7 +148,8 @@ Column {
                             }
                         }
                         Flow {
-                            width: parent.width; spacing: Theme.s8; visible: remoteRow.hasBook
+                            width: parent.width; spacing: Theme.s8
+                            Reveal { shown: remoteRow.hasBook }
                             Button { kind: "ghost"; text: S.s_chuong_truoc_4750f9e9; enabled: !remoteRow.pending; onActivated: root.sendRemote(remoteRow.device.device, {action: "previous"}) }
                             IconButton { icon: "skip-back"; tip: S.s_lui_toi_15_giay_5f952fd6; enabled: !remoteRow.pending; onActivated: root.sendRemote(remoteRow.device.device, {action: "skip", seconds: -15}) }
                             IconButton { icon: "skip-forward"; tip: S.s_lui_toi_15_giay_5f952fd6; enabled: !remoteRow.pending; onActivated: root.sendRemote(remoteRow.device.device, {action: "skip", seconds: 15}) }
@@ -152,7 +158,7 @@ Column {
                         }
                         Column {
                             width: parent.width; spacing: Theme.s8
-                            visible: remoteRow.hasBook && remoteRow.device.via === "cast"
+                            Reveal { shown: remoteRow.hasBook && remoteRow.device.via === "cast" }
                             Text {
                                 width: parent.width; wrapMode: Text.Wrap
                                 text: S.s_hen_gio_ngu_21073488 + " · " + (!remoteRow.device.sleep ? S.s_tat_3286064e : remoteRow.device.sleep.kind === "chapter" ? S.s_het_chuong_f1d590bb : S.s_0_phut_2596d212(Math.ceil(remoteRow.device.sleep.left / 60)))
@@ -175,7 +181,7 @@ Column {
                             C.Slider {
                                 id: remoteVolume
                                 objectName: "remoteVolume_" + remoteRow.device.device
-                                visible: typeof remoteRow.device.volume === "number" && (!remoteRow.device.capabilities || remoteRow.device.capabilities.volume)
+                                Reveal { target: remoteVolume; shown: typeof remoteRow.device.volume === "number" && (!remoteRow.device.capabilities || remoteRow.device.capabilities.volume) }
                                 width: Math.min(240, parent.width); height: 44
                                 from: 0; to: 100; stepSize: 1; value: remoteRow.device.volume || 0
                                 enabled: !remoteRow.pending
@@ -195,7 +201,7 @@ Column {
                                 }
                             }
                             Text {
-                                visible: remoteVolume.visible
+                                Reveal { shown: typeof remoteRow.device.volume === "number" && (!remoteRow.device.capabilities || remoteRow.device.capabilities.volume) }
                                 text: S.s_am_luong_0_0a64b489(Math.round(remoteVolume.value))
                                 color: Theme.text2; font.pixelSize: Theme.sizeCaption
                             }

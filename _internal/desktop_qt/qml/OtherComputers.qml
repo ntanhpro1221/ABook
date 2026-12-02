@@ -247,11 +247,15 @@ Column {
                 }
             }
             HintText {
-                width: parent.width; visible: text !== ""; text: root.booksProblem
+                id: booksProblemLine
+                width: parent.width; text: root.booksProblem
+                Reveal { target: booksProblemLine; shown: root.booksProblem !== "" }
                 color: Theme.danger
             }
             HintText {
-                width: parent.width; visible: root.computers.some(computer => computer.error || computer.waking)
+                id: outsideHomeLine
+                width: parent.width
+                Reveal { target: outsideHomeLine; shown: root.computers.some(computer => computer.error || computer.waking) }
                 text: S.s_ngoai_nha_nghe_sach_da_tai_hoac_noi_mang_r_43556c4f
             }
             DevicesFold {

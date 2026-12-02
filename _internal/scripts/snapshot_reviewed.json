@@ -572,12 +572,12 @@
     "reason": "Reviewed by rel174 (22-11) side by side with v0.4.173 (written by f99cae03e): bottomgap: the fixed bottom strip is gone, the last control sits on the gesture clearance; import rows show per-step progress. No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/gap3_package_dark.png": {
-    "sha256": "a5b56dbff810ef58e321a8c211df9c28e24380717841c3e6bd90d7ae848a7a74",
-    "reason": "Reviewed by rel174 (22-11) side by side with v0.4.173 (written by f99cae03e): bottomgap: the fixed bottom strip is gone, the last control sits on the gesture clearance; import rows show per-step progress. No clipped text, overlap or misplaced control."
+    "sha256": "a0a7626632b0dfb3cdad6f076f4711b282bbc9b60692dc1132c0d4cf2439ae63",
+    "reason": "0.4.181 visual review gap3_package_dark.png: Compared both themes: concise recording heading, complete long book name, retained-edit explanation and both bottom actions remain legible without clipping."
   },
   "_internal/mobile/android/app/src/test/snapshots/gap3_package_light.png": {
-    "sha256": "787fc3885bef452beeb09b03f7645d1a5bdd590b82866c9a1a87846aa9a2144d",
-    "reason": "Reviewed by rel174 (22-11) side by side with v0.4.173 (written by f99cae03e): bottomgap: the fixed bottom strip is gone, the last control sits on the gesture clearance; import rows show per-step progress. No clipped text, overlap or misplaced control."
+    "sha256": "fe7582fcef813e30c804137d662ac14460f074fd87aa29fd2006cbbe23fe3ca2",
+    "reason": "0.4.181 visual review gap3_package_light.png: Compared both themes: concise recording heading, complete long book name, retained-edit explanation and both bottom actions remain legible without clipping."
   },
   "_internal/mobile/android/app/src/test/snapshots/gap3_recovery_confirm_dark.png": {
     "sha256": "e967fb6f73a202bd07d5fddbc310379b4afd7e228cf9969cb828b3b524a3d4a1",
@@ -1684,11 +1684,11 @@
     "reason": "Visually reviewed on 2026-11-30 for release 0.4.180: centered fan and sound-wave mark on an uninterrupted forest-green launcher background in both themes; no text, clipped artwork, extra controls or private content. Both 360 by 780 PNG images are intentionally identical."
   },
   "_internal/mobile/android/app/src/test/snapshots/p3_studio_templates_dark.png": {
-    "sha256": "67e370b7d57bc43853a3ef58c8208c914f129b2deeb3d22a05bcecd888f2e84e",
-    "reason": "0.4.181 visual review p3_studio_templates_dark.png: New Studio template section: default/custom names, voice-quality summary, Apply/Rename/Delete and Save-as-template are readable in both themes."
+    "sha256": "57c5b095c53c1afa6302351dc37275467294a508985ba3dff5e4de4e470ba0a2",
+    "reason": "0.4.181 visual review p3_studio_templates_dark.png: Compared both themes: sentence-case narrator summary, default/custom template rows and Apply/Rename/Delete/Save actions retain their layout after shared motion and IME fixes."
   },
   "_internal/mobile/android/app/src/test/snapshots/p3_studio_templates_light.png": {
-    "sha256": "91d69cca9a3f8503f42d5b1e8d56dd0e8c991b4fb0b8f0ae3583113762b157ec",
-    "reason": "0.4.181 visual review p3_studio_templates_light.png: New Studio template section: default/custom names, voice-quality summary, Apply/Rename/Delete and Save-as-template are readable in both themes."
+    "sha256": "bc047f326893d50a4e7152429b9508cdce8827df068e4d7792c8f26ae1f8eeee",
+    "reason": "0.4.181 visual review p3_studio_templates_light.png: Compared both themes: sentence-case narrator summary, default/custom template rows and Apply/Rename/Delete/Save actions retain their layout after shared motion and IME fixes."
   }
 }

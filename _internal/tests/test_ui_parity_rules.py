@@ -259,6 +259,28 @@ def test_l7_retained_presence_and_snapshot_swaps(planted):
     assert got[("Lib.kt", 8)] == "a-hard"
 
 
+def test_l7_shared_sheet_pages_owns_only_its_retained_page(planted):
+    path = planted.ROOT / "mobile/android/app/src/main/java/vn/abook/player/ui/Lib.kt"
+    source = '''package vn.abook.player.ui
+import vn.abook.player.ui.components.SheetPages
+@Composable fun Note(text: String) {}
+@Composable fun Lib(page: Int, other: Boolean) {
+    SheetPages(page, { it }, "pages") { shown ->
+        if (shown == 0) Note("retained page")
+        if (other) Note("different mutable input")
+        if (shown == 0 && other) Note("partly unowned")
+    }
+}
+'''
+    path.write_text(source, encoding="utf-8")
+    got = _categories(planted)
+    assert got[("Lib.kt", 6)] == "b-parent-motion"
+    assert got[("Lib.kt", 7)] == "a-hard"
+    assert got[("Lib.kt", 8)] == "a-hard"
+    path.write_text(source.replace("import vn.abook.player.ui.components.SheetPages\n", ""), encoding="utf-8")
+    assert _categories(planted)[("Lib.kt", 5)] == "a-hard"
+
+
 def test_l7_state_icon_and_inline_reveal_own_their_branch(planted):
     """StateIcon is the one in-place icon swap (keyed on its whole state); RevealInline is Reveal's horizontal twin. A branch
     inside either that reads its own value is animated; the same branch outside, or a different condition, still bites."""

@@ -27,7 +27,7 @@ it.each(["older", "conflict"])("asks before replacing a %s recording and sends c
   expect(mocks.warning).not.toHaveBeenCalled();
   expect(mocks.review).toHaveBeenCalledOnce();
   const choice = mocks.review.mock.calls[0][0];
-  expect(choice.title).toBe(how === "older" ? "File này cũ hơn bản đang có" : "File này có bản thu khác");
+  expect(choice.title).toBe(how === "older" ? "File cũ hơn" : "Bản thu khác");
   expect(mocks.api).toHaveBeenCalledTimes(1);
   mocks.api.mockResolvedValueOnce({ id: "book", how: "updated" });
   await choice.replace();

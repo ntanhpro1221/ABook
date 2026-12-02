@@ -1268,7 +1268,7 @@
     "reason": "Production interruption instructions and continuity limits; operational guidance rather than book text."
   },
   "_internal/docs/TEST_REPORT.md": {
-    "sha256": "16f79331e4e50b7ff1cd14bcfc099d18d1775f520f1fbb5d4a1eff86b0939602",
+    "sha256": "080296e80bf093a29126408ae874bf70d146f537df85f5b966cd2c8396601974",
     "reason": "_internal/docs/TEST_REPORT.md: Reviewed technical test history or generated UI wording/parity documentation; the long Vietnamese paragraphs describe app operation and checks, not story excerpts.",
     "rules": [
       "long-vietnamese"
@@ -1333,7 +1333,7 @@
     ]
   },
   "_internal/docs/UI_PARITY_QT.md": {
-    "sha256": "6d3525e7ac0f79b1fc385187a9ae4e61e6c1c872bf7d47cd25175c2440d403a1",
+    "sha256": "5f1b289040f05c14d6867cceae0ba1170af8927f43b428770d7670f1a99cce5b",
     "reason": "_internal/docs/UI_PARITY_QT.md: Reviewed technical test history or generated UI wording/parity documentation; the long Vietnamese paragraphs describe app operation and checks, not story excerpts.",
     "rules": [
       "long-vietnamese"
@@ -1526,14 +1526,14 @@
     "reason": "mobile/android/app/src/main/java/vn/abook/player/SyncLink.kt: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/mobile/android/app/src/main/java/vn/abook/player/UiStrings.kt": {
-    "sha256": "da50e8f1a598090b2e86195378707898b5df09e9023a51b1c7cde5f378a93c2a",
+    "sha256": "dea28c8a6c80671a6917305ae9355a1b18c91e49fc088e74935aa42835703353",
     "reason": "_internal/mobile/android/app/src/main/java/vn/abook/player/UiStrings.kt: Public 0.4.181 file and all reported spans inspected in their source context. Generated copy of the authored generic read-aloud demo sentence; the silence/slow-answer phrase is a contextual language coincidence.",
     "rules": [
       "long-vietnamese"
     ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "da50e8f1a598090b2e86195378707898b5df09e9023a51b1c7cde5f378a93c2a",
+      "file_sha256": "dea28c8a6c80671a6917305ae9355a1b18c91e49fc088e74935aa42835703353",
       "reason": "_internal/mobile/android/app/src/main/java/vn/abook/player/UiStrings.kt: Generated copy of the authored generic read-aloud demo sentence; the silence/slow-answer phrase is a contextual language coincidence.",
       "shingles": [
         "8316d21834562c14",
@@ -5254,14 +5254,14 @@
     "reason": "ui/src/studio/liveRefresh.ts: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/ui_strings/vi.json": {
-    "sha256": "17913b16b318cf475e8758f2b339c1fe98b666b9838950e91c7a127da3fc3ab2",
+    "sha256": "c73c23c63478b148fde841e07bc515c417848509653e897678a1b5aa424b686a",
     "reason": "_internal/ui_strings/vi.json: Public 0.4.181 file and all reported spans inspected in their source context. Authored generic read-aloud demo copy, with an ordinary silence/slow-answer phrase; no characters, plot or book-specific excerpt.",
     "rules": [
       "long-vietnamese"
     ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "17913b16b318cf475e8758f2b339c1fe98b666b9838950e91c7a127da3fc3ab2",
+      "file_sha256": "c73c23c63478b148fde841e07bc515c417848509653e897678a1b5aa424b686a",
       "reason": "_internal/ui_strings/vi.json: Authored generic read-aloud demo copy, with an ordinary silence/slow-answer phrase; no characters, plot or book-specific excerpt.",
       "shingles": [
         "8316d21834562c14",

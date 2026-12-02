@@ -171,7 +171,7 @@ Một việc - một cách viết, cho web (máy tính + điện thoại), nativ
 
 <!-- ui_parity:begin (SINH TỰ ĐỘNG bởi scripts/ui_parity.py - không sửa tay, chạy lại script) -->
 
-Quét: web 6834 chữ (3153 khác nhau), 370 cặp nhãn-icon; native 2376 chữ (1703 khác nhau), 87 cặp nhãn-icon. Nhãn so theo khoá lỏng (hạ chữ, dấu thanh một kiểu, `...` = `…`, bỏ dấu câu cuối).
+Quét: web 6838 chữ (3155 khác nhau), 370 cặp nhãn-icon; native 2376 chữ (1703 khác nhau), 87 cặp nhãn-icon. Nhãn so theo khoá lỏng (hạ chữ, dấu thanh một kiểu, `...` = `…`, bỏ dấu câu cuối).
 
 ## a. Gợi ý gần chữ, đối chiếu với giao ước màn
 
@@ -731,7 +731,7 @@ Nhãn ngắn (<= 6 chữ) không có (theo khoá lỏng) ở phía kia - kể c�
 
 | thư mục | nhãn |
 |---|---|
-| desktop/ | 162 |
+| desktop/ | 164 |
 | music/ | 1 |
 | studio/ | 467 |
 
@@ -756,8 +756,8 @@ Nhãn ngắn (<= 6 chữ) không có (theo khoá lỏng) ở phía kia - kể c�
 | Kể bằng “tôi”? | Kể bằng “tôi” | dấu câu cuối | `studio/NewProjectScreen.tsx:1077` ~ `native/studio/StudioNew.kt:312` |
 | Làm sách trên pin chậm và hao pin. Bấm “Tiế… | Làm sách trên pin chậm và hao pin. Bấm “Tiế… | dấu câu cuối | `studio/ProjectScreen.tsx:792` ~ `native/studio/StudioText.kt:124` |
 | {} - Đang dùng: {} ({}) | {} - Đang dùng: {} ({}). | dấu câu cuối | `listen/voiceSpeed.ts:69` ~ `native/data/SettingsRepo.kt:344` |
-| {}: lùi {} giây | {}: lùi 15 giây | dấu thanh / ký tự | `desktop/RemoteDevicesPanel.tsx:72` (+1) ~ `native/devices/CompanionSurfaces.kt:96` |
-| {}: tới {} giây | {}: tới 15 giây | dấu thanh / ký tự | `desktop/RemoteDevicesPanel.tsx:73` (+1) ~ `native/devices/CompanionSurfaces.kt:103` |
+| {}: lùi {} giây | {}: lùi 15 giây | dấu thanh / ký tự | `desktop/RemoteDevicesPanel.tsx:73` (+1) ~ `native/devices/CompanionSurfaces.kt:96` |
+| {}: tới {} giây | {}: tới 15 giây | dấu thanh / ký tự | `desktop/RemoteDevicesPanel.tsx:74` (+1) ~ `native/devices/CompanionSurfaces.kt:103` |
 | đang chuẩn bị | Đang chuẩn bị | chữ hoa | `listen/LibraryScreen.tsx:349` (+1) ~ `native/export/ExportModel.kt:276` |
 | đang làm | Đang làm | chữ hoa | `studio/StudioSetup.tsx:257` ~ `native/studio/StudioText.kt:58` |
 | Đang làm sách nói… | Đang làm sách nói | dấu câu cuối | `desktop/listenExport.ts:14` ~ `native/export/ExportModel.kt:287` (+1) |
@@ -772,23 +772,23 @@ Nhãn ngắn (<= 6 chữ) không có (theo khoá lỏng) ở phía kia - kể c�
 
 | kiểu | web | native |
 |---|---|---|
-| dấu ba chấm ASCII `...` | 6 / 6834 | 0 / 2376 |
-| dấu ba chấm `…` | 19 / 6834 | 0 / 2376 |
-| kết thúc bằng dấu chấm `.` | 1171 / 6834 | 439 / 2376 |
-| kết thúc bằng `!` | 0 / 6834 | 0 / 2376 |
-| kết thúc bằng `:` | 92 / 6834 | 7 / 2376 |
-| dấu thanh kiểu cũ `oà oá uý` | 536 / 6834 | 228 / 2376 |
-| dấu thanh kiểu mới `òa óa úy` | 1 / 6834 | 0 / 2376 |
-| số thập phân dấu phẩy `1,5` | 2 / 6834 | 0 / 2376 |
-| số thập phân dấu chấm `1.5` | 0 / 6834 | 0 / 2376 |
-| nhân bằng `×` | 0 / 6834 | 0 / 2376 |
-| nhân bằng `x` sau số | 0 / 6834 | 0 / 2376 |
-| ngăn cách `·` | 144 / 6834 | 39 / 2376 |
-| ngăn cách ` - ` | 274 / 6834 | 87 / 2376 |
-| gạch dài `—`/`–` | 17 / 6834 | 2 / 2376 |
-| giờ `1:30` hay `1 giờ 30` | 0 / 6834 | 2 / 2376 |
-| dấu `%` dính số | 0 / 6834 | 1 / 2376 |
-| dấu `%` cách số | 0 / 6834 | 0 / 2376 |
+| dấu ba chấm ASCII `...` | 6 / 6838 | 0 / 2376 |
+| dấu ba chấm `…` | 19 / 6838 | 0 / 2376 |
+| kết thúc bằng dấu chấm `.` | 1171 / 6838 | 439 / 2376 |
+| kết thúc bằng `!` | 0 / 6838 | 0 / 2376 |
+| kết thúc bằng `:` | 92 / 6838 | 7 / 2376 |
+| dấu thanh kiểu cũ `oà oá uý` | 536 / 6838 | 228 / 2376 |
+| dấu thanh kiểu mới `òa óa úy` | 1 / 6838 | 0 / 2376 |
+| số thập phân dấu phẩy `1,5` | 2 / 6838 | 0 / 2376 |
+| số thập phân dấu chấm `1.5` | 0 / 6838 | 0 / 2376 |
+| nhân bằng `×` | 0 / 6838 | 0 / 2376 |
+| nhân bằng `x` sau số | 0 / 6838 | 0 / 2376 |
+| ngăn cách `·` | 144 / 6838 | 39 / 2376 |
+| ngăn cách ` - ` | 274 / 6838 | 87 / 2376 |
+| gạch dài `—`/`–` | 17 / 6838 | 2 / 2376 |
+| giờ `1:30` hay `1 giờ 30` | 0 / 6838 | 2 / 2376 |
+| dấu `%` dính số | 0 / 6838 | 1 / 2376 |
+| dấu `%` cách số | 0 / 6838 | 0 / 2376 |
 
 **d3. Nhãn ngắn bắt đầu bằng chữ thường** (web 136, native 0); 15 đầu mỗi phía:
 
@@ -844,13 +844,13 @@ Trong một cặp, mỗi nhãn ngắn phải có ở cả hai phía (khoá lỏn
 | destructive-confirmation | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
 | cast-history | 4 | 4 | 0 | 0 | 0 | 0 | 0 |
 | now-playing | 150 | 171 | 0 | 0 | 30 | 4 | 0 |
-| shared-labels | 34 | 1505 | 0 | 0 | 7 | 0 | 0 |
+| shared-labels | 34 | 1506 | 0 | 0 | 7 | 0 | 0 |
 | library-book | 220 | 232 | 0 | 0 | 62 | 10 | 0 |
 | settings | 112 | 136 | 0 | 0 | 21 | 77 | 0 |
 | devices | 146 | 166 | 0 | 0 | 18 | 157 | 0 |
 | voice | 162 | 146 | 0 | 0 | 26 | 23 | 0 |
 | add-edit-book | 170 | 149 | 0 | 0 | 60 | 5 | 0 |
-| studio | 2253 | 552 | 0 | 0 | 59 | 87 | 0 |
+| studio | 2255 | 553 | 0 | 0 | 59 | 87 | 0 |
 | export | 80 | 83 | 0 | 0 | 28 | 44 | 0 |
 | music | 31 | 52 | 0 | 0 | 7 | 8 | 0 |
 | music-library | 77 | 79 | 0 | 0 | 6 | 1 | 0 |

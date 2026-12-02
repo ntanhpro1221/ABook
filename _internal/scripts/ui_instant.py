@@ -309,7 +309,7 @@ KT_COMPOSE = {'Box', 'Column', 'Row', 'BasicText', 'Text', 'Image', 'Icon', 'Spa
               'BasicTextField', 'Layout', 'FlowRow', 'FlowColumn', 'LazyVerticalGrid', 'HorizontalPager', 'VerticalPager',
               'SelectionContainer', 'Popup', 'Dialog', 'DropdownMenu', 'CircularProgressIndicator', 'LinearProgressIndicator'}
 # StateIcon is the one in-place icon swap (SwapContent keyed on its whole state); RevealInline is Reveal's horizontal twin.
-KT_MOTION = {'AnimatedVisibility', 'AnimatedContent', 'Crossfade', 'Reveal', 'RevealInline', 'SwapContent', 'StateIcon'}
+KT_MOTION = {'AnimatedVisibility', 'AnimatedContent', 'Crossfade', 'Reveal', 'RevealInline', 'SwapContent', 'StateIcon', 'SheetPages'}
 
 
 def kt_composables(paths: list[Path]) -> set[str]:
@@ -458,6 +458,15 @@ def _kt_inside_motion(clean: str, offset: int, condition: str, source: str | Non
                         return expression.strip() in held and bool(names) and names <= held
                     if call[1] in ('AnimatedVisibility', 'Reveal', 'RevealInline'):
                         return re.sub(r'\s+', '', args.removeprefix('visible').lstrip(' =')) == re.sub(r'\s+', '', condition)
+                    if call[1] == 'SheetPages':
+                        # The shared helper retains page in AnimatedContent and
+                        # reverses the horizontal transition on Back. Another
+                        # mutable condition inside its lambda is not covered.
+                        if not re.search(r'(?m)^\s*import\s+vn\.abook\.player\.ui\.components\.SheetPages\s*$', source or ''):
+                            return False
+                        held = {name.strip() for name in reads.split(',')}
+                        names = set(re.findall(r'(?<![.\w])([a-z_]\w*)', condition)) - {'true', 'false', 'null', 'is', 'in'}
+                        return bool(names) and names <= held
                     return any(re.search(r'(?<![.\w])' + name.strip() + r'\b', condition) for name in reads.split(','))
             else:
                 depth -= 1

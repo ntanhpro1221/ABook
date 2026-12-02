@@ -1640,7 +1640,7 @@ internal object S {
     const val s_giong_edge_tra_loi_qua_cham_3e7102f2 = "Giọng Edge trả lời quá chậm"
     const val s_giong_gui_chu_sach_ra_ngoai_ban_cho_phep_o_5bde3abf = "Giọng gửi chữ sách ra ngoài — bạn cho phép ở ABook → Phát hoặc dùng giọng máy."
     const val s_giong_hay_doc_ngay_tren_may_khong_can_mang_69bed8de = "Giọng hay, đọc ngay trên máy, không cần mạng. Chữ của sách không rời máy."
-    const val s_giong_ke_cc1476e9 = "giọng kể"
+    const val s_giong_ke_b209f686 = "Giọng kể"
     const val s_giong_khac_95c40f55 = "giọng khác"
     const val s_giong_khong_doc_theo_khuc_9aa6b209 = "Giọng không đọc theo khúc"
     fun s_giong_la_0_17f5fa0c(p0: Any?): String = "Giọng lạ: " + p0.toString()
@@ -3074,4 +3074,5 @@ internal object S {
     const val s_import_running_title = "Đang thêm sách"
     const val s_import_open_hint = "Bấm để mở sách."
     const val s_save_choose_new_document = "Hãy chọn tên mới để giữ nguyên bản cũ."
+    const val s_recording_review_conflict = "Bản thu khác"
 }

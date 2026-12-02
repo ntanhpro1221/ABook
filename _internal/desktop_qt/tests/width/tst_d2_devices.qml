@@ -142,7 +142,10 @@ Item {
             server.remote[0].volume = null
             server.remote[0].capabilities.volume = false
             page.loadPlayers()
-            verify(!slider.visible)
+            // Capability removal blocks input immediately; the shared reveal
+            // keeps pixels only until its exit transition completes.
+            tryCompare(slider, "enabled", false)
+            tryCompare(slider, "visible", false)
             page.destroy()
         }
         function test_p2DeviceEvidenceShots() {

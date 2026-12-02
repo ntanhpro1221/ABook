@@ -319,9 +319,9 @@ export function ChapterGroups({ book, currentChapter, onDone, onRename, prepared
     revealCurrent();
   };
   const withJump = (children: ReactNode) => <div ref={chapterList}>
-    {chapters.some(chapter => chapter.id === currentChapter) && <Button variant="ghost" onClick={jump} data-testid="book-jump-current">
+    <MotionPresence open={chapters.some(chapter => chapter.id === currentChapter)}><Button variant="ghost" onClick={jump} data-testid="book-jump-current">
       <ArrowDown className="size-4" />{S.s_dang_nghe_9310d8cf}
-    </Button>}
+    </Button></MotionPresence>
     {children}
   </div>;
   const groups = chaptersByPart(chapters, book.parts);

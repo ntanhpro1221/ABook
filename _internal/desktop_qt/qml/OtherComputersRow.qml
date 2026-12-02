@@ -132,7 +132,7 @@ Collapse {
             }
             Column {
                 width: parent.width; spacing: Theme.s8
-                visible: root.books.length > 0
+                Reveal { shown: root.books.length > 0 }
                 Text { text: S.s_thu_vien_58145555; color: Theme.text; font.pixelSize: Theme.sizeBody; font.weight: Theme.weightMedium }
                 Repeater {
                     model: deviceBookRows.model
@@ -153,8 +153,8 @@ Collapse {
                             return Math.max(0, Math.min(running || status.filesDone < status.files ? 0.99 : 1, ratio))
                         }
                         width: parent.width; spacing: Theme.s4
-                        visible: present
-                        Timer { running: !downloadRow.present; interval: 1; onTriggered: deviceBookRows.drop(downloadRow.rowId) }
+                        Reveal { target: downloadRow; shown: downloadRow.present }
+                        Timer { running: !downloadRow.present; interval: (Theme.reduceMotion ? Theme.motionReduced : Theme.motionFastOut) + 80; onTriggered: deviceBookRows.drop(downloadRow.rowId) }
                         objectName: "deviceBook_" + modelData.id
                         function request(method) {
                             if (working) return

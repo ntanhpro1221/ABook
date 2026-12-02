@@ -3,6 +3,7 @@ import { Pause, Play, RefreshCw, SkipBack, SkipForward } from "lucide-react";
 import { S } from "@/shared/strings.generated";
 import { SettingsBlock } from "@/shared/SettingsNav";
 import { Button, InlineError } from "@/shared/ui";
+import { MotionPresence, Presence } from "@/shared/MotionPresence";
 import { api } from "@/studio/api";
 import { RemoteSleepMenu, speedLabel } from "@/listen/PlayerViews";
 import { usePlayer } from "@/listen/player";
@@ -64,10 +65,10 @@ function DeviceControls({ phone, receivedAt }: { phone: RemotePhone; receivedAt:
       <div className="min-w-0 break-words"><h3 className="text-sm font-medium">{phone.name}</h3>
         <p className="text-xs text-fg-2">{hasBook ? `${phone.chapterTitle} · ${phone.bookTitle}` : S.s_chua_co_gi_adba6b1d}</p></div>
     </div>
-    {busy && <p role="status" className="text-xs text-fg-2">{S.s_dang_cho_4257d45b}</p>}
-    {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
-    {canLoad && <Button size="sm" disabled={busy} onClick={() => void load()}>{S.s_phat_tren_0_1_757da6a7(phone.name, "")}</Button>}
-    {hasBook && <div className="flex flex-wrap items-center gap-2">
+    <MotionPresence open={busy}><p role="status" className="text-xs text-fg-2">{S.s_dang_cho_4257d45b}</p></MotionPresence>
+    <MotionPresence open={Boolean(problem)}><p role="alert" className="text-sm text-danger">{problem}</p></MotionPresence>
+    <MotionPresence open={canLoad}><Button size="sm" disabled={busy} onClick={() => void load()}>{S.s_phat_tren_0_1_757da6a7(phone.name, "")}</Button></MotionPresence>
+    <MotionPresence open={hasBook}><div className="flex flex-wrap items-center gap-2">
       <Button size="sm" icon={SkipBack} disabled={busy} onClick={() => void send({ action: "previous" })}>{S.s_chuong_truoc_4750f9e9}</Button>
       <Button size="sm" disabled={busy} onClick={() => void send({ action: "skip", seconds: -15 })}>{S.s_lui_0_giay_tren_1_6411e9f1(15, phone.name)}</Button>
       <Button size="sm" disabled={busy} onClick={() => void send({ action: "skip", seconds: 15 })}>{S.s_toi_0_giay_tren_1_d0423a29(15, phone.name)}</Button>
@@ -78,11 +79,11 @@ function DeviceControls({ phone, receivedAt }: { phone: RemotePhone; receivedAt:
       {phone.via === "cast" && <>
         <RemoteSleepMenu sleep={remoteSleepMode(phone.sleep, receivedAt)} name={phone.name}
           onSet={(request) => { if (!busy) void send(remoteSleepCommand(request)); }} />
-        {phone.volume != null && phone.capabilities?.volume !== false && <RemoteVolume value={phone.volume} disabled={busy}
-          onCommit={(level) => void send({ action: "volume", level })} />}
+        <Presence>{phone.volume != null && phone.capabilities?.volume !== false && <RemoteVolume value={phone.volume} disabled={busy}
+          onCommit={(level) => void send({ action: "volume", level })} />}</Presence>
         <span className="text-xs text-fg-2">{speedLabel(1)}</span>
       </>}
-    </div>}
+    </div></MotionPresence>
   </section>;
 }
 
@@ -102,7 +103,7 @@ export function RemoteDevicesPanel() {
     <div className="py-3">
       <InlineError open={Boolean(problem || query.error)} message={problem || (query.error as Error | null)?.message || ""} onRetry={() => void scan()} />
       {query.data?.phones.map((phone) => <DeviceControls key={phone.device} phone={phone} receivedAt={query.data.receivedAt} />)}
-      {query.data && !query.data.phones.length && <p className="text-sm text-fg-2">{S.s_chua_thay_thiet_bi_192c6e9e}</p>}
+      <MotionPresence open={Boolean(query.data && !query.data.phones.length)}><p className="text-sm text-fg-2">{S.s_chua_thay_thiet_bi_192c6e9e}</p></MotionPresence>
       <Button icon={RefreshCw} loading={searching} onClick={() => void scan()}>{S.s_tim_lai_635fcbe8}</Button>
     </div>
   </SettingsBlock>;

@@ -73,7 +73,14 @@ Modal {
             onTextChanged: if (root.draft !== text) root.draft = text.slice(0, 200)
             onAccepted: root.save()
         }
-        Text { width: parent.width; text: root.problem; visible: text !== ""; wrapMode: Text.Wrap; color: Theme.danger; font.pixelSize: Theme.sizeBodySmall }
+        Text {
+            width: parent.width
+            text: root.problem
+            Reveal { shown: root.problem !== "" }
+            wrapMode: Text.Wrap
+            color: Theme.danger
+            font.pixelSize: Theme.sizeBodySmall
+        }
         Button {
             objectName: "readAlongReadingSave"
             text: S.s_luu_e91f26c0

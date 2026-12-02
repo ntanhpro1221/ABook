@@ -249,7 +249,7 @@ Modal {
         property var completed: null
         property bool saving: false
         property string problem: ""
-        title: result && result.how === "older" ? S.s_file_nay_cu_hon_ban_dang_co_afc4d520 : S.s_file_nay_co_ban_thu_khac_6036a451
+        title: result && result.how === "older" ? S.s_recording_review_older : S.s_recording_review_conflict
         description: TextWrap.pretty(S.s_chinh_sua_va_cho_nghe_cua_ban_van_duoc_giu_287783a6)
         dismissable: !saving
         keepOpen: function() { return saving }

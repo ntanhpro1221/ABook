@@ -34,6 +34,27 @@ and the error uses InlineError.open. Replacement results with an error or missin
 The related rerun passed typecheck and 37 cases across seven Vitest files. The interrupted campaign logs remain retained;
 the release requires a new full campaign on the corrected source.
 
+The second full campaign passed all 3,717 Vitest cases in 396 files, then stopped after Android reported
+4,151 passed / 2 failed / 6 skipped across 518 suites. The failures identified missing IME clearance for
+the template field group and a one-line limit in word-width measurement. The field group now consumes
+IME insets; measuring a single word uses softWrap=false without imposing a line limit. No rule exemption
+or deadline changed. Both interrupted campaigns remain failed evidence, not release certificates.
+
+Source checks also found abrupt device/reader state changes, overlong review headings and a lowercase
+template summary. These now use the existing shared presence/reveal controls and catalog wording.
+The motion detector recognizes the shared SheetPages retained-page transition only with its exact import
+and conditions owned solely by the retained lambda value; negative controls reject unrelated mutable
+state and missing imports. The nine-module source selection passed all 115 tests with zero skips.
+The final Android related selection passed 135 cases in eight suites (zero failures/errors/skips), and
+the instrumentation test sources compiled. The final web selection passed typecheck and all 37 cases
+in seven files. Only four additional old/new image pairs changed: two concise recording headings and
+two sentence-case template summaries. All four were inspected before updating their exact PNG pins;
+57 distinct PNGs are approved for this release, with prior approval evidence retained.
+The final Qt runs passed PlayerLine 24, Devices 36, AddBook 31 and recording review 10 cases, with zero
+failures/skips. The first Devices rerun exposed an outdated immediate-hide assertion; it now observes
+input disablement and completed exit motion separately instead of requiring the fade to disappear in
+the same event turn. No fixed sleep or motion-duration allowance was added.
+
 Private calibration sources are present (442 matching IDs/hashes). P5's replay still has 19 oracle mismatches,
 identical to v0.4.180 with zero output delta. This is not unavailable input and not a passing calibration;
 the existing opt-in policy and omission ceilings remain unchanged. No GPU/model/audio-quality result is claimed.

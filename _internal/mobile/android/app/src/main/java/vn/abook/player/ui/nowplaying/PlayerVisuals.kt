@@ -316,7 +316,7 @@ private fun ActionLabel(label: String) {
     val style = Abook.type.caption.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     val measurer = rememberTextMeasurer()
     val word = remember(label, style, measurer) {
-        label.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width } ?: 0
+        label.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, softWrap = false).size.width } ?: 0
     }
     RollingLabel(label, Modifier.layout { measurable, constraints ->
         val max = if (constraints.hasBoundedWidth) maxOf(word, constraints.maxWidth - 2 * Dim.s4.roundToPx()) else constraints.maxWidth

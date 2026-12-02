@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ import vn.abook.player.ui.components.RowHint
 import vn.abook.player.ui.components.SheetPages
 import vn.abook.player.ui.components.TextAction
 import vn.abook.player.ui.components.RowLine
+import vn.abook.player.ui.components.Reveal
 import vn.abook.player.ui.data.dotJoin
 import vn.abook.player.ui.theme.Dim
 
@@ -37,7 +39,7 @@ internal fun StudioTemplateSection(state: StudioNewState) {
     var replacing by remember { mutableStateOf<StudioBookTemplate?>(null) }
     LaunchedEffect(templates) { templates.load() }
     BackHandler(templates.page > 0) { state.back() }
-    Fold(S.s_mau_thiet_lap_be32f35e, "studio_templates", summary = dotJoin(S.s_giong_ke_cc1476e9, state.narrator.ifEmpty { S.s_mac_dinh_9a1af367 })) {
+    Fold(S.s_mau_thiet_lap_be32f35e, "studio_templates", summary = dotJoin(S.s_giong_ke_b209f686, state.narrator.ifEmpty { S.s_mac_dinh_9a1af367 })) {
         RowHint(S.s_mau_luu_giong_chat_luong_va_cach_tao_sach_143fa4bf)
         InlineProblem(templates.problem, null, "studio_templates_problem")
         SheetPages(templates.page, { it }, "studio_templates_pages") { shown ->
@@ -58,9 +60,9 @@ internal fun StudioTemplateSection(state: StudioNewState) {
                         RowLine()
                     }
                     TextAction(S.s_luu_thanh_mau_3b28bc8b, { original = null; name = ""; templates.page = 1 }, "studio_template_new", Modifier.fillMaxWidth(), align = Alignment.CenterStart, enabled = !templates.busy)
-                    if (templates.canUndo) TextAction(S.s_hoan_tac_e72ff675, templates::undo, "studio_template_undo", Modifier.fillMaxWidth(), enabled = !templates.busy)
+                    Reveal(templates.canUndo) { TextAction(S.s_hoan_tac_e72ff675, templates::undo, "studio_template_undo", Modifier.fillMaxWidth(), enabled = !templates.busy) }
                 } else {
-                    FieldGroup(Modifier.fillMaxWidth()) {
+                    FieldGroup(Modifier.fillMaxWidth().imePadding()) {
                     BookField(S.s_ten_mau_f037fdd2, name, { name = it.take(40) }, "studio_template_name", enabled = !templates.busy)
                     PrimaryButton(S.s_luu_e91f26c0, {
                         val before = original

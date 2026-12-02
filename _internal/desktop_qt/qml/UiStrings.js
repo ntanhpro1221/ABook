@@ -2956,3 +2956,5 @@ var s_music_paused = "Đã tạm dừng";
 function s_unpair_detail(p0) { return "Máy này sẽ quên kết nối với “" + String(p0) + "”. Muốn nối lại, bạn cần ghép lại thiết bị."; }
 var s_import_running_title = "Đang thêm sách";
 var s_import_interrupted = "App đóng giữa lúc thêm, sách chưa vào thư viện.";
+var s_recording_review_conflict = "Bản thu khác";
+var s_recording_review_older = "File cũ hơn";

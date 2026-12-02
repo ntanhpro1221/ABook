@@ -21,7 +21,7 @@ fun PackageReviewScreen(state: ImportState, back: () -> Unit, keep: () -> Unit, 
         // Như trang xác nhận ([ConfirmPage]): câu hỏi, rồi từng đoạn chữ 16 cách nhau 8 - Caption chỉ cho một dòng tin phụ, không xếp chồng thành đoạn văn.
         val line = Abook.type.body.copy(color = Abook.colors.text2)
         Column(Modifier.fillMaxWidth().padding(top = Dim.s16)) {
-            BasicText(S.s_file_nay_co_ban_thu_khac_6036a451, style = Abook.type.sectionTitle)
+            BasicText(S.s_recording_review_conflict, style = Abook.type.sectionTitle)
             Spacer(Modifier.height(Dim.s8))
             BasicText(review.title, style = Abook.type.body)
             Spacer(Modifier.height(Dim.s8))
