@@ -1271,8 +1271,6 @@ class CastPlayers:
                 with self._lock:
                     sleep = self._sleeps.get(device)
                     asleep = sleep is not None and not sleep.minutes
-                    if asleep:
-                        del self._sleeps[device]
                 if asleep:
                     self._park(session, following)
                     return
@@ -1289,7 +1287,10 @@ class CastPlayers:
                 except CastError:
                     return  # thiết bị không nhận lệnh lượt này: hẹn giờ còn đó, lượt hỏi sau thử lại
                 with self._lock:
-                    self._sleeps.pop(device, None)
+                    sleep = self._sleeps.get(device)
+                    if sleep is not None:
+                        # Keep the choice, with a full turn waiting for playback.
+                        sleep.left, sleep.since = sleep.minutes * 60.0, 0.0
         finally:
             lock.release()
 
