@@ -19,24 +19,51 @@ function matches(book, filter, query) {
 }
 // Search treats PDF/TXT whitespace alike without changing series identity or sorting.
 function searchKey(text) { return fold(text).replace(/\s+/g, " ").trim() }
-function compare(a, b) {
-    // QML's JS localeCompare has no numeric option. Compare digit runs first.
-    const left = fold(a).match(/\d+|\D+/g) || [], right = fold(b).match(/\d+|\D+/g) || []
+// Each screen owns one index. Replacing it releases every old book/key; nothing
+// is kept in the shared JS library after that screen goes away.
+function prepare(books, previous) {
+    const byId = Object.create(null)
+    const index = books.map(book => {
+        const old = previous && previous.byId[book.bookId]
+        const row = old && old.book === book ? old : {book: book,
+            search: searchKey([book.title, book.author, book.narrator].join(" ")),
+            title: naturalKey(book.title), author: naturalKey(String(book.author || "").trim()),
+            hasAuthor: !!String(book.author || "").trim()}
+        byId[book.bookId] = row
+        return row
+    })
+    index.byId = byId
+    return index
+}
+function naturalKey(text) { return fold(text).match(/\d+|\D+/g) || [] }
+function compareKeys(left, right) {
     for (let i = 0; i < Math.min(left.length, right.length); ++i) {
+        if (left[i] === right[i]) continue
         const n = /^\d+$/.test(left[i]) && /^\d+$/.test(right[i]) ? Number(left[i]) - Number(right[i]) : left[i].localeCompare(right[i])
         if (n) return n
     }
     return left.length - right.length
 }
+function select(index, filter, query, order) {
+    const key = searchKey(query)
+    if (!index.orders) index.orders = {}
+    let rows = index.orders[order]
+    if (!rows) {
+        rows = index.slice()
+        if (order === "title") rows.sort((a,b) => compareKeys(a.title, b.title))
+        else if (order === "author") rows.sort((a,b) => a.hasAuthor !== b.hasAuthor ? (a.hasAuthor ? -1 : 1)
+                                             : compareKeys(a.author, b.author) || compareKeys(a.title, b.title))
+        else if (order === "added") rows.sort((a,b) => (b.book.addedAt || b.book.updatedAt || 0) - (a.book.addedAt || a.book.updatedAt || 0))
+        index.orders[order] = rows
+    }
+    return rows.filter(row => inFilter(row.book, filter) && row.search.indexOf(key) >= 0).map(row => row.book)
+}
+function compare(a, b) {
+    // QML's JS localeCompare has no numeric option. Compare digit runs first.
+    return compareKeys(naturalKey(a), naturalKey(b))
+}
 function sort(books, order) {
-    const result = books.slice()
-    if (order === "title") result.sort((a,b) => compare(a.title, b.title))
-    else if (order === "author") result.sort((a,b) => {
-        const x = (a.author || "").trim(), y = (b.author || "").trim()
-        return (!x !== !y) ? (x ? -1 : 1) : compare(x,y) || compare(a.title,b.title)
-    })
-    else if (order === "added") result.sort((a,b) => (b.addedAt || b.updatedAt || 0) - (a.addedAt || a.updatedAt || 0))
-    return result
+    return select(prepare(books), "all", "", order)
 }
 // Mã các cuốn mà thư viện còn một cuốn nữa CÙNG TÊN (twinBookIds của listen/model.ts): ô lưới nối "Dự án" / "Đã nhập" và ngày thêm để phân biệt.
 function twinIds(books) {

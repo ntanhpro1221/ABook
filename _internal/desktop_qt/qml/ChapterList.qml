@@ -10,9 +10,17 @@ ListView {
     property var menuChapter: null
     clip: true
     boundsBehavior: Flickable.StopAtBounds
+    reuseItems: true
+    cacheBuffer: 0
     delegate: ChapterRow {
         id: row
         required property var model
+        readonly property int chapterId: model.chapterId
+        onPooling: if (menu.anchorItem && root.menuChapter && root.menuChapter.chapterId === chapterId) {
+            menu.close()
+            menu.anchorItem = null
+            root.forceActiveFocus()
+        }
         width: Theme.listWidth(ListView.view, ListView.view.width)
         title: model.title
         subtitle: model.subtitle
@@ -39,7 +47,9 @@ ListView {
     }
     Popover {
         id: menu
+        objectName: "chapterListMenu"
         panelWidth: 236; pad: Theme.s8
+        onExitFinished: { root.menuChapter = null; anchorItem = null }
         Column {
             width: parent.width
             MenuRow { width: parent.width; text: S.s_nghe_tu_dau_chuong_06c66bfc; icon: "play"; Reveal { shown: !!root.menuChapter && root.menuChapter.playable } onClicked: { menu.close(); Player.jumpTo(root.menuChapter.chapterId, 0) } }
