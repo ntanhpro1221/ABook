@@ -22,7 +22,7 @@ Column {
         spacing: Theme.s8
         Text {
             id: lead
-            height: 24
+            height: 32
             verticalAlignment: Text.AlignVCenter
             text: S.s_ma_nguon_mo_mit_4bf65cf1
             color: Theme.text2
@@ -31,7 +31,8 @@ Column {
         Interactive {
             id: link
             width: Math.min(linkText.implicitWidth, root.width)
-            height: 24
+            objectName: "aboutSourceLink"
+            height: Math.max(32, linkText.implicitHeight)
             ringRadius: 2
             Accessible.role: Accessible.Link
             Accessible.name: S.s_github_com_ntanhpro1221_abook_da672a7c

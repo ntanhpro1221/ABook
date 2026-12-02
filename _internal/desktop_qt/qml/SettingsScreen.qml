@@ -13,6 +13,9 @@ FocusScope {
     property string active: ""
     property string displayedActive: ""
     readonly property real navigationPhase: navigationSwap.phase
+    readonly property bool contentLoading: body.loading
+    readonly property bool contentReady: !navigationSwap.running && displayedActive === active && body.ready && !body.loading && !body.swapping && body.previous === shown
+    readonly property Item contentPage: body.page
     signal studioRequested()
     readonly property real bodyWidth: Math.max(0, Math.min(width - 2 * Theme.margin, layoutExpanded ? 1180 : 760))
     readonly property real groupWidth: Math.min(260, bodyWidth * 0.36)
@@ -164,6 +167,13 @@ FocusScope {
                 height: body.height
                 visible: root.shown !== ""
                 SettingsBody { id: body; width: parent.width; group: root.shown; onStudioRequested: root.studioRequested() }
+                PendingIndicator {
+                    objectName: "settingsPending"
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    pending: root.contentLoading
+                    delayMs: 0
+                }
             }
         }
     }

@@ -47,6 +47,17 @@ private slots:
               "import json, os, pathlib, sys, time\n"
               "root = pathlib.Path(__file__).resolve().parents[2]\n"
               "mode = os.environ.get('ABOOK_TEST_HOST')\n"
+              "if mode == 'timed':\n"
+              "    from http.server import BaseHTTPRequestHandler, HTTPServer\n"
+              "    import threading\n"
+              "    class Handler(BaseHTTPRequestHandler):\n"
+              "        def log_message(self, *args): pass\n"
+              "        def do_GET(self):\n"
+              "            body = json.dumps([{'id': str(i), 'title': 'Private fixture title'} for i in range(200)]).encode()\n"
+              "            self.send_response(200); self.end_headers(); self.wfile.write(body)\n"
+              "    server = HTTPServer(('127.0.0.1', 0), Handler)\n"
+              "    threading.Thread(target=server.serve_forever, daemon=True).start()\n"
+              "    print(json.dumps({'ready': f'http://127.0.0.1:{server.server_port}/?t=private-fixture-token'}), flush=True)\n"
               "if mode == 'late':\n"
               "    time.sleep(1.5)\n"
               "if mode in ('late', 'ready', 'installer'):\n"
@@ -93,6 +104,33 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(backend.state(), Backend::Ready, TestTiming::ms(10000));
         QTest::qWait(3500); // fixed: proves absence (the start limit does not fire after Ready)
         QCOMPARE(backend.state(), Backend::Ready);
+    }
+    void startupStagesAreOrderedBoundedAndReset() {
+        Backend backend(nullptr);
+        QSignalSpy changed(&backend, &Backend::startupTimingsChanged);
+        startWith(backend, "timed", 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(backend.libraryLoaded(), TestTiming::ms(15000));
+        const QStringList stages{QStringLiteral("start"), QStringLiteral("launch_resolved"),
+            QStringLiteral("process_started"), QStringLiteral("host_ready"), QStringLiteral("library_requested"),
+            QStringLiteral("library_response"), QStringLiteral("library_parsed"), QStringLiteral("library_model_ready")};
+        const auto first = backend.startupTimings();
+        QCOMPARE(first.size(), stages.size());
+        qint64 previous = -1;
+        for (const auto &stage : stages) {
+            QVERIFY(first.contains(stage));
+            const auto elapsed = first.value(stage).toLongLong();
+            QVERIFY(elapsed >= previous);
+            previous = elapsed;
+        }
+        QCOMPARE(backend.library()->rowCount(), 200);
+        backend.refreshLibrary();
+        QTRY_VERIFY_WITH_TIMEOUT(!backend.libraryRefreshing(), TestTiming::ms(5000));
+        QCOMPARE(backend.startupTimings(), first);
+        QCOMPARE(changed.count(), stages.size());
+        backend.stop();
+        startWith(backend, "silent", 10000);
+        QVERIFY(!backend.startupTimings().contains(QStringLiteral("host_ready")));
+        QVERIFY(!backend.startupTimings().contains(QStringLiteral("library_model_ready")));
     }
     // Q7: after starting the installer the app leaves even though its window refuses to close (closeToTray hides the window
     // instead). QGuiApplication::quit() asks the windows first, so the app used to hide in the tray until the installer's

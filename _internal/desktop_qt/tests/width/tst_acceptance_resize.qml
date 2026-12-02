@@ -50,7 +50,12 @@ Item {
                 rows.push({tag: mode + "_" + screen, screen: screen, mode: mode})
             return rows
         }
-        function ready(page) { VisualReady.waitForSettledFrame(this, host.Window.window, page, qtVisualReady) }
+        function ready(page) {
+            if (page.contentReady !== undefined) tryCompare(page, "contentReady", true, 15000)
+            if (page.contentRequested !== undefined && page.view !== undefined)
+                tryVerify(() => findChild(page, "projectsBody") !== null, 15000)
+            VisualReady.waitForSettledFrame(this, host.Window.window, page, qtVisualReady)
+        }
         function test_resize(d) {
             Theme.mode = d.mode
             const factory = d.screen === "library" ? library : d.screen === "book" ? book : d.screen === "studio" ? studio : ["listen", "read"].includes(d.screen) ? now : settings

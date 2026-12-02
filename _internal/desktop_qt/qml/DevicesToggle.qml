@@ -1,5 +1,6 @@
 import QtQuick
 import ABook
+import "TextWrap.js" as TextWrap
 
 // Hàng "tên + dòng mô tả bên trái, công tắc bên phải" của Cài đặt › Thiết bị (flex items-center justify-between gap-6 của PhoneSync.tsx):
 // bấm vào chữ cũng bật tắt như <label htmlFor>. Chữ không bao giờ cắt, xuống dòng. `hintRich`: mô tả là HTML (địa chỉ in đậm vừa).
@@ -34,7 +35,7 @@ Item {
         Text { id: textItem;
             width: parent.width
             Reveal { shown: textItem.text !== "" }
-            text: root.hint
+            text: root.hintRich ? root.hint : TextWrap.pretty(root.hint)
             textFormat: root.hintRich ? Text.RichText : Text.PlainText
             color: root.hintColor
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere

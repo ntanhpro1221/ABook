@@ -208,6 +208,7 @@ qt_add_qml_module(ABookDesk
         qml/InlineActionRow.qml
         qml/SelectionMark.qml
         qml/Dfix0Deferred.qml
+        qml/Dfix2Io.qml
         qml/ScreenStack.qml
         qml/ContentSlide.qml
         qml/ScreenHeader.qml
@@ -703,6 +704,7 @@ qt_add_executable(WidthTests tests/test_width.cpp tests/animationclock.h tests/g
 target_include_directories(WidthTests PRIVATE src tests)
 target_compile_definitions(WidthTests PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/width"
     WIDTH_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_sources(WidthTests PRIVATE tests/dfix/g2-io/rastercapture.h)
 target_link_libraries(WidthTests PRIVATE Qt6::QuickTest Qt6::Quick Qt6::QuickPrivate Qt6::QmlPrivate Qt6::Network windowsapp shell32)   # QuickPrivate: FullRepaint, QmlPrivate: Later
 set_target_properties(WidthTests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/width_tests")
 # Ảnh chân dung giọng thật (qrc như ABookDesk): AvatarPortrait trong test và ảnh d2shots giải đúng WebP thay vì chỉ hiện chữ dự phòng

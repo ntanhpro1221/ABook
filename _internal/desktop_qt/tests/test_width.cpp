@@ -12,6 +12,7 @@
 #include "appfonts.h"
 #include "visualready.h"
 #include "animationclock.h"
+#include "dfix/g2-io/rastercapture.h"
 #include "timing.h"
 #include "uitree.h"
 #include "shadowprovider.h"
@@ -389,6 +390,8 @@ public slots:
     void qmlEngineAvailable(QQmlEngine *engine) {
         if (qEnvironmentVariableIsSet("ABOOK_QML_LIFETIME_DIAGNOSTICS")) { LifetimeProbe::probeEngine = engine; LifetimeProbe::installHandler(); }
         engine->rootContext()->setContextProperty(QStringLiteral("qtStorage"), new StorageProbe(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("qtG2Raster"), new G2RasterCapture(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("qtKeyboardNavigation"), qEnvironmentVariableIntValue("ABOOK_TEST_KEYBOARD_NAV") == 1);
         auto *clock = new TestAnimationClock(engine);
         engine->rootContext()->setContextProperty(QStringLiteral("qtVisualReady"), new VisualReady(clock, engine));
         engine->rootContext()->setContextProperty(QStringLiteral("qtAnimationClock"), clock);

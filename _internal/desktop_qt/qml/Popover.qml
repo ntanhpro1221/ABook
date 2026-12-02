@@ -127,9 +127,15 @@ WindowLayer {
         }
     }
     function place() {
-        if (!anchorItem) return
-        const a = anchorItem.mapToItem(root, 0, 0)
         const wantedHeight = Math.min(maxHeight, contentHeight + 2 * pad, Math.max(0, root.height - 16))
+        if (!anchorItem) {
+            // Unanchored callers retain the original top-left panel contract.
+            // The placement-backed height must still admit their content.
+            panelLimit = Math.max(0, root.height - 16)
+            _commitPlacement(Qt.rect(0, 0, panel.width, wantedHeight))
+            return
+        }
+        const a = anchorItem.mapToItem(root, 0, 0)
         const aboveRoom = Math.max(0, a.y - Theme.s8 - 8)
         const belowRoom = Math.max(0, root.height - a.y - anchorItem.height - Theme.s8 - 8)
         if (!open) below = wantedHeight > aboveRoom && (wantedHeight <= belowRoom || belowRoom > aboveRoom)
@@ -137,6 +143,9 @@ WindowLayer {
         const h = Math.min(wantedHeight, panelLimit)
         const next = Qt.rect(Math.max(8, Math.min(root.width - panel.width - 8, a.x + anchorItem.width / 2 - panel.width / 2)),
                              Math.max(8, Math.min(root.height - h - 8, below ? a.y + anchorItem.height + Theme.s8 : a.y - h - Theme.s8)), panel.width, h)
+        _commitPlacement(next)
+    }
+    function _commitPlacement(next) {
         _nextPlacement = next
         if (open && shown > 0 && Theme.reduceMotion && !_samePlacement(next, _placement)) {
             // Reduced motion never interpolates geometry. Keep the displayed
