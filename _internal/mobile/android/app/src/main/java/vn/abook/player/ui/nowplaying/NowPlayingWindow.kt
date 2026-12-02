@@ -429,7 +429,9 @@ fun Modifier.dismissPlayerOnDrag(window: NowPlayingWindowState, enabled: Boolean
                 onDragStart = { drag = 0f; height = view.height.toFloat().coerceAtLeast(1f) },
                 onVerticalDrag = { change, amount ->
                     change.consume()
+                    val before = drag / height
                     drag = (drag + amount).coerceAtLeast(0f)
+                    if (before <= .2f && drag / height > .2f) vn.abook.player.Feedback.play("gestureThreshold", view)
                     scope.launch { window.dragClose(drag / height) }
                 },
                 onDragEnd = { scope.launch { window.settleClose(drag / height > 0.2f) } },

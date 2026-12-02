@@ -5,7 +5,7 @@ import { S } from "./strings.generated";
 // hằng số cũ hơn khi máy chưa có). Máy tính không rung. Chỉ gọi cho việc NGƯỜI DÙNG vừa làm; không cho tiến độ chạy, sự kiện nền, tự cuộn,
 // hẹn giờ ngủ tắt.
 
-export type FeedbackKind = "tap" | "toggle" | "tick" | "confirm" | "done" | "sleepWarn" | "sleepExtend" | "reject" | "longPress" | "playPause";
+export type FeedbackKind = "tap" | "toggle" | "tick" | "confirm" | "done" | "sleepWarn" | "sleepExtend" | "reject" | "longPress" | "playPause" | "gestureThreshold";
 
 /** Tên hằng số HapticFeedbackConstants mà lõi native hiểu (Haptics.kt). */
 export type HapticEffect = "CONTEXT_CLICK" | "CLOCK_TICK" | "SEGMENT_TICK" | "LONG_PRESS" | "CONFIRM" | "REJECT" | "GESTURE_THRESHOLD_ACTIVATE";
@@ -22,6 +22,7 @@ export const HAPTICS: Readonly<Record<FeedbackKind, HapticEffect | null>> = {
   reject: "REJECT",
   longPress: "LONG_PRESS",
   playPause: "CONTEXT_CLICK",
+  gestureThreshold: "GESTURE_THRESHOLD_ACTIVATE",
 };
 
 interface Note {
@@ -62,6 +63,7 @@ export const SOUNDS: Readonly<Record<FeedbackKind, readonly Note[] | null>> = {
   reject: null,
   longPress: null,
   playPause: null,
+  gestureThreshold: null,
 };
 
 /** Dòng mô tả công tắc S.s_am_thanh_cham_a33e2a3c (Cài đặt > Giao diện, cả hai nền tảng). */

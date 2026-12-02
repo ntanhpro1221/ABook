@@ -76,6 +76,7 @@ it("mỗi việc gửi đúng hằng số rung của bảng 5.4, cả khi sách 
     reject: "REJECT",
     longPress: "LONG_PRESS",
     playPause: "CONTEXT_CLICK",
+    gestureThreshold: "GESTURE_THRESHOLD_ACTIVATE",
   };
   for (const [kind, effect] of Object.entries(expected)) {
     plugin.haptic.mockClear();
@@ -85,7 +86,7 @@ it("mỗi việc gửi đúng hằng số rung của bảng 5.4, cả khi sách 
 });
 
 it("lỗi, chạm giữ, phát/dừng không có tiếng (chỉ rung); mọi tiếng ngắn <= 250 ms và không to hơn -22 dB", () => {
-  for (const kind of ["reject", "longPress", "playPause", "tap"] as FeedbackKind[]) feedback(kind);
+  for (const kind of ["reject", "longPress", "playPause", "tap", "gestureThreshold"] as FeedbackKind[]) feedback(kind);
   expect(oscillators).toHaveLength(0);
   for (const notes of Object.values(SOUNDS)) {
     for (const note of notes ?? []) {

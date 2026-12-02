@@ -99,6 +99,15 @@ class FeedbackTest {
         assertEquals(listOf("sound:[220.0]", "sound:[1046.5, 1318.5]", "haptic:CONFIRM"), calls)
     }
 
+    @Test fun gestureThresholdIsHapticOnlyAndRespectsTheHapticSwitch() {
+        Feedback.play("gestureThreshold")
+        assertEquals(listOf("haptic:GESTURE_THRESHOLD_ACTIVATE"), calls)
+        calls.clear()
+        Feedback.haptics = false
+        Feedback.play("gestureThreshold")
+        assertTrue(calls.isEmpty())
+    }
+
     @Test fun warningIsOnceAtThirtySecondsAndNotRepeatedThroughoutFadeOrAtExpiry() {
         SleepTimer.warning(31_000L); SleepTimer.warning(30_000L)
         SleepTimer.warning(25_000L); SleepTimer.warning(1L); SleepTimer.warning(0L)
