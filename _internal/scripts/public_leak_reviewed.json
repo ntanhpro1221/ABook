@@ -28,8 +28,8 @@
     "reason": "AGENTS.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "README.md": {
-    "sha256": "1319cc9daf342468ad689cc6ecf0f3b174246c8ceb67b469c9cb71a14c6e274b",
-    "reason": "README.md: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. fix173d: added privacy wording for the opt-in portrait service and feature bullets (volumes, Hako links, portraits); app-authored prose, no story text. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added.",
+    "sha256": "98e01139456426f9dbb5729ddd030d5fadca76e730ad36070389d34338d6db97",
+    "reason": "README.md: Individually inspected desktop integration technical spans. Eighteen flagged blocks match exact previously approved source; the new nineteenth block is authored app feature documentation about desktop transitions, file selection and focus.",
     "rules": [
       "long-vietnamese"
     ]
@@ -797,8 +797,8 @@
     "reason": "abook/worker.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/desktop_qt/CMakeLists.txt": {
-    "sha256": "f65908de1076f8653d991642f631d1edf80c3f0a31a0d0c01a5f73ad0b25a9d1",
-    "reason": "desktop_qt/CMakeLists.txt: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "sha256": "81db648585d8de695c0a709846ea983a11b69af0e0622dd0e85c32f86fe82557",
+    "reason": "_internal/desktop_qt/CMakeLists.txt: Individually inspected desktop integration technical spans. Both flagged Vietnamese technical comments are unchanged from exact approved source. New build/test registrations contain engineering identifiers, not narrative.",
     "rules": [
       "long-vietnamese"
     ]
@@ -824,8 +824,11 @@
     "reason": "desktop_qt/qml/NameReadings.qml: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval."
   },
   "_internal/desktop_qt/qml/ProjectScreen.qml": {
-    "sha256": "f1ea92046c073fa5b33b65a6d3a6638922711f9ed95e61b9f4a70f3a8296361b",
-    "reason": "desktop_qt/qml/ProjectScreen.qml: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "6d8a3d1b7180e8580351106116d4849a21c89e1f12d68ed52eb0102aefbe4c48",
+    "reason": "_internal/desktop_qt/qml/ProjectScreen.qml: Individually inspected desktop integration technical spans. Both flagged component comments match exact approved source; the desktop change adds pending/readiness presentation only.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/desktop_qt/qml/ReadAlongView.qml": {
     "sha256": "f2512cf11a2245ccb076dd25406724b976ea76bc3dd385039b688da216e3af86",
@@ -847,8 +850,11 @@
     "reason": "desktop_qt/qml/SleepPopover.qml: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/desktop_qt/qml/StudioPanels.qml": {
-    "sha256": "3c19f08e29ec7f48dca53427afb8905de9b85bc6fd2e1ba329d6b9d8ab812d42",
-    "reason": "desktop_qt/qml/StudioPanels.qml: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
+    "sha256": "26271d0e36595e9d2eeee420328a67f057a4605fab4088871406b582c38a6b6f",
+    "reason": "_internal/desktop_qt/qml/StudioPanels.qml: Individually inspected desktop integration technical spans. The flagged technical component comment matches exact approved source; the new asynchronous setting adds no prose.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/desktop_qt/qml/UiStrings.js": {
     "sha256": "5da7a61adce240080958edf337320a3fd12bfc0bf601e37739477b89649f9c32",
@@ -886,8 +892,11 @@
     "reason": "desktop_qt/tests/width/tst_d2_settings.qml: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/desktop_qt/tests/width/tst_studio2.qml": {
-    "sha256": "d18c303cbe1724499096d2aca4d6f8d3537ee17af9af59401b991ce5899a02e2",
-    "reason": "desktop_qt/tests/width/tst_studio2.qml: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval."
+    "sha256": "f272433e026629b618aa4d154ed7210e695a4bcafccf3b3ff3636a3cbf9708ce",
+    "reason": "_internal/desktop_qt/tests/width/tst_studio2.qml: Individually inspected desktop integration technical spans. The flagged test explanation matches exact approved source. The changed assertions observe actual async readiness.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/desktop_qt/tools/audio_sink.py": {
     "sha256": "4b8db92d1adea9aba2b981698897aa02048360ee6cbfc2dc423d40c6323f22cf",
@@ -1018,15 +1027,15 @@
     "reason": "docs/BOUNDARY_6_AND_THE_DRIVER_MORNING.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/docs/CHANGELOG.md": {
-    "sha256": "61295899fde3ee2219a13e070e97c0ec92d518ab8d4645084211d15302763561",
-    "reason": "_internal/docs/CHANGELOG.md: Public 0.4.181 file and all reported spans inspected in their source context. Two short UI operation labels (same person versus two people) are documented together; their conjunction is a contextual coincidence.",
+    "sha256": "998aae973fec154c45ef83d0ef934ce912725c9b007468e8b3b982495c7df64f",
+    "reason": "_internal/docs/CHANGELOG.md: Individually inspected desktop integration technical spans. 346 flagged blocks match exact approved source. The changed 0.4.181 block documents reviewed app actions and desktop fixes, with no book narrative. Corpus context: The match juxtaposes the ordinary UI choices for the same person and two different people. This unchanged operation-label context is a category-i coincidence, not a story passage.",
     "rules": [
       "long-vietnamese"
     ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "61295899fde3ee2219a13e070e97c0ec92d518ab8d4645084211d15302763561",
-      "reason": "_internal/docs/CHANGELOG.md: Two short UI operation labels (same person versus two people) are documented together; their conjunction is a contextual coincidence.",
+      "file_sha256": "998aae973fec154c45ef83d0ef934ce912725c9b007468e8b3b982495c7df64f",
+      "reason": "The match juxtaposes the ordinary UI choices for the same person and two different people. This unchanged operation-label context is a category-i coincidence, not a story passage.",
       "shingles": [
         "a427005770c2fa6d"
       ]
@@ -1268,8 +1277,8 @@
     "reason": "Production interruption instructions and continuity limits; operational guidance rather than book text."
   },
   "_internal/docs/TEST_REPORT.md": {
-    "sha256": "080296e80bf093a29126408ae874bf70d146f537df85f5b966cd2c8396601974",
-    "reason": "_internal/docs/TEST_REPORT.md: Reviewed technical test history or generated UI wording/parity documentation; the long Vietnamese paragraphs describe app operation and checks, not story excerpts.",
+    "sha256": "0f8fb6d7ce84c011f8b1889be78758cb61dbe0a69e5eba836479e5e0cfd6999f",
+    "reason": "_internal/docs/TEST_REPORT.md: Individually inspected desktop integration technical spans. All 180 flagged Vietnamese blocks match exact approved source. New desktop test evidence and limitations are English engineering text.",
     "rules": [
       "long-vietnamese"
     ]
@@ -1333,8 +1342,8 @@
     ]
   },
   "_internal/docs/UI_PARITY_QT.md": {
-    "sha256": "5f1b289040f05c14d6867cceae0ba1170af8927f43b428770d7670f1a99cce5b",
-    "reason": "_internal/docs/UI_PARITY_QT.md: Reviewed technical test history or generated UI wording/parity documentation; the long Vietnamese paragraphs describe app operation and checks, not story excerpts.",
+    "sha256": "e276e1fc1f0226a519a28948758c9bdf2ea6deb78dec448e5efe5ed3de0375ce",
+    "reason": "_internal/docs/UI_PARITY_QT.md: Individually inspected desktop integration technical spans. 24 flagged blocks match exact approved source; eleven change numeric references/counts only. The three remaining generated differences add the existing UI labels Nghe xong and Da luu or reorder an existing image-read error label. They are app-label inventory tables, not narrative.",
     "rules": [
       "long-vietnamese"
     ]
@@ -5282,13 +5291,13 @@
     "reason": "Shared Vietnamese letter-class regression documentation describes uppercase/lowercase code points and synthetic test provenance, not narrative text."
   },
   "_internal/desktop_qt/tests/test_width.cpp": {
-    "reason": "_internal/desktop_qt/tests/test_width.cpp: individually classified contextual coincidences only. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.175: byte pin refreshed after the edits of the 0.4.175 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand.",
+    "reason": "_internal/desktop_qt/tests/test_width.cpp: individually classified contextual coincidences only. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.175: byte pin refreshed after the edits of the 0.4.175 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Corpus context: The eight-word match is part of a short authored, generic read-along demo about walking on a riverside road. The entire demo sentence is byte-identical in v0.4.180, used as repeated synthetic timing rows; no book characters, plot or private passage is present.",
     "rules": [],
-    "sha256": "002e211f5f564a48ba0dc5f6659034755aab5a7e6e05d5c6592ee27cc5efccbc",
+    "sha256": "5ea1e94860f5d87ff454fc96e2c4a975f02001aa23839eaa133ea26c387b0954",
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "002e211f5f564a48ba0dc5f6659034755aab5a7e6e05d5c6592ee27cc5efccbc",
-      "reason": "_internal/desktop_qt/tests/test_width.cpp: Short generic test/UI prose or literal bridge. Lead approved category (i) only; each hash was classified in round two.",
+      "file_sha256": "5ea1e94860f5d87ff454fc96e2c4a975f02001aa23839eaa133ea26c387b0954",
+      "reason": "The eight-word match is part of a short authored, generic read-along demo about walking on a riverside road. The entire demo sentence is byte-identical in v0.4.180, used as repeated synthetic timing rows; no book characters, plot or private passage is present.",
       "shingles": [
         "34c39778d36c91e5"
       ]
