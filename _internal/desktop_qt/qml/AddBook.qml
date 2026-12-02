@@ -719,8 +719,9 @@ Modal {
                             background: Rectangle {
                                 color: Theme.bg
                                 radius: Theme.radiusCover
-                                border.width: 1
-                                border.color: titleField.invalid ? Theme.danger : titleField.activeFocus ? Theme.focus : Theme.line
+                                // A two-DIP stroke keeps a fully covered pixel at fractional DPR.
+                                border.width: 2
+                                border.color: titleField.invalid ? Theme.danger : titleField.activeFocus ? Theme.focus : Theme.controlLine
                                 Behavior on border.color { ColorAnimation { duration: Theme.motionFast } }
                             }
                             onTextChanged: root.bookTitle = text
@@ -773,8 +774,9 @@ Modal {
                                 Interactive {
                                     id: link
                                     required property var modelData
-                                    width: linkText.implicitWidth
-                                    height: Math.max(20, linkText.implicitHeight)
+                                    objectName: modelData.all ? "importSelectAll" : "importSelectNone"
+                                    width: Math.max(32, linkText.implicitWidth)
+                                    height: Math.max(32, linkText.implicitHeight)
                                     enabled: root.busy === ""
                                     opacity: enabled ? 1 : 0.5
                                     ringMargin: 2
@@ -783,6 +785,7 @@ Modal {
                                     onClicked: root.picked = modelData.all ? root.shownPreview.chapters.map(c => c.index) : []
                                     Text {
                                         id: linkText
+                                        anchors.centerIn: parent
                                         text: link.modelData.label
                                         color: Theme.accentText
                                         font.pixelSize: Theme.sizeCaption

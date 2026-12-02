@@ -108,7 +108,16 @@ QtObject {
     }
     onDraftChanged: if (!draft.narrator && voices.length && prefsAsked) Later.call(root, settle)
 
+    property QtObject sourceIo: Dfix2Io {}
+    function invalidateUpload() {
+        sendJob = null
+        sourceIo.cancel()
+        stopping = false
+        uploading = null
+    }
+    onStoreChanged: invalidateUpload()
     function reset() {
+        invalidateUpload()
         draft = Logic.emptyDraft()
         latest = ""
         scanned = null
@@ -280,11 +289,12 @@ QtObject {
         }
         if (notice) Api.notice = S.s_co_file_khong_gui_52410790 + notice
         stopping = false
-        sendJob = {plan: plan, append: append, group: 0, file: 0, folder: "", result: {paths: [], sent: 0, total: Upload.planFileCount(plan), cancelled: false, error: ""},
+        sendJob = {store: store, peer: store ? store.peer : "", plan: plan, append: append, group: 0, file: 0, folder: "", result: {paths: [], sent: 0, total: Upload.planFileCount(plan), cancelled: false, error: ""},
                    progress: {files: 0, totalFiles: Upload.planFileCount(plan), bytes: 0, totalBytes: plan.bytes}}
         uploading = sendJob.progress
         sendNext()
     }
+    function currentUpload(job) { return sendJob === job && store === job.store && (store ? store.peer : "") === job.peer }
     function sendNext() {
         const job = sendJob
         if (!job) return
@@ -293,9 +303,17 @@ QtObject {
         if (!group) { finishUpload(job, false); return }
         if (job.file >= group.files.length) { closeGroup(job, group); job.group++; job.file = 0; job.folder = ""; sendNext(); return }
         const picked = group.files[job.file]
-        const data = DesktopApi.fileBase64(picked.local)
-        request("POST", "/api/sources/upload", {folder: group.folder, name: picked.name, data: data}, function(status, reply) {
-            if (root.sendJob !== job) return
+        sourceIo.file(picked.local, function(result) {
+            if (!root.currentUpload(job)) return
+            if (root.stopping) { root.finishUpload(job, true); return }
+            if (!result.ok) {
+                job.result.error = S.s_chua_gui_duoc_d4832c85
+                root.closeGroup(job, group)
+                root.finishUpload(job, false)
+                return
+            }
+            job.store.request("POST", "/api/sources/upload", {folder: group.folder, name: picked.name, data: result.data}, function(status, reply) {
+            if (!root.currentUpload(job)) return
             if (status < 200 || status >= 300 || !reply) {
                 job.result.error = root.store ? root.store.errorText(status, reply) : S.s_chua_gui_duoc_d4832c85
                 root.closeGroup(job, group)
@@ -309,11 +327,13 @@ QtObject {
             job.progress = Object.assign({}, job.progress, {files: job.progress.files + 1, bytes: job.progress.bytes + picked.size})
             root.uploading = job.progress
             root.sendNext()
+            })
         })
     }
     // Nhóm thư mục dừng giữa chừng vẫn trỏ tới thư mục chứa các file đã tới nơi
     function closeGroup(job, group) { if (!group.loose && job.folder) job.result.paths.push(job.folder) }
     function finishUpload(job, cancelled) {
+        if (!currentUpload(job)) return
         const group = job.plan.groups[job.group]
         if (cancelled && group && job.file < group.files.length) closeGroup(job, group)
         job.result.cancelled = cancelled
@@ -326,8 +346,15 @@ QtObject {
         if (result.error) Api.notice = S.s_khong_gui_het_cac_chuong_9f410c03 + result.error + " " + Upload.sendSummary(result)
         else if (result.cancelled) Api.notice = result.sent ? S.s_da_dung_gui_da4bd94f + Upload.sendSummary(result) : S.s_da_huy_gui_d2e596a4
     }
-    function cancelUpload() { stopping = true }
-    Component.onDestruction: stopping = true
+    function cancelUpload() {
+        stopping = true
+        if (sourceIo.loading && sendJob) {
+            const job = sendJob
+            sourceIo.cancel()
+            finishUpload(job, true)
+        }
+    }
+    Component.onDestruction: invalidateUpload()
 
     // ---- tách một file cả truyện thành các chương ----
     function splitSource(path, done) {
