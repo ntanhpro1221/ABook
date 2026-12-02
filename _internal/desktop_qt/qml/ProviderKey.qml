@@ -71,10 +71,13 @@ Item {
         })
     }
 
-    // Ô nhập của khung này: cao 36, bo điều khiển, viền --line, nền --panel, chữ 14 (input h-9 của web)
+    // Measure the complete placeholder; padding must not consume its text budget.
     component Box: C.TextField {
+        id: box
         property bool flexGrow: false
         property real flexBasis: 0
+        implicitWidth: Math.ceil(placeholderMetrics.advanceWidth) + leftPadding + rightPadding + 4
+        TextMetrics { id: placeholderMetrics; font: box.font; text: box.placeholderText }
         implicitHeight: 36
         leftPadding: 12
         rightPadding: 12
@@ -93,8 +96,8 @@ Item {
         background: Rectangle {
             color: Theme.panel
             radius: Theme.radiusControl
-            border.width: 1
-            border.color: parent.activeFocus ? Theme.focus : Theme.line
+            border.width: 2
+            border.color: parent.activeFocus ? Theme.focus : Theme.controlLine
             Behavior on border.color { ColorAnimation { duration: Theme.motionFast } }
         }
     }
@@ -127,6 +130,16 @@ Item {
                 HintText { width: parent.width; text: VoiceLogic.KEY_HELP[root.info.id] || "" }
             }
             Item { width: parent.width; height: 10 }
+            Text {
+                objectName: "savedKeyHint"
+                width: parent.width
+                visible: Boolean(root.info.hasKey)
+                text: visible ? TextWrap.pretty(S.s_da_luu_62b04ebe + (root.info.masked || "") + S.s_dan_khoa_moi_de_thay_eb5e0364) : ""
+                color: Theme.text2
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                font.pixelSize: Theme.sizeCaption
+                bottomPadding: visible ? Theme.s8 : 0
+            }
             VoiceFlex {
                 width: parent.width
                 Box {
@@ -139,13 +152,12 @@ Item {
                     inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                     enabled: root.busy === ""
                     Accessible.name: S.s_khoa_d7b08da0 + (root.info.name || "")
-                    placeholderText: root.info.hasKey ? S.s_da_luu_62b04ebe + root.info.masked + S.s_dan_khoa_moi_de_thay_eb5e0364 : S.s_dan_khoa_cua_ban_c390a2e9
+                    placeholderText: S.s_dan_khoa_cua_ban_c390a2e9
                 }
                 Box {
                     id: regionField
                     objectName: "regionInput"
                     Reveal { shown: root.hasRegion }
-                    implicitWidth: 192
                     enabled: root.busy === ""
                     Accessible.name: S.s_vung_0dec5e2e + (root.info.name || "")
                     placeholderText: S.s_vung_vi_du_southeastasia_959965a2

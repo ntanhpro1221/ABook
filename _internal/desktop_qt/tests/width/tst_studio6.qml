@@ -254,7 +254,10 @@ Item {
             tryVerify(function() { return all(page, "projectHeader").filter(shown).length > 0 }, 3000)
             return page
         }
-        function screenOf(page) { return page.projectScreenList.parent }
+        function screenOf(page) {
+            tryVerify(function() { return page.projectScreenList !== null }, 3000)
+            return page.projectScreenList.parent
+        }
         function openScript(width, b) {
             const page = openProject(width, b)
             screenOf(page).pickTab("script")

@@ -66,7 +66,7 @@ Item {
                     required property var modelData
                     readonly property bool selected: String(modelData.address).toUpperCase() === root.current
                     width: columnOfInteractive.width
-                    implicitHeight: label.height + 12
+                    implicitHeight: Math.max(32, label.height + 12)
                     height: implicitHeight
                     pressScaling: false
                     Accessible.role: Accessible.MenuItem
@@ -100,7 +100,7 @@ Item {
                 id: none
                 objectName: "bluetoothNone"
                 width: parent.width
-                implicitHeight: noneLabel.height + 12
+                implicitHeight: Math.max(32, noneLabel.height + 12)
                 height: implicitHeight
                 enabled: root.current !== ""
                 opacity: enabled ? 1 : 0.6

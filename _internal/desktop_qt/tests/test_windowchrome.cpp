@@ -13,6 +13,7 @@
 #include <QGuiApplication>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QScreen>
 #include <QtTest>
 
 class WindowChromeTests : public QObject {
@@ -42,6 +43,52 @@ class WindowChromeTests : public QObject {
     }
 
 private slots:
+    void oversizedAndOffscreenRectFitsTheAvailableAreaIncludingFrame() {
+        Scene scene;
+        WindowChrome chrome;
+        QVERIFY(chrome.attach(&scene.window, scene.titleBar, scene.minimize, scene.maximize, scene.close));
+        const auto area = chrome.clientWorkArea(&scene.window);
+        const auto result = chrome.fitRect(&scene.window, QRectF(-100000, -100000, 100000, 100000));
+        QVERIFY(area.contains(result));
+        QCOMPARE(result.width(), area.width());
+        QCOMPARE(result.height(), area.height());
+        const auto small = chrome.fitRect(&scene.window, QRectF(area.topLeft() + QPointF(10, 10), QSizeF(100, 100)));
+        QCOMPARE(small.topLeft(), area.topLeft() + QPointF(10, 10));
+        QCOMPARE(small.size(), QSizeF(100, 100));
+    }
+    void minimumSizeIsAppliedBeforeClampingTheOrigin() {
+        Scene scene;
+        WindowChrome chrome;
+        QVERIFY(chrome.attach(&scene.window, scene.titleBar, scene.minimize, scene.maximize, scene.close));
+        const auto area = chrome.clientWorkArea(&scene.window);
+        scene.window.setMinimumSize(QSize(320, 240));
+        const auto fitted = chrome.fitRect(&scene.window, QRectF(area.bottomRight(), QSizeF(1, 1)));
+        QCOMPARE(fitted.size(), QSizeF(qMin(qreal(320), area.width()), qMin(qreal(240), area.height())));
+        QVERIFY(area.contains(fitted));
+        // Native expansion to the minimum must not push the far edge outside
+        // the work area after fitRect has already chosen the origin.
+        const QRectF nativeMinimum(fitted.topLeft(), QSizeF(320, 240));
+        QVERIFY(area.contains(nativeMinimum));
+    }
+    void displayNotificationsRefitWithoutDuplicateScreenSubscriptions() {
+        Scene scene;
+        WindowChrome chrome;
+        QVERIFY(chrome.attach(&scene.window, scene.titleBar, scene.minimize, scene.maximize, scene.close));
+        auto *screen = scene.window.screen();
+        QVERIFY(screen);
+        QSignalSpy changes(&chrome, &WindowChrome::workAreaChanged);
+        for (int repeat = 0; repeat < 2; ++repeat) {
+            changes.clear();
+            QVERIFY(QMetaObject::invokeMethod(qGuiApp, "screenAdded", Qt::DirectConnection, Q_ARG(QScreen *, screen)));
+            QCOMPARE(changes.count(), 1);
+        }
+        changes.clear();
+        QVERIFY(QMetaObject::invokeMethod(screen, "availableGeometryChanged", Qt::DirectConnection, Q_ARG(QRect, screen->availableGeometry())));
+        QCOMPARE(changes.count(), 1);
+        changes.clear();
+        QVERIFY(QMetaObject::invokeMethod(qGuiApp, "screenRemoved", Qt::DirectConnection, Q_ARG(QScreen *, screen)));
+        QCOMPARE(changes.count(), 1);
+    }
     void initTestCase() {
         // Chạy trên nền tảng thật thì cửa sổ test hiện ra màn hình chủ máy: dừng ngay.
         QCOMPARE(QGuiApplication::platformName(), QStringLiteral("offscreen"));

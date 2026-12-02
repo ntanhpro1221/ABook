@@ -227,6 +227,7 @@ Item {
             page.openProject("a")
             tryCompare(page, "shownKey", "route:project")
             tryCompare(page, "phase", 1)
+            tryVerify(function() { return page.projectScreenList !== null }, 3000)
             VisualReady.waitForSettledFrame(this, host.Window.window, host, qtVisualReady)
             tryVerify(function() { return all(page, "projectHeader").filter(shown).length > 0 }, 3000)
             if (tab) pickTab(page, tab)
@@ -505,6 +506,25 @@ Item {
         }
 
         // ================= 4. Duyệt trước khi thu =================
+        function test_onePrimaryAcrossProjectAndPrecast() {
+            for (const mode of ["light", "dark"]) for (const width of [480, 1280]) {
+                Theme.mode = mode
+                for (const held of [false, true]) {
+                    serve()
+                    const page = openProject("", width, precastBook({paused: held ? "precast" : "",
+                        precast: {ready: true, wait: held, announcedAt: stamp() - 60, held: held}}))
+                    for (const tab of ["chapters", "precast"]) {
+                        pickTab(page, tab)
+                        if (tab === "precast") precastReady(page)
+                        VisualReady.waitForSettledFrame(this, host.Window.window, page, qtVisualReady)
+                        const primaries = all2(page, node => node.primary === true && node.activated !== undefined && shown(node))
+                        verify(primaries.length <= 1, "Multiple primary actions: " + primaries.map(node => node.objectName).join(", "))
+                    }
+                    page.destroy()
+                }
+            }
+            Theme.mode = "auto"
+        }
         function test_bannerInvitesAndOpensTheReviewScreen() {
             serve()
             const page = openProject("", 1280, precastBook())

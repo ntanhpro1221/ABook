@@ -14,6 +14,11 @@ Item {
     property Item bar: null
     property bool open: false
     property real p: 0
+    // The first response contains only the morph/transport shell. The secondary
+    // text/chapter tree is incubated after opening and retained by Main's 8s TTL.
+    property bool contentStarted: false
+    readonly property bool contentReady: textRegion.status === Loader.Ready
+    property int sessionGeneration: 0
     property int page: 0                         // hẹp: 0 = Nghe (bìa), 1 = Chữ/Chương
     property int sidePage: 1
     signal settingsRequested(string group)
@@ -43,7 +48,19 @@ Item {
         return group.books.slice(at + 1).find(b => b.chaptersAvailable > 0) || null
     }
     readonly property var otherBooks: LibraryLogic.otherBooks(libraryBooks, Player.bookId, nextVolume ? nextVolume.bookId : "")
-    property real pageT: page
+    property real pageT: 0
+    property real pageOpacity: 1
+    readonly property int layoutPage: Theme.reduceMotion ? Math.round(pageT) : page
+    onPageChanged: {
+        if (Theme.reduceMotion && open && !wide) pageMotion.restart()
+        else { pageMotion.stop(); pageOpacity = 1; pageT = page }
+    }
+    SequentialAnimation {
+        id: pageMotion
+        NumberAnimation { target: root; property: "pageOpacity"; to: 0; duration: 60 }
+        ScriptAction { script: root.pageT = root.page }
+        NumberAnimation { target: root; property: "pageOpacity"; to: 1; duration: 60 }
+    }
     property point thumbFrom: Qt.point(0, 0)
     property real thumbW: 44
     property real barTop: 0
@@ -93,16 +110,17 @@ Item {
         id: panelMotion
         NumberAnimation { target: root; property: "panelOpacity"; to: 0; duration: Theme.reduceMotion ? 60 : Theme.motionFastOut }
         ScriptAction { script: root.displayedText = root.showText }
-        NumberAnimation { target: root; property: "panelOpacity"; to: 1; duration: Theme.reduceMotion ? 90 : Theme.motionMedium }
+        NumberAnimation { target: root; property: "panelOpacity"; to: 1; duration: Theme.reduceMotion ? 60 : Theme.motionMedium }
     }
-    Component.onCompleted: displayedText = showText
+    Component.onCompleted: { displayedText = showText; pageT = page }
     visible: p > 0
     opacity: Theme.reduceMotion ? p : 1
     z: 40
 
     Behavior on pageT {
+        enabled: !Theme.reduceMotion
         NumberAnimation {
-            duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionMedium
+            duration: Theme.motionMedium
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theme.easeStandard
         }
@@ -122,6 +140,7 @@ Item {
     signal bookRequested()
     function show() {
         if (open || !Player.loaded) return
+        contentStarted = true
         columnScroll.contentY = 0
         capture()
         page = 0
@@ -134,6 +153,7 @@ Item {
         if (!open) return
         capture()
         open = false
+        ++sessionGeneration
         speed.close(); sleep.close(); chapters.close(); music.close(); more.close(); audioFx.close(); shortcuts.close(); reader.close(); recommendations.close(); suggestions.close(); output.close(); voice.close()
         Nav.closedLayer(root)
     }
@@ -147,7 +167,8 @@ Item {
     // Đang mở mà sách bị đóng (không còn gì để nghe): thu lại ngay
     Listen {
         target: Player
-        function onLoadedChanged() { if (!Player.loaded && root.open) root.close() }
+        function onBookChanged() { ++root.sessionGeneration; voice.dismiss(); reader.dismiss() }
+        function onLoadedChanged() { if (!Player.loaded) { ++root.sessionGeneration; voice.dismiss(); reader.dismiss(); if (root.open) root.close() } }
     }
     NumberAnimation {
         id: anim
@@ -163,7 +184,7 @@ Item {
     readonly property real colX: blend((width - colW) / 2, Theme.margin)
     readonly property real titlesH: titles.implicitHeight
     // Lời nhắn đứng trong cột (không nổi trên bìa) khi bìa đã ẩn: Đọc theo ở cửa sổ hẹp
-    readonly property bool notesInFlow: !wide && page === 1
+    readonly property bool notesInFlow: !wide && layoutPage === 1
     readonly property real controlsH: controls.implicitHeight
     readonly property real coverAvail: blend(height - 24 - controlsH - 16 - topH - titlesH - 16,
                                              height - topH - 24 - titlesH - 16 - controlsH - 24 - 24)
@@ -176,9 +197,9 @@ Item {
     readonly property real coverY: blockY
     readonly property real titlesY: coverY + coverH + 16
     readonly property real displayedTitlesY: titlesY + (topH + Theme.s8 - titlesY) * pageT * (1 - wideT)
-    readonly property real controlsY: blend(Math.max(height - 24 - controlsH, page === 0 ? titlesY + titlesH + 24 : 0), titlesY + titlesH + 24)
+    readonly property real controlsY: blend(Math.max(height - 24 - controlsH, layoutPage === 0 ? titlesY + titlesH + 24 : 0), titlesY + titlesH + 24)
     readonly property real shift: 64
-    readonly property real coverPageX: -pageT * shift * (1 - wideT)
+    readonly property real coverPageX: Theme.reduceMotion ? 0 : -pageT * shift * (1 - wideT)
     readonly property real coverPageOpacity: blend(1 - pageT, 1)
     readonly property real textX: blend((width - Math.min(width - 2 * Theme.margin, 720)) / 2, colX + colW + gap)
     readonly property real textW: Math.max(0, blend(Math.min(width - 2 * Theme.margin, 720), width - Theme.margin - textX))
@@ -203,6 +224,9 @@ Item {
         }
         Item {
             id: stage
+            objectName: "nowPageStage"
+            opacity: root.pageOpacity
+            enabled: !pageMotion.running
             y: -panel.y
             width: root.width
             height: root.height
@@ -545,10 +569,10 @@ Item {
                 }
 
                 // ---- văn bản chạy theo giọng / danh sách chương ----
-                Item {
+                Loader {
                     id: textRegion
                     objectName: "nowReadAlongRegion"
-                    x: root.textX + (1 - root.pageT) * root.shift * (1 - root.wideT)
+                    x: root.textX + (Theme.reduceMotion ? 0 : (1 - root.pageT)) * root.shift * (1 - root.wideT)
                     y: root.textTop
                     width: root.textW
                     height: Math.max(0, root.textBottom - root.textTop)
@@ -556,6 +580,10 @@ Item {
                     visible: opacity > 0.01
                     enabled: root.wide || root.page === 1
 
+                    active: root.contentStarted
+                    asynchronous: true
+                    onStatusChanged: if (status === Loader.Loading) Later.incubate(textRegion)
+                    sourceComponent: Item {
                     PageSwitch {
                         id: sideTabs; objectName: "nowSideTabs"
                         x: 0; y: Theme.s16
@@ -588,6 +616,25 @@ Item {
                         onChapterClicked: (chapterId) => Player.jumpTo(chapterId, 0)
                         onReadRequested: chapterId => reader.begin(Player.bookId, chapterId)
                         Component.onCompleted: positionViewAtIndex(Math.max(0, Player.chapters.rowOf(Player.chapterId)), ListView.Center)
+                    }
+                    }
+                }
+                Item {
+                    objectName: "nowContentSkeleton"
+                    x: root.textX; y: root.textTop
+                    width: root.textW; height: 96
+                    visible: root.open && !root.contentReady
+                    opacity: root.fade
+                    Column {
+                        width: parent.width; spacing: Theme.s12
+                        Repeater {
+                            model: 3
+                            Rectangle {
+                                required property int index
+                                width: parent.width * (index === 2 ? 0.6 : 1)
+                                height: 12; radius: 6; color: Theme.line
+                            }
+                        }
                     }
                 }
             }
@@ -643,15 +690,39 @@ Item {
     }
 
     // ---- bảng nổi ----
-    SpeedPopover { id: speed; objectName: "nowSpeedSheet"; anchorItem: speedChip }
-    SleepPopover { id: sleep; objectName: "nowSleepSheet"; anchorItem: sleepChip }
-    ChaptersPopover { id: chapters; anchorItem: chaptersChip; onReadRequested: chapterId => reader.begin(Player.bookId, chapterId) }
-    MusicPopover { id: music; anchorItem: moreButton }
-    ChapterReader { id: reader }
+    component DeferredPopup: LazyPopup {
+        id: deferred
+        readonly property real shown: ready ? item.shown : 0
+        visible: contentAlive
+        QtObject {
+            id: pendingLayer
+            function close() { deferred.close() }
+            function dismiss() { deferred.dismiss() }
+        }
+        onOpenChanged: {
+            Nav.closedLayer(pendingLayer)
+            if (open && !ready) Nav.openLayer(pendingLayer)
+        }
+        onReadyChanged: if (ready) Nav.closedLayer(pendingLayer)
+        Component.onDestruction: Nav.closedLayer(pendingLayer)
+    }
+    DeferredPopup { id: speed; objectName: "nowSpeedSheet"; sourceComponent: SpeedPopover { anchorItem: speedChip } }
+    DeferredPopup { id: sleep; objectName: "nowSleepSheet"; sourceComponent: SleepPopover { anchorItem: sleepChip } }
+    DeferredPopup { id: chapters; sourceComponent: ChaptersPopover { anchorItem: chaptersChip; onReadRequested: chapterId => reader.begin(Player.bookId, chapterId) } }
+    DeferredPopup { id: music; sourceComponent: MusicPopover { anchorItem: moreButton } }
+    DeferredPopup {
+        id: reader
+        function begin(book, chapter) {
+            const generation = root.sessionGeneration
+            show()
+            ensure(owner => { if (generation === root.sessionGeneration && root.open && Player.loaded) owner.begin(book, chapter) })
+        }
+        sourceComponent: ChapterReader {}
+    }
     ReadingSuggestions { id: suggestions; objectName: "nowSuggestions"; bookId: Player.bookId }
-    ShortcutsDialog { id: shortcuts; letters: Api.preferences.letterShortcuts !== false }
-    Modal {
-        id: recommendations; objectName: "nowRecommendations"; title: S.s_nghe_cuon_khac_cc5cf8a7
+    DeferredPopup { id: shortcuts; objectName: "shortcutsDialog"; sourceComponent: ShortcutsDialog { letters: Api.preferences.letterShortcuts !== false } }
+    DeferredPopup { id: recommendations; objectName: "nowRecommendations"; sourceComponent: Modal {
+        title: S.s_nghe_cuon_khac_cc5cf8a7
         Column {
             id: columnOfButton
             width: parent.width; spacing: Theme.s8
@@ -665,9 +736,9 @@ Item {
             }
             Button { text: S.s_ve_thu_vien_992fad7b; kind: "ghost"; onActivated: { recommendations.close(); root.close(); if (Nav.stack) Nav.stack.show(0) } }
         }
-    }
-    Popover {
-        id: more; objectName: "nowMoreMenu"; anchorItem: moreButton; panelWidth: 320; maxHeight: 600
+    } }
+    DeferredPopup { id: more; objectName: "nowMoreMenu"; sourceComponent: Popover {
+        anchorItem: moreButton; panelWidth: 320; maxHeight: 600
         Column {
             width: parent.width; spacing: Theme.s8
             ClockLabel {
@@ -694,8 +765,16 @@ Item {
             MenuRow { objectName: "nowBookPage"; width: parent.width; text: S.s_trang_sach_2b6c8e51; icon: "book-open"; Reveal { shown: Player.bookId !== "" } onClicked: { more.close(); root.bookRequested() } }
             MenuRow { width: parent.width; text: S.s_cua_so_mini_65edeb9b; icon: "picture-in-picture-2"; onClicked: { more.close(); if (Nav.windowMode) Nav.windowMode.enter() } }
         }
+    } }
+    DeferredPopup { id: output; sourceComponent: OutputPopover { anchorItem: moreButton } }
+    DeferredPopup { id: audioFx; objectName: "nowAudioFx"; sourceComponent: Popover { closeGuard: action => audioSettings.requestClose(action); anchorItem: moreButton; panelWidth: 360; maxHeight: 760; AudioFxPanel { id:audioSettings; openMusic: () => { audioFx.close(); music.show() } } } }
+    DeferredPopup {
+        id: voice
+        function fromAlert() {
+            const generation = root.sessionGeneration
+            show()
+            ensure(owner => { if (root.open && Player.loaded && generation === root.sessionGeneration) owner.fromAlert() })
+        }
+        sourceComponent: PlayerVoicePopover { anchorItem: moreButton; onSettingsRequested: root.settingsRequested("voice") }
     }
-    OutputPopover { id: output; anchorItem: moreButton }
-    Popover { id: audioFx; closeGuard: action => audioSettings.requestClose(action); objectName: "nowAudioFx"; anchorItem: moreButton; panelWidth: 360; maxHeight: 760; AudioFxPanel { id:audioSettings; openMusic: () => { audioFx.close(); music.show() } } }
-    PlayerVoicePopover { id: voice; anchorItem: moreButton; onSettingsRequested: root.settingsRequested("voice") }
 }

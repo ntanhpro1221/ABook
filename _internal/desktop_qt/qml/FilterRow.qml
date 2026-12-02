@@ -1,7 +1,9 @@
 import QtQuick
 import ABook
 
-// Hàng lọc (FilterRow của shared/ui.tsx; DESIGN.md 6 "Bộ lọc", "Mục đang chọn của tab và bộ lọc"): chữ trơn 14/500 cao 36, mục đang chọn chữ
+// Plain filter tabs use medium selected text and regular unselected text.
+// Slots retain their medium-weight measurements so selection never reflows.
+// Hàng lọc (FilterRow của shared/ui.tsx; DESIGN.md 6 "Bộ lọc", "Mục đang chọn của tab và bộ lọc"): chữ trơn 14 cao 36, mục đang chọn chữ
 // --text, mục khác --accent-text (rê chuột thì --text), gạch chân hổ phách 2 px trượt giữa các mục; không hộp segmented. MỘT hàng: khe 24
 // co tới 8 khi hàng gần đủ chỗ (RowGap của web); thật sự không vừa thì cuộn ngang, mép còn cuộn được mờ dần 24 (useRowFade), mục được chọn
 // tự cuộn vào tầm nhìn. Cùng vai với hàng lọc của điện thoại (LibraryChrome FilterRow: Role.Tab): hàng tab, mỗi mục một tab.
@@ -77,7 +79,7 @@ Item {
                     required property int index
                     objectName: "filterTab_" + index
                     readonly property bool selected: index === root.currentIndex
-                    implicitWidth: word.implicitWidth
+                    implicitWidth: Math.ceil(inkMetrics.advanceWidth)
                     width: implicitWidth
                     height: root.height
                     pressScaling: false
@@ -89,12 +91,13 @@ Item {
                     onActiveFocusChanged: if (activeFocus) Later.call(root, root.reveal)
                     Keys.onRightPressed: root.step(1)
                     Keys.onLeftPressed: root.step(-1)
+                    TextMetrics { id: inkMetrics; text: choice.modelData.label; font.pixelSize: Theme.sizeBodySmall; font.weight: Theme.weightMedium }
                     Text {
                         id: word
                         anchors.verticalCenter: parent.verticalCenter
                         text: choice.modelData.label
                         font.pixelSize: Theme.sizeBodySmall
-                        font.weight: Theme.weightMedium
+                        font.weight: choice.selected ? Theme.weightMedium : Theme.weightRegular
                         color: choice.selected || choice.hovered ? Theme.text : Theme.accentText
                         Behavior on color { ColorAnimation { duration: Theme.motionMedium } }
                     }

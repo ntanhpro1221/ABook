@@ -76,14 +76,14 @@ Collapse {
                             id: stopLink
                             x: 8
                             implicitWidth: stopText.implicitWidth + 8
-                            implicitHeight: stopText.implicitHeight
+                            implicitHeight: Math.max(32, stopText.implicitHeight)
                             enabled: !root.busy
                             opacity: enabled ? 1 : 0.6
                             pressScaling: false
                             Accessible.role: Accessible.Button
                             Accessible.name: S.s_thoi_cho_6bf8a752
                             onClicked: root.stopWaiting(root.rowId)
-                            Text { id: stopText; x: 8; text: S.s_thoi_cho_6bf8a752; color: Theme.accentText; font.pixelSize: Theme.sizeCaption; font.underline: stopLink.hovered }
+                            Text { id: stopText; x: 8; anchors.verticalCenter: parent.verticalCenter; text: S.s_thoi_cho_6bf8a752; color: Theme.accentText; font.pixelSize: Theme.sizeCaption; font.underline: stopLink.hovered }
                         }
                     }
                     // Lời báo lỗi dài (chứng chỉ máy kia đổi...) xuống dòng cho đọc hết, không cắt giữa chừng.

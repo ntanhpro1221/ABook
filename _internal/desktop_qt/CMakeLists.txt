@@ -207,6 +207,8 @@ qt_add_qml_module(ABookDesk
         qml/MenuRow.qml
         qml/InlineActionRow.qml
         qml/SelectionMark.qml
+        qml/Dfix0Deferred.qml
+        qml/Dfix2Io.qml
         qml/ScreenStack.qml
         qml/ContentSlide.qml
         qml/ScreenHeader.qml
@@ -703,6 +705,7 @@ qt_add_executable(WidthTests tests/test_width.cpp tests/animationclock.h tests/g
 target_include_directories(WidthTests PRIVATE src tests)
 target_compile_definitions(WidthTests PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/width"
     WIDTH_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_sources(WidthTests PRIVATE tests/dfix/g2-io/rastercapture.h)
 target_link_libraries(WidthTests PRIVATE Qt6::QuickTest Qt6::Quick Qt6::QuickPrivate Qt6::QmlPrivate Qt6::Network windowsapp shell32)   # QuickPrivate: FullRepaint, QmlPrivate: Later
 set_target_properties(WidthTests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/width_tests")
 # Ảnh chân dung giọng thật (qrc như ABookDesk): AvatarPortrait trong test và ảnh d2shots giải đúng WebP thay vì chỉ hiện chữ dự phòng
@@ -711,6 +714,8 @@ if(MSVC)
     target_compile_options(WidthTests PRIVATE /W3 /utf-8)
 endif()
 add_test(NAME WidthTests COMMAND WidthTests -o ${CMAKE_BINARY_DIR}/width-test.txt,txt)
+add_test(NAME G0FoundationTests COMMAND WidthTests -input "${CMAKE_CURRENT_SOURCE_DIR}/tests/dfix/g0-foundation"
+    -import "${CMAKE_CURRENT_SOURCE_DIR}/tests/qml/stub" -o ${CMAKE_BINARY_DIR}/g0-foundation-test.txt,txt)
 add_test(NAME BookMetadataTests COMMAND WidthTests -input "${CMAKE_CURRENT_SOURCE_DIR}/tests/bookmeta" -o ${CMAKE_BINARY_DIR}/bookmeta-test.txt,txt)
 qt_add_executable(HitlTests tests/test_width.cpp tests/animationclock.h tests/glyphaudit.h tests/visualready.h tests/uitree.h tests/fakes.h src/later.h src/keep.h src/smoothwheel.h src/shadowprovider.cpp src/shadowprovider.h src/musicartprovider.cpp src/musicartprovider.h src/bookdetail.cpp src/bookdetail.h src/mediacontrols.cpp src/mediacontrols.h
     src/readalong.cpp src/readalong.h src/music.cpp src/music.h src/feedback.cpp src/feedback.h ${ABOOK_PLAYER_SOURCES} ${ABOOK_MUSIC_SOURCES})
@@ -777,6 +782,15 @@ if(MSVC)
     target_compile_options(WindowChromeTests PRIVATE /W3 /utf-8)
 endif()
 add_test(NAME WindowChromeTests COMMAND WindowChromeTests)
+
+# Explicit native-only harness: requires a verified private desktop and a
+# process-local screen/DPR fixture. It is deliberately not a default ctest.
+qt_add_executable(G0WindowMatrixTests tests/dfix/g0-foundation/window_matrix.cpp src/windowchrome.cpp src/windowchrome.h)
+target_include_directories(G0WindowMatrixTests PRIVATE src)
+target_link_libraries(G0WindowMatrixTests PRIVATE Qt6::Test Qt6::Quick Qt6::GuiPrivate Qt6::QmlPrivate QWindowKit::Quick user32 dwmapi)
+if(MSVC)
+    target_compile_options(G0WindowMatrixTests PRIVATE /W3 /utf-8)
+endif()
 # Bộ dò khay THẬT (icon ẩn từ lúc thêm, xem tools/tray_probe.cpp): chạm Explorer thật nên không phải ctest, chạy tay bằng tools/tray_probe.py
 qt_add_executable(TrayProbe tools/tray_probe.cpp src/trayicon.h "${CMAKE_CURRENT_BINARY_DIR}/appicon.rc")
 target_include_directories(TrayProbe PRIVATE src)

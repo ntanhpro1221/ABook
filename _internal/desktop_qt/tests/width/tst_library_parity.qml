@@ -94,7 +94,7 @@ Item {
             const field = findChild(page, "librarySearchField")
             field.text = "khong co"; tryCompare(page, "count", 0)
             Nav.back(); tryCompare(page, "query", ""); tryVerify(function() { return (Nav.layers.length) === (0) })
-            clickReady(findChild(page, "filter_finished")); tryCompare(page, "filter", "finished")
+            clickReady(findChild(findChild(page, "libraryFilters"), "filterTab_3")); tryCompare(page, "filter", "finished")
             clickReady(findChild(page, "librarySort")); tryVerify(function() { return (Nav.layers.length) === (1) })
             ready(); keyClick(Qt.Key_Down); keyClick(Qt.Key_Return); tryCompare(page, "sortOrder", "title"); tryVerify(function() { return (Nav.layers.length) === (0) })
             tryVerify(function() { return findChild(page, "librarySort").activeFocus })

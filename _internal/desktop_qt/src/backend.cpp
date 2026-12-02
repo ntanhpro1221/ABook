@@ -135,6 +135,9 @@ void Backend::start() {
     if (m_proc)
         return;
     ++m_generation;
+    m_startupSince.restart();
+    m_startupTimings.clear();
+    markStartup(QStringLiteral("start"));
     m_quitting = false;
     m_state = Starting;
     m_message.clear();
@@ -151,6 +154,7 @@ void Backend::start() {
         fail(error);
         return;
     }
+    markStartup(QStringLiteral("launch_resolved"));
     auto *proc = new QProcess(this);
     m_proc = proc;
     proc->setProgram(launch.python);
@@ -190,9 +194,20 @@ void Backend::start() {
         qWarning().noquote() << "host không chạy được:" << proc->errorString();
         fail(UiStrings::s_copy_8b16fe00d9da);
     });
+    connect(proc, &QProcess::started, this, [this, generation] {
+        if (generation == m_generation) markStartup(QStringLiteral("process_started"));
+    });
     m_since.restart();
     proc->start();
     Bench::mark(QStringLiteral("host_spawned"));
+}
+
+void Backend::markStartup(const QString &stage) {
+    // Fixed stage names and elapsed milliseconds only; never addresses or payloads.
+    if (m_startupTimings.contains(stage)) return;
+    m_startupTimings.insert(stage, m_startupSince.elapsed());
+    emit startupTimingsChanged();
+    Bench::mark(QStringLiteral("backend_") + stage);
 }
 
 void Backend::onStdout() {
@@ -242,6 +257,7 @@ void Backend::parseReady(const QString &address) {
     }
     publishEndpoint(m_port, m_token.toUtf8());
     m_readyMs = int(m_since.elapsed());
+    markStartup(QStringLiteral("host_ready"));
     m_startLimit.stop();
     m_state = Ready;
     m_message.clear();
@@ -277,6 +293,7 @@ void Backend::refreshLibrary() {
     if (m_state != Ready)
         return;
     const quint64 generation = m_generation;
+    markStartup(QStringLiteral("library_requested"));
     QNetworkReply *reply = get(QStringLiteral("/api/listen/library"));
     if (m_refreshing++ == 0)
         emit libraryRefreshingChanged();
@@ -290,8 +307,11 @@ void Backend::refreshLibrary() {
             m_library->setError(UiStrings::s_copy_425b0cbebe82);
             return;
         }
+        markStartup(QStringLiteral("library_response"));
         const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+        markStartup(QStringLiteral("library_parsed"));
         m_library->setBooks(doc.array());
+        markStartup(QStringLiteral("library_model_ready"));
         emit libraryFetched(doc.array());
         if (!m_libraryLoaded) {
             m_libraryLoaded = true;

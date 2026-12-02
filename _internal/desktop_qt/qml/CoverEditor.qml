@@ -15,7 +15,7 @@ Item {
     property bool choosing: false         // ảnh mạng đã chọn đang về
     property bool wantPick: false
     property bool narrow: false           // màn hẹp: bìa 96, chỉ còn nút biểu tượng
-    readonly property bool busy: working || choosing
+    readonly property bool busy: working || choosing || imageIo.loading
     readonly property bool peer: store ? store.peer !== "" : false
     readonly property bool hasCover: Boolean(book && book.cover)
     readonly property real coverW: narrow ? 96 : 176
@@ -24,6 +24,33 @@ Item {
     width: coverW
     objectName: "coverEditor"
 
+    property int generation: 0
+    property string imageBookId: ""
+    Dfix2Io { id: imageIo }
+    function invalidate() {
+        ++generation; imageIo.cancel(); working = false; choosing = false; wantPick = false
+        search.cancel(); searchBox.dismiss()
+        if (picker.item) picker.item.cancel()
+    }
+    onBookChanged: {
+        const id = book ? book.id : ""
+        if (id !== imageBookId) { imageBookId = id; invalidate() }
+    }
+    onStoreChanged: invalidate()
+    readonly property string peerIdentity: store ? store.peer : ""
+    onPeerIdentityChanged: invalidate()
+    onVisibleChanged: if (!visible) invalidate()
+    function loadImage(file, clipboard) {
+        if (working || choosing || !book) return
+        const mine = generation, id = book.id, peer = peerIdentity
+        const done = function(result) {
+            if (mine !== root.generation || !root.book || id !== root.book.id || peer !== root.peerIdentity) return
+            if (result.ok) root.setImage(result.data)
+            else if (result.error !== "noImage") Api.notice = S.s_chua_dat_duoc_anh_bia_chua_doc_duoc_file_a_07b09b14
+        }
+        if (clipboard) imageIo.clipboard(done)
+        else imageIo.image(file, done)
+    }
     function request(method, body, done) { return store.request(method, "/api/books/" + book.id + "/cover", body, done) }
     function fail(title, status, data) { Api.notice = title + "\n" + store.errorText(status, data) }
     function refresh() { store.refresh(book.id) }
@@ -31,7 +58,9 @@ Item {
         if (busy || !book) return
         if (!image) { Api.notice = S.s_chua_dat_duoc_anh_bia_chua_doc_duoc_file_a_07b09b14; return }
         working = true
+        const mine = generation
         request("PUT", {image: image}, function(status, data) {
+            if (mine !== root.generation) return
             root.working = false
             if (status < 200 || status >= 300) { root.fail(S.s_chua_dat_duoc_anh_bia_a4afb9fa, status, data); return }
             root.refresh()
@@ -42,7 +71,9 @@ Item {
     function removeCoverConfirmed() {
         if (busy || !book) return
         working = true
+        const mine = generation
         request("DELETE", null, function(status, data) {
+            if (mine !== root.generation) return
             root.working = false
             if (status < 200 || status >= 300) { root.fail(S.s_chua_bo_duoc_anh_bia_a4173b5d, status, data); return }
             root.refresh()
@@ -50,6 +81,7 @@ Item {
         })
     }
     function chooseFile() {
+        pickGeneration = generation
         picker.active = true
         if (picker.item) picker.item.choose()
         else wantPick = true
@@ -57,9 +89,10 @@ Item {
     Loader {
         id: picker
         active: false
-        sourceComponent: CoverPicker { onPicked: file => root.setImage(DesktopApi.imageData(file)) }
+        sourceComponent: CoverPicker { onPicked: file => { if (root.pickGeneration === root.generation) root.loadImage(file, false) } }
         onLoaded: if (root.wantPick) { root.wantPick = false; item.choose() }
     }
+    property int pickGeneration: 0
     // Dán ảnh (Ctrl+V) ở bất kỳ đâu trên trang sách - trừ khi đang gõ vào ô chữ
     function typing() {
         const focused = Window.window ? Window.window.activeFocusItem : null
@@ -70,8 +103,7 @@ Item {
         enabled: root.visible && root.enabled && Nav.uiVisible && !searchBox.open
         onActivated: {
             if (root.typing()) return
-            const image = DesktopApi.clipboardImage()
-            if (image) root.setImage(image)
+            root.loadImage("", true)
         }
     }
 
@@ -116,7 +148,7 @@ Item {
             onDropped: drop => {
                 root.dragging = false
                 const image = drop.urls.filter(url => /\.(png|jpe?g|webp|gif|bmp)$/i.test(String(url)))[0]
-                if (image) { drop.acceptProposedAction(); root.setImage(DesktopApi.imageData(image)) }
+                if (image) { drop.acceptProposedAction(); root.loadImage(image, false) }
                 else Api.notice = S.s_chi_tha_duoc_file_anh_png_jpeg_webp_2d5d7caf
             }
         }

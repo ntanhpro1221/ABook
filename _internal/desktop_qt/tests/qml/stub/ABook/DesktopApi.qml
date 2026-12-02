@@ -1,6 +1,28 @@
 pragma Singleton
 import QtQuick
+import ABook
 QtObject {
+    id: root
+    property int nextIo: 0
+    property var ioJobs: ({})
+    // Fixture values are snapshotted on submission; delivery obeys IO-v1.1.
+    function deferredIo(data, done, owner) {
+        const id = ++nextIo
+        const job = {done: done}
+        ioJobs[id] = job
+        Later.call(owner || root, function() {
+            if (root.ioJobs[id] !== job) return
+            delete root.ioJobs[id]
+            done({ok: true, data: data, error: ""})
+        })
+        // A destroyed owner suppresses delivery, but cannot retain fixture work.
+        Later.call(root, function() { if (root.ioJobs[id] === job) delete root.ioJobs[id] })
+        return id
+    }
+    function imageDataAsync(source, done, owner) { return deferredIo(imageData(source), done, owner) }
+    function fileBase64Async(source, done, owner) { return deferredIo(fileBase64(source), done, owner) }
+    function clipboardImageAsync(done, owner) { return deferredIo(clipboardImage(), done, owner) }
+    function cancelIo(id) { delete ioJobs[id] }
     property var requests: []
     property var responses: ({})
     property var pending: []
@@ -18,7 +40,7 @@ QtObject {
     signal requestFinished(int id, int status)
     signal previewEnded()
     signal previewFailed(string reason)
-    function reset() { for (const job of pending) requestFinished(job.requestId, 0); requests = []; responses = {}; pending = []; delayed = false; previews = []; starts = []; stops = 0; sources = []; read = []; pickers = []; folders = []; folderAnswer = "D:/Đã xuất" }
+    function reset() { ioJobs = ({}); for (const job of pending) requestFinished(job.requestId, 0); requests = []; responses = {}; pending = []; delayed = false; previews = []; starts = []; stops = 0; sources = []; read = []; pickers = []; folders = []; folderAnswer = "D:/Đã xuất" }
     function request(method, path, body, done) {
         const id = ++nextRequest
         requestStarted(id)

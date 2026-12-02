@@ -350,7 +350,11 @@ Item {
             const save = find(azure, "keySave")
             compare(save.enabled, false)
             const input = find(azure, "keyInput")
-            compare(input.placeholderText, "Đã lưu ••••abcd - dán khoá mới để thay")
+            compare(input.placeholderText, "Dán khoá của bạn")
+            const savedHint = find(azure, "savedKeyHint")
+            verify(savedHint.visible)
+            compare(savedHint.text, TextWrap.pretty("Đã lưu ••••abcd - dán khoá mới để thay"))
+            verify(savedHint.paintedWidth <= savedHint.width + 1 && savedHint.paintedHeight <= savedHint.height + 1)
             input.forceActiveFocus()
             input.text = "  secret-key-123  "
             compare(save.enabled, true)

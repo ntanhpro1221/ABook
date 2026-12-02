@@ -21,6 +21,20 @@ WindowLayer {
     }
     property bool dismissable: true         // false: bấm ra ngoài không đóng (đang chạy việc không huỷ được)
     property var opener: null
+    readonly property bool contentAlive: open || shown > 0
+    property int lifetimeGeneration: 0
+    property bool _exitPending: false
+    signal exitFinished()
+    onOpenChanged: {
+        const generation = ++lifetimeGeneration
+        _exitPending = !open
+        if (!open && shown === 0) Later.call(root, function() { root._finishExit(generation) })
+    }
+    function _finishExit(generation) {
+        if (generation !== lifetimeGeneration || open || shown !== 0 || !_exitPending) return
+        _exitPending = false
+        exitFinished()
+    }
     property real shown: open ? 1 : 0
     default property alias content: body.data
     property alias footer: footerBox.data
@@ -28,11 +42,19 @@ WindowLayer {
     readonly property real bodyWidth: panel.width - 48
     readonly property alias scroll: scroll
     signal closed()
+    onShownChanged: if (shown === 0) _finishExit(lifetimeGeneration)
     visible: shown > 0
     enabled: open
 
     function show() {
         if (open) return
+        // Hidden positioners have not necessarily received a polish pass.
+        // Resolve their implicit heights before the first visible fade frame;
+        // otherwise a reduced-motion dialog recenters during its entrance.
+        body.ensurePolished()
+        heading.ensurePolished()
+        footerBox.ensurePolished()
+        panel.ensurePolished()
         opener = Window.window ? Window.window.activeFocusItem : null
         open = true
         Nav.openLayer(root)
@@ -73,7 +95,7 @@ WindowLayer {
 
     Behavior on shown {
         NumberAnimation {
-            duration: root.open ? Theme.motionMedium : Theme.motionMediumOut
+            duration: Theme.reduceMotion ? Math.min(120, Theme.motionReduced) : (root.open ? Theme.motionMedium : Theme.motionMediumOut)
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.open ? Theme.easeDecelerate : Theme.easeAccelerate
         }

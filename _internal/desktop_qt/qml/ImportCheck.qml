@@ -15,8 +15,11 @@ Item {
     Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
 
     ImportBox {
+        id: box
         x: 0
-        y: 11
+        y: 5
+        width: 32
+        height: 32
         checked: root.checked
         label: root.label
         enabled: root.enabled
@@ -25,7 +28,7 @@ Item {
     }
     Column {
         id: words
-        x: 28
+        x: box.width + 8
         y: 8
         width: root.width - x
         Text {
@@ -47,5 +50,5 @@ Item {
             textFormat: Text.PlainText
         }
     }
-    TapHandler { enabled: root.enabled; onTapped: root.toggled(!root.checked) }
+    MouseArea { x: words.x; width: Math.max(0, root.width - x); height: root.height; enabled: root.enabled; onClicked: root.toggled(!root.checked) }
 }

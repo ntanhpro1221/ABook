@@ -12,6 +12,7 @@
 #include "appfonts.h"
 #include "visualready.h"
 #include "animationclock.h"
+#include "dfix/g2-io/rastercapture.h"
 #include "timing.h"
 #include "uitree.h"
 #include "shadowprovider.h"
@@ -39,6 +40,7 @@
 #include <QDateTime>
 #include <QtQuickTest/quicktest.h>
 #include <QQuickWindow>
+#include <QQuickItemGrabResult>
 #include <QGuiApplication>
 #include <QPlatformSurfaceEvent>
 #include <QWindow>
@@ -165,8 +167,10 @@ public:
 // (như BenchExposure); D3D11 vẫn vẽ và grabWindow đọc lại bộ đệm. Test cần phím có thể trượt ở chế độ này; dùng nó để chụp ảnh.
 class HiddenWindows : public QObject, public QWindowSystemEventHandler {
     bool handling = false;
+    bool exposureInstalled = false;
     HHOOK hook = nullptr;
     static LRESULT CALLBACK filter(int code, WPARAM wparam, LPARAM lparam) {
+        if (qEnvironmentVariableIsSet("ABOOK_WIDTH_PRIVATE_GEOMETRY")) return CallNextHookEx(nullptr, code, wparam, lparam);
         if (code == HCBT_ACTIVATE || code == HCBT_SETFOCUS) return 1;
         if (code == HCBT_CREATEWND) {
             auto *create = reinterpret_cast<CBT_CREATEWNDW *>(lparam)->lpcs;
@@ -179,15 +183,19 @@ class HiddenWindows : public QObject, public QWindowSystemEventHandler {
     }
 public:
     void install() {
-        hook = SetWindowsHookExW(WH_CBT, filter, nullptr, GetCurrentThreadId());
-        if (!hook) qFatal("ABOOK_WIDTH_REAL_BACKEND: no CBT hook, refusing to show windows");
+        // Private desktop isolation is verified before QGuiApplication. It needs
+        // exposure synthesis but must preserve geometry and programmatic focus.
+        if (!qEnvironmentVariableIsSet("ABOOK_WIDTH_PRIVATE_GEOMETRY")) {
+            hook = SetWindowsHookExW(WH_CBT, filter, nullptr, GetCurrentThreadId());
+            if (!hook) qFatal("ABOOK_WIDTH_REAL_BACKEND: no CBT hook, refusing to show windows");
+        }
         QWindowSystemInterfacePrivate::installWindowSystemEventHandler(this);
+        exposureInstalled = true;
         qApp->installEventFilter(this);
     }
     ~HiddenWindows() override {
-        if (!hook) return;
-        QWindowSystemInterfacePrivate::removeWindowSystemEventhandler(this);
-        UnhookWindowsHookEx(hook);
+        if (exposureInstalled) QWindowSystemInterfacePrivate::removeWindowSystemEventhandler(this);
+        if (hook) UnhookWindowsHookEx(hook);
     }
     bool sendEvent(QWindowSystemInterfacePrivate::WindowSystemEvent *event) override {
         if (event->type == QWindowSystemInterfacePrivate::Expose) {
@@ -204,9 +212,11 @@ public:
         auto *window = qobject_cast<QWindow *>(object);
         if ((created || event->type() == QEvent::Show) && window && window->isTopLevel()) {
             handling = true;
-            window->setProperty("_q_showWithoutActivating", true);
-            window->setFlag(Qt::WindowDoesNotAcceptFocus, true);
-            window->setPosition(-10000, -10000);
+            if (!qEnvironmentVariableIsSet("ABOOK_WIDTH_PRIVATE_GEOMETRY")) {
+                window->setProperty("_q_showWithoutActivating", true);
+                window->setFlag(Qt::WindowDoesNotAcceptFocus, true);
+                window->setPosition(-10000, -10000);
+            }
             handling = false;
             // Windows không gửi WM_PAINT/expose cho cửa sổ ngoài mọi màn hình: tự báo một lần, sendEvent ở trên giữ nó là "đã hiện"
             if (event->type() == QEvent::Show && qobject_cast<QQuickWindow *>(window))
@@ -334,6 +344,8 @@ void installHandler() {
 // the object lives; tst_guard_teardown.qml uses it to show that SmoothWheel has no QML storage left to lose (gates 22/23).
 class StorageProbe : public QObject {
     Q_OBJECT
+    QList<QPointer<QQuickItemGrabResult>> grabs;
+    int observedGrabs = 0;
 public:
     using QObject::QObject;
     Q_INVOKABLE bool has(QObject *object) const {
@@ -343,6 +355,20 @@ public:
     Q_INVOKABLE void drop(QObject *object) {
         if (auto *vme = object ? QQmlVMEMetaObject::get(object) : nullptr)
             vme->propertyAndMethodStorage.set(vme->engine, QV4::Value::undefinedValue());
+    }
+    // Weak observations: never prolong a readback or request a garbage collection.
+    Q_INVOKABLE void watchGrab(QObject *object) {
+        if (auto *grab = qobject_cast<QQuickItemGrabResult *>(object)) {
+            grabs.removeIf([](const auto &item) { return item.isNull(); });
+            if (!grabs.contains(grab)) { grabs.append(grab); ++observedGrabs; }
+        }
+    }
+    Q_INVOKABLE QVariantMap grabResidency() const {
+        int alive = 0;
+        qint64 bytes = 0;
+        for (const auto &grab : grabs) if (grab) { ++alive; bytes += grab->image().sizeInBytes(); }
+        return {{QStringLiteral("observed"), observedGrabs}, {QStringLiteral("alive"), alive},
+                {QStringLiteral("bytes"), bytes}};
     }
 };
 
@@ -364,6 +390,8 @@ public slots:
     void qmlEngineAvailable(QQmlEngine *engine) {
         if (qEnvironmentVariableIsSet("ABOOK_QML_LIFETIME_DIAGNOSTICS")) { LifetimeProbe::probeEngine = engine; LifetimeProbe::installHandler(); }
         engine->rootContext()->setContextProperty(QStringLiteral("qtStorage"), new StorageProbe(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("qtG2Raster"), new G2RasterCapture(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("qtKeyboardNavigation"), qEnvironmentVariableIntValue("ABOOK_TEST_KEYBOARD_NAV") == 1);
         auto *clock = new TestAnimationClock(engine);
         engine->rootContext()->setContextProperty(QStringLiteral("qtVisualReady"), new VisualReady(clock, engine));
         engine->rootContext()->setContextProperty(QStringLiteral("qtAnimationClock"), clock);
@@ -387,6 +415,9 @@ public slots:
         qApp->installEventFilter(&repaint);
         if (qEnvironmentVariableIntValue("ABOOK_WIDTH_REAL_BACKEND") == 1) {
             if (QGuiApplication::platformName() != QStringLiteral("windows")) qFatal("ABOOK_WIDTH_REAL_BACKEND needs the windows platform");
+            // main() already proved that this thread owns a private desktop.
+            // The geometry/focus suites must exercise real window coordinates;
+            // the historical negative-position hook would rewrite their input.
             hidden.install();
         }
         if (!loadAppFonts(QStringLiteral(WIDTH_SOURCE_DIR "/fonts")))
@@ -448,6 +479,30 @@ static void createShotFolders() {
 int main(int argc, char **argv) {
     TestTiming::promptObserver(); // the QML test thread is the app's UI thread: run it at the app's priority
     const bool realBackend = qEnvironmentVariableIntValue("ABOOK_WIDTH_REAL_BACKEND") == 1;
+    if (realBackend) {
+        const auto requestedDesktop = qEnvironmentVariable("ABOOK_TEST_DESKTOP");
+        if (!requestedDesktop.isEmpty()) {
+            const auto desktop = OpenDesktopW(reinterpret_cast<LPCWSTR>(requestedDesktop.utf16()), 0, FALSE,
+                                               DESKTOP_CREATEWINDOW | DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS);
+            if (!desktop || !SetThreadDesktop(desktop))
+                qFatal("Could not select the private test desktop before QGuiApplication: %lu", GetLastError());
+            // Keep the handle for the test process lifetime; never SwitchDesktop.
+        }
+        const auto name = [](HDESK desktop) {
+            wchar_t buffer[256] = {};
+            DWORD size = 0;
+            if (!desktop || !GetUserObjectInformationW(desktop, UOI_NAME, buffer, sizeof(buffer), &size)) return QString();
+            return QString::fromWCharArray(buffer);
+        };
+        const auto input = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
+        const auto threadName = name(GetThreadDesktop(GetCurrentThreadId()));
+        const auto inputName = name(input);
+        if (input) CloseDesktop(input);
+        if (threadName.isEmpty() || inputName.isEmpty() || threadName == inputName)
+            qFatal("Native WidthTests requires a verified private desktop before QGuiApplication (thread=%s input=%s error=%lu)",
+                   qPrintable(threadName), qPrintable(inputName), GetLastError());
+        qInfo().noquote() << "PRIVATE_DESKTOP_VERIFIED" << threadName << "input_different=true switch_called=false";
+    }
     qputenv("QT_QPA_PLATFORM", realBackend ? "windows" : "offscreen");
     if (realBackend) qunsetenv("QT_QUICK_BACKEND");
     qputenv("QML_IMPORT_PATH", WIDTH_SOURCE_DIR "/tests/qml/stub");

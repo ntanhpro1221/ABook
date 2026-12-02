@@ -102,7 +102,7 @@ Column {
                             width: 18
                             height: 14
                             Reveal { shown: step.look === "active" || step.look === "paused" }
-                            Vu { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; Reveal { shown: step.look === "active" } color: Theme.accent }
+                            Vu { wanted: step.look === "active"; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; Reveal { shown: step.look === "active" } color: Theme.accent }
                             Icon { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; Reveal { shown: step.look === "paused" } name: "pause"; size: 14; color: Theme.text3 }
                         }
                     }

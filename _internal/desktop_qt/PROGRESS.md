@@ -484,3 +484,50 @@ Per-cue silence/swap is NOT in the web player (only Sửa sách), so not in the 
 - Continuation: read FINAL REVIEW STATE and report first; do not rerun completed measurements unchanged or start over. To regenerate tables only, pinned Python -X utf8 tools/idle2_report.py; no app launches. Further CPU optimization is unproven new work requiring component-specific and final binary-specific measurements. Exact attribution beyond public starts may need different permitted tracing; do not weaken guard or change driver/system settings.
 
 - Cleanup DONE: guarded compile-only idlecpu2-restored exit0/foreground0. Restored-source test/render helpers now rebuilt, all runtime sources still match779-pass manifest. build/dist App restored to measured20ebb801, both hashes verified. No task App/benchmark remains. Final report+PROGRESS and docs index complete; Lead reviews, target remains missed.
+# G0 foundation - round 4 delivery, 2026-12-02
+
+Resumed the interrupted work on `dev/b181-desktop-g0-foundation`, parent
+`f6bbeaace`. Preserved all earlier implementation and evidence; API v1 remains
+compatible. Only G0-owned files are included in this delivery.
+
+- Confirmed retained QQuickItemGrabResult ownership: after 12 interrupted Back
+  operations and 10 seconds idle, f6 retained two images / 15,968,632 bytes.
+  ScreenStack and ContentSlide now adopt completed grabs through Later.ownGrab
+  and explicitly release replaced, completed, hidden and stale results. The
+  weak-reference observer reports zero live images after release, without GC or
+  working-set trimming. The same regression fails on f6.
+- Accepted AMD soak: 30 cycles per variant, full 10-second idle plus a stable
+  owner sampling window each cycle. Final private WS/commit: desktop-base
+  170.020/335.563 MiB; current 179.074/329.137 MiB. Limits 187.021/369.119 MiB;
+  last-ten fitted changes +0.620/+2.074 MiB, both below 5 MiB. All budgets pass
+  for this fixture. Three production roots remain pinned without byte/state
+  export; this is not an all-app byte-bound or installed-app RAM claim.
+- PendingIndicator adds delayMs, default 180 ms. Main navigation/NowPlaying
+  opt into zero delay, with cancellation and the existing fade tokens. First
+  changed pixels within 33 ms still require combined consumer validation.
+- WindowChrome watches later screen additions/removals without duplicate
+  subscriptions. fitRect applies minimum size before clamping the origin;
+  the old implementation fails the new regression. Main client matrix passes
+  18 data rows, down to 837x485 logical, without forcing minimumWidth=960.
+- Final native Foundation/Main: 43/0/0. Software Foundation/Main rerun:
+  43/0/0. WindowChrome rerun: 10/0/0. Native matrix current: DPR1 14/0/0;
+  DPR1.25 and 1.5 each 8/6/0. Fractional negative-origin simulation leaves
+  QScreen and the native platform monitor incoherent; failures remain intact.
+  No full matrix, physical DPI/hotplug or complete Main+G3 acceptance is claimed.
+- Final perf: three alternating pairs, five instances per run, Qt6.11.3,
+  AMD610M D3D11/threaded on a verified private desktop. GUI submit median/max
+  Studio 37.404/332.109 -> 0.173/0.293 ms; Settings 46.266/64.268 ->
+  0.236/0.418 ms. Ready latency and heartbeat outliers remain in the report.
+- Known remaining diagnostics: D3Main 14/0/0 exits0 with five creating items
+  at engine destruction and UiActivity exposed binding-loop warnings;
+  GuardTeardown QTest4/0/0 exits1 because GlyphAudit has no text observations.
+  No all-suite-green claim. Round4 extended filmstrips were prepared, not run.
+- Quality policy loaded from this worktree: 84 entries; unchanged hash
+  87aeb22a5ad5ccd33f9eb7f865f30dffb1d1a60785df01a22da70b36de6fa476.
+
+Full Vietnamese report, commands, rejected runs, raw samples and source/binary
+fingerprints are retained in the lead-provided scratchpad under
+`dfix-g0-foundation/report.md` and `evidence/round4/`. Accepted manifests are
+native-soak-21640, native-perf-21312 and native-checks-51672. Resume verification
+recomputed the raw soak identically and confirmed all measured QML/C++/binary
+hashes still match. No release/app build, backend/P4 edit or model action.

@@ -15,10 +15,12 @@ Item {
         return -1
     }
     implicitWidth: {
-        let w = 0
-        for (let i = 0; i < repeater.count; ++i) { const it = repeater.itemAt(i); if (it) w += it.implicitWidth + (i ? 24 : 0) }
-        return w
+        // Repeater.count can change before asynchronous delegates exist.
+        // Measure the model so the initial zero width cannot become permanent.
+        const font = metrics.font
+        return options.reduce((sum, option, index) => sum + Math.max(32, Math.ceil(metrics.advanceWidth(String(option.label)))) + (index ? 24 : 0), 0)
     }
+    FontMetrics { id: metrics; font.family: Theme.family; font.pixelSize: Theme.sizeBodySmall; font.weight: Theme.weightBold }
     implicitHeight: flow.implicitHeight
     width: implicitWidth
     Accessible.role: Accessible.RadioButton
@@ -45,7 +47,7 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property bool selected: index === root.currentIndex
-                implicitWidth: word.implicitWidth
+                implicitWidth: Math.max(32, Math.ceil(metrics.advanceWidth(String(modelData.label))))
                 width: Math.min(implicitWidth, root.width)
                 height: Math.max(40, word.height + 8)
                 activeFocusOnTab: selected || (root.currentIndex < 0 && index === 0) || activeFocus
@@ -65,6 +67,7 @@ Item {
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: Theme.sizeBodySmall
+                    font.family: Theme.family
                     font.weight: choice.selected ? Theme.weightBold : Theme.weightMedium
                     color: choice.selected || choice.hovered ? Theme.text : Theme.accentText
                     Behavior on color { ColorAnimation { duration: Theme.motionMedium } }

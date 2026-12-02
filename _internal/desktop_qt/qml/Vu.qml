@@ -11,13 +11,15 @@ Item {
     property real barWidth: 3
     property real gap: 2
     property bool still: false
+    property bool wanted: true
+    UiActivity { id: activity; target: root; wanted: root.wanted; still: root.still }
     property real phase: 0
     readonly property var offsets: [0, 0.35, 0.7, 0.2]
     implicitWidth: 4 * barWidth + 3 * gap
     implicitHeight: 12
     width: implicitWidth
     height: implicitHeight
-    NumberAnimation on phase { from: 0; to: 1; duration: 1000; loops: Animation.Infinite; running: root.visible && !Theme.reduceMotion && !root.still }
+    NumberAnimation on phase { from: 0; to: 1; duration: 1000; loops: Animation.Infinite; running: activity.running && !Theme.reduceMotion }
     Repeater {
         model: 4
         Rectangle {

@@ -46,10 +46,18 @@ Item {
     function home() { Nav.studioPeer = "" }
     onPeerChanged: {
         peerInfo = null; trouble = ""; silent = false; watchedMs = 0
+        ++newGeneration; pendingNew = null
+        newLoader.active = false
         goList()
         if (peer) ask(); else asked++
     }
-    Component.onCompleted: { shownKey = screenKey; navigationReady = true; if (peer) ask() }
+    Component.onCompleted: {
+        shownKey = screenKey; navigationReady = true
+        // Publish the lightweight shell before compiling route descendants.
+        Later.call(root, function() { root.contentRequested = true })
+        if (peer) ask()
+    }
+    property bool contentRequested: false
     // Máy kia im: hỏi lại mỗi 5 giây, thôi sau 30 phút (watchUntilBack)
     Timer {
         interval: Peer.WATCH_EVERY_MS
@@ -58,16 +66,20 @@ Item {
         onTriggered: { root.watchedMs += interval; root.ask() }
     }
 
-    PeerBar {
+    Loader {
         id: bar
-        objectName: "peerBar"
         width: root.width
-        open: root.view === "open"
-        name: root.peerInfo && root.peerInfo.peer ? root.peerInfo.peer.name : ""
-        listenOnly: Boolean(root.peerInfo && root.peerInfo.listenOnly)
-        contentX: (root.width - root.bodyWidth) / 2
-        contentWidth: root.bodyWidth
-        onHome: root.home()
+        active: root.peer !== ""
+        sourceComponent: PeerBar {
+            objectName: "peerBar"
+            width: root.width
+            open: root.view === "open"
+            name: root.peerInfo && root.peerInfo.peer ? root.peerInfo.peer.name : ""
+            listenOnly: Boolean(root.peerInfo && root.peerInfo.listenOnly)
+            contentX: (root.width - root.bodyWidth) / 2
+            contentWidth: root.bodyWidth
+            onHome: root.home()
+        }
     }
     // ---- dữ liệu và đường đi ----
     StudioStore {
@@ -78,9 +90,9 @@ Item {
         libraryWanted: (root.view === "own" || root.view === "open") && root.route === "list"
     }
     readonly property var studioStore: dataStore
-    readonly property var projectsScreenModel: projects.rowKeys
-    readonly property string projectsKind: projects.kind
-    readonly property var projectsList: projects.list
+    readonly property var projectsScreenModel: projectsLoader.item ? projectsLoader.item.rowKeys : null
+    readonly property string projectsKind: projectsLoader.item ? projectsLoader.item.kind : ""
+    readonly property var projectsList: projectsLoader.item ? projectsLoader.item.list : null
     readonly property string shownTab: projectLoader.item ? projectLoader.item.shownTab : ""
     readonly property var projectScreenList: projectLoader.item ? projectLoader.item.list : null
     property string route: "list"           // "list" | "project" | "new"
@@ -89,8 +101,8 @@ Item {
     property bool newAfterPeer: false       // "Tạo trên <máy>": vào Studio của máy ấy rồi mở thẳng trình tạo
     property bool pickNow: false            // tới từ nút "Dự án mới": mở luôn hộp chọn file
     readonly property var newStore: newLoader.item
-    function goList() { route = "list"; newMode = ""; pickNow = false }
-    function openProject(id) { dataStore.openBook(id); route = "project"; pickNow = false }
+    function goList() { ++newGeneration; pendingNew = null; pendingTab = ""; route = "list"; newMode = ""; pickNow = false }
+    function openProject(id) { ++newGeneration; pendingNew = null; dataStore.openBook(id); route = "project"; pickNow = false }
     // Mở dự án vừa mở ở một tab (lời mời "Duyệt" -> tab=precast của web): trang đã dựng thì chọn ngay, chưa thì chọn khi Loader dựng xong
     property string pendingTab: ""
     function openProjectTab(tab) {
@@ -98,13 +110,22 @@ Item {
         else pendingTab = tab
     }
     // Trình tạo dựng muộn (lần đầu mở) và sống tiếp để nháp không mất khi rời trang; "Sửa thiết lập" / "Làm tiếp" điền sẵn từ máy chủ một lần
+    property int newGeneration: 0
+    property var pendingNew: null
+    function applyNewIntent() {
+        const request = pendingNew
+        if (!newStore || !request || request.generation !== newGeneration || request.peer !== peer || route !== "new") return
+        pendingNew = null
+        if (request.mode === "redo") newStore.loadRedo(request.id)
+        else if (request.mode === "continue") newStore.loadContinuation(request.id)
+    }
     function openNew(mode, id) {
         newMode = mode || ""
-        newLoader.active = true
         pickNow = !newMode
         route = "new"
-        if (newMode === "redo") newStore.loadRedo(id)
-        else if (newMode === "continue") newStore.loadContinuation(id)
+        pendingNew = {generation: ++newGeneration, peer: peer, mode: newMode, id: id}
+        newLoader.active = true
+        applyNewIntent()
     }
     onViewChanged: if (view === "open" && newAfterPeer) { newAfterPeer = false; openNew("", "") }
     onRouteChanged: {
@@ -127,69 +148,119 @@ Item {
         swap.change(function() { root.shownKey = target }, back)
     }
     ContentSlide {
-        id: swap; objectName: "studioContentSlide"; x: 0; y: bar.height; width: root.width; height: root.height - y
+        id: swap; objectName: "studioContentSlide"; x: 0; y: (bar.item ? bar.item.height : 0); width: root.width; height: root.height - y
         sourceItem: content.visible ? content : body
     }
     readonly property string shownView: shownKey.indexOf("route:") === 0 ? (peer ? "open" : "own") : shownKey
+    readonly property bool waitingForList: (shownView === "own" || shownView === "open")
+        && shownKey === "route:list" && projectsLoader.status !== Loader.Ready
 
     // ---- danh sách / trang dự án / chỗ giữ cho trình tạo ----
     Item {
         id: content
         objectName: "studioContent"
-        y: bar.height
+        y: bar.item ? bar.item.height : 0
         width: parent.width
         height: parent.height - y
         Reveal { shown: root.shownView === "own" || root.shownView === "open" }
         opacity: Theme.reduceMotion ? root.phase : 1
         transform: Translate { x: swap.incomingShift }
         // Dữ liệu của trình tạo sách: dựng muộn, sống tiếp khi rời trang (nháp không mất)
+        // Only the current route is incubated. The draft owner is retained;
+        // project/new visual trees are released after ContentSlide captures exit.
         Loader {
             id: newLoader
             active: false
-            sourceComponent: NewProjectStore {
-                store: dataStore
-                active: root.route === "new"
-                onCreated: id => root.openProject(id)
-                onLeaveRequested: id => { if (id) root.openProject(id); else root.goList() }
+            asynchronous: true
+            function beginLoad() {
+                setSource(Qt.resolvedUrl("NewProjectStore.qml"), {store: dataStore,
+                    active: Qt.binding(function() { return root.route === "new" })})
+                Later.incubate(newLoader)
+            }
+            onActiveChanged: if (active) beginLoad()
+            onStatusChanged: if (status === Loader.Loading) Later.incubate(newLoader)
+            onLoaded: {
+                root.applyNewIntent()
             }
         }
-        ProjectsScreen {
-            id: projects
-            objectName: "projectsScreen"
+        Connections {
+            target: newLoader.item
+            function onCreated(id) { root.openProject(id) }
+            function onLeaveRequested(id) { if (id) root.openProject(id); else root.goList() }
+        }
+        Loader {
+            id: projectsLoader
+            objectName: "studioProjectsLoader"
             anchors.fill: parent
-            Reveal { shown: root.shownKey === "route:list" }
+            active: root.contentRequested && (root.view === "own" || root.view === "open")
+            asynchronous: true
+            function beginLoad() {
+                setSource(Qt.resolvedUrl("ProjectsScreen.qml"), {store: dataStore, objectName: "projectsScreen"})
+                Later.incubate(projectsLoader)
+            }
+            visible: root.shownKey === "route:list"
             enabled: visible
-            store: dataStore
-            onProjectOpened: id => root.openProject(id)
-            onNewRequested: root.openNew("", "")
-            onNewProjectRequested: (mode, id) => root.openNew(mode, id)
-            onListenRequested: id => root.listen(id)
+            Component.onCompleted: if (active) beginLoad()
+            onActiveChanged: if (active) beginLoad()
+            onStatusChanged: if (status === Loader.Loading) Later.incubate(projectsLoader)
+        }
+        Connections {
+            target: projectsLoader.item
+            function onProjectOpened(id) { root.openProject(id) }
+            function onNewRequested() { root.openNew("", "") }
+            function onNewProjectRequested(mode, id) { root.openNew(mode, id) }
+            function onListenRequested(id) { root.listen(id) }
         }
         Loader {
             id: projectLoader
+            objectName: "studioProjectLoader"
             anchors.fill: parent
             active: root.shownKey === "route:project"
-            onLoaded: if (root.pendingTab !== "") { item.pickTab(root.pendingTab); root.pendingTab = "" }
-            sourceComponent: ProjectScreen {
-                objectName: "projectScreen"
-                store: dataStore
-                onBackRequested: root.goList()
-                onListenRequested: id => root.listen(id)
-                onNewProjectRequested: (mode, id) => root.openNew(mode, id)
+            asynchronous: true
+            function beginLoad() {
+                setSource(Qt.resolvedUrl("ProjectScreen.qml"), {store: dataStore, objectName: "projectScreen"})
+                Later.incubate(projectLoader)
             }
+            onActiveChanged: if (active) beginLoad()
+            onStatusChanged: if (status === Loader.Loading) Later.incubate(projectLoader)
+            onLoaded: {
+                if (root.pendingTab !== "") { item.pickTab(root.pendingTab); root.pendingTab = "" }
+            }
+        }
+        Connections {
+            target: projectLoader.item
+            function onBackRequested() { root.goList() }
+            function onListenRequested(id) { root.listen(id) }
+            function onNewProjectRequested(mode, id) { root.openNew(mode, id) }
         }
         Loader {
             id: newScreenLoader
+            objectName: "studioNewLoader"
             anchors.fill: parent
-            active: newLoader.active && root.shownKey === "route:new"
-            sourceComponent: NewProjectScreen {
-                objectName: "newProjectScreen"
-                form: root.newStore
-                pickOnOpen: root.pickNow
-                onSetupRequested: root.goList()
-                onProjectRequested: id => root.openProject(id)
-                onPeerRequested: id => { root.newAfterPeer = true; Nav.openPeerStudio(id) }
+            active: !!newLoader.item && root.shownKey === "route:new"
+            asynchronous: true
+            function beginLoad() {
+                setSource(Qt.resolvedUrl("NewProjectScreen.qml"), {objectName: "newProjectScreen",
+                    form: Qt.binding(function() { return root.newStore }),
+                    pickOnOpen: Qt.binding(function() { return root.pickNow })})
+                Later.incubate(newScreenLoader)
             }
+            onActiveChanged: if (active) beginLoad()
+            onStatusChanged: if (status === Loader.Loading) Later.incubate(newScreenLoader)
+        }
+        Connections {
+            target: newScreenLoader.item
+            function onSetupRequested() { root.goList() }
+            function onProjectRequested(id) { root.openProject(id) }
+            function onPeerRequested(id) { root.newAfterPeer = true; Nav.openPeerStudio(id) }
+        }
+        PendingIndicator {
+            objectName: "studioLoading"
+            anchors.centerIn: parent
+            pending: visible
+            visible: (root.shownKey === "route:list" && projectsLoader.status === Loader.Loading)
+                || (root.shownKey === "route:project" && projectLoader.status === Loader.Loading)
+                || (root.shownKey === "route:new" && (!newLoader.item || newScreenLoader.status === Loader.Loading))
         }
     }
     function listen(id) {
@@ -201,14 +272,16 @@ Item {
     ScreenHeader {
         id: header
         objectName: "studioHeader"
-        Reveal { target: header; shown: !content.visible }
-        x: (parent.width - root.bodyWidth) / 2
-        y: bar.height
-        width: root.bodyWidth
+        Reveal { target: header; shown: !content.visible || root.waitingForList }
+        x: (parent.width - width) / 2
+        y: bar.item ? bar.item.height : 0
+        width: root.waitingForList ? Math.min(root.width - 2 * Theme.margin, 1180) : root.bodyWidth
         title: S.s_studio_0aa91af2
+        subtitle: root.waitingForList ? S.s_dang_tai_danh_sach_du_an_269d378e : ""
     }
-    Item {
+    Loader {
         id: body
+        active: root.shownView !== "own" && root.shownView !== "open"
         objectName: "studioBody"
         x: (parent.width - root.bodyWidth) / 2
         y: header.y + header.height
@@ -218,30 +291,33 @@ Item {
         opacity: Theme.reduceMotion ? root.phase : 1
         transform: Translate { x: swap.incomingShift }
         // Thiết bị này chỉ được nghe ở máy kia (StudioClosed): nói bật quyền ở đâu
-        EmptyState {
-            id: studioClosed
-            objectName: "studioClosed"
-            Reveal { target: studioClosed; shown: root.shownView === "closed" }
-            y: 0           // màn trạng thái: khối đứng giữa thân màn (web `fill`)
-            fillHeight: parent.height
-            width: parent.width
-            icon: "clapperboard"
-            title: Peer.listenOnlyLine(Peer.listenOnlyOwner(root.peerInfo))
-            text: S.s_sach_cua_may_ay_van_nghe_duoc_o_thu_vien_04fff8ae
-            Button { objectName: "studioClosedLibrary"; text: S.s_ve_thu_vien_992fad7b; onActivated: { root.home(); if (Nav.stack) Nav.stack.show(0) } }
-        }
-        // Chưa vào được Studio của máy kia (PeerTrouble): lời máy chủ; máy ấy im thì tự mở lại khi nó trả lời
-        EmptyState {
-            id: peerTrouble
-            objectName: "peerTrouble"
-            Reveal { target: peerTrouble; shown: root.shownView === "trouble" }
-            y: 0           // màn trạng thái: khối đứng giữa thân màn (web `fill`)
-            fillHeight: parent.height
-            width: parent.width
-            icon: "laptop"
-            title: root.trouble
-            text: root.silent ? S.s_studio_tu_mo_khi_may_ay_tra_loi_lai_f4f4f246 : ""
-            Button { objectName: "peerTroubleHome"; text: S.s_ve_may_nay_d9404884; onActivated: root.home() }
+        sourceComponent: Item {
+                width: body.width; height: body.height
+            EmptyState {
+                id: studioClosed
+                objectName: "studioClosed"
+                Reveal { target: studioClosed; shown: root.shownView === "closed" }
+                y: 0           // màn trạng thái: khối đứng giữa thân màn (web `fill`)
+                fillHeight: parent.height
+                width: parent.width
+                icon: "clapperboard"
+                title: Peer.listenOnlyLine(Peer.listenOnlyOwner(root.peerInfo))
+                text: S.s_sach_cua_may_ay_van_nghe_duoc_o_thu_vien_04fff8ae
+                Button { objectName: "studioClosedLibrary"; text: S.s_ve_thu_vien_992fad7b; onActivated: { root.home(); if (Nav.stack) Nav.stack.show(0) } }
+            }
+            // Chưa vào được Studio của máy kia (PeerTrouble): lời máy chủ; máy ấy im thì tự mở lại khi nó trả lời
+            EmptyState {
+                id: peerTrouble
+                objectName: "peerTrouble"
+                Reveal { target: peerTrouble; shown: root.shownView === "trouble" }
+                y: 0           // màn trạng thái: khối đứng giữa thân màn (web `fill`)
+                fillHeight: parent.height
+                width: parent.width
+                icon: "laptop"
+                title: root.trouble
+                text: root.silent ? S.s_studio_tu_mo_khi_may_ay_tra_loi_lai_f4f4f246 : ""
+                Button { objectName: "peerTroubleHome"; text: S.s_ve_may_nay_d9404884; onActivated: root.home() }
+            }
         }
     }
 }

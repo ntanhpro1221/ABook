@@ -9,6 +9,7 @@ Item {
     id: root
     objectName: "precastBanner"
     property var book: null
+    property bool primaryAvailable: true
     signal opened()
     readonly property bool held: !!book && !!book.precast && Boolean(book.precast.held)
     readonly property bool stacked: width < 520
@@ -51,7 +52,7 @@ Item {
         objectName: "precastBannerOpen"
         x: root.stacked ? 32 : root.width - width
         y: root.stacked ? 16 + words.height + 12 : 16 + (words.height - height) / 2
-        kind: root.held ? "ghost" : "primary"
+        kind: !root.held && root.primaryAvailable ? "primary" : "outline"
         text: S.s_duyet_ngay_9f97c010
         onActivated: root.opened()
     }

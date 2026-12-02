@@ -20,14 +20,14 @@ Item {
                                    + (root.track && root.track.title ? "\u00a0·\u00a0" + root.track.title : "")
     signal opened()
     signal stopped()
-    implicitHeight: 48 + gap
+    implicitHeight: body.height + gap
 
     TapShield {}
     Interactive {
         id: body
         objectName: "musicPreviewOpen"
         width: parent.width
-        height: 48
+        height: Math.max(48, previewText.implicitHeight + 2 * Theme.s12)
         Accessible.role: Accessible.Button
         Accessible.name: root.line
         Accessible.description: S.s_mo_741bd2c2
@@ -46,10 +46,12 @@ Item {
             Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
         }
         Text {
+            id: previewText
+            objectName: "musicPreviewText"
             x: Theme.s16; width: parent.width - stop.width - 2 * Theme.s16
             anchors.verticalCenter: parent.verticalCenter
             text: TextWrap.keepDots(root.line)
-            color: Theme.text; font.pixelSize: Theme.sizeBodySmall; wrapMode: Text.Wrap
+            color: Theme.text; font.pixelSize: Theme.sizeBodySmall; wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
     }
     IconButton {

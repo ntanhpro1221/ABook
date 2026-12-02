@@ -30,6 +30,7 @@ class Backend : public QObject {
     Q_PROPERTY(int port READ port NOTIFY stateChanged)
     Q_PROPERTY(QString version READ version CONSTANT)
     Q_PROPERTY(int readyMs READ readyMs NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap startupTimings READ startupTimings NOTIFY startupTimingsChanged)
     Q_PROPERTY(QString logPath READ logPath CONSTANT)
     Q_PROPERTY(LibraryModel *library READ library CONSTANT)
     Q_PROPERTY(bool libraryLoaded READ libraryLoaded NOTIFY libraryLoadedChanged)
@@ -63,6 +64,7 @@ public:
     int port() const { return m_port; }
     QString version() const;
     int readyMs() const { return m_readyMs; }
+    QVariantMap startupTimings() const { return m_startupTimings; }
     QString logPath() const;
     LibraryModel *library() const { return m_library; }
     bool libraryLoaded() const { return m_libraryLoaded; }
@@ -82,6 +84,7 @@ public:
     bool ready() const { return m_state == Ready; }
 
 signals:
+    void startupTimingsChanged();
     void stateChanged();
     void libraryLoadedChanged();
     void libraryRefreshingChanged();
@@ -103,6 +106,7 @@ private:
     void onFinished(int code, QProcess::ExitStatus status);
     void fail(const QString &message);
     void parseReady(const QString &address);
+    void markStartup(const QString &stage);
 
     QProcess *m_proc = nullptr;
     QNetworkAccessManager m_net;
@@ -117,6 +121,8 @@ private:
     int m_refreshing = 0;
     QByteArray m_buffer;
     QElapsedTimer m_since;
+    QElapsedTimer m_startupSince;
+    QVariantMap m_startupTimings;
     QTimer m_startLimit;
     quint64 m_generation = 0;
 };

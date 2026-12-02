@@ -208,9 +208,15 @@ Item {
         active = line.stableId
     }
     // Menu đóng (chọn xong hay Esc) thì tiêu điểm về lại câu, để ↑ ↓ và phím số làm tiếp từ đó
+    property int focusGeneration: 0
     function backTo(stableId) {
         menuLine = ""; deliveryLine = ""
-        Later.call(root, function() { const item = root.rowItem(stableId); if (item) item.forceActiveFocus(Qt.OtherFocusReason) })
+        const mine = ++focusGeneration
+        Later.call(root, function() {
+            if (mine !== root.focusGeneration || speakerPop.open || deliveryPop.open) return
+            const item = root.rowItem(stableId)
+            if (item) item.forceActiveFocus(Qt.OtherFocusReason)
+        })
     }
     // Câu đang đứng nằm trong nhóm đã chọn thì gán cả nhóm; không thì chỉ câu ấy
     function targets(line) {
@@ -247,12 +253,18 @@ Item {
     }
     function openSpeaker(line, anchor) {
         if (!script || !script.castReady || !line.editable) return
+        ++focusGeneration
+        speakerPop.line = line
+        speakerPop.scriptData = root.script
         menuLine = line.stableId
         speakerPop.anchorItem = anchor
         speakerPop.show()
     }
     function openDelivery(line, anchor) {
         if (!script || !script.castReady || line.emotion === null) return
+        ++focusGeneration
+        deliveryPop.line = line
+        deliveryPop.scriptData = root.script
         deliveryLine = line.stableId
         deliveryPop.anchorItem = anchor
         deliveryPop.saved = false
@@ -894,16 +906,21 @@ Item {
         parent: root.overlay || root
         panelWidth: 288
         pad: Theme.s8
-        readonly property var line: root.script ? root.script.lines.find(item => item.stableId === root.menuLine) || null : null
+        // Keep the accepted payload through every painted exit frame. G0 cancels
+        // exitFinished for an interrupted close, so a reopened owner keeps it.
+        property var line: null
+        property var scriptData: null
+        onExitFinished: { line = null; scriptData = null }
         onOpenChanged: if (!open && root.menuLine) root.backTo(root.menuLine)
         Loader {
             width: parent.width
-            active: speakerPop.open && !!speakerPop.line
+            objectName: "scriptSpeakerLoader"
+            active: speakerPop.contentAlive && !!speakerPop.line
             sourceComponent: ScriptSpeakerMenu {
                 objectName: "scriptSpeakerMenu"
                 width: parent ? parent.width : 0
                 line: speakerPop.line
-                script: root.script
+                script: speakerPop.scriptData
                 bookId: root.bookId
                 peer: root.store ? root.store.peer : ""
                 onPicked: person => root.pick(speakerPop.line, person, true)
@@ -919,7 +936,9 @@ Item {
         maxHeight: 640
         property bool saved: false
         property bool dirty: false
-        readonly property var line: root.script ? root.script.lines.find(item => item.stableId === root.deliveryLine) || null : null
+        property var line: null
+        property var scriptData: null
+        onExitFinished: { line = null; scriptData = null; dirty = false }
         // Esc / bấm ra ngoài khi còn lựa chọn chưa lưu: bảng đóng và lựa chọn mất - nói ra thay vì lặng lẽ
         onOpenChanged: if (!open && root.deliveryLine) {
             if (dirty && !saved) Api.toast(S.s_chua_luu_cach_doc_cua_cau_nay_lua_chon_vua_15bde49f)
@@ -928,12 +947,13 @@ Item {
         }
         Loader {
             width: parent.width
-            active: deliveryPop.open && !!deliveryPop.line
+            objectName: "scriptDeliveryLoader"
+            active: deliveryPop.contentAlive && !!deliveryPop.line
             sourceComponent: ScriptDelivery {
                 objectName: "scriptDelivery"
                 width: parent ? parent.width : 0
                 line: deliveryPop.line
-                script: root.script
+                script: deliveryPop.scriptData
                 work: root.work
                 onUnsavedChanged: deliveryPop.dirty = unsaved
                 onSave: change => {

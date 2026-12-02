@@ -33,7 +33,7 @@ Modal {
     readonly property string bookId: book.id || book.bookId || ""
     readonly property bool workshop: Boolean(book.capabilities && book.capabilities.workshop)
     readonly property bool textBook: book.stage === "text"
-    readonly property bool busy: renaming || savingMetadata || settingCover || removingCover || coverSearch.choosing
+    readonly property bool busy: renaming || savingMetadata || settingCover || removingCover || coverSearch.choosing || imageIo.loading
     readonly property string shownTitle: book.title || ""
     // Tên sách đổi (lưu xong, nạp lại): chỉ nạp lại ô ấy
     // Chữ trong ô theo bản nháp kể cả khi ô đã bị gán tay (gán tay làm đứt ràng buộc `text:`)
@@ -42,6 +42,17 @@ Modal {
     title: searching ? S.s_tim_anh_bia_9825b3d1 : S.s_sua_sach_79fb71d2
     description: searching ? S.s_ban_chon_anh_tu_cac_nguon_sach_hoac_tren_m_ca23c898 : Logic.editDescription(book, computer)
 
+    Dfix2Io { id: imageIo }
+    onGenerationChanged: { imageIo.cancel(); images.close() }
+    onBookIdChanged: imageIo.cancel()
+    function loadCoverImage(file) {
+        const mine = root.generation, id = root.bookId
+        imageIo.image(file, function(result) {
+            if (mine !== root.generation || id !== root.bookId || !root.open) return
+            if (!result.ok) { Api.notice = Logic.toastText(S.s_chua_dat_duoc_anh_bia_a4afb9fa, S.s_chua_doc_duoc_file_anh_09736d91); return }
+            root.setCoverImage(result.data)
+        })
+    }
     function begin(data) {
         generation++
         coverSearch.cancel()
@@ -435,11 +446,7 @@ Modal {
         id: images
         title: S.s_chon_anh_bia_207ac182
         nameFilters: [S.s_anh_png_jpg_jpeg_webp_gif_bmp_8ce57f5a]
-        onAccepted: {
-            const image = DesktopApi.imageData(selectedFile)
-            if (!image) { Api.notice = Logic.toastText(S.s_chua_dat_duoc_anh_bia_a4afb9fa, S.s_chua_doc_duoc_file_anh_09736d91); return }
-            root.setCoverImage(image)
-        }
+        onAccepted: root.loadCoverImage(selectedFile)
     }
     DestructiveConfirm { id: removeConfirm; objectName: "editCoverRemoveConfirm"; title: S.s_bo_anh_bia_696c6692; description: S.s_irreversible_detail(root.book ? root.book.title || "" : ""); onAccepted: root.removeCoverConfirmed() }
 

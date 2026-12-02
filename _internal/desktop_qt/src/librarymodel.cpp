@@ -43,6 +43,14 @@ QString LibraryModel::durationText(double seconds) {
 }
 
 void LibraryModel::setBooks(const QJsonArray &array) {
+    // A polling response with identical payload must not invalidate the QML
+    // search index or copy every book across the bridge again.
+    QJsonArray current;
+    for (const Book &book : m_books) current.append(book.raw);
+    if (current == array) {
+        setError({});
+        return;
+    }
     std::vector<Book> books;
     books.reserve(size_t(array.size()));
     for (const QJsonValue &value : array) {
@@ -81,10 +89,14 @@ void LibraryModel::setBooks(const QJsonArray &array) {
     for (size_t i = 0; same && i < books.size(); ++i)
         same = books[i].sameShelf(m_books[i]);
     const int before = int(m_books.size());
+    m_changedRows.clear();
+    for (size_t i = 0; i < books.size(); ++i)
+        if (i >= m_books.size() || books[i].raw != m_books[i].raw)
+            m_changedRows.append(int(i));
     if (same) {
         m_books = std::move(books);
-        if (!m_books.empty())
-            emit dataChanged(index(0), index(int(m_books.size()) - 1));
+        for (const QVariant &row : m_changedRows)
+            emit dataChanged(index(row.toInt()), index(row.toInt()));
     } else {
         beginResetModel();
         m_books = std::move(books);

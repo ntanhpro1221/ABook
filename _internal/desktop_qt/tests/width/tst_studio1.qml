@@ -107,7 +107,7 @@ Item {
             verify(page !== null)
             return page
         }
-        function listed(page, count) { tryVerify(function() { return all(page, "projectName").filter(shown).length >= count }, 3000) }
+        function listed(page, count) { tryVerify(function() { return page.projectsList !== null && all(page, "projectName").filter(shown).length >= count }, 3000) }
         function openBook(b, chapters, width) {
             reply("GET /api/library", library([b]))
             reply("GET /api/books/" + b.id, detail(b, chapters))
@@ -257,6 +257,7 @@ Item {
             listed(page, 1)
             one(page, "projectMore").clicked()
             pickMenu(page, "rename")
+            tryVerify(function() { return all(page, "studioRenameField").length > 0 }, 3000)
             const field = one(page, "studioRenameField")
             tryVerify(function() { return shown(field) })
             compare(field.text, "Cuốn a")

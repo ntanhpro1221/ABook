@@ -21,6 +21,8 @@
 #include <QTimer>
 #include <QJsonDocument>
 #include <QSignalSpy>
+#include <QThread>
+#include <QElapsedTimer>
 
 #include <functional>
 
@@ -31,6 +33,9 @@ void Backend::refreshLibrary() {}
 
 class DesktopApiTests : public QObject {
     Q_OBJECT
+public:
+    Q_INVOKABLE bool ioOnGui() const { return QThread::currentThread() == qApp->thread(); }
+private:
     QTcpServer host;
     QByteArray received;
     QByteArray answer;
@@ -46,6 +51,185 @@ class DesktopApiTests : public QObject {
     void clear() { received.clear(); requests = holdFirst = 0; hold = drip = false; nextPiece = {};
                  HostCall::s_idleOverrideMs = 0; HostCall::s_manualClock = false; HostCall::s_bytesHeard = 0; engine.globalObject().setProperty(QStringLiteral("result"), QJSValue(QJSValue::NullValue)); }
 private slots:
+    void ioRoundTripAndGuiDelivery() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QQmlEngine::setObjectOwnership(this, QQmlEngine::CppOwnership);
+        engine.globalObject().setProperty(QStringLiteral("ioProbe"), engine.newQObject(this));
+        for (int size : {0, 1, 2, 3, 196607, 196608, 196609, 33554432}) {
+            const QString path = dir.filePath(QStringLiteral("source.txt"));
+            QByteArray original(size, '\0');
+            for (int i = 0; i < size; ++i) original[i] = char(i % 251);
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write(original), qint64(size)); file.close();
+            engine.evaluate(QStringLiteral("var ioResult = null; var ioCount = 0; var ioGui = false;"));
+            const auto callback = engine.evaluate(QStringLiteral("(function(r) { ioCount++; ioResult = r; ioGui = ioProbe.ioOnGui(); })"));
+            QVERIFY(api->fileBase64Async(path, callback, this) > 0);
+            QCOMPARE(engine.globalObject().property(QStringLiteral("ioCount")).toInt(), 0);
+            QTRY_COMPARE_WITH_TIMEOUT(engine.globalObject().property(QStringLiteral("ioCount")).toInt(), 1, 10000);
+            const auto result = engine.globalObject().property(QStringLiteral("ioResult"));
+            QVERIFY(result.property(QStringLiteral("ok")).toBool());
+            QVERIFY(engine.globalObject().property(QStringLiteral("ioGui")).toBool());
+            QCOMPARE(QByteArray::fromBase64(result.property(QStringLiteral("data")).toString().toLatin1()), original);
+            QCOMPARE(api->activeIo(), 0); QCOMPARE(api->pendingIo(), 0);
+        }
+    }
+    void ioBoundedCancellationAndOwner() {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("source.txt"));
+        QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); file.write("abc"); file.close();
+        engine.evaluate(QStringLiteral("var ioResults = [];"));
+        const auto callback = engine.evaluate(QStringLiteral("(function(r) { ioResults.push(r); })"));
+        const int first = api->fileBase64Async(path, callback, this);
+        api->fileBase64Async(path, callback, this);
+        const int pending = api->fileBase64Async(path, callback, this);
+        api->fileBase64Async(path, callback, this);
+        api->fileBase64Async(path, callback, this);
+        QCOMPARE(api->activeIo(), 2); QCOMPARE(api->pendingIo(), 2);
+        api->cancelIo(first); api->cancelIo(first); api->cancelIo(pending);
+        QTRY_COMPARE(engine.globalObject().property(QStringLiteral("ioResults")).property(QStringLiteral("length")).toInt(), 5);
+        QCOMPARE(engine.evaluate(QStringLiteral("ioResults.filter(r => r.error === 'cancelled').length")).toInt(), 2);
+        QCOMPARE(engine.evaluate(QStringLiteral("ioResults.filter(r => r.error === 'busy').length")).toInt(), 1);
+        QCOMPARE(api->activeIo(), 0); QCOMPARE(api->pendingIo(), 0);
+        engine.evaluate(QStringLiteral("ioResults = [];"));
+        auto *shortOwner = new QObject;
+        api->fileBase64Async(path, callback, shortOwner);
+        delete shortOwner;
+        QTRY_COMPARE(api->activeIo(), 0);
+        QCOMPARE(engine.evaluate(QStringLiteral("ioResults.length")).toInt(), 0);
+    }
+    void ioErrorsAndImageParity() {
+        QTemporaryDir dir;
+        auto waitResult = [&](int) {
+            QTest::qWait(1);
+            QTRY_VERIFY(!engine.globalObject().property(QStringLiteral("ioResult")).isNull());
+        };
+        const auto callback = engine.evaluate(QStringLiteral("(function(r) { ioResult = r; })"));
+        auto resetResult = [&] { engine.globalObject().setProperty(QStringLiteral("ioResult"), QJSValue(QJSValue::NullValue)); };
+        resetResult(); waitResult(api->imageDataAsync(QUrl(QStringLiteral("https://invalid.test/a")), callback, this));
+        QCOMPARE(engine.evaluate(QStringLiteral("ioResult.error")).toString(), QStringLiteral("notLocal"));
+        resetResult(); waitResult(api->fileBase64Async(dir.filePath(QStringLiteral("missing")), callback, this));
+        QCOMPARE(engine.evaluate(QStringLiteral("ioResult.error")).toString(), QStringLiteral("notFound"));
+        const QString bad = dir.filePath(QStringLiteral("bad.png"));
+        QFile file(bad); QVERIFY(file.open(QIODevice::WriteOnly)); file.write("malformed image"); file.close();
+        resetResult(); waitResult(api->imageDataAsync(QUrl::fromLocalFile(bad), callback, this));
+        QCOMPARE(engine.evaluate(QStringLiteral("ioResult.error")).toString(), QStringLiteral("decodeFailed"));
+        QVERIFY(file.open(QIODevice::WriteOnly)); QVERIFY(file.resize(40 * 1024 * 1024 + 1)); file.close();
+        resetResult(); waitResult(api->fileBase64Async(bad, callback, this));
+        QCOMPARE(engine.evaluate(QStringLiteral("ioResult.error")).toString(), QStringLiteral("fileTooBig"));
+        resetResult(); waitResult(api->clipboardImageAsync(callback, this));
+        QCOMPARE(engine.evaluate(QStringLiteral("ioResult.error")).toString(), QStringLiteral("noImage"));
+        for (const char *format : {"PNG", "JPEG"}) {
+            const QString path = dir.filePath(QString::fromLatin1(format));
+            QImage image(4000, 3000, QImage::Format_RGB32); image.fill(Qt::darkCyan);
+            QVERIFY(image.save(path, format));
+            const QString expected = api->imageData(QUrl::fromLocalFile(path));
+            resetResult(); waitResult(api->imageDataAsync(QUrl::fromLocalFile(path), callback, this));
+            QCOMPARE(engine.evaluate(QStringLiteral("ioResult.data")).toString(), expected);
+        }
+    }
+    void ioUploadRequestHeartbeat() {
+        clear(); answer = "{\"folder\":\"fixture\",\"path\":\"fixture/a.txt\"}";
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("large.txt"));
+        QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write(QByteArray(32 * 1024 * 1024, 'a')), qint64(32 * 1024 * 1024)); file.close();
+        engine.globalObject().setProperty(QStringLiteral("uploadApi"), engine.newQObject(api));
+        engine.evaluate(QStringLiteral("var uploadFinished = false; var uploadSubmitMs = 0;"));
+        const auto callback = engine.evaluate(QStringLiteral("(function(r) { if (!r.ok) throw Error(r.error); var start = Date.now(); uploadApi.request('POST', '/api/sources/upload', {folder:'fixture',name:'a.txt',data:r.data}, function(s,b) { uploadFinished = s === 200; }); uploadSubmitMs = Date.now() - start; })"));
+        QElapsedTimer clock; clock.start();
+        qint64 last = clock.nsecsElapsed(); double maxGap = 0;
+        QTimer timer; timer.setInterval(1); timer.setTimerType(Qt::PreciseTimer);
+        connect(&timer, &QTimer::timeout, this, [&] { const auto now = clock.nsecsElapsed(); maxGap = qMax(maxGap, (now - last) / 1e6); last = now; });
+        QEventLoop loop;
+        connect(api, &DesktopApi::requestFinished, &loop, [&](int, int) { QTimer::singleShot(0, &loop, &QEventLoop::quit); });
+        QTimer::singleShot(15000, &loop, &QEventLoop::quit);
+        timer.start(); api->fileBase64Async(path, callback, this);
+        loop.exec();
+        timer.stop();
+        qInfo() << "G2_UPLOAD" << "request_submit_ms" << engine.globalObject().property(QStringLiteral("uploadSubmitMs")).toNumber() << "heartbeat_max_ms" << maxGap;
+        QVERIFY(engine.globalObject().property(QStringLiteral("uploadFinished")).toBool());
+        const auto payload = QJsonDocument::fromJson(received.mid(received.indexOf("\r\n\r\n") + 4)).object();
+        QCOMPARE(payload.value(QStringLiteral("folder")).toString(), QStringLiteral("fixture"));
+        QCOMPARE(payload.value(QStringLiteral("name")).toString(), QStringLiteral("a.txt"));
+        QCOMPARE(QByteArray::fromBase64(payload.value(QStringLiteral("data")).toString().toLatin1()), QByteArray(32 * 1024 * 1024, 'a'));
+    }
+    void ioDestroyApiAndEngineDoesNotWaitForWorkers() {
+        // Keep exactly one bridge alive, as the application's singleton preview
+        // fixture requires; recreate the shared fixture after destroying this one.
+        owner.reset(); api = nullptr;
+        QTemporaryDir dir;
+        const QString path = dir.filePath(QStringLiteral("large.txt"));
+        QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); QVERIFY(file.resize(32 * 1024 * 1024)); file.close();
+        auto localEngine = std::make_unique<QQmlEngine>();
+        QQmlComponent component(localEngine.get());
+        component.setData("import QtQml\nimport ApiTest 1.0\nQtObject { property DesktopApi api: DesktopApi {} }", QUrl());
+        std::unique_ptr<QObject> localOwner(component.create()); QVERIFY(localOwner);
+        auto *localApi = qobject_cast<DesktopApi *>(localOwner->property("api").value<QObject *>()); QVERIFY(localApi);
+        const auto callback = localEngine->evaluate(QStringLiteral("(function(r) { throw Error('Destroyed owner was called'); })"));
+        localApi->fileBase64Async(path, callback, localOwner.get());
+        localApi->fileBase64Async(path, callback, localOwner.get());
+        localApi->fileBase64Async(path, callback, localOwner.get());
+        QElapsedTimer timer; timer.start();
+        localOwner.reset(); localEngine.reset();
+        qInfo() << "G2_DESTROY_MS" << timer.nsecsElapsed()/1e6;
+        for (int repeat = 0; repeat < 8; ++repeat) {
+            QQmlComponent replacement(&engine);
+            replacement.setData("import QtQml\nimport ApiTest 1.0\nQtObject { property DesktopApi api: DesktopApi {} }", QUrl());
+            std::unique_ptr<QObject> transient(replacement.create()); QVERIFY(transient);
+            auto *bridge = qobject_cast<DesktopApi *>(transient->property("api").value<QObject *>()); QVERIFY(bridge);
+            for (int n = 0; n < 4; ++n) bridge->fileBase64Async(path, done(), transient.get());
+            QCOMPARE(bridge->activeIo(), 2); QCOMPARE(bridge->pendingIo(), 2);
+            transient.reset();
+        }
+        // The GUI engine is gone while the executor still owns only C++ value data.
+        QEventLoop drain; QTimer::singleShot(250, &drain, &QEventLoop::quit); drain.exec();
+        QQmlComponent restored(&engine);
+        restored.setData("import QtQml\nimport ApiTest 1.0\nQtObject { property DesktopApi api: DesktopApi {} }", QUrl());
+        owner.reset(restored.create()); QVERIFY(owner);
+        api = qobject_cast<DesktopApi *>(owner->property("api").value<QObject *>()); QVERIFY(api);
+    }
+    void ioCancelDuringSerializationNeverPosts() {
+        clear(); answer = "{}";
+        auto body = engine.newObject();
+        body.setProperty(QStringLiteral("data"), QString(4 * 1024 * 1024, QLatin1Char('a')));
+        body.setProperty(QStringLiteral("name"), QStringLiteral("a.txt"));
+        body.setProperty(QStringLiteral("folder"), QStringLiteral("fixture"));
+        QSignalSpy finished(api, &DesktopApi::requestFinished);
+        const int id = api->request(QStringLiteral("POST"), QStringLiteral("/api/sources/upload"), body, done());
+        api->cancel(id); api->cancel(id);
+        QTRY_COMPARE(api->activeIo(), 0);
+        QCOMPARE(requests, 0); QCOMPARE(finished.size(), 1);
+        QVERIFY(engine.globalObject().property(QStringLiteral("result")).isNull());
+    }
+    void ioLargeImageJsonPreservesFieldsAndEscapes_data() {
+        QTest::addColumn<bool>("escaped");
+        QTest::newRow("plain-image") << false;
+        QTest::newRow("escaped-image") << true;
+    }
+    void ioLargeImageJsonPreservesFieldsAndEscapes() {
+        QFETCH(bool, escaped);
+        clear(); answer = "{}";
+        const QString image = QStringLiteral("data:image/png;base64,") + QString(2 * 1024 * 1024, QLatin1Char('a'))
+            + (escaped ? QStringLiteral("\n\\\"Ω") : QString());
+        auto body = engine.newObject(); body.setProperty(QStringLiteral("image"), image);
+        body.setProperty(QStringLiteral("title"), QStringLiteral("Tiêu đề \"giữ\""));
+        body.setProperty(QStringLiteral("options"), engine.evaluate(QStringLiteral("[1,null,true]")));
+        api->request(QStringLiteral("PUT"), QStringLiteral("/api/books/fixture/cover"), body, done());
+        QTRY_VERIFY(!engine.globalObject().property(QStringLiteral("result")).isNull());
+        const auto json = QJsonDocument::fromJson(received.mid(received.indexOf("\r\n\r\n") + 4)).object();
+        QCOMPARE(json.value(QStringLiteral("image")).toString(), image);
+        QCOMPARE(json.value(QStringLiteral("title")).toString(), QStringLiteral("Tiêu đề \"giữ\""));
+        QCOMPARE(json.value(QStringLiteral("options")).toArray(), QJsonArray({1, QJsonValue::Null, true}));
+    }
+    void ioRequestSnapshotsGettersOnce() {
+        clear(); answer = "{}";
+        const auto body = engine.evaluate(QStringLiteral("var getterReads=0; var getterBody={}; Object.defineProperty(getterBody, 'data', {enumerable:true,get:function(){getterReads++;return 'a'.repeat(1100000)}}); getterBody"));
+        api->request(QStringLiteral("POST"), QStringLiteral("/api/sources/upload"), body, done());
+        QTRY_VERIFY(!engine.globalObject().property(QStringLiteral("result")).isNull());
+        QCOMPARE(engine.evaluate(QStringLiteral("getterReads")).toInt(), 1);
+    }
     void libraryPreservesHostFields() {
         LibraryModel library;
         const auto progress = QJsonObject{{QStringLiteral("finished"), false}, {QStringLiteral("caughtUp"), true}, {QStringLiteral("heardSeconds"), 120}, {QStringLiteral("fraction"), 0.5}};

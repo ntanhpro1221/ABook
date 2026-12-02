@@ -34,6 +34,8 @@ TestCase {
         tryVerify(function() { return win.visible })
         win.requestActivate()
         tryVerify(function() { return win.active && win.activeFocusItem !== null })
+        tryCompare(findChild(win.contentItem, "startupCover"), "visible", false)
+        tryCompare(findChild(win.contentItem, "screenStack"), "ready", true)
         waitForRendering(win.contentItem)
     }
     function cleanupTestCase() {
@@ -80,9 +82,24 @@ TestCase {
     function test_1_questionMarkOpensShortcuts() {
         Api.preferences = {theme: "system"}
         keyClick("?", Qt.ShiftModifier, -1, win)
-        tryVerify(function() { return dialog().open })
+        tryVerify(function() { return dialog() !== undefined && dialog().open })
         keyClick(Qt.Key_Escape, Qt.NoModifier, -1, win)
         tryVerify(function() { return !dialog().open })
+    }
+    function test_0_pendingNowPlayingCanBeCancelledBeforeReady() {
+        win.openNowPlaying()
+        const loader = all(win.contentItem, "nowPlayingLoader")[0]
+        verify(loader !== undefined)
+        if (!loader.item) {
+            verify(Nav.back())
+            compare(loader.requestedOpen, false)
+            compare(loader.active, false)
+            wait(100) // fixed: cancelled creation must not publish a late owner
+            compare(loader.item, null)
+        } else {
+            win.closeNowPlaying()
+            compare(loader.item.open, false)
+        }
     }
     function test_2_letterShortcutsOff() {
         Player.open("width", 1, 0, true); Player.pause()
@@ -157,10 +174,11 @@ TestCase {
         tryCompare(skip, "opacity", 0)
     }
 
-    function test_8_bookActionsLoadSynchronouslyAndRetainTheirDialogs() {
+    function test_8_bookActionsLoadAsynchronouslyAndRetainTheirDialogs() {
         const book = {id: "lazy", title: "Book", stage: "audio", chapters: [], capabilities: {}}
         const edit = findChild(win.contentItem, "editBookLoader")
         edit.begin(book)
+        tryCompare(edit, "ready", true)
         const first = edit.item
         verify(first.open)
         compare(first.parent, win.contentItem)
@@ -172,23 +190,27 @@ TestCase {
 
         const rename = findChild(win.contentItem, "renameChapterLoader")
         rename.begin(book, {id: 1, title: "Chapter", subtitle: "Title"})
+        tryCompare(rename, "ready", true)
         verify(rename.item.open)
         compare(rename.item.chapter.id, 1)
         rename.item.dismiss()
 
         const cast = findChild(win.contentItem, "castDialogsLoader")
         cast.begin("rename", {bookId: "lazy", person: {name: "A", displayName: "A"}})
+        tryCompare(cast, "ready", true)
         const castRename = findChild(win.contentItem, "castRenameDialog")
         verify(castRename.open)
         castRename.dismiss()
 
         const record = findChild(win.contentItem, "recordDialogsLoader")
         record.begin("rename", {bookId: "lazy", book: {}, dialog: {kind: "rename", name: "Profile"}})
+        tryCompare(record, "ready", true)
         verify(record.item.open)
         record.item.dismiss()
 
         const save = findChild(win.contentItem, "saveBookAsLoader")
         save.begin(book)
+        tryCompare(save, "ready", true)
         verify(save.item.open)
         save.item.dismiss()
         DesktopApi.responses["POST /api/books/lazy/save"] = {status: 200, data: {edits: 1}}
