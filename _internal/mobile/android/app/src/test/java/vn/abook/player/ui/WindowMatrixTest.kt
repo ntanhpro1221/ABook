@@ -125,7 +125,7 @@ class WindowMatrixTest {
     /** Export current rendered pixels and semantics without updating any tracked golden. */
     @Test fun designCaptureMatrix() {
         show()
-        val directory = System.getenv("ABOOK_P1_DESIGN_SHOTS")?.let { File(it).apply { mkdirs() } }
+        val directory = System.getenv("ABOOK_P1_DESIGN_SHOTS")?.let { File("build/icon_probe/window_matrix").apply { mkdirs() } }
         val frames = listOf(Frame(412, 892), Frame(412, 892, 2f), Frame(892, 412, 2f), Frame(1280, 900))
         fun capture(name: String) {
             for (night in listOf(false, true)) for (size in frames) {
@@ -133,9 +133,8 @@ class WindowMatrixTest {
                 rule.waitForIdle()
                 rule.onNodeWithTag("matrix_frame").assertExists()
                 directory?.let {
-                    val file = File(it, "${name}_${if (night) "dark" else "light"}_${size.width}x${size.height}_font${size.font}.png")
-                    rule.onNodeWithTag("matrix_frame").captureRoboImage(file.absolutePath,
-                        roborazziOptions = RoborazziOptions(taskType = RoborazziTaskType.Record))
+                    val file = File("build/icon_probe/window_matrix/${name}_${if (night) "dark" else "light"}_${size.width}x${size.height}_font${size.font}.png")
+                    rule.onNodeWithTag("matrix_frame").captureRoboImage(file.absolutePath, roborazziOptions = RoborazziOptions(taskType = RoborazziTaskType.Record))
                     val bitmap = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
                     assertEquals("capture width", size.width, bitmap.width)
                     assertEquals("capture height", size.height, bitmap.height)

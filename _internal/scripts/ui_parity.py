@@ -1411,11 +1411,6 @@ def strip_ts_comments(src: str) -> str:
 # nhãn, nút, gợi ý ô nhập đều không kèm dấu ba chấm. `…` đứng một mình (nút "Thêm tuỳ chọn") và `…` ở đầu chữ không dính.
 ELLIPSIS_END = re.compile(r"(?<=[^\W_])(?:…|\.\.\.)(?=[\"'`<]|\s*$)|`(?:[^`$\n]|\$\{[^}\n]*\})*[^\W\d_][ ]?(?:\$\{[^}\n]*\})?…`")
 # Hàm cắt bớt chữ dài bằng `…` (không phải chữ giao diện) và một dấu cắt ở vân tay.
-# Nhóm Xuất đang được gộp ở nhánh khác: file của nó chưa quét luật chữ (Lead đã dặn bỏ qua). Gộp xong thì sửa rồi xoá dòng này.
-COPY_PENDING_EXPORT = ("desktop/AudiobookDialog.tsx", "desktop/ExportBookFileJob.tsx",
-                       "desktop/bookFileExport.ts", "desktop/listenExport.ts", "studio/ExportBook.tsx", "studio/projectPacking.ts")
-# Nhóm Nhạc do phiên Music đang sửa: cùng lý do.
-COPY_PENDING_MUSIC = ("listen/MyMusic.tsx", "studio/MusicTab.tsx", "studio/musicLocal.ts")
 COPY_ELLIPSIS_OK = ("shared/format.ts", "listen/findText.ts", "desktop/bookFileExport.ts:262", "desktop/OtherComputers.tsx:197")
 
 
@@ -1428,7 +1423,7 @@ def copy_violations(web: Scan, native: Scan) -> tuple[list[str], list[str]]:
                                               (KT_CORE, COPY_SKIP_NATIVE + ("ui/",), (".kt",), blank_comments, False)):
         for path in sorted(base.rglob("*")):
             name = path.relative_to(base).as_posix()
-            if path.suffix not in exts or ".test." in path.name or name in ("UiStrings.kt", "shared/strings.generated.ts") or name.endswith(".d.ts") or name.startswith(skip) or name.startswith("theme/") or name in COPY_PENDING_EXPORT or name in COPY_PENDING_MUSIC:
+            if path.suffix not in exts or ".test." in path.name or name in ("UiStrings.kt", "shared/strings.generated.ts") or name.endswith(".d.ts") or name.startswith(skip) or name.startswith("theme/"):
                 continue
             src = strip(path.read_bytes().decode("utf-8"))
             for lineno, line in enumerate(src.split(chr(10)), 1):

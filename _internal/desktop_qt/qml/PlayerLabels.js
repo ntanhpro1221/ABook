@@ -11,11 +11,12 @@ function signed(value) {
 
 // labels.ts readerHint, desktop pointer variant. This is a complete sentence
 // even when the chapter has no audio or this machine has no installed voice.
-function readerHint(textOnly, canSpeak, timed, tapped) {
+function readerHint(textOnly, canSpeak, timed, tapped, readings) {
     const verb = S.s_bam_457e5bf3
     if (textOnly) {
         if (!canSpeak) return S.s_may_nay_chua_co_giong_doc_3449f846
-        return tapped ? S.s_nghe_bang_giong_doc_ad6d3d0c : S.s_0_chu_de_nghe_tu_do_f3859cf4(verb)
+        const reading = readings ? S.s_0_de_sua_cach_doc_20a6386a(S.s_bam_chuot_phai_vao_chu_4c8f72be) : ""
+        return tapped ? S.s_nghe_bang_giong_doc_0_7e4bfabe(reading) : S.s_0_chu_de_nghe_tu_do_1_cb228268(verb, reading)
     }
     if (!timed) return S.s_chua_co_audio_ban_van_doc_duoc_chu_6b728db5
     return tapped ? "" : S.s_0_chu_de_nghe_tu_do_f3859cf4(verb)

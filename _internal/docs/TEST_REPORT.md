@@ -1,5 +1,45 @@
 # Test report
 
+## 2026-12-02 - 0.4.181 integration validation
+
+P4 starts from v0.4.180 and integrates devices/cast, Studio/books, quality and UI/player in a separate worktree.
+The quality implementation changes intentionally from `87aeb22a5ad5ccd33f9eb7f865f30dffb1d1a60785df01a22da70b36de6fa476`
+to `26aee0e5552bae39eb99716864dc81d5a9bbaf6351dc68b3f7f3f9666b5eabf3` (85 entries). Version bump to 0.4.181 preserves the latter hash.
+
+Local evidence before the release campaign:
+
+- P4 catalog/design/gate selection: 287 passed; TLS/flakiness selection: 28 passed.
+- Integrated JVM selection: 130 passed, zero failures/errors/skips. It covers new-document Save, nonempty-provider refusal,
+  TLS route/deadline observers, book details, confirmed cast volume, templates and the existing book controls.
+- TypeScript passed; the five selected Vitest files passed 23 cases, including delayed handoff reply/negative ACK and one-click folded chapter navigation.
+- Python integration selection: 338 passed and one ratchet failure. Its four real-clock fixture calls were replaced with fixed timestamps;
+  the failed ratchet case then passed in a separate run. No baseline allowance was added.
+- Qt PlayerLine and Devices tests exercise real pointer gestures, local-reading requests, ACK/record/ownership contracts and late callbacks.
+  Final related runs passed 24 and 36 cases respectively, without failures/skips. Four light/dark, narrow/wide reading-editor images
+  exposed an accessibility-only field label; the editor now also renders the selected word above its field.
+- The Android capture selection exposed two integration rule failures: a matrix diagnostic used an arbitrary output directory and
+  the template name field lacked its FieldGroup. Matrix diagnostics now stay under build/icon_probe/window_matrix; template Save
+  remains visible with its field in a short viewport. The final selection passed 12 cases in five suites, with no failures/skips;
+  compileDebugAndroidTestKotlin also passed. The original failed logs are retained, not treated as successful capture certification.
+- Compared 53 changed golden pairs and two new template images before approving exact PNG bytes. The wide light-player golden
+  had a long cover title although its fixture requests the short title; explicit cover-title assertions now bind both wide fixtures.
+- Fresh web gallery: 84 desktop and 18 narrow (412 px) light/dark images, with zero capture/runtime problems, visually inspected.
+  Full source/Corpus review covered 597,560 Corpus files; 37 distinct contextual shingle coincidences were classified individually
+  and pinned to current public file bytes. These local receipts are not a full release certificate.
+
+Private calibration sources are present (442 matching IDs/hashes). P5's replay still has 19 oracle mismatches,
+identical to v0.4.180 with zero output delta. This is not unavailable input and not a passing calibration;
+the existing opt-in policy and omission ceilings remain unchanged. No GPU/model/audio-quality result is claimed.
+
+The Library tab producer cannot identify the first rendered target-tab frame. Its existing post-touch-frame numbers
+are diagnostic; the checker now rejects certification without independent target-frame evidence and also checks completed-frame latency.
+Controls reject an early ripple followed by a 408 ms target response and a 500 ms frame completion.
+
+Save on Android deliberately creates a new document every time. No previous SAF destination is remembered for overwrite.
+S09 offline music selection remains deferred. Studio's raw SQLite chapter label is omitted from the optional original-name preview;
+package original names and the existing revert path remain available. See CATALOG_GATES_181.md for the catalog audit and limits.
+
+
 ## 2026-12-02 - 0.4.180, timeout pytest
 
 Gate6 reached the original 7200-second pytest deadline with 14178 pass markers,

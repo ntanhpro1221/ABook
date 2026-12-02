@@ -57,6 +57,17 @@ it("sách một quyển: danh sách chương thẳng, không có tầng quyển"
   expect(host.textContent).toContain("Chương 3");
 });
 
+it("one click opens the folded current part in a one-volume book", async () => {
+  const shaped = { ...book, volumes: [{ id: 1, number: 1, title: "Only volume", cover: null, chapters: book.chapters! }],
+    parts: [{ part: 1, title: "Part 1", chapters: [1, 2] }, { part: 2, title: "Part 2", chapters: [3, 3] }] } as ListenBook;
+  localStorage.setItem("abook.fold.book.b.chapters.1", "0");
+  await render(<ChapterGroups book={shaped} currentChapter={3} onDone={() => {}} />);
+  const fold = () => host.querySelector('[data-current-group="true"] button[aria-expanded]');
+  expect(fold()?.getAttribute("aria-expanded")).toBe("false");
+  await act(() => host.querySelector<HTMLButtonElement>('[data-testid="book-jump-current"]')!.click());
+  expect(fold()?.getAttribute("aria-expanded")).toBe("true");
+});
+
 it("tiến độ quyển theo thời lượng khi hai chương dài khác nhau", async () => {
   const chapters = [{ ...chapter(1), duration: 60 }, { ...chapter(2), duration: 120 }, chapter(3)];
   const weighted = { ...book, chapters, volumes: volumes(chapters), state: { chapters: { "1": { done: true } } } } as unknown as ListenBook;

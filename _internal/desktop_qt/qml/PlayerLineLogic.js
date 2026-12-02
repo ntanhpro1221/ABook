@@ -3,6 +3,21 @@
 
 // Script identity is carried by the selected text, including when timing is absent.
 function identified(source) { return !!source && !!source.stableId && !!source.textSha256 }
+// Position is a QTextDocument UTF-16 offset, as returned by TextEdit.positionAt.
+function wordAt(text, position) {
+    let start = -1
+    for (let i = 0; i <= text.length; i++) {
+        const ch = text[i] || ""
+        const inside = ch !== "" && (wordChar(ch) || (start >= 0 &&
+            (ch === "'" || ch === "’" || ch === "-") && i + 1 < text.length && wordChar(text[i + 1])))
+        if (inside && start < 0) start = i
+        if (!inside && start >= 0) {
+            if (position >= start && position < i) return text.slice(start, i)
+            start = -1
+        }
+    }
+    return ""
+}
 // Các từ của câu cho bước "Sửa cách đọc một từ" - như wordsOf của LineWishes.tsx (chữ, dấu, số; nối bằng nháy hay gạch), mỗi từ một lần không kể hoa thường.
 // Không dùng \p{L} của regex: bộ máy JS của Qt không chắc có; chữ = có hoa / thường, hay thuộc dải dấu, số, chữ Nhật / Trung / Hàn.
 function wordChar(ch) {

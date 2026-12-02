@@ -12,10 +12,35 @@ spec.loader.exec_module(gate)
 
 
 def sample():
-    rows = [dict(page=page, validated=True, touchToFirstFrameMs=8,
+    rows = [dict(page=page, validated=True, touchToFirstFrameMs=8, touchToFirstCompletedFrameMs=9,
+                 touchToTargetFrameMs=9, targetFrameValidated=True,
                  frames=[dict(totalNs=8_000_000, deadlineNs=16_666_666, lostCallbacks=0)]) for page in gate.PAGES]
     gfx = "Total frames rendered: 12\nJanky frames: 0 (0.00%)\n95th percentile: 8ms\nNumber Missed Vsync: 0\n"
-    return rows, gfx, {"books": 37, "pixels": False, "compositions": False, "runStartedNs": 1}
+    return rows, gfx, {"books": 37, "pixels": False, "compositions": False, "runStartedNs": 1,
+                       "targetFrameMeasurement": "rendered-tab"}
+
+
+def test_ripple_before_a_delayed_target_tab_is_not_a_fast_response():
+    rows, gfx, cost = sample()
+    rows[0]["touchToTargetFrameMs"] = 408
+    result = gate.evaluate(rows, gfx, cost)
+    assert not result["passed"]
+    assert any("max_target_ms" in reason for reason in result["failures"])
+
+
+def test_current_producer_cannot_certify_unmeasured_target_frames():
+    rows, gfx, cost = sample()
+    cost.pop("targetFrameMeasurement")
+    for row in rows:
+        row.pop("touchToTargetFrameMs")
+        row.pop("targetFrameValidated")
+    assert not gate.evaluate(rows, gfx, cost)["passed"]
+
+
+def test_delayed_frame_completion_is_not_ignored():
+    rows, gfx, cost = sample()
+    rows[0]["touchToFirstCompletedFrameMs"] = 500
+    assert not gate.evaluate(rows, gfx, cost)["passed"]
 
 
 def test_zero_drops_is_the_only_passing_performance_budget():

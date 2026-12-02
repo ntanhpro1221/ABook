@@ -313,7 +313,7 @@ export function ChapterGroups({ book, currentChapter, onDone, onRename, prepared
   const jump = () => {
     jumpPending.current = true;
     const volume = book.volumes?.find(item => item.chapters.some(chapter => chapter.id === currentChapter));
-    if (volume && selectedVolume !== volume.id) { setSelectedVolume(volume.id); return; }
+    if ((book.volumes?.length ?? 0) > 1 && volume && selectedVolume !== volume.id) { setSelectedVolume(volume.id); return; }
     const fold = chapterList.current?.querySelector<HTMLButtonElement>('[data-current-group="true"] button[aria-expanded="false"]');
     if (fold) { fold.click(); return; }
     revealCurrent();

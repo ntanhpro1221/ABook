@@ -73,8 +73,9 @@ def _chapters(project_root: Path) -> list[dict[str, Any]]:
             "title": chapter["displayTitle"],
             "subtitle": subtitle,
             "fullTitle": chapter["fullTitle"],
-            # The stored source label is independent of the listener's rename.
-            "sourceTitle": chapter["title"],
+            # SQLite's source label can be a filename/index, not the original
+            # displayed heading. Omit the optional preview until the store has
+            # an original-display-name API; revert still uses its existing path.
             "duration": round(float(duration), 1),
             "available": bool(chapter["playable"]),
             "audioVersion": str(chapter["completedAt"] or ""),

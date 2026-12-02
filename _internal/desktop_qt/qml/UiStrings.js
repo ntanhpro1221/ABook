@@ -27,8 +27,10 @@ var s_pair_string = "Chuỗi ghép: ";
 var s_00_giay_27015af3 = "00 giây";
 var s_00_phut_347ed245 = "00 phút";
 function s_0_bai_1e392237(p0) { return String(p0) + " bài"; }
+function s_0_chu_de_nghe_tu_do_1_cb228268(p0, p1) { return String(p0) + " chữ để nghe từ đó." + String(p1); }
 function s_0_chu_de_nghe_tu_do_f3859cf4(p0) { return String(p0) + " chữ để nghe từ đó."; }
 function s_0_chuong_04093412(p0) { return String(p0) + " chương"; }
+function s_0_de_sua_cach_doc_20a6386a(p0) { return " " + String(p0) + " để sửa cách đọc."; }
 function s_0_doan_c2eb5200(p0) { return String(p0) + " đoạn"; }
 function s_0_giay_daac30d3(p0) { return String(p0) + " giây"; }
 function s_0_nguoi_1_cau_0a0bbce4(p0, p1) { return String(p0) + " người · " + String(p1) + " câu"; }
@@ -109,6 +111,7 @@ var s_bai_nhac_khi_xuat_ea744e20 = " bài nhạc khi xuất.";
 var s_bai_nhac_nen_trong_sach_bi_hong_nhung_doan_1864261a = " bài nhạc nền trong sách bị hỏng - những đoạn ấy sẽ không có nhạc.";
 var s_bam_457e5bf3 = "Bấm";
 var s_bam_ap_dung_thay_doi_o_dau_trang_de_ap_fd47948b = "bấm “Áp dụng thay đổi” ở đầu trang để áp";
+var s_bam_chuot_phai_vao_chu_4c8f72be = "Bấm chuột phải vào chữ";
 var s_bam_de_cap_nhat_186823a8 = "\nBấm để cập nhật";
 var s_bam_de_doi_ee78d9fa = ". Bấm để đổi";
 var s_bam_de_doi_ten_chuong_10c942c5 = "Bấm để đổi tên chương";
@@ -2053,7 +2056,7 @@ var s_ngay_truoc_24f1e46c = " ngày trước";
 function s_nghe_0_42d1e966(p0) { return "Nghe " + String(p0); }
 var s_nghe_a43aafef = "Nghe";
 var s_nghe_b2faf200 = "Nghe ";
-var s_nghe_bang_giong_doc_ad6d3d0c = "Nghe bằng giọng đọc.";
+function s_nghe_bang_giong_doc_0_7e4bfabe(p0) { return "Nghe bằng giọng đọc." + String(p0); }
 var s_nghe_cau_22ae467f = "Nghe câu: ";
 var s_nghe_cau_co_fff39f88 = "Nghe câu có ";
 var s_nghe_cau_u00a0_800673e1 = "nghe câu ·";
@@ -2477,6 +2480,7 @@ var s_thanh_binh_6455e387 = "Thanh Bình";
 var s_thanh_cua_0e935c9b = " thành của ";
 var s_thanh_mot_cho_ngung_truoc_khi_tra_cach_doc_eca2ddab = "” thành một chỗ ngừng trước khi tra cách đọc, nên cách đọc cho chữ này không bao giờ được dùng. Muốn đọc khác, sửa “Chữ đem đọc” của từng câu có chữ ấy.";
 var s_thanh_phan_su_dung_46f70f05 = "Thành phần sử dụng";
+var s_thay_bang_file_nay_3140e07e = "Thay bằng file này";
 var s_thay_doi_cho_ap_dung_5e697cb8 = " thay đổi chờ áp dụng)";
 var s_thay_doi_cho_ap_e4e2c5a3 = " thay đổi chờ áp";
 var s_thay_doi_chua_ap_ban_xuat_doc_nhu_truoc_kh_3a7b1e79 = " thay đổi chưa áp - bản xuất đọc như TRƯỚC khi sửa.";

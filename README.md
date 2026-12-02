@@ -17,6 +17,8 @@ hai trường hợp do chính bạn bật:
 
 - **Khởi động dịu mắt**: nền xanh rừng đồng nhất với biểu tượng trên máy tính, Android và web; nội dung hiện dần khi sẵn sàng. Nhật ký chẩn đoán tự giới hạn dung lượng để tránh đầy ổ khi chạy lâu.
 
+- **Giữ bản đã lưu**: trên Android, Lưu thay đổi xuất một file sách mới qua hộp chọn của hệ thống, giữ nguyên các file trước đó. Khi nhập một bản thu khác của cuốn đã có, app hỏi Giữ nguyên hoặc Thay bằng file này.
+
 - **Nghe**: thư viện xếp theo bộ truyện, văn bản chạy theo lời đọc, chế độ đọc sách, ảnh bìa (tìm bìa trên mạng khi bạn
   bấm), hẹn giờ ngủ, lịch sử nghe, xuất MP3 có tag. Một cuốn có thể có nhiều hồ sơ nghe: mỗi người trong
   nhà một chỗ nghe riêng, hay nghe lại từ đầu mà vẫn giữ lần trước.

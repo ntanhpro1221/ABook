@@ -231,6 +231,81 @@ Item {
             verify(shown(page, "Renderer unavailable"))
             page.destroy()
         }
+        function test_review_waitForLoadAck() {
+            Player.open("width", 1, 12, false)
+            verify(Player.loaded)
+            install(baseSync(), [])
+            server.remote = [{device: "fixture-phone", name: "Phone A", via: "remote", stream: true, books: [],
+                bookId: "", chapterId: null, acks: []}]
+            DesktopApi.responses["POST /api/remote/fixture-phone"] = function(body) { return {status: 200, data: {id: "queued-load"}} }
+            const page = make()
+            const row = byName(page, "remoteDevice_fixture-phone")
+            byText(row, S.s_phat_tren_681e16e1).activated()
+            server.remote[0].acks = [{id: "queued-load", ok: false, message: "Chapter not available"}]
+            page.loadPlayers()
+            verify(Player.loaded, "A rejected phone handoff must keep the local book available")
+            page.destroy()
+        }
+        function test_review_castPinsThePlayingRecord() {
+            Player.open("width", 1, 12, false)
+            verify(Player.loaded)
+            install(baseSync(), [])
+            server.remote = [{device: "fixture-speaker", name: "Speaker A", via: "cast", stream: true, books: [],
+                bookId: "", chapterId: null, acks: []}]
+            DesktopApi.responses["POST /api/remote/fixture-speaker"] = function(body) { return {status: 200, data: {id: "one"}} }
+            const page = make()
+            const row = byName(page, "remoteDevice_fixture-speaker")
+            byText(row, S.s_phat_tren_681e16e1).activated()
+            const body = request("POST", "/api/remote/fixture-speaker").slice(-1)[0].body
+            // makeBook("width") binds the real Player to record r1.
+            compare(body.record, "r1", "Pin the record owned by the current playback session")
+            page.destroy()
+        }
+        function test_ackClosesOnlyTheSessionThatRequestedTheHandoff() {
+            for (const replaceSession of [false, true]) {
+                Player.close(); Player.open("width", 1, 12, false)
+                verify(Player.loaded)
+                install(baseSync(), [])
+                server.remote = [{device: "fixture-phone", name: "Phone A", via: "remote", stream: true, books: [],
+                    bookId: "", chapterId: null, acks: []}]
+                DesktopApi.responses["POST /api/remote/fixture-phone"] = function() { return {status: 200, data: {id: "queued-load"}} }
+                const page = make(), row = byName(page, "remoteDevice_fixture-phone")
+                byText(row, S.s_phat_tren_681e16e1).activated()
+                verify(Player.loaded, "queue acceptance keeps local playback available")
+                if (replaceSession) { Player.close(); Player.open("width", 1, 5, false) }
+                server.remote[0].acks = [{id: "queued-load", ok: true}]
+                page.loadPlayers()
+                compare(Player.loaded, replaceSession)
+                page.destroy()
+            }
+        }
+        function test_review_initialDownloadStatus() {
+            install(baseSync(), [computer()])
+            server.books = [{id: "fixture-book", title: "Original fixture", remote: {device: "c0ffee000001"}}]
+            DesktopApi.responses["GET /api/listen/books/fixture-book/download"] = function() {
+                return {status: 200, data: {state: "running", files: 2, filesDone: 1, bytes: 100, bytesDone: 50}}
+            }
+            Platform.setSetting("fold.other-computers.c0ffee000001", "1")
+            const page = make()
+            const row = byName(page, "deviceBook_fixture-book")
+            verify(row !== null)
+            tryCompare(row, "running", true, 1800)
+            page.destroy()
+        }
+        function test_review_peerMustOwnLocalBook() {
+            Player.open("width", 1, 0, false)
+            verify(Player.loaded)
+            install(baseSync(), [computer()])
+            server.remote = [{device: "c0ffee000001", name: "Peer A", via: "peer", stream: true, books: [],
+                bookId: "", chapterId: null, acks: []}]
+            const page = make()
+            const row = byName(page, "remoteDevice_c0ffee000001")
+            verify(row !== null)
+            const load = byText(row, S.s_phat_tren_681e16e1)
+            verify(load === null || !load.visible, "A peer cannot load a book owned by this computer")
+            page.destroy()
+        }
+
         function test_syncOffBody() {
             install(baseSync({enabled: false, wanted: false, devices: [], addresses: [], awayAddresses: [], bluetooth: null, fingerprint: ""}), [])
             const page = make()

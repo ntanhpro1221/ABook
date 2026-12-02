@@ -74,6 +74,7 @@ Switch 1.0 ../../../../qml/Switch.qml
 MenuRow 1.0 ../../../../qml/MenuRow.qml
 InlineActionRow 1.0 ../../../../qml/InlineActionRow.qml
 ReadAlongView 1.0 ../../../../qml/ReadAlongView.qml
+ReadAlongReadingEditor 1.0 ../../../../qml/ReadAlongReadingEditor.qml
 PlayerLineEditor 1.0 ../../../../qml/PlayerLineEditor.qml
 FormLabel 1.0 ../../../../qml/FormLabel.qml
 FormField 1.0 ../../../../qml/FormField.qml

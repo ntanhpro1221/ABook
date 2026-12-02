@@ -17,8 +17,8 @@ App máy tính và app điện thoại phát hành CÙNG một số `major.minor
 | `_internal/ui/package.json` | `version` |
 | `_internal/mobile/android/app/build.gradle` | `versionName` (= số phiên bản) và `versionCode` (tăng 1 mỗi bản) |
 
-`pyproject.toml` nằm trong `QUALITY_IMPLEMENTATION_FILES`: đổi `version` là đổi hash chất lượng, sách đang làm dở không
-tiếp tục được. Chỉ đổi khi không có sách nào cần tiếp tục (AGENTS.md).
+`pyproject.toml` nằm trong `QUALITY_IMPLEMENTATION_FILES`, nhưng hàm băm chuẩn hoá riêng trường `version` thành `*`.
+Bump số phiên bản không đổi quality hash; dependency và logic vẫn đổi hash. Đo bằng hàm hash thực trước/sau.
 
 ## Tài liệu bắt buộc
 
@@ -59,8 +59,9 @@ thời hạn 1800 giây đã ngắt lượt 0.4.165 sau 3312 trial sạch, khi c
 Check `design-lint` (sau `android-unit` và `qt-tests`, vì hai bước ấy vừa ghi lại ảnh Roborazzi, ảnh `build/d2shots` và
 cây UI cạnh ảnh) chạy `scripts/design_lint.py` trên ảnh đã vẽ của Android và Qt, ghi số ảnh đỏ theo từng luật (R1-R14,
 [DESIGN_LINT.md](DESIGN_LINT.md)) vào bảng và JSON của gate. Hiện ở **chế độ báo cáo**: đỏ không chặn phát hành; lỗi đo
-hay không có ảnh vẫn FAIL. Lead bật chặn bằng `DESIGN_LINT_BLOCKS = True` trong `release_gate.py` sau khi `dev/design1`
-gộp; từ đó còn ảnh đỏ hay ngoại lệ thừa là FAIL. Ảnh web (`npm run gallery:shots`) chạy tay: `design_lint.py --web <thư mục>`.
+hay không có ảnh vẫn FAIL. Chỉ bật `DESIGN_LINT_BLOCKS = True` khi đủ ảnh/cây đúng nguồn Android, Qt, web,
+đã sửa lỗi thật và duyệt ngoại lệ từng ảnh; từ đó còn ảnh đỏ hay ngoại lệ thừa là FAIL.
+Ảnh web (`npm run gallery:shots`) chạy tay: `design_lint.py --web <thư mục>`.
 
 Ý nghĩa các bằng chứng (lệnh cụ thể xem `--list`):
 

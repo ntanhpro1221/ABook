@@ -2,7 +2,9 @@
 
 Run the instrumentation without `pixels` or `compositions`, pull its frames/cost/
 gfxinfo files with a common prefix, then run this script with three prefixes.
-The same command can be a performance gate; no device is contacted by this checker.
+The current producer measures any frame after touch, not the target tab's response.
+Those runs are diagnostic only. Certification also requires target-frame evidence;
+the current instrumentation does not produce it. No device is contacted here.
 Gfxinfo covers the complete selection sequence, including revealing clipped tabs.
 There is no emulator exemption and no allowance for cold construction frames.
 """
@@ -42,13 +44,19 @@ def evaluate(rows, gfx, cost, hz=60):
         raise ValueError("Expected the fixed 37-book library")
     if cost.get("pixels") is not False or cost.get("compositions") is not False:
         raise ValueError("Only clean probes without pixel/composition tracing can pass")
-    durations, touches, callbacks, over_deadline = [], [], 0, 0
+    durations, touches, completions, responses, callbacks, over_deadline = [], [], [], [], 0, 0
+    target_measured = cost.get("targetFrameMeasurement") == "rendered-tab"
     for row in rows:
         if row.get("validated") is not True:
             raise ValueError("Every touch must have rendered the requested tab's indicator")
         if row.get("indicatorChangeMs", -1) != -1 or row.get("contentChangeMs", -1) != -1:
             raise ValueError("PixelCopy inside the animation is diagnostic evidence only")
         touches.append(number(row.get("touchToFirstFrameMs"), "touch latency"))
+        completions.append(number(row.get("touchToFirstCompletedFrameMs"), "completed-frame latency"))
+        if target_measured:
+            responses.append(number(row.get("touchToTargetFrameMs"), "target-tab latency"))
+            if row.get("targetFrameValidated") is not True:
+                raise ValueError("Target-tab frame must be independently validated")
         frames = row.get("frames")
         if not isinstance(frames, list) or not frames:
             raise ValueError("Every selection must contain frame callbacks")
@@ -76,7 +84,9 @@ def evaluate(rows, gfx, cost, hz=60):
     metrics.update(
         run_started_ns=integer(cost.get("runStartedNs"), "run identity", 1),
         janky_percent=100 * metrics["janky_frames"] / metrics["frames"],
-        max_touch_ms=max(touches), period_ms=period,
+        max_touch_ms=max(touches), max_completed_ms=max(completions), period_ms=period,
+        target_frame_measured=target_measured,
+        max_target_ms=max(responses) if responses else None,
         measured_frames=len(durations),
         frame_p95_ms=sorted(durations)[math.ceil(.95 * len(durations)) - 1],
         frames_over_period=sum(value > period for value in durations),
@@ -84,10 +94,12 @@ def evaluate(rows, gfx, cost, hz=60):
         lost_callbacks=callbacks,
     )
     failures = []
+    if not target_measured:
+        failures.append("Target-tab response frame is unmeasured; post-touch frames are diagnostic only")
     for name in ("janky_frames", "missed_vsync", "frames_over_period", "frames_over_deadline", "lost_callbacks"):
         if metrics[name] != 0:
             failures.append(f"{name}={metrics[name]} (required 0)")
-    for name in ("gfx_p95_ms", "max_touch_ms"):
+    for name in ("gfx_p95_ms", "max_touch_ms", "max_completed_ms", *(('max_target_ms',) if target_measured else ())):
         if metrics[name] > period:
             failures.append(f"{name}={metrics[name]:.3f} > {period:.3f}")
     return dict(metrics=metrics, failures=failures, passed=not failures)

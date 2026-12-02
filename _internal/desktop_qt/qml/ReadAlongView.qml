@@ -4,6 +4,7 @@ import QtQuick.Shapes
 import "ReadingInk.js" as ReadingInk
 import ABook
 import "PlayerLabels.js" as Labels
+import "PlayerLineLogic.js" as LineLogic
 
 // Văn bản chương chạy theo giọng (bản web: ReadAlongText.tsx + follow.ts). Danh sách đoạn ảo hoá: chỉ đoạn đang thấy mới có TextEdit. Câu đang nghe được tô nền
 // theo từng dòng chữ (hình chữ nhật lấy từ QTextLayout của chính TextEdit; chỉ đoạn có câu đổi mới vẽ lại), chữ đang đọc tô đậm hơn khi sách có mốc chữ,
@@ -16,7 +17,32 @@ Item {
     property bool following: true
     property bool tapped: false
     PlayerLineEditor { id: lineEditor }
+    ReadAlongReadingEditor { id: readingEditor }
+    property bool localReadings: false
+    property int capabilityGeneration: 0
+    readonly property bool canReadings: localReadings && Player.speaking && !Api.info.listenOnly
+    function refreshReadings() {
+        localReadings = false
+        readingEditor.close()
+        const id = Player.bookId, mine = ++capabilityGeneration
+        if (!id) return
+        Api.quiet("GET", "/api/listen/books/" + encodeURIComponent(id), null, function(meta, error) {
+            if (mine !== root.capabilityGeneration || id !== Player.bookId) return
+            const book = (meta || {}).book || meta || {}, caps = book.capabilities || {}
+            root.localReadings = !error && !!caps.readings && !caps.link
+        })
+    }
+    Component.onCompleted: refreshReadings()
+    Listen { target: Player; function onBookChanged() { root.refreshReadings() } }
+    function editAt(paragraph, text, position) {
+        if (Player.speaking) {
+            if (!canReadings) return
+            const id = Player.bookId, word = LineLogic.wordAt(text, position)
+            readingEditor.begin(id, word, function() { return root.canReadings && Player.bookId === id })
+        } else lineEditor.begin(ReadAlong.lineAt(paragraph, position), ReadAlong.timed)
+    }
     Listen { target: lineEditor; function onOpenChanged() { if (lineEditor.open) followAnim.stop() } }
+    Listen { target: readingEditor; function onOpenChanged() { if (readingEditor.open) followAnim.stop() } }
     // Retain the paragraph at the viewport edge while its preceding text wraps.
     // Playback following still owns placement when following is enabled.
     property var viewportAnchor: null
@@ -50,7 +76,7 @@ Item {
         id: hint; objectName: "readerHint"
         x: Theme.s24; y: Theme.s12; width: Math.max(0, parent.width - 2 * Theme.s24)
         Reveal { shown: ReadAlong.status === "ready" && hint.text !== "" }
-        text: Labels.readerHint(Player.speaking, Api.voiceList.length > 0, ReadAlong.timed, root.tapped)
+        text: Labels.readerHint(Player.speaking, Api.voiceList.length > 0, ReadAlong.timed, root.tapped, root.canReadings)
         wrapMode: Text.Wrap; color: root.surface.fg2; font.pixelSize: Theme.sizeCaption
         z: 2
     }
@@ -161,7 +187,7 @@ Item {
         placement = middle >= 0 && ReadAlong.currentPara < middle ? "above" : "below"
     }
     function follow(animate) {
-        if (lineEditor.open) return
+        if (lineEditor.open || readingEditor.open) return
         if (ReadAlong.currentSegment < 0 || ReadAlong.currentPara < 0) return
         const box = currentBox()
         if (!box) {
@@ -182,7 +208,7 @@ Item {
     // Đỉnh dòng của chữ đang đọc, tính trong nội dung cuộn: chữ sang dòng khác thì đưa dòng ấy về chỗ đọc (luật ở follow.ts).
     property real wordLine: -1
     function afterWord() {
-        if (!following || lineEditor.open) return
+        if (!following || lineEditor.open || readingEditor.open) return
         const item = list.itemAtIndex(ReadAlong.currentPara)
         if (!item || item.wordRects.length === 0) return
         const rect = item.wordRects[0]
@@ -423,11 +449,10 @@ Item {
                 property bool editingGesture: false
                 onPressedChanged: if (pressed) editingGesture = false
                 onLongPressed: {
-                    if (Player.speaking) return
                     editingGesture = true
                     const y = point.position.y - body.y
                     if (y >= 0 && y <= edit.height)
-                        lineEditor.begin(ReadAlong.lineAt(del.index, edit.positionAt(point.position.x - body.x, y)), ReadAlong.timed)
+                        root.editAt(del.index, edit.text, edit.positionAt(point.position.x - body.x, y))
                 }
                 onTapped: (eventPoint) => {
                     if (editingGesture) return
@@ -439,10 +464,9 @@ Item {
             TapHandler {
                 acceptedButtons: Qt.RightButton
                 onTapped: eventPoint => {
-                    if (Player.speaking) return
                     const y = eventPoint.position.y - body.y
                     if (y >= 0 && y <= edit.height)
-                        lineEditor.begin(ReadAlong.lineAt(del.index, edit.positionAt(eventPoint.position.x - body.x, y)), ReadAlong.timed)
+                        root.editAt(del.index, edit.text, edit.positionAt(eventPoint.position.x - body.x, y))
                 }
             }
         }

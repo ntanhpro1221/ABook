@@ -13,7 +13,29 @@ Column {
     property var remotePending: ({})
     property string remoteProblem: ""
     property bool remoteSearching: false
-    Component.onCompleted: root.loadPlayers()
+    property string bookOwner: ""
+    property int bookOwnerGeneration: 0
+    function loadBookOwner() {
+        const id = Player.bookId, mine = ++bookOwnerGeneration
+        bookOwner = ""
+        if (!id) return
+        Api.quiet("GET", "/api/listen/books/" + encodeURIComponent(id), null, function(reply, error) {
+            if (mine !== root.bookOwnerGeneration || Player.bookId !== id || error) return
+            const book = reply.book || reply
+            root.bookOwner = book.remote && typeof book.remote === "object" ? book.remote.device || "" : ""
+        })
+    }
+    function canLoad(device) {
+        return Player.loaded && (device.via === "cast" || (device.via === "peer" ? bookOwner === device.device :
+            device.stream || (device.books || []).indexOf(Player.bookId) >= 0))
+    }
+    Component.onCompleted: { root.loadPlayers(); root.loadBookOwner() }
+    Listen { target: Player; function onBookChanged() { root.loadBookOwner() } }
+    function finishHandoff(sent, ok) {
+        if (!sent || !sent.load || Player.sessionId !== sent.session || Player.bookId !== sent.book || Player.chapterId !== sent.chapter || Player.recordId !== sent.record) return
+        if (ok) Player.close()
+        else if (sent.wasPlaying) Player.resume()
+    }
     DevicesRows { id: remoteRows }
     UiActivity { id: activity; target: root; onResumed: root.loadPlayers() }
     function loadPlayers() {
@@ -22,12 +44,14 @@ Column {
             root.remotePlayers = reply.phones || []
             remoteRows.update(root.remotePlayers.map(device => Object.assign({}, device, {id: device.device})))
             const pending = Object.assign({}, root.remotePending)
-            for (const device of root.remotePlayers) {
-                const sent = pending[device.device]
+            for (const deviceId of Object.keys(pending)) {
+                const device = root.remotePlayers.find(item => item.device === deviceId)
+                const sent = pending[deviceId]
                 if (!sent || !sent.id) continue
-                const ack = (device.acks || []).find(item => item.id === sent.id)
+                const ack = ((device || {}).acks || []).find(item => item.id === sent.id)
                 if (ack || Date.now() - sent.at > 16000) {
-                    delete pending[device.device]
+                    delete pending[deviceId]
+                    root.finishHandoff(sent, !!ack && ack.ok)
                     if (!ack || !ack.ok) root.remoteProblem = ack && ack.message || S.s_chua_lam_duoc_luc_nay_2e7cacde
                 }
             }
@@ -37,21 +61,20 @@ Column {
     function sendRemote(device, body) {
         if (root.remotePending[device]) return
         const wasPlaying = Player.playing
-        const loadingBook = Player.bookId
         if (body.action === "load") Player.pause()
+        const sent = {load: body.action === "load", session: Player.sessionId, book: Player.bookId, chapter: Player.chapterId,
+                      record: Player.recordId, wasPlaying: wasPlaying}
         root.remoteProblem = ""
         root.remotePending = Object.assign({}, root.remotePending, {[device]: true})
         Api.call("POST", "/api/remote/" + encodeURIComponent(device), body, function(reply, error) {
             const pending = Object.assign({}, root.remotePending)
             const target = root.remotePlayers.find(item => item.device === device)
-            if (!error && target && target.via === "remote" && reply.id) pending[device] = {id: reply.id, at: Date.now()}
+            const queued = !error && target && target.via === "remote" && reply.id
+            if (queued) pending[device] = Object.assign({}, sent, {id: reply.id, at: Date.now()})
             else delete pending[device]
             root.remotePending = pending
             if (error) root.remoteProblem = error
-            if (body.action === "load" && Player.bookId === loadingBook) {
-                if (!error) Player.close()
-                else if (wasPlaying) Player.resume()
-            }
+            if (!queued) root.finishHandoff(sent, !error)
             root.loadPlayers()
         })
     }
@@ -111,10 +134,12 @@ Column {
                             color: Theme.text2; font.pixelSize: Theme.sizeCaption
                         }
                         Button {
-                            kind: "ghost"; visible: Player.loaded && (remoteRow.device.via === "cast" || remoteRow.device.stream || (remoteRow.device.books || []).indexOf(Player.bookId) >= 0)
+                            kind: "ghost"; visible: root.canLoad(remoteRow.device)
                             enabled: !remoteRow.pending; text: S.s_phat_tren_681e16e1
                             onActivated: {
-                                root.sendRemote(remoteRow.device.device, {action: "load", bookId: Player.bookId, chapterId: Player.chapterId, seconds: Player.clock.position})
+                                const body = {action: "load", bookId: Player.bookId, chapterId: Player.chapterId, seconds: Player.clock.position}
+                                if (remoteRow.device.via === "cast") body.record = Player.recordId
+                                root.sendRemote(remoteRow.device.device, body)
                             }
                         }
                         Flow {

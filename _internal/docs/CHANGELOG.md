@@ -7,6 +7,21 @@ bằng chứng đo đạc của từng thay đổi dây chuyền nằm ở `VERS
 
 ## [Chưa phát hành]
 
+## [0.4.181] - 2026-12-02
+
+### Cải thiện
+
+- Điều khiển riêng từng máy phát trong Thiết bị, kể cả khi đang dừng: chuyển nơi phát, tìm lại, đổi chương, hẹn giờ ngủ và chỉnh âm lượng khi loa hỗ trợ. Chuyển phát giữ đúng hồ sơ nghe; điện thoại nhận lệnh thành công rồi mới đóng phiên trên máy này.
+- Khi nhập một bản thu khác của sách đã có, chọn rõ Giữ nguyên hoặc Thay bằng file này. Xuất MP3 phần thay đổi kiểm lại cả nội dung file đích trước khi bỏ qua chương đã xuất.
+- Studio trên Android có mẫu thiết lập tạo sách. Áp mẫu vẫn chọn đúng model mặc định sau khi đã dùng model khác.
+- Sách chữ trên máy tính Qt cho bấm chuột phải hoặc giữ một từ để sửa cách đọc riêng của sách; chữ và audio của sách được giữ nguyên. Chương đang nghe mở ra sau một lần bấm, kể cả phần đang gấp.
+- Nút và tên chương trên màn Đang nghe giữ khoảng cách ở cỡ chữ lớn; huỷ thao tác Back trên Android trả trình phát về trạng thái mở đầy đủ.
+
+### Lưu ý khi nâng cấp
+
+- Trên Android, Lưu thay đổi tạo một file sách mới mỗi lần; chọn tên và nơi lưu trong hộp của hệ thống. File đã lưu trước đó được giữ nguyên.
+- Bản này đổi logic chất lượng của Studio. Sách đang làm dở cần tiếp tục bằng đúng phiên bản đã bắt đầu; dùng bản mới cho dự án mới. Model phân tích mặc định vẫn là v5; các thử nghiệm model và nhạc offline chưa được bật.
+
 ## [0.4.180] - 2026-12-02
 
 ### Sửa lỗi

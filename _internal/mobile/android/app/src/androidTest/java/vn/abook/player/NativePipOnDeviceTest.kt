@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,6 +47,8 @@ class NativePipOnDeviceTest {
         click(awaitNode("Audit book 1"), long = true)
         // Nhãn lấy từ bảng chữ của app (S), không chép tay: bản chép "Mở màn hình đang nghe" theo tên khoá đã sai so với chữ thật "Mở trình phát".
         click(awaitNode(S.s_mo_man_hinh_dang_nghe_2426b4ad))
+        val playingBook = Playback.bookId
+        assertTrue("A real playback identity is required", playingBook.isNotEmpty())
         click(awaitNode(S.s_them_tuy_chon_a0b4bb6e))
         click(awaitNode(S.s_cua_so_mini_65edeb9b))
         val deadline = SystemClock.uptimeMillis() + 10000
@@ -62,6 +65,6 @@ class NativePipOnDeviceTest {
         val restoreDeadline = SystemClock.uptimeMillis() + 10000
         while (activity.isInPictureInPictureMode && SystemClock.uptimeMillis() < restoreDeadline) SystemClock.sleep(40)
         assertFalse("Restoring app must leave OS PiP", activity.isInPictureInPictureMode)
-        assertTrue("Restored player retains the current book", awaitNode("Audit book 1").isVisibleToUser)
+        assertEquals("Restoring PiP retains the playback book identity", playingBook, Playback.bookId)
     }
 }

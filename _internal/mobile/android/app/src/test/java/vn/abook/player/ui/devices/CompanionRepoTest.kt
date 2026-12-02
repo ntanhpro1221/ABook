@@ -8,6 +8,27 @@ import vn.abook.player.ui.FakeCompanionCore
 
 /** Máy phát khác (CompanionRepo) không cần Android: lượt hỏi định kỳ, lỗi mạng thoáng qua. */
 class CompanionRepoTest {
+    @Test fun confirmedCastVolumeSendsOnlyToThatRenderer() = runBlocking {
+        val core = FakeCompanionCore()
+        core.rows.getJSONObject(0).put("via", "cast").put("volume", 37)
+        val repo = CompanionRepo(core) { 1_000 }
+        repo.refresh()
+        val player = repo.state.value.players.single()
+        assertEquals(37, player.volume)
+        repo.send(player, "volume", level = 42)
+        assertEquals("main", core.commands.single().first)
+        assertEquals(42, core.commands.single().second.getInt("level"))
+        assertEquals("volume", core.commands.single().second.getString("action"))
+    }
+
+    @Test fun missingOrDeniedVolumeDoesNotInventACapability() {
+        val row = org.json.JSONObject().put("device", "cast:test").put("via", "cast")
+        assertEquals(null, OtherPlayer.from(row).volume)
+        row.put("volume", 101)
+        assertEquals(null, OtherPlayer.from(row).volume)
+        row.put("volume", 30).put("capabilities", org.json.JSONObject().put("volume", false))
+        assertEquals(null, OtherPlayer.from(row).volume)
+    }
     @Test
     fun `a dropped poll stops saying it once the next poll gets through`() = runBlocking {
         val core = FakeCompanionCore()

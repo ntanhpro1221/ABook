@@ -1148,6 +1148,8 @@ class NowPlayingUiTest {
     @Config(qualifiers = "w1300dp-h780dp-xxhdpi")
     fun largeWidthPutsTheControlsBesideTheReadFace() {
         show()
+        rule.onNode(inWindow(hasTestTag("cover_title")), useUnmergedTree = true)
+            .assertTextEquals(FakeNowPlayingModel.demoState().bookTitle)
         val transport = bounds("transport")
         val side = bounds("player_read_side")
         val text = bounds("read_along_text")
@@ -1173,6 +1175,7 @@ class NowPlayingUiTest {
     @Config(qualifiers = "w1300dp-h780dp-xxhdpi")
     fun largeWidthDarkWithLongTitles() {
         show(dark = true, longTitles = true, playing = true)
+        rule.onNode(inWindow(hasTestTag("cover_title")), useUnmergedTree = true).assertTextEquals(LONG_BOOK)
         rule.onNode(inWindow(hasText(LONG_CHAPTER))).assertIsDisplayed()
         shot("large_dark")
     }

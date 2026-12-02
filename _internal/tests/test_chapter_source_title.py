@@ -1,5 +1,4 @@
 import hashlib
-import sqlite3
 import json
 
 from abook.webui import book_edits, listen_view, packages, store
@@ -10,14 +9,13 @@ def test_project_source_title_survives_rename_revert_and_reopen_without_audio_ch
     project = make_project(tmp_path)
     audio = store.chapter_audio_paths(project)[1]
     checksum = hashlib.sha256(audio.read_bytes()).hexdigest()
-    with sqlite3.connect(project / store.DB_NAME) as connection:
-        original = connection.execute("SELECT title FROM chapters WHERE id=1").fetchone()[0]
+    original = listen_view.chapters(project)[0]["fullTitle"]
     store.set_chapter_title(project, 1, "Renamed chapter", "")
     chapter = listen_view.chapters(project)[0]
-    assert chapter["sourceTitle"] == original
+    assert "sourceTitle" not in chapter
     assert chapter["fullTitle"] == "Renamed chapter"
     store.set_chapter_title(project, 1, None)
-    assert listen_view.chapters(project)[0]["sourceTitle"] == original
+    assert listen_view.chapters(project)[0]["fullTitle"] == original
     assert hashlib.sha256(audio.read_bytes()).hexdigest() == checksum
 
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RefreshCw, SkipBack, SkipForward } from "lucide-react";
 import { S } from "@/shared/strings.generated";
 import { SettingsBlock } from "@/shared/SettingsNav";
@@ -14,6 +14,16 @@ import { DeviceIcon, RemoteVolume, useRemoteCommand, useRemotePhones, type Remot
 function DeviceControls({ phone, receivedAt }: { phone: RemotePhone; receivedAt: number }) {
   const command = useRemoteCommand();
   const player = usePlayer();
+  const latest = useRef(player);
+  latest.current = player;
+  const handoff = useRef<{ track: typeof player.track; playing: boolean } | null>(null);
+  const finishHandoff = (ok: boolean) => {
+    const sent = handoff.current;
+    handoff.current = null;
+    if (!sent || latest.current.track !== sent.track) return;
+    if (ok) latest.current.close();
+    else if (sent.playing) latest.current.resume();
+  };
   const readPosition = useClockReader();
   const book = useListenBook(player.track?.bookId);
   const owner = typeof book.data?.remote === "object" ? book.data.remote.device : undefined;
@@ -23,9 +33,9 @@ function DeviceControls({ phone, receivedAt }: { phone: RemotePhone; receivedAt:
   const ack = phone.acks.find((item) => item.id === waiting);
   useEffect(() => {
     if (!waiting) return;
-    if (ack) { setWaiting(""); if (!ack.ok) setProblem(ack.message || S.s_khong_lam_duoc_lenh_nay_9dea7638); return; }
+    if (ack) { setWaiting(""); finishHandoff(ack.ok); if (!ack.ok) setProblem(ack.message || S.s_khong_lam_duoc_lenh_nay_9dea7638); return; }
     // A queued phone command expires on the server after 15 seconds.
-    const timer = window.setTimeout(() => { setWaiting(""); setProblem(S.s_khong_lam_duoc_lenh_nay_9dea7638); }, 16_000);
+    const timer = window.setTimeout(() => { setWaiting(""); finishHandoff(false); setProblem(S.s_khong_lam_duoc_lenh_nay_9dea7638); }, 16_000);
     return () => window.clearTimeout(timer);
   }, [waiting, ack]);
   const busy = command.isPending || !!waiting;
@@ -40,14 +50,14 @@ function DeviceControls({ phone, receivedAt }: { phone: RemotePhone; receivedAt:
   const hasBook = !!phone.bookId && phone.chapterId !== null;
   const load = async () => {
     if (!player.track || busy) return;
-    const wasPlaying = player.playing;
+    handoff.current = { track: player.track, playing: player.playing };
     player.pause();
     try {
       const reply = await command.mutateAsync({ device: phone.device, command: { action: "load", bookId: player.track.bookId,
         chapterId: player.track.chapterId, seconds: readPosition().time, record: phone.via === "cast" ? player.track.recordId : undefined } });
-      player.close();
       if (phone.via === "remote" && reply.id) setWaiting(reply.id);
-    } catch (error) { setProblem((error as Error).message); if (wasPlaying) player.resume(); }
+      else finishHandoff(true);
+    } catch (error) { setProblem((error as Error).message); finishHandoff(false); }
   };
   return <section aria-label={phone.name} className="space-y-2 border-b border-line py-3 last:border-0">
     <div className="flex items-start gap-2"><DeviceIcon kind={phone.kind} className="mt-1 size-4 shrink-0" />

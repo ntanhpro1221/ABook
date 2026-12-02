@@ -668,12 +668,12 @@
     "reason": "Reviewed by merge176 (24-11) old/new crop of the changed band vs v0.4.175: heart (bb223591f) adds 'Yêu thích' to the book page action row (5 cells); labels whole, scrims unchanged, nothing else moved. link_book_mini_light.png"
   },
   "_internal/mobile/android/app/src/test/snapshots/link_np_book_dark.png": {
-    "sha256": "93b1bb5aaa565e16b1d914434e4869d129c8d45cefb9d8d516618c74eee8b5d2",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "7862ef324bfec0cbbded2f56bde27bb4da0f7836841624d8b39e697d1eb2ecbd",
+    "reason": "0.4.181 visual review link_np_book_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/link_np_book_light.png": {
-    "sha256": "c1c53c5b26710ecd7e52b4de79a7734fd871db9fda544b9fc2eb985c77ee3621",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "cd37e75a2958d967d0e24bd4680445d685137b21f3737b4dfaef7950fc0047f8",
+    "reason": "0.4.181 visual review link_np_book_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/mini_long_title_dark.png": {
     "sha256": "33207923975f49016d1774e3223bd46738a06b21fed988fad9ca6c885ec5e1ea",
@@ -708,28 +708,28 @@
     "reason": "Reviewed by rel174 (22-11) side by side with v0.4.173 (written by 7ec4a2610): left174: 12 px small-cover corners and the wrapping primary label. No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_130_dark.png": {
-    "sha256": "8beccf37d05ccee8fe4f862880c4d77f251f1108c64561756330d3e25c5724f8",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "1272b7ac6a46b4589e6d8e5c1e356687b0a56a982cd9a40e759d8677c1757656",
+    "reason": "0.4.181 visual review music_audio_sheet_130_dark.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_130_dark_bottom.png": {
-    "sha256": "701c06d530a8269d2c28f4038e460f750d921fef38e250a218bbdd762bc2690e",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "61d1ef80ad5c20cfafc897000d0ef93c0bba3fe46d1f8ac4617fe8a95abf805a",
+    "reason": "0.4.181 visual review music_audio_sheet_130_dark_bottom.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_130_dark_off.png": {
-    "sha256": "bd0c4cdb3bc96bdc1ad0ceac26100fdd64851bd48e57531c4217c3ca05ef4930",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "537581e6baf2e992e450451252714c24c94b2c56e84fd3a153ecf97098e17992",
+    "reason": "0.4.181 visual review music_audio_sheet_130_dark_off.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_130_light.png": {
-    "sha256": "8b67f3ab896fcab2c0984e726216eda50f01b52a79ceef1ef889cb42ac96e4ee",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "c599d3feb21764f87b2b4c123ae2a06ba5923e38532e0416d62fc52cd8a81099",
+    "reason": "0.4.181 visual review music_audio_sheet_130_light.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_130_light_bottom.png": {
-    "sha256": "daab448d29b7ec70403618f5d31774441b2a93b30df8006fa5f5470579fe93bd",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "f0fce90b5257d6a832f74ce7a85df8e48b0d7f6280a9cddca57498f720db316c",
+    "reason": "0.4.181 visual review music_audio_sheet_130_light_bottom.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_130_light_off.png": {
-    "sha256": "85a0cd67841d16c88e3c17c65128ffa62aea84f5490a35d8864421c63501cb95",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "5f8476732aa5f034d9c5ef48ba7e52b42796e2ef25dca92dcb358fefa6a6dd1f",
+    "reason": "0.4.181 visual review music_audio_sheet_130_light_off.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_dark.png": {
     "sha256": "09d104f8d4b1d663359c12265237ce70532efea342b7f26802f7549d546cd645",
@@ -744,12 +744,12 @@
     "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_full_130_dark.png": {
-    "sha256": "39cef9b6a009bea78dc6681a85a5c31eb58c95341cc3a78ab24f7a575c96a912",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "c1ebaa56415280e81eb6e4bd8281fd0c2d4acf32ece50e36aabca9c5c523d588",
+    "reason": "0.4.181 visual review music_audio_sheet_full_130_dark.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_full_130_light.png": {
-    "sha256": "7a12501bbaf6ff8396040ec348ccd316b2ac679d64c19e77bed1c5f68d52cac7",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "60e0f86a27d5d6d35925f69b5f3ac608082b8b81a1c210cf57f14b166f19ac2e",
+    "reason": "0.4.181 visual review music_audio_sheet_full_130_light.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/music_audio_sheet_full_dark.png": {
     "sha256": "65e1be6b6a60e7adb36a940384f36852ef35fbbdbbe3b340ecb7c719a183058b",
@@ -1032,28 +1032,28 @@
     "reason": "Reviewed by rel174 (22-11) side by side with v0.4.173 (written by b0914f160): data names preserved and action labels shortened (for example the unpair confirmation). No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_anchor_caught_up_font130_light.png": {
-    "sha256": "342b7848f06f28b9676a339b84903cc8684c0cf500fbc39b95b8a52e9f0a42e8",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "ddd80e3705530ed7590a5cdc43d946fda8fbaf8f56a4c0726702b39a5c29d8ad",
+    "reason": "0.4.181 visual review np_anchor_caught_up_font130_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_anchor_ended_font130_light.png": {
-    "sha256": "c5e67d94c25e7675097961802947f4c41c667e81f7f33d85b84420625d3c4d3d",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "5ea0b3e6e41c7c682fba62777e49b53cf3c3dcccdbc419c9df8bf79b2418a9bf",
+    "reason": "0.4.181 visual review np_anchor_ended_font130_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_anchor_error_font130_light.png": {
-    "sha256": "bca0f167b555e23950c7965a24bd6a76e2a53ad1fe7fbbd641e4944f1ef71bad",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "624d5ffd2907711aeefe7e72b132f0267249885894b0734970c5ad7e1141a49a",
+    "reason": "0.4.181 visual review np_anchor_error_font130_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_anchor_long_font130_light.png": {
-    "sha256": "28ccfe1b459d69011eb9036104b242d2c45c30e675551afffd71fc9ac386a842",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "d0b30e27ff15ae129ab41d7b61bed5ee687142b569ea949cdd235d42f31410f9",
+    "reason": "0.4.181 visual review np_anchor_long_font130_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_anchor_sleep_font130_light.png": {
-    "sha256": "59e1e9a7604e115b26875e638f2527a6b9bb776ae23de90c57c0b02a1ef245a1",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "975ddff1e1e4af7e16dce7528d74b8af6cf437ce2872f62b789375ca7af4c013",
+    "reason": "0.4.181 visual review np_anchor_sleep_font130_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_anchors_font130_light.png": {
-    "sha256": "3716423955caa973bcbf2f5292b99a6b97902df653dfe8c9b18c42e14b30f0cc",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "e9f9a956cf0f9d07588add316da76761aa4f066266f379cea6e774264207061d",
+    "reason": "0.4.181 visual review np_anchors_font130_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_audio_412_light.png": {
     "sha256": "46936e2745501e49c3a58fcdde3de43c6e17d0585dd86f64259e3e21e4e2e187",
@@ -1064,12 +1064,12 @@
     "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_caught_up_dark.png": {
-    "sha256": "226aee71ce6674d72919d4e45ee2788fd57a9f2555b6ab24943e791806de34c5",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "3dd5161fcaaa892e92621df1873e5713a0b03f8ab84285cb47f111f651859fb2",
+    "reason": "0.4.181 visual review np_caught_up_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_caught_up_light.png": {
-    "sha256": "548377f6d9d00e8200c13832917775b26b193d79facd66dc2b07cf61b7b4cba5",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "7f91a54a4a0dd10c6901bae5df85c6a4ee7be20b377448e7e1a404fb263e9c75",
+    "reason": "0.4.181 visual review np_caught_up_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_chapters_dark.png": {
     "sha256": "e7ea88309008a053e636ee56f3cbb848623d13662d1edaaa80f0b0b2d8316ea0",
@@ -1080,44 +1080,44 @@
     "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_ended_light.png": {
-    "sha256": "bcc0ea9ae22f4af96128a077ac7b2fdb04fe14114e700119584704dae5f4e498",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "04a21454ebbf8d438dd242f9488773734378683a8653b70287989a897c0edadd",
+    "reason": "0.4.181 visual review np_ended_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_heart_off_dark.png": {
-    "sha256": "75bfaae05a712d4829dc0241f49647ccd2bda49d1ef9f8531d752d3995087c56",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "5f554af28909bd78a1d58452339cdaf360a1c077977840552ae82418e067da8b",
+    "reason": "0.4.181 visual review np_heart_off_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_heart_off_light.png": {
-    "sha256": "20210d726a3add486e51f63d751f021041ca766284f0f9407a97e3113f94496b",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "b00f6530536cb18ae5f7ac71627ebd8343a5ea178126f22be73a774b445b7e4c",
+    "reason": "0.4.181 visual review np_heart_off_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_heart_on_dark.png": {
-    "sha256": "9e546892396f37c253cc198e3434fa3c7b7b45528e090be96ecc2369241d15b8",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "00f051962ea7b0c903bf3fdde0f032a9bba76d598ea080f786e21ee92ecfc982",
+    "reason": "0.4.181 visual review np_heart_on_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_heart_on_font130_light.png": {
-    "sha256": "ca6905d3b5081e3a0d7c1db38dcbd42a42baa9118bdbc45f5184c2d2a69c138c",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "b70c863599bb4d31a395417ffd8edf8128984f1aa88c500b9088cb0890c94716",
+    "reason": "0.4.181 visual review np_heart_on_font130_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_heart_on_light.png": {
-    "sha256": "a394ab7c4ec49ac3b50a2ff99c342c407f8d15134c6018589452d4c407e94172",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "a30c11a34b2fa1377912a911542bf691886a4dbaee47e96c53a475c6fdf4b4db",
+    "reason": "0.4.181 visual review np_heart_on_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_large_dark.png": {
-    "sha256": "a8053d1aaba56dd3dd92456af8eabad58b0a4af73b4e5f3ccc45bcdd8f5395cb",
-    "reason": "Reviewed by merge176 (24-11) old/new crop vs v0.4.175: heart (bb223591f) adds 'Yêu thích' to the Now Playing secondary row (4 cells); labels whole incl. font 130 %, transport row unchanged. np_large_dark.png"
+    "sha256": "32db6938d22e307a4ac23be7c0267d0b7a4f78d1828cc15e53b5852db752ba77",
+    "reason": "0.4.181 visual review np_large_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_large_light.png": {
-    "sha256": "b28e2aa7917816727fbcfd42d935fd023546fea6dc31d9d28328bc6e33b0e3e6",
-    "reason": "Reviewed by merge176 (24-11) old/new crop vs v0.4.175: heart (bb223591f) adds 'Yêu thích' to the Now Playing secondary row (4 cells); labels whole incl. font 130 %, transport row unchanged. np_large_light.png"
+    "sha256": "9b8454021e5c6beae56eaaf2e1a175ec91d120a99ca73d8234af05020ec6ff51",
+    "reason": "0.4.181 visual review np_large_light.png: Large light fixture uses the short demo title; old cover incorrectly used the long-title fixture. Visible cover-title assertions now bind both wide fixtures to their requested title."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_long_dark.png": {
-    "sha256": "3537dc8fedb997641e7ea113f7370fa2e817735f1e5c050dc4e3e65ff172993d",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "a51de299bd6095f1c5d7f399f45b1ce32bb07f0bd64209d2bf0b8d64a716d305",
+    "reason": "0.4.181 visual review np_long_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_long_light.png": {
-    "sha256": "031d1eac3aed7562eca88726d98448062e0963c798029df59686ac464171e687",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "efecbd38614b95483747635c12276ae53d5b0c43f8f8f540c081b20f2e0851eb",
+    "reason": "0.4.181 visual review np_long_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_look_dark.png": {
     "sha256": "678d3c52134e2ab56351a4163d67647433b67adf92dbd59bd960e133a7360d75",
@@ -1140,24 +1140,24 @@
     "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_note_dark.png": {
-    "sha256": "73f4e96b02ad93900bdcf5994b02988da131c682873cd15134938e86aab6ad6e",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "4fccede34a3e0a25777b9d0be3f2865eba5bc0d92d3bf99daaa47f60025bbe38",
+    "reason": "0.4.181 visual review np_note_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_note_light.png": {
-    "sha256": "2b3f5638e9f860c70ac5ff4cd03845ffb745f1dd23d1d16b708e946f6f39fe7d",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "ec29f3b07d566ec8658541e2bf94a18f75b8d87566ad90527f347960a45c5f7e",
+    "reason": "0.4.181 visual review np_note_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_opening_start.png": {
     "sha256": "0f0c5d6fb35428e5634cce076336d5fdc2124ad6a8520481922dfb6e5536f079",
     "reason": "Reviewed by rel174 (22-11) side by side with v0.4.173 (written by 7ec4a2610): left174: 12 px small-cover corners and the wrapping primary label. No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_paused_dark.png": {
-    "sha256": "75bfaae05a712d4829dc0241f49647ccd2bda49d1ef9f8531d752d3995087c56",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "5f554af28909bd78a1d58452339cdaf360a1c077977840552ae82418e067da8b",
+    "reason": "0.4.181 visual review np_paused_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_paused_light.png": {
-    "sha256": "20210d726a3add486e51f63d751f021041ca766284f0f9407a97e3113f94496b",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "b00f6530536cb18ae5f7ac71627ebd8343a5ea178126f22be73a774b445b7e4c",
+    "reason": "0.4.181 visual review np_paused_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_audio_dark.png": {
     "sha256": "ecc5163935609eb9f03021a1862fa5c3fc37c627aefad095ee7dcec0e89e57b7",
@@ -1168,16 +1168,16 @@
     ]
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_audio_font130_dark.png": {
-    "sha256": "eaaba052c3ad2a571d3fdab99db94eaff47b9a07a45c4e89b7d5375bddca9519",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control.",
+    "sha256": "e5757d657d65c1bacf156adff30704e3b298917ae17ad013e7088935fc60d5a6",
+    "reason": "0.4.181 visual review np_picker_audio_font130_dark.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned.",
     "scroll_dimensions": [
       1080,
       10200
     ]
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_audio_font130_light.png": {
-    "sha256": "eb0d20c376c9380a8b1da6e0815b2f675d899f4d6c535770c075a69cba7c41b2",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control.",
+    "sha256": "22e16d1cab1fbde2cbcf9f78612e84aafdc63ab8e61da4f6b9478fc57339367e",
+    "reason": "0.4.181 visual review np_picker_audio_font130_light.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned.",
     "scroll_dimensions": [
       1080,
       10200
@@ -1192,40 +1192,40 @@
     ]
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_look_font130_dark.png": {
-    "sha256": "85fb2aed170325868b8f4e4d0a7ccb1893f2ae9eb8929ff1ec604f35e0239c8e",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "e236bbcc116f372d9075817a2f86a8af59d887dbf4be9414df395f98f146744d",
+    "reason": "0.4.181 visual review np_picker_look_font130_dark.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_look_font130_light.png": {
-    "sha256": "b091dc173fa0925649ff1be1dd9253a27244ac6842c3f3d5c0500043203b2a2b",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "55941210c34b06509f26f61cbe228b1f5c7e9ad88b6f3cf2ccb214f1e2dbf0fb",
+    "reason": "0.4.181 visual review np_picker_look_font130_light.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_sleep_chapters_light.png": {
     "sha256": "292078c09654bb53ba0ecda3eeaa72197504655fb8a26173aad52e8488fac1f6",
     "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_sleep_font130_dark.png": {
-    "sha256": "51333766bfd6fab9cb9d3f35be0f2ecbb38e6d915841fa41b1a66903c4d48e27",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "34d0ced435b947004ff708bab2ecb140059acee0e86f6651234d30794412bad9",
+    "reason": "0.4.181 visual review np_picker_sleep_font130_dark.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_sleep_font130_light.png": {
-    "sha256": "88f95e40517330d0fb47f17894dcc6ac0358456dd124c1a6ee7b840a6d1427b8",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "d3542c1b079c5a0ad707a2984b98447e4191f3826706d3e6bbee1408fa281e19",
+    "reason": "0.4.181 visual review np_picker_sleep_font130_light.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_speed_font130_dark.png": {
-    "sha256": "8d7793cef0aaff13f78cb1283cd8079f1c256a440da6b1442f08ab38cccb5449",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "12e0c4654e6b3ecddb279f5e05c8233b9b1aac6ab9de71026d3fde974e944ec7",
+    "reason": "0.4.181 visual review np_picker_speed_font130_dark.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_picker_speed_font130_light.png": {
-    "sha256": "9c887b33cb6440ad066efb258e04cf09c9029ae3e2e3b75f4911215b13d933f0",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "9f9ef33a4eeb9aabfd2792e1be15ba5d65e13c3fc333261bd5cb0837e496e804",
+    "reason": "0.4.181 visual review np_picker_speed_font130_light.png: Compared the full player sheet pair: heading, ruler values, switches and action labels remain legible; the shared action-label sizing keeps words intact and aligned."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_playing_dark.png": {
-    "sha256": "197d9bd4dfb90fb08286f53b8228f957e5bca43255a90226fc88be46a3090486",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "32bacaf6b4e10218bf2809135f0a685b76c2bbe2c456f97318c15dc42894796e",
+    "reason": "0.4.181 visual review np_playing_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_playing_light.png": {
-    "sha256": "374607a917eb2d05e34a95a1fb77e5738c2712855ec620b10bff6a55270335f6",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "caeff34298701ca916b106eb5ef3474eb61ac6ecc4ca897ed634053325a4aadf",
+    "reason": "0.4.181 visual review np_playing_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_prepare_light.png": {
     "sha256": "7c085af7ab1af9d88b83be00726950dca024170b6efe9cb90a7169275c0a31b5",
@@ -1236,40 +1236,40 @@
     "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_reading_dark.png": {
-    "sha256": "bd42c47662d0e479c7d5f8d5bbd77df4130d9467f5cac095a068f03c0d09c623",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "abc8ee46611523a87ae54234aa7ec9ca880003d093fb8e3d4015aea959d9e4a6",
+    "reason": "0.4.181 visual review np_reading_dark.png: Compared reader/player pair: cursor highlight, read-mode switch, sentence layout, return chip and transport remain visible after the shared action-label sizing change."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_reading_follow_light.png": {
-    "sha256": "4cbf110e6e85b2b934001eea80925d7f132602987c4687a2c11665dcf3995d80",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "60e761280e2cf89c144680b4a99079b738a61040ef7ffd100706b59863cce7c0",
+    "reason": "0.4.181 visual review np_reading_follow_light.png: Compared reader/player pair: cursor highlight, read-mode switch, sentence layout, return chip and transport remain visible after the shared action-label sizing change."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_reading_light.png": {
-    "sha256": "2ba4a203e2d6085dfa13a11bb7a82651821c91823e31e8a6ca5788148aca1688",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "e0f5a277e8399216898489f3a33c020d82728d3e126a8f37f7c515d085167bcd",
+    "reason": "0.4.181 visual review np_reading_light.png: Compared reader/player pair: cursor highlight, read-mode switch, sentence layout, return chip and transport remain visible after the shared action-label sizing change."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_reading_mid.png": {
-    "sha256": "c3319fbab5db867e59f43313fe4d6a42a665b3f4caffc9f186354ea560381d0c",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "ed935438150458040e1d6889c9208776e80ecaae28264a73461c6306f7117ba3",
+    "reason": "0.4.181 visual review np_reading_mid.png: Compared reader/player pair: cursor highlight, read-mode switch, sentence layout, return chip and transport remain visible after the shared action-label sizing change."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_return_chip_light.png": {
-    "sha256": "f455ef14aed5c101ec027f95ee2e920f05bdb4ef2dce23083607173a12efdec6",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "a825fb2cce0ecee13c20e23651e0fcf29a6ab6d259421f46e110076b92a64e3b",
+    "reason": "0.4.181 visual review np_return_chip_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_return_chip_listen_font130_dark.png": {
-    "sha256": "8b0b6370d5b5169d976ac6afb50f2d68b4d04bf4ec5dc346b0f4d3af8dbbb293",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "43e6cedfb720ff8009ca1334b2419f0bdd8b20b4e61f53e4fbcd49e61cc022e9",
+    "reason": "0.4.181 visual review np_return_chip_listen_font130_dark.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_return_chip_listen_font130_light.png": {
-    "sha256": "3a4f149c190d7d664c373e0a1ebbb84634113341510d6d254806129fae1ffadf",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "b7f8ffa554714995ebe65dad355147476cab17cf9c00225673c7086d1afd7b48",
+    "reason": "0.4.181 visual review np_return_chip_listen_font130_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_return_chip_read_font130_dark.png": {
-    "sha256": "ccde2c952d556742410eeac8dedc5c9602fdf79df658f020c6a5536bc20697cb",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "3491026f5baf56f1f193b76533cb85120b42870f3df37fc39bea033d9c16f18b",
+    "reason": "0.4.181 visual review np_return_chip_read_font130_dark.png: Compared reader/player pair: cursor highlight, read-mode switch, sentence layout, return chip and transport remain visible after the shared action-label sizing change."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_return_chip_read_font130_light.png": {
-    "sha256": "c29aeeed007b3a1d76477675ace58c36092a00bd4ab3d47ab74983d8bed84e35",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "6c4240f41a249269584fb003a9836930be8854b87d3eff25b93508848d35cdf0",
+    "reason": "0.4.181 visual review np_return_chip_read_font130_light.png: Compared reader/player pair: cursor highlight, read-mode switch, sentence layout, return chip and transport remain visible after the shared action-label sizing change."
   },
   "_internal/mobile/android/app/src/test/snapshots/np_sleep_dark.png": {
     "sha256": "7213d352089d6d34464b1cc56b6026d097f6760ff4a7a9d919765499adf6c372",
@@ -1452,16 +1452,16 @@
     "reason": "Reviewed by merge176 (24-11) old/new crop vs v0.4.175: heart (bb223591f) adds 'Yêu thích' to the Now Playing secondary row (4 cells); labels whole incl. font 130 %, transport row unchanged. shell_now_playing_mid_light.png"
   },
   "_internal/mobile/android/app/src/test/snapshots/shell_now_playing_open_light.png": {
-    "sha256": "c1c53c5b26710ecd7e52b4de79a7734fd871db9fda544b9fc2eb985c77ee3621",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "cd37e75a2958d967d0e24bd4680445d685137b21f3737b4dfaef7950fc0047f8",
+    "reason": "0.4.181 visual review shell_now_playing_open_light.png: Compared player pair: cover/chapter content, state notice, progress and transport retained; secondary action labels have deliberate word-aware spacing and a shared glyph-row height."
   },
   "_internal/mobile/android/app/src/test/snapshots/shell_push_mid_light.png": {
     "sha256": "baf81c14de6653328acb86ba0e690e9abe34cb3f73eb7675e1d3a1d4ffde51ff",
     "reason": "Reviewed by merge176 (24-11) old/new vs v0.4.175: heart (bb223591f) adds 'Yêu thích' to the scrollable library filter row (edge fade at normal width) and drops the old 4dp indent of the tile's second meta line; covers and titles unchanged. shell_push_mid_light.png"
   },
   "_internal/mobile/android/app/src/test/snapshots/shell_read_along_from_book_light.png": {
-    "sha256": "3171de8a0f05ca07e2e49ce23205fe9e46707c250c474033dd491ff99a98f368",
-    "reason": "Reviewed by rel177 (26-11) against v0.4.176 pixel by pixel: the only change in every image lies inside the top Nghe / Đọc theo switch band (y <= 117 px); the two labels sit about 1px lower because the player mode tabs now measure the full switch height (touch target was 17.67dp). No clipped text, overlap or misplaced control."
+    "sha256": "734c09db4788e2d6610af128b8b9d6a42feabac67488dc8aded4db54cd1da113",
+    "reason": "0.4.181 visual review shell_read_along_from_book_light.png: Compared reader/player pair: cursor highlight, read-mode switch, sentence layout, return chip and transport remain visible after the shared action-label sizing change."
   },
   "_internal/mobile/android/app/src/test/snapshots/shell_settings_dark.png": {
     "sha256": "dd6d33d7986f17cc797af5a351f5cd8ac1e666a063b43f7233fb5a880641eab9",
@@ -1682,5 +1682,13 @@
   "_internal/mobile/android/app/src/test/snapshots/splash_light.png": {
     "sha256": "1407ced2b878e8976a539e1db0b4339ddcac767e582d69435a513383924d22e4",
     "reason": "Visually reviewed on 2026-11-30 for release 0.4.180: centered fan and sound-wave mark on an uninterrupted forest-green launcher background in both themes; no text, clipped artwork, extra controls or private content. Both 360 by 780 PNG images are intentionally identical."
+  },
+  "_internal/mobile/android/app/src/test/snapshots/p3_studio_templates_dark.png": {
+    "sha256": "67e370b7d57bc43853a3ef58c8208c914f129b2deeb3d22a05bcecd888f2e84e",
+    "reason": "0.4.181 visual review p3_studio_templates_dark.png: New Studio template section: default/custom names, voice-quality summary, Apply/Rename/Delete and Save-as-template are readable in both themes."
+  },
+  "_internal/mobile/android/app/src/test/snapshots/p3_studio_templates_light.png": {
+    "sha256": "91d69cca9a3f8503f42d5b1e8d56dd0e8c991b4fb0b8f0ae3583113762b157ec",
+    "reason": "0.4.181 visual review p3_studio_templates_light.png: New Studio template section: default/custom names, voice-quality summary, Apply/Rename/Delete and Save-as-template are readable in both themes."
   }
 }

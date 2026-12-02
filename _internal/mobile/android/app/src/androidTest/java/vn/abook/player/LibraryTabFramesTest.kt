@@ -210,6 +210,9 @@ class LibraryTabFramesTest {
                 bitmap.recycle()
                 val row = JSONObject().put("page", page).put("touchToFirstFrameMs", (firstDraw-tappedAt)/1e6)
                     .put("touchToFirstCompletedFrameMs", (firstCompleted-tappedAt)/1e6)
+                    // Final pixels validate eventual selection, never which frame
+                    // first showed it. The checker treats these runs as diagnostic.
+                    .put("targetFrameValidated", false)
                     .put("touchX", x).put("touchY", y).put("indicatorX", finalTarget.centerX()).put("validated", true)
                     .put("indicatorY", indicatorY)
                     .put("indicatorChangeMs", if (indicatorChanged > 0) (indicatorChanged-tappedAt)/1e6 else -1)

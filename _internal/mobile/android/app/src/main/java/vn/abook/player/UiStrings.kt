@@ -262,6 +262,7 @@ internal object S {
     const val s_ai_nghi_cau_nay_1d5dd20c = "Ai nghĩ câu này?"
     const val s_ai_noi_cau_nay_0e00a5c7 = "Ai nói câu này"
     const val s_ai_noi_cau_nay_39d97e95 = "Ai nói câu này?"
+    fun s_am_luong_0_0a64b489(p0: Any?): String = "Âm lượng " + p0.toString() + "%"
     const val s_am_luong_5dafca26 = "Âm lượng"
     const val s_am_luong_phai_tu_0_toi_100_fbc8dad2 = "âm lượng phải từ 0 tới 100"
     const val s_am_sac_8c2f4e1a = "Âm sắc"
@@ -1052,6 +1053,7 @@ internal object S {
     fun s_da_co_0_trong_sach_ban_dat_ten_khac_de_tra_1c5bd10d(p0: Any?): String = "Đã có “" + p0.toString() + "” trong sách — bạn đặt tên khác để tránh nhầm người."
     const val s_da_co_7610f1dd = "Đã có"
     const val s_da_co_du_an_lam_tu_nhung_file_nay_dc6be32b = "Đã có dự án làm từ những file này"
+    const val s_da_co_mau_8527783b = "Đã có mẫu “"
     const val s_da_co_san_90ac4add = "Đã có sẵn"
     const val s_da_co_trong_thu_vien_3bb6eeb4 = "Đã có trong thư viện"
     const val s_da_doc_san_ca_cuon_chi_con_ghep_thanh_file_d6e392df = "Đã đọc sẵn cả cuốn - chỉ còn ghép thành file, không đọc lại."
@@ -1570,6 +1572,8 @@ internal object S {
     const val s_ghi_cong_nhac_nen_txt_7e007e4b = "Ghi công nhạc nền.txt"
     const val s_ghi_cong_o_dau_f9a38207 = "ghi công ở đầu"
     const val s_ghi_cong_ung_ho_hay_nguon_o_cuoi_3e177025 = "ghi công, ủng hộ hay nguồn ở cuối"
+    const val s_ghi_de_5e4cd1eb = "Ghi đè"
+    const val s_ghi_de_bang_cac_lua_chon_hien_tai_c2f33cd5 = "”. Ghi đè bằng các lựa chọn hiện tại?"
     const val s_ghi_lai_923c1fd4 = "Ghi lại"
     const val s_gia_huy_mien_trung_3ebc7d70 = "Gia Huy - miền Trung"
     fun s_giai_ma_thieu_duoc_0_1_mau_file_ngan_hon_l_ab35ca09(p0: Any?, p1: Any?): String = "giải mã thiếu: được " + p0.toString() + " / " + p1.toString() + " mẫu (file ngắn hơn loopEnd'?)"
@@ -1636,6 +1640,7 @@ internal object S {
     const val s_giong_edge_tra_loi_qua_cham_3e7102f2 = "Giọng Edge trả lời quá chậm"
     const val s_giong_gui_chu_sach_ra_ngoai_ban_cho_phep_o_5bde3abf = "Giọng gửi chữ sách ra ngoài — bạn cho phép ở ABook → Phát hoặc dùng giọng máy."
     const val s_giong_hay_doc_ngay_tren_may_khong_can_mang_69bed8de = "Giọng hay, đọc ngay trên máy, không cần mạng. Chữ của sách không rời máy."
+    const val s_giong_ke_cc1476e9 = "giọng kể"
     const val s_giong_khac_95c40f55 = "giọng khác"
     const val s_giong_khong_doc_theo_khuc_9aa6b209 = "Giọng không đọc theo khúc"
     fun s_giong_la_0_17f5fa0c(p0: Any?): String = "Giọng lạ: " + p0.toString()
@@ -1998,6 +2003,7 @@ internal object S {
     const val s_luu_ra_09838147 = "Lưu ra"
     fun s_luu_tat_ca_0_e16e7860(p0: Any?): String = "Lưu tất cả (" + p0.toString() + ")"
     const val s_luu_thanh_13374e92 = "Lưu thành"
+    const val s_luu_thanh_mau_3b28bc8b = "Lưu thành mẫu"
     const val s_luu_thay_doi_48ee3bfe = "Lưu thay đổi"
     const val s_m4b_c793d08a = "M4B"
     fun s_ma_da_huy_sau_0_lan_nhap_sai_ban_tao_ma_mo_7bd4cd99(p0: Any?): String = "Mã đã huỷ sau " + p0.toString() + " lần nhập sai — bạn tạo mã mới trên máy kia."
@@ -2031,6 +2037,8 @@ internal object S {
     const val s_mat_mang_giong_tam_dung_ban_bam_phat_de_th_3a49d55e = "Mất mạng, giọng tạm dừng — bạn bấm Phát để thử lại hoặc chọn giọng trên máy."
     fun s_mat_mang_o_0_1_ban_noi_wi_fi_roi_lam_truoc_6452e188(p0: Any?, p1: Any?): String = "Mất mạng ở “" + p0.toString() + "”" + p1.toString() + " — bạn nối Wi-Fi rồi làm trước lại."
     const val s_mau_bf45a510 = "Màu"
+    const val s_mau_luu_giong_chat_luong_va_cach_tao_sach_143fa4bf = "Mẫu lưu giọng, chất lượng và cách tạo sách."
+    const val s_mau_thiet_lap_be32f35e = "Mẫu thiết lập"
     fun s_may_0_1d53de0c(p0: Any?): String = "Máy " + p0.toString()
     fun s_may_0_bo_ghep_ebaf09ff(p0: Any?): String = "máy " + p0.toString() + " bỏ ghép"
     fun s_may_0_doc_chan_doan_1_dong_ae26058f(p0: Any?, p1: Any?): String = "máy " + p0.toString() + " đọc chẩn đoán (" + p1.toString() + " dòng)"
@@ -2569,11 +2577,13 @@ internal object S {
     const val s_ten_doc_lech_nhieu_67f22a5b = "Tên đọc lệch nhiều"
     fun s_ten_goc_0_b27cd007(p0: Any?): String = "Tên gốc: " + p0.toString()
     fun s_ten_goc_0_dea1648c(p0: Any?): String = "(tên gốc: " + p0.toString() + ")"
+    const val s_ten_goc_893370ef = "Tên gốc: "
     const val s_ten_hien_cua_mot_nhan_vat_trong_phan_sua_k_25fbd086 = "Tên hiện của một nhân vật trong phần sửa không hợp lệ."
     const val s_ten_hien_o_danh_sach_thiet_bi_da_ghep_cua_4261490a = "Tên hiện ở danh sách thiết bị đã ghép của máy này."
     const val s_ten_hien_thi_trong_thu_vien_c48c7ac6 = "Tên hiển thị trong thư viện"
     const val s_ten_ho_so_0ea145bd = "Tên hồ sơ"
     const val s_ten_ho_so_khong_duoc_de_trong_7b775530 = "Tên hồ sơ không được để trống"
+    const val s_ten_mau_f037fdd2 = "Tên mẫu"
     fun s_ten_moi_cua_0_ac5dd137(p0: Any?): String = "Tên mới của " + p0.toString()
     const val s_ten_mot_chuong_trong_phan_sua_khong_hop_le_4076479d = "Tên một chương trong phần sửa không hợp lệ."
     const val s_ten_nao_cung_on_095d4866 = "Tên nào cũng ổn"
@@ -2917,6 +2927,7 @@ internal object S {
     const val s_xin_chao_0dcb19e7 = "Xin chào."
     const val s_xin_chao_toi_se_doc_sach_cho_ban_nghe_ban_885b35e2 = "Xin chào, tôi sẽ đọc sách cho bạn nghe. Bạn thấy giọng này thế nào?"
     const val s_xin_mong_hay_cac_ban_ban_vui_long_moi_nguo_508113b9 = "^(?:(?:xin|mong|hãy|các bạn|bạn|vui lòng|mọi người)\\s+){0,2}(?:ủng hộ|ung ho|donate|donation)(?=[\\s:：,\\-–—]|\$)"
+    fun s_xoa_0_179508ae(p0: Any?): String = "Xoá: " + p0.toString()
     const val s_xoa_777195ab = "Xoá"
     const val s_xoa_bai_d554a496 = "Xoá bài"
     const val s_xoa_bai_nay_412d7001 = "Xoá bài này?"
@@ -3062,4 +3073,5 @@ internal object S {
     const val s_import_channel_note = "Tiến độ khi thêm sách từ file vào điện thoại"
     const val s_import_running_title = "Đang thêm sách"
     const val s_import_open_hint = "Bấm để mở sách."
+    const val s_save_choose_new_document = "Hãy chọn tên mới để giữ nguyên bản cũ."
 }

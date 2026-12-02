@@ -134,6 +134,12 @@ fun OtherPlayersSheet(repo: CompanionRepo, local: PlayerRepo, dismiss: () -> Uni
                                 TextAction(S.s_phat_tren_0_1_757da6a7(remote.name, if (remote.protocol == "gcast") " (Google Cast)" else ""), { send("remote_load_${remote.device}") { repo.handOff(remote, here, local.positionMs() / 1000.0, local::pause) } }, "remote_load_${remote.device}", align = Alignment.CenterStart, pending = sending == "remote_load_${remote.device}")
                             }
                             Reveal(remote.book.isNotEmpty()) { TextAction(S.s_an_9c7a6c2d, { repo.hide(remote); dismiss() }, "remote_hide_${remote.device}", align = Alignment.CenterStart) }
+                            if (remote.cast && remote.volume != null) {
+                                ValuePicker(ValueSpecs.voice.cappedAt(100.0), remote.volume.toDouble(),
+                                    { value -> if (!ui.busy) scope.launch { repo.send(remote, "volume", level = value.toInt()) } },
+                                    { value -> S.s_am_luong_0_0a64b489(value.toInt()) }, S.s_am_luong_5dafca26,
+                                    "remote_volume_${remote.device}", enabled = !ui.busy)
+                            }
                         },
                     )
                     RowLine(start = Dim.s24 + Dim.s12)

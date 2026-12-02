@@ -7,7 +7,7 @@ import java.io.File
 
 /**
  * "Lưu thay đổi" / "Lưu thành" một cuốn thành file sách - việc của giao diện (`ui.data.LibraryRepo`).
- * Ghi file là [BookSave] (dựng và kiểm trong file tạm trước, bản cũ không mất); ở đây là phần quanh nó: loại file, chỗ lưu NHỚ lần trước, hộp "tạo file" của hệ thống.
+ * Ghi file là [BookSave] (dựng và kiểm trong file tạm trước, bản cũ không mất); ở đây là phần quanh nó: loại file, chọn đích mới cho mỗi lượt lưu, hộp "tạo file" của hệ thống.
  * Đọc / ghi đĩa: gọi ở luồng nền.
  */
 object BookSaves {
@@ -27,28 +27,7 @@ object BookSaves {
         return Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType(if (project) BookFileImport.PROJECT_MIMETYPE else BookFileImport.MIMETYPE)
             .putExtra(Intent.EXTRA_TITLE, BookDocumentWriter.defaultName(title, project))
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-    }
-
-    private fun places(context: Context) = context.getSharedPreferences("book_saves", Context.MODE_PRIVATE)
-
-    /** Chỗ "Lưu" đã ghi lần trước của cuốn này, cùng loại file và còn quyền ghi; không thì null (hỏi lại). */
-    fun remembered(context: Context, id: String, project: Boolean): Uri? {
-        val (kind, address) = places(context).getString(id, null)?.split("|", limit = 2)?.takeIf { it.size == 2 } ?: return null
-        if ((kind == "abookproj") != project) return null
-        val uri = Uri.parse(address)
-        return uri.takeIf { context.contentResolver.persistedUriPermissions.any { grant -> grant.uri == it && grant.isWritePermission } }
-    }
-
-    fun remember(context: Context, id: String, project: Boolean, uri: Uri) {
-        val kept = runCatching {
-            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-        }
-        if (kept.isSuccess) places(context).edit().putString(id, "${if (project) "abookproj" else "abook"}|$uri").apply()
-    }
-
-    fun forget(context: Context, id: String) {
-        places(context).edit().remove(id).apply()
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
     }
 
     /** Cỡ file đang nằm ở `uri` (0 = không biết) - để BookSave tính chỗ trống cho cả bản cũ. */
@@ -64,11 +43,14 @@ object BookSaves {
         }
     }.getOrNull() ?: ""
 
-    /**
-     * Ghi cuốn vào `uri` (gói dựng và kiểm trong file tạm trước, đích chỉ bị mở sau đó - [BookSave.save]). `direct`: chỗ nhớ từ lần trước - mở không được thì ném
-     * [BookSave.DestinationUnavailable] để nơi gọi hỏi lại chỗ lưu; chỗ vừa chọn thì nhớ lại. Ném câu lỗi cho người đọc khi không lưu được.
+    /** Export only to an empty document just created by the picker.
+     * Never acquire a persistent grant or reuse a previous destination.
      */
-    fun write(context: Context, id: String, uri: Uri, project: Boolean, direct: Boolean): Written {
+    fun write(context: Context, id: String, uri: Uri, project: Boolean): Written {
+        // Some providers can return an existing document despite CREATE_DOCUMENT.
+        // Check before building or opening a truncating output stream.
+        if (sizeAt(context, uri) > 0L || context.contentResolver.openInputStream(uri)?.use { it.read() != -1 } == true)
+            throw java.io.IOException(S.s_save_choose_new_document)
         val snapshot = ExportHistory.snapshot(Store.bookDir(id))
         val written = BookSave.save(Store.bookDir(id), File(context.cacheDir, "save"), project,
             previous = { context.contentResolver.openInputStream(uri) ?: throw BookSave.DestinationUnavailable() },
@@ -77,7 +59,6 @@ object BookSaves {
             previousSize = sizeAt(context, uri), destination = uri.toString())
         ExportHistory.remember(Store.bookDir(id), if (project) "abookproj" else "abook", uri.toString(), snapshot)
         BookEdits.markSaved(Store.bookDir(id)) // "Lưu thay đổi" đếm lại từ đây
-        if (!direct) remember(context, id, project, uri)
         return Written(nameAt(context, uri), written.size, written.edits)
     }
 }

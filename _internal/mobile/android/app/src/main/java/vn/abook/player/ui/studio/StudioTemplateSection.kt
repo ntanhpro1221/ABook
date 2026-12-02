@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import vn.abook.player.S
 import vn.abook.player.ui.addbook.BookField
+import vn.abook.player.ui.addbook.FieldGroup
 import vn.abook.player.ui.components.DestructiveConfirm
 import vn.abook.player.ui.components.Fold
 import vn.abook.player.ui.components.InlineProblem
@@ -59,6 +60,7 @@ internal fun StudioTemplateSection(state: StudioNewState) {
                     TextAction(S.s_luu_thanh_mau_3b28bc8b, { original = null; name = ""; templates.page = 1 }, "studio_template_new", Modifier.fillMaxWidth(), align = Alignment.CenterStart, enabled = !templates.busy)
                     if (templates.canUndo) TextAction(S.s_hoan_tac_e72ff675, templates::undo, "studio_template_undo", Modifier.fillMaxWidth(), enabled = !templates.busy)
                 } else {
+                    FieldGroup(Modifier.fillMaxWidth()) {
                     BookField(S.s_ten_mau_f037fdd2, name, { name = it.take(40) }, "studio_template_name", enabled = !templates.busy)
                     PrimaryButton(S.s_luu_e91f26c0, {
                         val before = original
@@ -69,6 +71,7 @@ internal fun StudioTemplateSection(state: StudioNewState) {
                         } else templates.rename(before.name, name) { templates.page = 0 }
                     }, Modifier.fillMaxWidth(), enabled = name.isNotBlank() && !templates.busy, pending = templates.busy)
                     TextAction(S.s_quay_lai_6d793582, state::back, "studio_template_back", Modifier.fillMaxWidth(), enabled = !templates.busy)
+                    }
                 }
             }
         }

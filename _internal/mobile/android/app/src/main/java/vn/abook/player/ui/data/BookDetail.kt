@@ -27,6 +27,7 @@ data class ChapterLine(
     /** Tên ngắn của chương (`title` của gói, không kèm tên phụ): dàn nhân vật ghi "từ <chương>" bằng tên này hay [title]. */
     val shortTitle: String = "",
     val volumeId: Int = 1,
+    val sourceTitle: String = "",
 ) {
     val playable: Boolean get() = available || textOnly
 }
@@ -64,10 +65,11 @@ class BookDetail(
             records: JSONArray? = null,
             imported: Boolean = false,
             volumeCoverOf: (String) -> CoverRef? = { null },
+            sourceTitles: Map<Int, String> = emptyMap(),
         ): BookDetail {
             vn.abook.player.BookVolumes.project(manifest)
             val book = BookJson.book(manifest, state, coverOf, remote, imported = imported)
-            val chapters = lines(manifest, book.state)
+            val chapters = lines(manifest, book.state).map { it.copy(sourceTitle = sourceTitles[it.id] ?: it.title) }
             val volumes = manifest.optJSONArray("volumes")?.let { definitions ->
                 (0 until definitions.length()).map { index ->
                     val definition = definitions.getJSONObject(index)
@@ -81,7 +83,7 @@ class BookDetail(
                 }
             }.orEmpty()
             return BookDetail(
-                book, lines(manifest, book.state), canShare, Records.parse(records), History.sessions(state),
+                book, chapters, canShare, Records.parse(records), History.sessions(state),
                 unsaved = manifest.optInt("unsaved", manifest.optInt("edits")), wishes = manifest.optInt("wishes"),
                 workshop = manifest.optJSONObject("projectFile")?.optString("workshop")?.takeIf { it.isNotEmpty() },
                 volumes = volumes,

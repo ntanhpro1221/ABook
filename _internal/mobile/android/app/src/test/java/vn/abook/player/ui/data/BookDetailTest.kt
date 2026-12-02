@@ -10,6 +10,14 @@ import org.junit.Test
 
 /** Trang sách: hàng chương từ gói sách + chỗ nghe, và chữ của trang (labels.ts `primaryListenLabel`, BookScreen.tsx). */
 class BookDetailTest {
+    @Test fun originalTitleIsViewMetadataAndDoesNotReplaceTheEditedTitle() {
+        val input = manifest(audio(1))
+        val before = input.toString()
+        val detail = BookDetail.of(input, null, { null }, sourceTitles = mapOf(1 to "Original heading"))
+        assertEquals("Original heading", detail.chapters.single().sourceTitle)
+        assertEquals("Chương 1", detail.chapters.single().title)
+        assertEquals(before, input.toString())
+    }
     private fun manifest(vararg chapters: JSONObject, complete: Boolean = true) = JSONObject()
         .put("id", "b1").put("title", "Truyện · Tập 3").put("author", "Tác giả").put("narrator", "Hoài My")
         .put("complete", complete).put("chaptersTotal", chapters.size).put("chapters", JSONArray(chapters.toList()))

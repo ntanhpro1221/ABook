@@ -31,7 +31,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 RELEASE_BASE: str | None = None
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
-# design-lint chỉ báo cáo cho tới khi dev/design1 gộp (docs/RELEASING.md); Lead đổi thành True để chặn.
+# Strict enforcement requires current Android/Qt/web captures, valid trees,
+# resolved findings and individually reviewed exceptions (docs/DESIGN_LINT.md).
 DESIGN_LINT_BLOCKS = False
 # Từ của chính máy dò không phải mã chuyển đổi; chỉ miễn đúng dòng khai báo này.
 FORBIDDEN_TERMS = ("migrat", "legacy", "nâng cấp từ")
@@ -893,7 +894,7 @@ def design_lint_report() -> dict:
     """Máy đo thiết kế trên ảnh đã vẽ (scripts/design_lint.py, docs/DESIGN.md §8).
 
     Chế độ BÁO CÁO: số ảnh đỏ theo từng luật vào bảng gate, không chặn phát hành. Lead bật DESIGN_LINT_BLOCKS
-    sau khi dev/design1 gộp; khi ấy còn ô đỏ hay ngoại lệ thừa là FAIL. Lỗi đo hay không có ảnh luôn FAIL.
+    sau khi đủ bằng chứng Android/Qt/web; khi ấy còn ô đỏ hay ngoại lệ thừa là FAIL. Lỗi đo hay không có ảnh luôn FAIL.
     """
     sys.path.insert(0, str(ROOT / "scripts"))
     import design_lint

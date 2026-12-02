@@ -87,6 +87,7 @@ popover hẹp trên nền khác màu chưa có mép sheet tràn ngang nên R8 �
 ## Cổng phát hành
 
 Check `design-lint` của `scripts/release_gate.py` chạy sau `android-unit` và `qt-tests`, ở chế độ báo cáo
-(`DESIGN_LINT_BLOCKS = False`): số ảnh đỏ theo luật vào bảng gate, không chặn. Lead bật chặn sau khi `dev/design1` gộp.
+(`DESIGN_LINT_BLOCKS = False`): số ảnh đỏ theo luật vào bảng gate, không chặn. Điều kiện bật strict là đủ ảnh/cây
+đúng nguồn trên Android, Qt, web, lỗi thật đã sạch và ngoại lệ từng ảnh đã được duyệt. Nhánh đã gộp không tự chứng minh điều đó.
 Gate ưu tiên cặp Android vừa chụp trong build; khi chưa có thì báo cáo trên ảnh vàng và ghi rõ độ phủ cây bằng 0.
 Chế độ chặn còn từ chối thiếu Android/Qt hoặc thiếu cây; ảnh web cần chỉ định bằng `--web` khi đo cả ba nền tảng.

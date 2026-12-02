@@ -83,6 +83,8 @@ class Player : public QObject {
     // ---- ảnh chụp ----
     Q_PROPERTY(bool loaded READ loaded NOTIFY loadedChanged)
     Q_PROPERTY(QString bookId READ bookId NOTIFY bookChanged)
+    Q_PROPERTY(QString recordId READ recordId NOTIFY chapterChanged)
+    Q_PROPERTY(QString sessionId READ sessionId NOTIFY bookChanged)
     Q_PROPERTY(QString bookTitle READ bookTitle NOTIFY bookChanged)
     Q_PROPERTY(QString narrator READ narrator NOTIFY bookChanged)
     Q_PROPERTY(QString coverKey READ coverKey NOTIFY bookChanged)
@@ -133,6 +135,8 @@ public:
 
     bool loaded() const { return m_loaded; }
     QString bookId() const { return m_book.id; }
+    QString recordId() const { return m_session ? m_session->record : m_trackRecord; }
+    QString sessionId() const { return m_session ? m_session->id : QString(); }
     QString bookTitle() const { return m_book.title; }
     QString narrator() const { return m_book.narrator; }
     QString coverKey() const;

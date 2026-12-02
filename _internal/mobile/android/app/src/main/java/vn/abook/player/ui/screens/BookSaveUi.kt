@@ -43,7 +43,7 @@ enum class SaveKind(override val key: String, override val label: String, val pr
 }
 
 /**
- * Một lần lưu đang diễn ra của bảng "Thêm": đi qua [BookSource] (chỗ nhớ -> ghi; chưa có chỗ -> hộp "tạo file" của hệ thống -> ghi). `busy` đúng lúc đang ghi hay đang chờ
+ * Một lần lưu đang diễn ra của bảng "Thêm": đi qua [BookSource] (hộp "tạo file" của hệ thống -> ghi bản mới). `busy` đúng lúc đang ghi hay đang chờ
  * hộp chọn chỗ; `problem` là câu lỗi cuối (rỗng khi chưa có). Xong thì lời báo ở trang sách ([notes]) và bảng đóng ([done]).
  */
 @Stable
@@ -61,7 +61,7 @@ class BookSaveRun(
     internal var launch: (android.content.Intent) -> Unit = {}
     private var kind: SaveKind? = null
 
-    /** "Lưu thay đổi": ghi thẳng vào chỗ đã nhớ, chưa có thì hỏi chỗ lưu. */
+    /** "Lưu bản mới": luôn chọn đích mới, giữ loại file đã đến. */
     fun saveKept() {
         if (busy) return
         busy = true

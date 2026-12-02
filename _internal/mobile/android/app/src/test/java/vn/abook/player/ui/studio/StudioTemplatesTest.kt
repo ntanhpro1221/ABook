@@ -80,6 +80,18 @@ class StudioTemplatesTest {
         assertEquals(0, state.templates.page); assertEquals(NewStep.Source, state.step)
     }
 
+    @Test fun templateCanSelectTheDefaultModelAfterAnotherModel() {
+        val state = StudioNewState(StudioSession("a", FakeStudioSource(emptyList()), CoroutineScope(Dispatchers.Unconfined)))
+        StudioNewState::class.java.getDeclaredField("models\$delegate").apply { isAccessible = true }
+            .get(state).let { it as androidx.compose.runtime.MutableState<AnalysisModels?> }
+            .value = AnalysisModels("model-a", listOf(AnalysisModel("model-a", 1, ""), AnalysisModel("model-b", 1, "")), true)
+        state.pickModel("model-b")
+        state.applyTemplate(template.copy(model = "model-a"))
+        assertEquals("model-a", state.model)
+        val body = StudioNewLogic.body(listOf("source"), "Title", state.profile, "", state.model, state.wait, state.startNow, state.narrator)
+        assertEquals("model-a", body.getString("analysisModel"))
+    }
+
     @Test fun aLateReadCannotOverwriteASuccessfulEdit() = runBlocking {
         val read = CompletableDeferred<JSONObject>()
         val source = object : StudioSource by FakeStudioSource(emptyList()) {

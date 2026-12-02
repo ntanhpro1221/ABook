@@ -28,41 +28,39 @@
     "reason": "AGENTS.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "README.md": {
-    "sha256": "e9bc6cf81a1ba78f977610aadbcecdef194a02621e57a1d406c4b390ecf2a4ec",
-    "reason": "README.md: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. fix173d: added privacy wording for the opt-in portrait service and feature bullets (volumes, Hako links, portraits); app-authored prose, no story text. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "1319cc9daf342468ad689cc6ecf0f3b174246c8ceb67b469c9cb71a14c6e274b",
+    "reason": "README.md: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. fix173d: added privacy wording for the opt-in portrait service and feature bullets (volumes, Hako links, portraits); app-authored prose, no story text. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/AGENTS.md": {
-    "sha256": "5befda2beff40957618e281bf2ac7ededab8df568aab8bc29b73e621db0509be",
-    "reason": "_internal/AGENTS.md: technical contributor rules; added private index lifecycle invariants. The inherited approved Corpus shingle set is unchanged. _internal/AGENTS.md: tnfix172 exact changed bytes reviewed; authored technical documentation or synthetic normalization expectations. Existing individual category-i shingles were rechecked as identical public word sequences against 0964e4cd2. No new Corpus shingle is approved. Integration 0.4.172: byte pins refreshed for combined technical notes and existing normalization tests; no new Corpus shingle approval. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.178: byte pin refreshed after the edits of the 0.4.178 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand.",
-    "corpus_review": {
-      "classification": "i",
-      "file_sha256": "22cd046fe9b0b75abb67eedbf0d2a12b851501a25fd0d81435b3b5f0b4c5e088",
-      "reason": "_internal/AGENTS.md: each listed shingle retains its prior Lead-approved category-i classification. Exact public eight-word sequences are unchanged against 0964e4cd2; changes concern only TN behavior, expectations or technical notes. Byte pins expired and were individually re-reviewed.",
-      "shingles": [
-        "278c69d8d369f37e"
-      ]
-    }
+    "sha256": "d16184d46f4eac6eec76398dd66eca58058e44f0c71c9cb30378bf14c1817b25",
+    "reason": "_internal/AGENTS.md: technical contributor rules; added private index lifecycle invariants. The inherited approved Corpus shingle set is unchanged. _internal/AGENTS.md: tnfix172 exact changed bytes reviewed; authored technical documentation or synthetic normalization expectations. Existing individual category-i shingles were rechecked as identical public word sequences against 0964e4cd2. No new Corpus shingle is approved. Integration 0.4.172: byte pins refreshed for combined technical notes and existing normalization tests; no new Corpus shingle approval. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.178: byte pin refreshed after the edits of the 0.4.178 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/aliases.py": {
     "sha256": "cbc4be3613382ceaddade8a1ea27f9f0889cf90366e7a1b9c85e8900ff1741f0",
     "reason": "abook/aliases.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval."
   },
   "_internal/abook/analysis.py": {
-    "sha256": "b3517eca8ed19db3bb24be1a09a184d4a5b2cddd0e88066294ec34076d2d24b3",
-    "reason": "_internal/abook/analysis.py: reviewed original workshop examples, regression descriptions and technical prompt instructions after removal of source excerpts. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.175: byte pin refreshed after the edits of the 0.4.175 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand.",
+    "sha256": "a0713694feac1c072e2cfa3f30b1302f36a29f6084e7df074563ead1b4ca2b5b",
+    "reason": "_internal/abook/analysis.py: Public 0.4.181 file and all reported spans inspected in their source context. Authored generic docstring with Mai and an interjection illustrates speaker attribution, with no book-specific narration or identifiers.",
+    "rules": [
+      "long-vietnamese"
+    ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "b3517eca8ed19db3bb24be1a09a184d4a5b2cddd0e88066294ec34076d2d24b3",
-      "reason": "_internal/abook/analysis.py: Short generic test/UI prose or literal bridge. Lead approved category (i) only; each hash was classified in round two.",
+      "file_sha256": "a0713694feac1c072e2cfa3f30b1302f36a29f6084e7df074563ead1b4ca2b5b",
+      "reason": "_internal/abook/analysis.py: Authored generic docstring with Mai and an interjection illustrates speaker attribution, with no book-specific narration or identifiers.",
       "shingles": [
         "715c8c99c2fc0f9f",
         "a514afcc44512683",
         "cdda6c9259834010"
       ]
-    },
-    "rules": [
-      "long-vietnamese"
-    ]
+    }
   },
   "_internal/abook/asr.py": {
     "sha256": "230a93d2ee02a3778129cb39303af3cb63ebdb1b315f242e419307b7913986d5",
@@ -93,12 +91,15 @@
     "reason": "abook/bracket_rule.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/abook/character_registry.py": {
-    "sha256": "6a9fdb59bf9c073b1204da686c3fddbacb8447e2f559c180a4b7ad73c1ee7b76",
-    "reason": "abook/character_registry.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval.",
+    "sha256": "4e0ebdd30fe802d3b33a905e3433e8a1e58ae2fec0f15faa7a17c8c55ec14023",
+    "reason": "_internal/abook/character_registry.py: Public 0.4.181 file and all reported spans inspected in their source context. Technical explanation of source-supported name existence; the repeated existence clause is an ordinary logical statement in a function docstring.",
+    "rules": [
+      "long-vietnamese"
+    ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "6a9fdb59bf9c073b1204da686c3fddbacb8447e2f559c180a4b7ad73c1ee7b76",
-      "reason": "_internal/abook/character_registry.py: Short generic test/UI prose or literal bridge. Lead approved category (i) only; each hash was classified in round two.",
+      "file_sha256": "4e0ebdd30fe802d3b33a905e3433e8a1e58ae2fec0f15faa7a17c8c55ec14023",
+      "reason": "_internal/abook/character_registry.py: Technical explanation of source-supported name existence; the repeated existence clause is an ordinary logical statement in a function docstring.",
       "shingles": [
         "8cfce811b287e1ce"
       ]
@@ -109,8 +110,11 @@
     "reason": "abook/continuation.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/abook/database.py": {
-    "sha256": "8b09d49e8f045407cfdf1c66eabe21ca4a43922de87bc66cfc594034abdcc960",
-    "reason": "abook/database.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Re-pinned for 0.4.169: its added lines were reviewed as engineering text, no story or phoneme strings. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.178: byte pin refreshed after the edits of the 0.4.178 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "a09b8ac93301f32b2f0bc3ae865fd2edbbdc9150b1add26d50466aa9771fc324",
+    "reason": "abook/database.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Re-pinned for 0.4.169: its added lines were reviewed as engineering text, no story or phoneme strings. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.178: byte pin refreshed after the edits of the 0.4.178 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/desktop.py": {
     "sha256": "54c6a7b2be78725d375f7479e81a29438a435fdc50ebf50ef8b7bd37c2367c43",
@@ -334,8 +338,11 @@
     "reason": "abook/runtime_contract.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/abook/speaker_logprobs.py": {
-    "sha256": "d5dddaaa832e41965918b45abb658b4e0bd517a852b0282c01f3fb79317abaab",
-    "reason": "abook/speaker_logprobs.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "42889d14f0481dad9530c1057ee80ee83bb1bbc2eb93edb921fc77fb4740e003",
+    "reason": "abook/speaker_logprobs.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/speaker_pass.py": {
     "sha256": "b328e8609155009c2874dd1e4831bba288df08e2e79d4f13d0cdc43869e0e193",
@@ -410,8 +417,11 @@
     "reason": "abook/webui/cancelled.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/abook/webui/cast.py": {
-    "sha256": "5de7e16bc06ca7fe4476bb792d1e88e7dba5584ab8fb8bee63bb56836ba719c0",
-    "reason": "abook/webui/cast.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
+    "sha256": "80497ea5b702fe034ac04490ea831866e0880fde4d88dd9fcef7809d6753dac7",
+    "reason": "abook/webui/cast.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/webui/casting_review.py": {
     "sha256": "8f1f1a270de1ed674e14c7fc06076b38f74c6403eda189706384c37d3b577424",
@@ -438,12 +448,18 @@
     "reason": "abook/webui/edits_inbox.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/abook/webui/export.py": {
-    "sha256": "8253cbef8bf7f43533c9107baffeb869b9368f3842c6d5e34dfbb7127b4bde05",
-    "reason": "abook/webui/export.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "37d949333f00eb0a59dab046b773537aaeb4e8ade2b4ba76cd167566ab104106",
+    "reason": "abook/webui/export.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/webui/export_jobs.py": {
-    "sha256": "9f9801d906cc0a6d589d2e7f5be8459ebc6f3b54cc76837a8c28d4a69612cba3",
-    "reason": "abook/webui/export_jobs.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
+    "sha256": "edb6851783fce790b78c4d6d6647743b3950c1af2f041cf1d82f7140ed773bd8",
+    "reason": "abook/webui/export_jobs.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/webui/export_leftovers.py": {
     "sha256": "87c4f2558a9a38ec8e9b193cba79521a9ded4aa3046b233d0cdf9a7c147ec8c4",
@@ -482,8 +498,11 @@
     "reason": "abook/webui/listen_export.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval."
   },
   "_internal/abook/webui/listen_view.py": {
-    "sha256": "7624ef6dda90bf810589b219edf4da62a14d05742a1f0a3e1ecb0b4c4d9b0cb7",
-    "reason": "abook/webui/listen_view.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "66314935b41a21b31df2697d4a8a68e0701f22d470903fd4ab6070856d758e25",
+    "reason": "abook/webui/listen_view.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/webui/listening.py": {
     "sha256": "5a7a9ffd6ef307fdba24548484caeef5ad19dcaf2cd514bb584c6e643aa6b2e4",
@@ -598,8 +617,11 @@
     "reason": "abook/webui/package_share.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/abook/webui/packages.py": {
-    "sha256": "3aa59bdc643a892fd64320a20829629a978f3789bf9bf55bfef894a6e70cfc21",
-    "reason": "abook/webui/packages.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "1a50a0f28f917b49a1248e91a2815b71d1cc83c0b77d703171f89b206853a310",
+    "reason": "abook/webui/packages.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/webui/peer_players.py": {
     "sha256": "c3afb3d61c3d72ae12a9bc033e5f67d0290ec174b711dbfe5e3dce2a28011703",
@@ -630,8 +652,11 @@
     "reason": "abook/webui/reading_preview.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/abook/webui/remote_books.py": {
-    "sha256": "7a0337f34f885531c2d303548a376d0d6ffbbba8f74c5fdac4b52062e64b6dbe",
-    "reason": "Pairing API documentation for addresses, six-digit codes and certificate confirmation. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval."
+    "sha256": "62f86260e9f41a16ad2d52df1cd29917df8ffe9061c84003cc9c2c7480bc4ed8",
+    "reason": "Pairing API documentation for addresses, six-digit codes and certificate confirmation. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/webui/remote_config.py": {
     "sha256": "79a83285e85755ac8aa17ad39e4125949333a498379e001393f1ffa09b97bf7a",
@@ -670,16 +695,22 @@
     "reason": "abook/webui/store.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/abook/webui/studio_setup.py": {
-    "sha256": "912400597e4a0b95a3994d5b64c52c949c157ba11a38889a09b3a741cd81a930",
-    "reason": "_internal/abook/webui/studio_setup.py: reviewed integration-only layout, generated parity inventory or pinned asset URL edits; existing scrubbed prose preserved. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.178: byte pin refreshed after the edits of the 0.4.178 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "a826619b42b77524875f95190da5e91098fbc910a106ca29163d3a3b8534f0b3",
+    "reason": "_internal/abook/webui/studio_setup.py: reviewed integration-only layout, generated parity inventory or pinned asset URL edits; existing scrubbed prose preserved. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.178: byte pin refreshed after the edits of the 0.4.178 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/webui/supertonic_module.py": {
     "sha256": "35fc19892f54fc3827f7e7be7afa21d626f5bff229de8862500da413dcb66b18",
     "reason": "abook/webui/supertonic_module.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/abook/webui/sync.py": {
-    "sha256": "f0b3e13346dfae2e883d62c365a43d9185d4846681d4b3a2c84daf2e4902b9a7",
-    "reason": "abook/webui/sync.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "8480c1a16298d865af91e46c0cb6f4d70222687e667540e4d638af27739c2a87",
+    "reason": "abook/webui/sync.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/abook/webui/teller_mode.py": {
     "sha256": "be71c354ffa56a579297697b12a1d3ccb6034839155f2735d093c3e30207facf",
@@ -766,8 +797,11 @@
     "reason": "abook/worker.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/desktop_qt/CMakeLists.txt": {
-    "sha256": "e273ef38939f37c4fd26b5016284867badb6dfc416f34edaf7fe3ff67ffba43d",
-    "reason": "desktop_qt/CMakeLists.txt: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "f65908de1076f8653d991642f631d1edf80c3f0a31a0d0c01a5f73ad0b25a9d1",
+    "reason": "desktop_qt/CMakeLists.txt: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/desktop_qt/installer/files.py": {
     "sha256": "28e3dfc4a6aedac4aa44a312527f9f0939c8a83e560c5355650a32bb1e37f990",
@@ -794,8 +828,11 @@
     "reason": "desktop_qt/qml/ProjectScreen.qml: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/desktop_qt/qml/ReadAlongView.qml": {
-    "sha256": "75d581148c88de83a35a5f4d754a5ff3a1c67f67322be84b1a92f7abdef28a50",
-    "reason": "desktop_qt/qml/ReadAlongView.qml: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "f2512cf11a2245ccb076dd25406724b976ea76bc3dd385039b688da216e3af86",
+    "reason": "desktop_qt/qml/ReadAlongView.qml: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/desktop_qt/qml/ReviewQueue.qml": {
     "sha256": "e5df5e2ee1454475a21dcc2721216fc1b6d8432a215f60f2854d8464f538f442",
@@ -814,8 +851,11 @@
     "reason": "desktop_qt/qml/StudioPanels.qml: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/desktop_qt/qml/UiStrings.js": {
-    "sha256": "a81cfa317ac5e7561adef79aeac2c0f408b010c99b97369796c21ebd16e10898",
-    "reason": "desktop_qt/qml/UiStrings.js: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Re-pinned for 0.4.169: its added lines were reviewed as engineering text, no story or phoneme strings. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. left174: edited for volume rows / never-cut book text / ABOOK_TOOLS_ROOT; added lines are app-authored code, UI wording or build documentation, no story or phoneme strings. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "00ee53479f0d8c16cf621e5bc5c86eb127d15dac1472c39fb48e3f7416c0d340",
+    "reason": "desktop_qt/qml/UiStrings.js: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Re-pinned for 0.4.169: its added lines were reviewed as engineering text, no story or phoneme strings. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. left174: edited for volume rows / never-cut book text / ABOOK_TOOLS_ROOT; added lines are app-authored code, UI wording or build documentation, no story or phoneme strings. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed single-source UI catalog and generated consumers: interface labels and error messages, including refusal to overwrite a nonempty save destination; no novel prose or phonetic material added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/desktop_qt/qml/WorkStore.qml": {
     "sha256": "faaeeb5842a33cec2234338a6c6057b389b5715a15b9c636a78db82edf10a3ab",
@@ -978,12 +1018,15 @@
     "reason": "docs/BOUNDARY_6_AND_THE_DRIVER_MORNING.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/docs/CHANGELOG.md": {
-    "sha256": "973a1376b8f81af7ff289dba0e5099d09e6799c68b968f72ecf69314e2b33e0d",
-    "reason": "_internal/docs/CHANGELOG.md: 0.4.171 technical release notes, ignored-tracked implementation and test description; existing individual shingle approvals unchanged. _internal/docs/CHANGELOG.md: tnfix172 exact changed bytes reviewed; authored technical documentation or synthetic normalization expectations. Existing individual category-i shingles were rechecked as identical public word sequences against 0964e4cd2. No new Corpus shingle is approved. Integration 0.4.172: byte pins refreshed for combined technical notes and existing normalization tests; no new Corpus shingle approval. _internal/docs/CHANGELOG.md: tnfix173 exact bytes reviewed as authored short Vietnamese release note; historical entries unchanged. Existing comments and historical documentation retain their public origin. Corpus matching remains active. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. fix173d: 0.4.173 section regrouped by kind with upgrade notes; app-authored release prose; Corpus shingle a427005770c2fa6d unchanged and still the only match. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.175: byte pin refreshed after the edits of the 0.4.175 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.177: byte pin refreshed after the edits of the 0.4.177 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.178: byte pin refreshed after the edits of the 0.4.178 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand.",
+    "sha256": "61295899fde3ee2219a13e070e97c0ec92d518ab8d4645084211d15302763561",
+    "reason": "_internal/docs/CHANGELOG.md: Public 0.4.181 file and all reported spans inspected in their source context. Two short UI operation labels (same person versus two people) are documented together; their conjunction is a contextual coincidence.",
+    "rules": [
+      "long-vietnamese"
+    ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "973a1376b8f81af7ff289dba0e5099d09e6799c68b968f72ecf69314e2b33e0d",
-      "reason": "_internal/docs/CHANGELOG.md: 0.4.171 technical release notes, ignored-tracked implementation and test description; existing individual shingle approvals unchanged. _internal/docs/CHANGELOG.md: each listed shingle retains its prior Lead-approved category-i classification. Exact public eight-word sequences are unchanged against 0964e4cd2; changes concern only TN behavior, expectations or technical notes. Byte pins expired and were individually re-reviewed. _internal/docs/CHANGELOG.md: each existing Lead-approved category-i eight-word sequence was rechecked unchanged against d136b0f4e; no new Corpus shingle is approved. 0.4.173 review fixes: exact-byte pin carried forward; the approved shingle set is unchanged, so any new Corpus overlap still blocks. fix173d: 0.4.173 section regrouped by kind with upgrade notes; app-authored release prose; Corpus shingle a427005770c2fa6d unchanged and still the only match.",
+      "file_sha256": "61295899fde3ee2219a13e070e97c0ec92d518ab8d4645084211d15302763561",
+      "reason": "_internal/docs/CHANGELOG.md: Two short UI operation labels (same person versus two people) are documented together; their conjunction is a contextual coincidence.",
       "shingles": [
         "a427005770c2fa6d"
       ]
@@ -1002,8 +1045,11 @@
     "reason": "Interface design specifications listing typography, spacing and platform component rules. Re-pinned for 0.4.169: its added lines were reviewed as engineering text, no story or phoneme strings. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. left174: edited for volume rows / never-cut book text / ABOOK_TOOLS_ROOT; added lines are app-authored code, UI wording or build documentation, no story or phoneme strings. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. chipfix 22-11: byte pin refreshed after the floating-chip fix (centred label, opaque fill, ui_parity_rules L13/L14) and the regenerated parity tables; added lines are app-authored code, comments, UI wording and line numbers, no story or phoneme strings. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/docs/DESIGN_LINT.md": {
-    "sha256": "a727f337c6457541db679f2d9103eba61bc286ab0616cb440d1dc5282dd745eb",
-    "reason": "docs/DESIGN_LINT.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "09eeb99744a7ba07543dcc2f58bd8acc86446d588ed015cffa0d6ffb30f34d59",
+    "reason": "docs/DESIGN_LINT.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/docs/EMOTION_IN_PRODUCTION.md": {
     "sha256": "bddcdb817f09b622073426957600e83f91e840d9c429d70b91f1e3ccd1146f71",
@@ -1107,12 +1153,15 @@
     "reason": "docs/ONSET_CLICK.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/docs/OPTIMISATION_QUEUE.md": {
-    "sha256": "6c79f26cd0091221994961c10d2f9252eeb23aabe6cf063cc8e8c9d62d25818c",
-    "reason": "Engineering task notes on contained sources and production supervisor discovery.",
+    "sha256": "15dae84e6b68f03e919cbff6fdd789e18416ef096125ab4ead0243c15152641e",
+    "reason": "_internal/docs/OPTIMISATION_QUEUE.md: Public 0.4.181 file and all reported spans inspected in their source context. Bibliographic title identifies the historical benchmark book. These windows contain the title alone, without the book narrative.",
+    "rules": [
+      "long-vietnamese"
+    ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "6c79f26cd0091221994961c10d2f9252eeb23aabe6cf063cc8e8c9d62d25818c",
-      "reason": "_internal/docs/OPTIMISATION_QUEUE.md: Technical commentary or book-title metadata. Lead approved category (i) only; each hash was classified in round two.",
+      "file_sha256": "15dae84e6b68f03e919cbff6fdd789e18416ef096125ab4ead0243c15152641e",
+      "reason": "_internal/docs/OPTIMISATION_QUEUE.md: Bibliographic title identifies the historical benchmark book. These windows contain the title alone, without the book narrative.",
       "shingles": [
         "13f59b4fa133d5df",
         "5c6cd67312afa7f1",
@@ -1189,8 +1238,11 @@
     "reason": "Documentation index mapping development questions to the corresponding technical files."
   },
   "_internal/docs/RELEASING.md": {
-    "sha256": "fbe30756373499bd83c81309a4ae2943bd07d5cfe5d64c07080f0c9bc77ae528",
-    "reason": "Release procedure documentation: exact-byte visual PNG review, independent snapshot verification, validated explicit comparison base after history scrub, and source-tool versus private-data boundaries. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "6d955cbbf2a18562ab9fc2ec5c5b2a2e9021130e96f3e1fef26ea6c7666217cf",
+    "reason": "Release procedure documentation: exact-byte visual PNG review, independent snapshot verification, validated explicit comparison base after history scrub, and source-tool versus private-data boundaries. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/docs/SHARED_VIETNAMESE_PAIRS.md": {
     "sha256": "10cab3f2a421a48690e8d7db8b744690188bce2f45f9f17b793e22641f291cb1",
@@ -1205,16 +1257,19 @@
     "reason": "docs/SHORT_NAME_PRONUNCIATION.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/docs/STUDIO_REVIEW.md": {
-    "sha256": "07419d131326f5cef9d9f0fb1ae03ff9ef399e2d6e2ea7a1d708151925f9f65c",
-    "reason": "docs/STUDIO_REVIEW.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval."
+    "sha256": "48607b80b1f92ef72b78b9a536fc0bbd899077d5cf2c3af0e06d1021d3216443",
+    "reason": "docs/STUDIO_REVIEW.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/docs/SURVIVING_AN_INTERRUPTION.md": {
     "sha256": "c85af86be5acd313464c6e0eadef8ff9ab59024676c8287d2400993b042b5a80",
     "reason": "Production interruption instructions and continuity limits; operational guidance rather than book text."
   },
   "_internal/docs/TEST_REPORT.md": {
-    "sha256": "b7fbd77dd860b9a44ed1bd151c2bbf1e5a08e23b216d669731a5714d1dfca8d1",
-    "reason": "_internal/docs/TEST_REPORT.md: 0.4.171 technical release notes, ignored-tracked implementation and test description; existing individual shingle approvals unchanged. TEST_REPORT TN audit: records the 440-case string benchmark, exact JUnit suite counts, aggregate Corpus sampling and unchanged implementation hash alongside prior technical evidence. This review only covers long technical prose. Original TN audit technical prose or deterministic diagnostics of the 440 independently authored cases. IPA is generated by the production G2P functions from those cases and accepted readings. Only listed technical/IPA rules are reviewed; Corpus matching remains enabled. TEST_REPORT: original technical validation notes, package versions, two-stage TN totals and JUnit counts alongside inherited test evidence. Exact file-byte review covers long technical prose only; Corpus matching remains enabled. _internal/docs/TEST_REPORT.md: tnfix172 exact bytes reviewed as authored normalization implementation or its unit-test expectations. Original source samples are preserved. The 485 benchmark inputs/answers have zero eight-word overlap across 523400 Corpus files. Only the existing technical/IPA rules are covered; Corpus checks remain active. _internal/docs/TEST_REPORT.md: exact technical test report bytes re-reviewed after recording measured TN, JVM and full-suite counts plus the ten missing UI dependency failures. Only the initial English validation notes changed; every historical paragraph is byte-identical to c8d80a93d. This existing long-vietnamese review covers technical documentation only; Corpus matching remains active and no Corpus shingle is approved. Integration 0.4.172: byte pins refreshed for combined technical notes and existing normalization tests; no new Corpus shingle approval. _internal/docs/TEST_REPORT.md: tnfix173 exact bytes reviewed as new TN verification results; historical report unchanged. Existing comments and historical documentation retain their public origin. Corpus matching remains active. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.178: byte pin refreshed after the edits of the 0.4.178 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand.",
+    "sha256": "7ec5746712ed34b1ecfd8e9b322e35cb0277a96372d3c7defc653a437fb315c4",
+    "reason": "_internal/docs/TEST_REPORT.md: Reviewed technical test history or generated UI wording/parity documentation; the long Vietnamese paragraphs describe app operation and checks, not story excerpts.",
     "rules": [
       "long-vietnamese"
     ]
@@ -1271,12 +1326,18 @@
     "reason": "docs/UI.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/docs/UI_PARITY.md": {
-    "sha256": "867228db94e9bf251f0476a27178c2ccd0452db7ab914875579407f320c1b3dc",
-    "reason": "_internal/docs/UI_PARITY.md: reviewed integration-only layout, generated parity inventory or pinned asset URL edits; existing scrubbed prose preserved. Re-pinned for 0.4.169: its added lines were reviewed as engineering text, no story or phoneme strings. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. left174: edited for volume rows / never-cut book text / ABOOK_TOOLS_ROOT; added lines are app-authored code, UI wording or build documentation, no story or phoneme strings. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. fix173d: regenerated parity inventory (line refs and native string count after the Android heard bar); generated counts only. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. chipfix 22-11: byte pin refreshed after the floating-chip fix (centred label, opaque fill, ui_parity_rules L13/L14) and the regenerated parity tables; added lines are app-authored code, comments, UI wording and line numbers, no story or phoneme strings. merge175: byte pin refreshed after merging chipfix onto 0.4.174; generated parity line numbers only, no story or phoneme strings. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.177: byte pin refreshed after the edits of the 0.4.177 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "4715aab0179f553c1837ea83a62060c326bb83e5f5c4dc83a4ee9c6ab11c8008",
+    "reason": "_internal/docs/UI_PARITY.md: reviewed integration-only layout, generated parity inventory or pinned asset URL edits; existing scrubbed prose preserved. Re-pinned for 0.4.169: its added lines were reviewed as engineering text, no story or phoneme strings. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. left174: edited for volume rows / never-cut book text / ABOOK_TOOLS_ROOT; added lines are app-authored code, UI wording or build documentation, no story or phoneme strings. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. fix173d: regenerated parity inventory (line refs and native string count after the Android heard bar); generated counts only. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. chipfix 22-11: byte pin refreshed after the floating-chip fix (centred label, opaque fill, ui_parity_rules L13/L14) and the regenerated parity tables; added lines are app-authored code, comments, UI wording and line numbers, no story or phoneme strings. merge175: byte pin refreshed after merging chipfix onto 0.4.174; generated parity line numbers only, no story or phoneme strings. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.177: byte pin refreshed after the edits of the 0.4.177 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/docs/UI_PARITY_QT.md": {
-    "sha256": "dc8d1cd4b3a0b766cb0e40d654f906a26f36247a31eaf4e0383eaee60ffc6f8d",
-    "reason": "_internal/docs/UI_PARITY_QT.md: reviewed integration-only layout, generated parity inventory or pinned asset URL edits; existing scrubbed prose preserved. Re-pinned for 0.4.169: its added lines were reviewed as engineering text, no story or phoneme strings. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. left174: edited for volume rows / never-cut book text / ABOOK_TOOLS_ROOT; added lines are app-authored code, UI wording or build documentation, no story or phoneme strings. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. chipfix 22-11: byte pin refreshed after the floating-chip fix (centred label, opaque fill, ui_parity_rules L13/L14) and the regenerated parity tables; added lines are app-authored code, comments, UI wording and line numbers, no story or phoneme strings. merge175: byte pin refreshed after merging chipfix onto 0.4.174; generated parity line numbers only, no story or phoneme strings. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.177: byte pin refreshed after the edits of the 0.4.177 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "8116072b15d3a7dc1d375af74afb459404632e514e513f9609937618b134ef30",
+    "reason": "_internal/docs/UI_PARITY_QT.md: Reviewed technical test history or generated UI wording/parity documentation; the long Vietnamese paragraphs describe app operation and checks, not story excerpts.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/docs/UI_PARITY_TRIAGE.md": {
     "sha256": "24f93291c2c48a672ae24b56afe4efb32faa60f2bd7e13f5893b2168b3cace18",
@@ -1311,8 +1372,11 @@
     "reason": "docs/VRAM_AND_CONTEXT.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/docs/WALLCLOCK_TESTS.md": {
-    "sha256": "4a21de6a162f8d38134f73d142b8044084ce05dd7ea381fbf2410d1c9a97b603",
-    "reason": "docs/WALLCLOCK_TESTS.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.175: byte pin refreshed after the edits of the 0.4.175 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "c5e651755cfd7f5396a51272b2c8ebe1fc3dcc430304d276e62d668d2b065cdf",
+    "reason": "docs/WALLCLOCK_TESTS.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.175: byte pin refreshed after the edits of the 0.4.175 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/docs/WEB_TEXT_CHANGES_P4.md": {
     "sha256": "1ed913fd7bba729db8ebad446ae70edb63aa420301ad6625d8e9e0795b5b9367",
@@ -1366,8 +1430,11 @@
     "reason": "docs/models/abook-analyzer-v4.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/docs/models/abook-analyzer-v5.md": {
-    "sha256": "b96916d39a8b1ee7f3443add4c1f7e856909f3c3823166691dce69ae0bff1cfd",
-    "reason": "docs/models/abook-analyzer-v5.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
+    "sha256": "170dfbe8db3d8c434c48abb97145ec790631bfbbd036c5b522922f2ecb099e62",
+    "reason": "docs/models/abook-analyzer-v5.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/docs/models/abook-speaker-v1.md": {
     "sha256": "92b277c8e4a0941180e23b1be36eb91cfc13dc7678c04dbf4b817a7dbcb8a8f8",
@@ -1459,12 +1526,15 @@
     "reason": "mobile/android/app/src/main/java/vn/abook/player/SyncLink.kt: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/mobile/android/app/src/main/java/vn/abook/player/UiStrings.kt": {
-    "sha256": "f52510b496140b6afe8ff979427db02fdb3a326a40278dca8ae3720c31dfb67e",
-    "reason": "_internal/mobile/android/app/src/main/java/vn/abook/player/UiStrings.kt: 0.4.170 retains 0.4.169 UI capitalization and the removed duplicate empty-list string; exact prior contextual shingle approvals remain unchanged. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand.",
+    "sha256": "da50e8f1a598090b2e86195378707898b5df09e9023a51b1c7cde5f378a93c2a",
+    "reason": "_internal/mobile/android/app/src/main/java/vn/abook/player/UiStrings.kt: Public 0.4.181 file and all reported spans inspected in their source context. Generated copy of the authored generic read-aloud demo sentence; the silence/slow-answer phrase is a contextual language coincidence.",
+    "rules": [
+      "long-vietnamese"
+    ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "f52510b496140b6afe8ff979427db02fdb3a326a40278dca8ae3720c31dfb67e",
-      "reason": "_internal/mobile/android/app/src/main/java/vn/abook/player/UiStrings.kt: 0.4.170 retains 0.4.169 UI capitalization and the removed duplicate empty-list string; exact prior contextual shingle approvals remain unchanged. Only the inherited individual shingle hashes remain approved as category i. 0.4.173 review fixes: exact-byte pin carried forward; the approved shingle set is unchanged, so any new Corpus overlap still blocks.",
+      "file_sha256": "da50e8f1a598090b2e86195378707898b5df09e9023a51b1c7cde5f378a93c2a",
+      "reason": "_internal/mobile/android/app/src/main/java/vn/abook/player/UiStrings.kt: Generated copy of the authored generic read-aloud demo sentence; the silence/slow-answer phrase is a contextual language coincidence.",
       "shingles": [
         "8316d21834562c14",
         "889707cc9e859359",
@@ -1807,16 +1877,22 @@
     "reason": "scripts/fake_cast_receiver.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/scripts/fake_renderer.py": {
-    "sha256": "58eace06e27847bb29cafb6195a634a464c6c4fb3831e9b96b097f4bd5af742b",
-    "reason": "scripts/fake_renderer.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
+    "sha256": "73c22a1eb8eeebc44e5979b79ae2b3f70b8396359b189c478d048e235b0d7cb9",
+    "reason": "scripts/fake_renderer.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/scripts/fix_source_quotes.py": {
     "sha256": "959716e4541a0cbd4ca516ea5e3acf5bf0a6bab675fb4f4d60326e0291f46595",
     "reason": "scripts/fix_source_quotes.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/scripts/flaky_patterns.py": {
-    "sha256": "1ab4d811acc04bad81505c6d2ac0a71c780d4df8093c7564d7f18c520f4ad18b",
-    "reason": "scripts/flaky_patterns.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.175: byte pin refreshed after the edits of the 0.4.175 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "3cb4052f57b92fe8218a9050840cc73f132252d95c0b254e02c535ce7a4185c3",
+    "reason": "scripts/flaky_patterns.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.175: byte pin refreshed after the edits of the 0.4.175 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/scripts/foreground_watch.py": {
     "sha256": "7b8c792ba85a12cfb1a4d7bd8e907edcaa6128a522b5cd1d847ad426070cc02d",
@@ -2706,8 +2782,11 @@
     "reason": "scripts/release.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Re-pinned for 0.4.169: its added lines were reviewed as engineering text, no story or phoneme strings."
   },
   "_internal/scripts/release_gate.py": {
-    "sha256": "8b3a8aec6776ba132b2efcf43aa9826abe770b8f7150ee7c08eebecf1cf33e3e",
-    "reason": "_internal/scripts/release_gate.py: 0.4.171 technical release notes, ignored-tracked implementation and test description; existing individual shingle approvals unchanged. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.177: byte pin refreshed after the edits of the 0.4.177 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. rel177 (26-11): byte pin refreshed after the run-folder substitution (one English comment and one line of code read by hand). Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
+    "sha256": "2d7e913e223dd8dbd8528ea0422d8fcb0967397fabeb9f475287325354aee237",
+    "reason": "_internal/scripts/release_gate.py: 0.4.171 technical release notes, ignored-tracked implementation and test description; existing individual shingle approvals unchanged. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.177: byte pin refreshed after the edits of the 0.4.177 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. rel177 (26-11): byte pin refreshed after the run-folder substitution (one English comment and one line of code read by hand). Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/scripts/report_castrules.py": {
     "sha256": "e742108582619a1aeda0e435ca799f9bf11e00d820f93c205a6e319cd822a832",
@@ -2806,12 +2885,18 @@
     "reason": "scripts/try_a_pronunciation.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/scripts/ui_parity.py": {
-    "sha256": "79158f652dcf3cd804eac108b115d46d42eb746a012e28591c6b06adabedb672",
-    "reason": "scripts/ui_parity.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval."
+    "sha256": "0906eda570f27fa44d5576235b3e9e78fa835431e337da975fe77f1a36c5f9dd",
+    "reason": "scripts/ui_parity.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/scripts/ui_parity_pairs.json": {
-    "sha256": "2e35c269556b6922974eed15c631c824e8de223c56524bee5d3dcc503fc4534d",
-    "reason": "Regular-expression inventories of product labels and explicit platform-specific interface surfaces. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved."
+    "sha256": "b43eace8dc0985a4407d473f5f71b204bff6f10fd2b23a8855190cd02737b581",
+    "reason": "Regular-expression inventories of product labels and explicit platform-specific interface surfaces. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/scripts/ui_parity_qt.py": {
     "sha256": "2eece1675744ba0137e58815f8eab2c65e5d26cbe2e44f005871ee12d596aabf",
@@ -3901,8 +3986,11 @@
     "reason": "tests/test_bracket_rule_for_the_book.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/tests/test_cast.py": {
-    "sha256": "2fed012cbdd6220471ab333cec3e4e1060c0b07cf80de68dba93712adb6d03dd",
-    "reason": "tests/test_cast.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
+    "sha256": "9fcbf90fd905c7bbe8d1ceda2e5ccf1c92907612a461388b7f7f42bafd120bf7",
+    "reason": "tests/test_cast.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/tests/test_cast_shows_carried_voices.py": {
     "sha256": "8b63240fae76de5ef2892bdbfee356be29e9e250fc1272c0a5347555e6fcb912",
@@ -5091,8 +5179,11 @@
     "reason": "ui/src/gallery/README.md: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/ui/src/listen/PlayerViews.tsx": {
-    "sha256": "121c2fd5ceef56d4725bc47b6c6b513af89a058627ef4c05dafc5b0ec8a36038",
-    "reason": "_internal/ui/src/listen/PlayerViews.tsx: reviewed integration-only layout, generated parity inventory or pinned asset URL edits; existing scrubbed prose preserved. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. left174: edited for volume rows / never-cut book text / ABOOK_TOOLS_ROOT; added lines are app-authored code, UI wording or build documentation, no story or phoneme strings. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. chipfix 22-11: byte pin refreshed after the floating-chip fix (centred label, opaque fill, ui_parity_rules L13/L14) and the regenerated parity tables; added lines are app-authored code, comments, UI wording and line numbers, no story or phoneme strings. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved."
+    "sha256": "f20ddccab7d150bb10d4093b36d221ed7def30c5ce1beb44aeb3c949d52a31fc",
+    "reason": "_internal/ui/src/listen/PlayerViews.tsx: reviewed integration-only layout, generated parity inventory or pinned asset URL edits; existing scrubbed prose preserved. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. left174: edited for volume rows / never-cut book text / ABOOK_TOOLS_ROOT; added lines are app-authored code, UI wording or build documentation, no story or phoneme strings. Re-pinned for the 0.4.173 review fixes (dev/fix173): added lines reviewed as engineering text (validation messages, docstrings, UI strings, test names); no story or phoneme strings. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. chipfix 22-11: byte pin refreshed after the floating-chip fix (centred label, opaque fill, ui_parity_rules L13/L14) and the regenerated parity tables; added lines are app-authored code, comments, UI wording and line numbers, no story or phoneme strings. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. 0.4.181: Reviewed 181 source/test diff: implementation, explanatory comments, schemas and original synthetic fixtures for cast/export/templates/reading and gate controls; no narrative excerpts added.",
+    "rules": [
+      "long-vietnamese"
+    ]
   },
   "_internal/ui/src/listen/liveClip.ts": {
     "sha256": "382606e4304701b44ba31e9e27d1cb659ff37cd33e4d10e0abc6e41c812097e7",
@@ -5163,12 +5254,15 @@
     "reason": "ui/src/studio/liveRefresh.ts: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/ui_strings/vi.json": {
-    "sha256": "8e75f630b70ff1b9af227e5f180f3f6e7e46b4c8fe69343dfaedaae437355b4d",
-    "reason": "_internal/ui_strings/vi.json: 0.4.170 retains 0.4.169 UI capitalization and the removed duplicate empty-list string; exact prior contextual shingle approvals remain unchanged. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. heart: byte pin refreshed after the favorite (heart) toggle; added lines are app code, UI wording (Yêu thích / Bỏ yêu thích / empty-shelf hint) and docs, no story or phoneme strings; every Corpus shingle still present was already approved. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.179: byte pin refreshed after the edits of the 0.4.179 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand.",
+    "sha256": "17913b16b318cf475e8758f2b339c1fe98b666b9838950e91c7a127da3fc3ab2",
+    "reason": "_internal/ui_strings/vi.json: Public 0.4.181 file and all reported spans inspected in their source context. Authored generic read-aloud demo copy, with an ordinary silence/slow-answer phrase; no characters, plot or book-specific excerpt.",
+    "rules": [
+      "long-vietnamese"
+    ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "8e75f630b70ff1b9af227e5f180f3f6e7e46b4c8fe69343dfaedaae437355b4d",
-      "reason": "_internal/ui_strings/vi.json: 0.4.170 retains 0.4.169 UI capitalization and the removed duplicate empty-list string; exact prior contextual shingle approvals remain unchanged. Only the inherited individual shingle hashes remain approved as category i.",
+      "file_sha256": "17913b16b318cf475e8758f2b339c1fe98b666b9838950e91c7a127da3fc3ab2",
+      "reason": "_internal/ui_strings/vi.json: Authored generic read-aloud demo copy, with an ordinary silence/slow-answer phrase; no characters, plot or book-specific excerpt.",
       "shingles": [
         "8316d21834562c14",
         "889707cc9e859359",
@@ -5760,10 +5854,15 @@
     "reason": "_internal/abook/readaloud/stutter.py: flagged on the 0.4.176 line; flagged strings read in full by rel176 (24-11): module docstring of the hyphen-stutter rule (letters, dash, word; compounds, laughter, initial plus honorific); examples are single words and two short sentences written for it. Authored by the project, no story text."
   },
   "_internal/music/ost_catalog.json": {
-    "sha256": "458f91681709233acc28fb3c3b07e1a86da3df3278a6f3755fb8b732885d3da9",
-    "reason": "_internal/music/ost_catalog.json: flagged on the 0.4.176 line; flagged strings read in full by rel176 (24-11): catalog descriptions written by the project for each OST piece (mood, instruments, scene use); no lyrics, no review links, no local paths. Authored by the project, no story text. Release 0.4.176: byte pin refreshed after the edits of the 0.4.176 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Release 0.4.177: byte pin refreshed after the edits of the 0.4.177 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand. Re-pinned 26-11 (dev/ostcol, ostaudit4): 24 new tracks; the 20 new long Vietnamese strings are project-written descriptions (mood, instruments, scene use) read in full, the rest is public release metadata (titles, catalog numbers, durations, MusicBrainz/Apple ids, video ids); no lyrics, no local paths, no HF links; Corpus file_sha256 left for the release Corpus pass. Release 0.4.178: byte pin refreshed after the edits of the 0.4.178 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand.",
+    "sha256": "f709709291651337fbfad1422f63b9b9923eb9d3ed39502e7bcd8308338b75e0",
+    "reason": "_internal/music/ost_catalog.json: Public 0.4.181 file and all reported spans inspected in their source context. Individually read mood/scenario descriptions use generic imagery and emotions; the Zelda window is an official soundtrack/game title, not narrative prose.",
+    "rules": [
+      "long-vietnamese"
+    ],
     "corpus_review": {
       "classification": "i",
+      "file_sha256": "f709709291651337fbfad1422f63b9b9923eb9d3ed39502e7bcd8308338b75e0",
+      "reason": "_internal/music/ost_catalog.json: Individually read mood/scenario descriptions use generic imagery and emotions; the Zelda window is an official soundtrack/game title, not narrative prose.",
       "shingles": [
         "0d588123bd2d5750",
         "29e22e0fc1e056bb",
@@ -5787,9 +5886,7 @@
         "e8fcf75c6663ec85",
         "ed583c1fe73ff604",
         "f34b7d2c9f679ce0"
-      ],
-      "file_sha256": "458f91681709233acc28fb3c3b07e1a86da3df3278a6f3755fb8b732885d3da9",
-      "reason": "rel176 (24-11): stock mood phrases of the project-written track descriptions (rainbow after the rain, talk by the campfire, walking home after a long day, a simple repeating melody); each of the 17 shingles occurs in one different story, a contextual coincidence; category i. rel176 (24-11): stock mood phrases of the project-written track descriptions (rainbow after the rain, talk by the campfire, walking home after a long day, a simple repeating melody); each of the 17 shingles occurs in one different story, a contextual coincidence; 25-11 Corpus growth added two more of the same kind (the description of 滅びへの序章 that renders its title, prelude to destruction, and a scene-use note about what predecessors left behind); category i. rel177 (26-11): the 364 descriptions dev/ostcol added (Forever Rachel, NieR and other pieces) read in full: project-written notes on instruments, mood, scene use and why a vocal or fan upload was excluded; no lyrics, no links, no paths. Three new shingles: a Zelda game title, and two stock mood phrases (standing on a cliff looking down at the valley; starting a new day full of excitement), each a contextual coincidence with unrelated stories; category i."
+      ]
     }
   },
   "_internal/tests/test_a_stutter_is_not_a_name.py": {
@@ -5839,5 +5936,12 @@
   "_internal/docs/upstream_review_2026-11-27.md": {
     "sha256": "289566b9c0b61468b4c458b04a62e42efd06c56dc5d9671aedba6133bb9f271d",
     "reason": "_internal/docs/upstream_review_2026-11-27.md: flagged on the 0.4.179 line; flagged strings read in full by rel179 (28-11): dependency versions, upstream audit, security advisories, synthetic validation and deferred measurements; no narrative content. Authored by the project, no story text. Public audit relocated byte-for-byte from ignored runtime into docs; read in full again by rel179 on 28-11: technical dependency/version/security audit, no narrative or phonetic material."
+  },
+  "_internal/docs/CATALOG_GATES_181.md": {
+    "sha256": "b22dad5eedece1f99ebccd669a5a9f3eaf685e7f41ba8bff52aa4fa1ce0b396e",
+    "rules": [
+      "long-vietnamese"
+    ],
+    "reason": " 0.4.181: Reviewed 181 integration diff: project documentation, UI-label inventories, release instructions, historical measurements and explicit unavailable/unmeasured limits; no narrative excerpt added."
   }
 }

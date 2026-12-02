@@ -2,6 +2,11 @@
 
 Owner rules: no split listen/edit; Windows and Android do the same no-toolchain edits; Studio toolchain on Windows unlocks the
 rest; .abook vs .abookproj = one format, two extents (like .psd/.psb); "Lưu" keeps type, "Lưu thành…" offers both.
+
+Android save policy (Lead, 02-12-2026): each Save deliberately exports a new document through CREATE_DOCUMENT,
+keeping the original file type. A previous export URI or persistent SAF permission does not authorize overwrite.
+Cancel leaves edits unsaved; successful export marks the exported edits saved. A provider returning a nonempty
+document is refused before opening an output stream. Offline music catalog selection remains deferred (S09).
 Hash-locked files (abook.quality_policy.QUALITY_IMPLEMENTATION_FILES, incl. listener_overrides.py, database.py) are only CALLED.
 
 Edit classes: L = book-layer edit, applies at once, no toolchain. W = wish, recorded anywhere (overrides.json entry shape),

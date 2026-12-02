@@ -5981,7 +5981,8 @@
     "s_import_channel_note": "Tiến độ khi thêm sách từ file vào điện thoại",
     "s_import_running_title": "Đang thêm sách",
     "s_import_open_hint": "Bấm để mở sách.",
-    "s_import_interrupted": "App đóng giữa lúc thêm, sách chưa vào thư viện."
+    "s_import_interrupted": "App đóng giữa lúc thêm, sách chưa vào thư viện.",
+    "s_save_choose_new_document": "Hãy chọn tên mới để giữ nguyên bản cũ."
   },
   "android_resources": {
     "app_name": "s_abook_1c37d334",

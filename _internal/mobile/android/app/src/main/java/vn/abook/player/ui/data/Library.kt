@@ -16,7 +16,6 @@ import kotlinx.coroutines.withContext
 import vn.abook.player.AppLog
 import org.json.JSONObject
 import vn.abook.player.BookActions
-import vn.abook.player.BookSave
 import vn.abook.player.BookSaves
 import vn.abook.player.ListeningRecords
 import vn.abook.player.Store
@@ -109,8 +108,12 @@ class LibraryRepo(private val context: Context, private val scope: kotlinx.corou
             val downloaded = Store.rawManifest(id) != null
             val manifest = (if (downloaded) Store.manifest(id) else Store.streamManifest(id)?.let { Store.streamed(id, it) }) ?: return@withContext null
             val remote = if (downloaded) null else RemoteRef(SyncLink.holderName(context, id))
+            val originals = Store.rawManifest(id)?.optJSONArray("chapters")
+            val sourceTitles = (0 until (originals?.length() ?: 0)).mapNotNull { index ->
+                originals?.optJSONObject(index)?.let { it.optInt("id") to vn.abook.player.LibraryTree.chapterTitle(it) }
+            }.toMap()
             BookDetail.of(live(manifest), Store.state(id), { coverOf(it) }, remote, BookActions.canShare(id), Store.records(id), Store.isImported(id),
-                volumeCoverOf = { relative ->
+                sourceTitles = sourceTitles, volumeCoverOf = { relative ->
                     if (!Regex("covers/[1-9][0-9]{0,8}\\.jpg").matches(relative)) null
                     else Store.contained(Store.bookDir(id), relative).takeIf { it.isFile }?.let { CoverRef(it.absolutePath, it.lastModified()) }
                 })
@@ -157,15 +160,9 @@ class LibraryRepo(private val context: Context, private val scope: kotlinx.corou
         try {
             Store.init(context)
             val project = BookSaves.asProject(id, null)
-            val place = BookSaves.remembered(context, id, project) ?: return@withContext SaveStep.Ask(BookSaves.askIntent(id, project), project)
-            try {
-                val written = BookSaves.write(context, id, place, project, direct = true)
-                SaveStep.Done(written.name, written.edits)
-            } catch (error: BookSave.DestinationUnavailable) {
-                // Chỗ nhớ không ghi được nữa (file bị xoá, mất quyền): hỏi lại chỗ lưu thay vì báo lỗi.
-                BookSaves.forget(context, id)
-                SaveStep.Ask(BookSaves.askIntent(id, project), project)
-            }
+            // Each Save exports a new document. A persisted SAF grant never
+            // authorizes replacing an earlier export or the imported source.
+            SaveStep.Ask(BookSaves.askIntent(id, project), project)
         } catch (error: Exception) {
             AppLog.w("Library", S.s_khong_luu_duoc_file_sach_0_0d017197(error.javaClass.simpleName))
             SaveStep.Failed(UserText.of(error, S.s_chua_lam_duoc_8b442a06))
@@ -179,7 +176,7 @@ class LibraryRepo(private val context: Context, private val scope: kotlinx.corou
     override suspend fun saveTo(id: String, project: Boolean?, uri: Uri): SaveStep = withContext(Dispatchers.IO) {
         try {
             Store.init(context)
-            val written = BookSaves.write(context, id, uri, project ?: BookSaves.asProject(id, null), direct = false)
+            val written = BookSaves.write(context, id, uri, project ?: BookSaves.asProject(id, null))
             SaveStep.Done(written.name, written.edits)
         } catch (error: Exception) {
             AppLog.w("Library", S.s_khong_luu_duoc_file_sach_0_0d017197(error.javaClass.simpleName))

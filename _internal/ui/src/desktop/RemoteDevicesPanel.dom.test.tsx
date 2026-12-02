@@ -13,7 +13,8 @@ import { eventually } from "@/testing/eventually";
 vi.mock("@/studio/api", async (original) => ({ ...await original<typeof import("@/studio/api")>(), api: vi.fn() }));
 vi.mock("@/shared/SettingsNav", () => ({ SettingsBlock: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("@/listen/PlayerViews", () => ({ RemoteSleepMenu: () => null, speedLabel: (rate: number) => `${rate}×` }));
-vi.mock("@/listen/player", () => ({ usePlayer: () => ({ track: null }) }));
+const playback = vi.hoisted(() => ({ current: { track: null } as Partial<import("@/listen/player").PlayerValue> }));
+vi.mock("@/listen/player", () => ({ usePlayer: () => playback.current }));
 vi.mock("@/listen/clock", () => ({ useClockReader: () => () => ({ time: 0 }) }));
 vi.mock("@/listen/source", () => ({ useListenBook: () => ({ data: undefined }) }));
 let host: HTMLDivElement, root: ReturnType<typeof createRoot>, client: QueryClient;
@@ -21,10 +22,11 @@ const phone = { device: "test-phone", name: "Phone A", kind: "phone", via: "remo
   chapterId: 1, chapterTitle: "Chapter 1", position: 0, duration: 300, playing: true, buffering: false, rate: 1,
   books: [], stream: true, acks: [] as { id: string; ok: boolean; message: string }[], age: 0, known: false };
 beforeEach(() => {
+  playback.current = { track: null };
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.spyOn(HTMLElement.prototype, "animate").mockImplementation(() => ({ cancel: vi.fn(), finished: Promise.resolve() }) as unknown as Animation);
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-  client.setQueryData(["remote"], { receivedAt: Date.now(), phones: [phone, { ...phone, device: "idle", name: "Idle speaker", via: "cast", bookId: "", chapterId: null }] });
+  client.setQueryData(["remote"], { receivedAt: 1_000, phones: [phone, { ...phone, device: "idle", name: "Idle speaker", via: "cast", bookId: "", chapterId: null }] });
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
 });
 afterEach(async () => { await act(() => root.unmount()); host.remove(); client.clear(); vi.restoreAllMocks(); });
@@ -41,7 +43,7 @@ it("keeps idle devices visible and waits for the phone acknowledgement before ac
   expect(api).toHaveBeenCalledWith("/api/remote/test-phone", { method: "POST", body: { action: "pause" } });
   expect(row.textContent).toContain(S.s_dang_cho_4257d45b);
   expect([...row.querySelectorAll<HTMLButtonElement>("button")].every(button => button.disabled)).toBe(true);
-  await act(() => client.setQueryData(["remote"], { receivedAt: Date.now(), phones: [{ ...phone, playing: false,
+  await act(() => client.setQueryData(["remote"], { receivedAt: 1_000, phones: [{ ...phone, playing: false,
     acks: [{ id: "command-one", ok: false, message: "Renderer unavailable" }] }] }));
   await eventually(() => expect(row.querySelector('[role="alert"]')?.textContent).toBe("Renderer unavailable"));
   expect(host.querySelector('section[aria-label="Phone A"]')).toBe(row);
@@ -56,4 +58,38 @@ it("shows transport errors and leaves retry available", async () => {
   await act(() => pause.click());
   expect(host.querySelector('section [role="alert"]')?.textContent).toBe("Connection refused");
   expect(pause.disabled).toBe(false);
+});
+
+it("review: a queued handoff must keep local playback available until the phone ACKs", async () => {
+  const close = vi.fn(), resume = vi.fn();
+  playback.current = { track: {bookId: "old-book", chapterId: 1, recordId: "record-a", bookTitle: "Old", chapterTitle: "One", narrator: "Fixture"},
+    playing: true, pause: vi.fn(), close, resume };
+  vi.mocked(api).mockResolvedValue({id: "queued-load"});
+  await render();
+  const load = [...host.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent?.includes("Phone A"))!;
+  await act(() => { load.click(); });
+  await act(() => client.setQueryData(["remote"], { receivedAt: 1_000, phones: [{ ...phone,
+    acks: [{id: "queued-load", ok: false, message: "Chapter not available"}] }] }));
+  await eventually(() => expect(host.querySelector('section [role="alert"]')?.textContent).toBe("Chapter not available"));
+  expect(close).not.toHaveBeenCalled();
+  expect(resume).toHaveBeenCalled();
+});
+
+it("review: an old handoff reply must not close a newly selected local book", async () => {
+  let resolve!: (value: {id: string}) => void;
+  vi.mocked(api).mockImplementation(() => new Promise(done => { resolve = done as typeof resolve; }));
+  const close = vi.fn();
+  playback.current = { track: {bookId: "old-book", chapterId: 1, recordId: "record-a", bookTitle: "Old", chapterTitle: "One", narrator: "Fixture"},
+    playing: true, pause: vi.fn(), close, resume: vi.fn() };
+  client.setQueryData(["remote"], {receivedAt: 1_000, phones: [{ ...phone, via: "cast" }]});
+  await render();
+  const load = [...host.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent?.includes("Phone A"))!;
+  expect(load).toBeTruthy();
+  await act(() => { load.click(); });
+  // The UI remains usable while a slow renderer accepts the old book. Opening
+  // another local book changes the same shared player before the reply arrives.
+  playback.current = {...playback.current, track: {bookId: "new-book", chapterId: 2, recordId: "record-b", bookTitle: "New", chapterTitle: "Two", narrator: "Fixture"}};
+  await render();
+  await act(() => { resolve({id: "old-command"}); });
+  await eventually(() => expect(close).not.toHaveBeenCalled());
 });

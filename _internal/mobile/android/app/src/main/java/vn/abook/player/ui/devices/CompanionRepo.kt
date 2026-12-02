@@ -22,6 +22,7 @@ data class OtherPlayer(
     val playing: Boolean, val known: Boolean, val position: Double, val duration: Double,
     val rate: Double, val age: Double, val buffering: Boolean, val cast: Boolean, val protocol: String,
     val sleep: String = "off", val kind: String = "phone",
+    val volume: Int? = null,
 ) {
     fun positionAfter(seconds: Double): Double = (position + if (playing && !buffering) (age + seconds.coerceAtLeast(0.0)) * rate else 0.0)
         .coerceAtLeast(0.0).let { if (duration > 0) it.coerceAtMost(duration) else it }
@@ -34,7 +35,9 @@ data class OtherPlayer(
                 state.optBoolean("playing"), row.optBoolean("known"), state.optDouble("position", 0.0),
                 state.optDouble("duration", 0.0), state.optDouble("rate", 1.0), row.optDouble("age", 0.0),
                 state.optBoolean("buffering"), row.optString("via") == "cast", row.optString("protocol"),
-                row.optJSONObject("sleep")?.optString("kind", "off") ?: "off", row.optString("kind", "phone"))
+                row.optJSONObject("sleep")?.optString("kind", "off") ?: "off", row.optString("kind", "phone"),
+                row.optInt("volume", -1).takeIf { !row.isNull("volume") && it in 0..100 &&
+                    row.optJSONObject("capabilities")?.optBoolean("volume", true) != false })
         }
     }
 }
@@ -103,7 +106,8 @@ class CompanionRepo(private val core: CompanionCore, private val now: () -> Long
 
     suspend fun findPlayers() = attempt { core.scan(); kotlinx.coroutines.delay(2_500) }.also { refresh() }
 
-    suspend fun send(player: OtherPlayer, action: String, seconds: Double? = null, mode: String? = null, minutes: Int? = null): Boolean = attempt {
+    suspend fun send(player: OtherPlayer, action: String, seconds: Double? = null, mode: String? = null, minutes: Int? = null, level: Int? = null): Boolean = attempt {
+        if (action == "volume") require(player.cast && player.volume != null && level != null && level in 0..100)
         generation++
         val elapsed = (now() - flow.value.receivedAt) / 1000.0
         flow.value = flow.value.copy(receivedAt = now(), players = flow.value.players.map { old ->
@@ -120,6 +124,7 @@ class CompanionRepo(private val core: CompanionCore, private val now: () -> Long
             }
         })
         val command = JSONObject().put("action", action)
+        if (action == "volume") command.put("level", level)
         seconds?.let { command.put("seconds", it) }; if (mode == "chapter") command.put("endOfChapter", true); minutes?.let { command.put("minutes", it) }
         core.command(player.device, command)
     }.also { refresh() }

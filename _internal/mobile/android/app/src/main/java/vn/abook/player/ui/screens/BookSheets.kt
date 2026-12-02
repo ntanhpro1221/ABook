@@ -350,6 +350,7 @@ private fun RenameChapterPage(book: ListenBook, chapter: ChapterLine, source: Bo
     }
     Column(Modifier.fillMaxWidth().imePadding().testTag("chapter_rename_page")) {
         BasicText(S.s_ten_chuong_9edb6c28, style = Abook.type.sectionTitle)
+        RowHint(S.s_ten_goc_893370ef + chapter.sourceTitle.ifEmpty { chapter.title })
         Spacer(Modifier.height(Dim.s12))
         SheetField(value, { value = it.take(160) }, S.s_ten_chuong_9edb6c28, "chapter_rename_field", onDone = { if (value.isNotBlank()) save(false) })
         ProblemLine(problem, "chapter_rename_problem")

@@ -61,3 +61,15 @@ Package hiện tại là `abook`, desktop native Qt; đề xuất Tauri hoặc �
 Model analyzer mặc định vẫn v5. B/B2 opt-in không có bằng chứng model thắng mới; không công bố chất lượng B2.
 S09 (catalog nhạc offline) hoãn. Android Lưu tạo bản mới có chủ ý; không tự ghi đè URI SAF đã nhớ.
 Manifest tích hợp ngoài repo giữ HEAD, hash, test và artifact thực; chỉ có asset sau khi gate/build cây cuối đạt.
+
+## Kiểm sau tích hợp
+
+Các review độc lập đã chỉ ra lỗi chọn hồ sơ cast Qt, đóng phiên trước ACK, phản hồi chuyển phát cũ tác động sách mới,
+ownership peer Qt và áp mẫu bỏ model mặc định. Bản sửa tích hợp giữ request theo đúng phiên/hồ sơ và chờ ACK.
+U01 không còn nhận khung ripple làm bằng chứng phản hồi tab: producer hiện tại chỉ có số chẩn đoán;
+checker từ chối chứng nhận khi thiếu mốc khung thực sự vẽ tab đích, và kiểm cả mốc hoàn tất khung.
+Không suy hiệu năng OPPO từ renderer phần mềm.
+
+Tên gốc chương Studio chưa có API trả tên hiển thị gốc đầy đủ ở tầng store khoá. Không đưa nhãn SQLite/tên file
+lên làm tên gốc; tạm bỏ preview ấy cho Studio. Tên gốc package có dữ liệu đúng vẫn hiện; lệnh Về tên gốc
+và checksum audio được kiểm riêng. Không sửa store hay dữ liệu nguồn để tạo một preview giả.

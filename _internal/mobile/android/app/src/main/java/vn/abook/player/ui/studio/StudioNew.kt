@@ -361,7 +361,7 @@ class StudioNewState(
         narrator = template?.narrator.orEmpty()
         profile = template?.profile ?: NewProfile.High
         val wanted = template?.model.orEmpty()
-        model = if (wanted.isEmpty() || models?.others?.any { it.name == wanted } != false) wanted else model
+        model = if (wanted.isEmpty() || models?.let { !it.reachable || it.models.any { entry -> entry.name == wanted } } != false) wanted else model
         wait = template?.wait ?: false
         startNow = template?.startNow ?: true
     }

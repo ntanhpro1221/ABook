@@ -161,7 +161,9 @@ Không đổi sang phân tích cuốn chiếu nếu người dùng chưa thay đ
   chủ sách; trẻ con (cả bé trai) tự chọn từ pool nữ nguyên bản, giọng người nghe ghim vẫn được ưu tiên.
   Casting và kiểm giọng trước xuất dùng chung `preset_fits_person`. Hết preset thì dùng chung và nghe cùng giọng; không tạo thang bậc phụ.
 - Schema và prompt phân tích vẫn giữ emotion/intensity/volume để giữ gold và dữ liệu huấn luyện.
-  The analyzer wire format belongs to `PublishedModel.analysis_output_schema` (`v5` or `B`), not the response.
+  The analyzer wire format belongs to `PublishedModel.analysis_output_schema` (`v5`, `B` or `B2`), not the response.
+  B2 uses a full positional tuple and strict decoding before v5 validation. B and B2 force critic off;
+  the default registry stays v5 until separate model evidence permits a change.
   Schema B is decoded strictly before v5 validation: segment confidence is fixed at 0.9, intensity defaults to 0,
   segment `c` is forbidden, and decoder errors follow the generator retry path. Keep codec and registry in the quality hash.
   PublishedModel.director_critic_supported=False disables both critic flags before settings validation and requests;
@@ -807,8 +809,9 @@ là bước kiểm read-only chạy mỗi phiên bản (nó không bao giờ t�
 - `QUALITY_IMPLEMENTATION_FILES` bao gồm `../pyproject.toml` và `../uv.lock`, nên **mọi thay đổi
   dependency đều đổi quality-policy hash**. Nâng cấp luôn là một sự kiện phiên bản: nâng → project sạch
   → chạy lại → so audio → tag.
-- **Không sửa bất kỳ file nào trong `QUALITY_IMPLEMENTATION_FILES` khi đang có job chạy**, kể cả chỉ đổi
-  dòng `version` của `pyproject.toml`. Pipeline tính hash một lần lúc khởi tạo nên job đang chạy không chết
+- **Không sửa logic hay dependency trong `QUALITY_IMPLEMENTATION_FILES` khi đang có job chạy**.
+  Riêng version của chính app trong `pyproject.toml`/`uv.lock` được chuẩn hoá khi băm; phải đo hash trước/sau thay vì suy từ tên file.
+  Pipeline tính hash một lần lúc khởi tạo nên job đang chạy không chết
   ngay, nhưng lần resume kế tiếp sẽ bị từ chối.
 - **`git merge` của một nhánh cũng là "sửa file", dù bạn không gõ vào file nào.** Ngày 05/09/2026 tôi merge
   `dev/alpha13` vào production để lấy một script trong `scripts/` — merge nhánh lấy **cả nhánh**, và nó kéo

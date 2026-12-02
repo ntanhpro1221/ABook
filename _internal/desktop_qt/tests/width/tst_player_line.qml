@@ -11,6 +11,7 @@ Item {
     width: 1000; height: 900
     Component { id: factory; PlayerLineEditor {} }
     Component { id: readingFactory; ReadAlongView {} }
+    Component { id: readingEditorFactory; ReadAlongReadingEditor {} }
     Component { id: chapterFactory; ChapterReader {} }
     TestCase {
         name: "PlayerLine"
@@ -26,7 +27,7 @@ Item {
         function init() {
             DesktopApi.reset(); Api.bind(DesktopApi, Theme); Api.info = {}; Api.notice = ""; Nav.layers = []; Theme.reduceMotion = true
         }
-        function cleanup() { Nav.layers = []; Theme.reduceMotion = false; Clip.stop(); ReadAlong.active = false; Player.pause(); WidthNet.resetBooks() }
+        function cleanup() { Nav.layers = []; Theme.reduceMotion = false; Clip.stop(); ReadAlong.active = false; Player.pause(); WidthNet.resetBooks(); WidthNet.resetAnswers() }
         function serve(row, id) {
             const responses = {
                 "/api/listen/books/a": {status: 200, data: {capabilities: {workshop: false, toolchain: false, link: false}}},
@@ -142,6 +143,92 @@ Item {
             compare(reader.paragraphs[0].source.text, row.source.text)
             verify(!L.identified(reader.paragraphs[0].source))
             reader.close()
+        }
+        function test_localReadingWordUsesTheClickedOccurrence() {
+            compare(L.wordAt("An gặp An-khác.", 0), "An")
+            compare(L.wordAt("An gặp An-khác.", 9), "An-khác")
+            compare(L.wordAt("An gặp An-khác.", 2), "")
+            compare(L.wordAt("l’ami nói.", 2), "l’ami")
+        }
+        function test_localReadingSavesWithoutStudioRequests() {
+            DesktopApi.responses = {
+                "/api/listen/books/local": {status: 200, data: {capabilities: {readings: true, link: false}}},
+                "/api/books/local/readings": {status: 200, data: {readings: []}},
+                "PUT /api/books/local/readings": {status: 200, data: {readings: [{surface: "An", spoken: "Anh"}]}}
+            }
+            const editor = createTemporaryObject(readingEditorFactory, host)
+            editor.begin("local", "An", function() { return true })
+            tryVerify(() => editor.ready)
+            editor.draft = "Anh"; editor.save()
+            tryVerify(() => !editor.open)
+            const writes = DesktopApi.requests.filter(r => r.method !== "GET")
+            compare(writes.length, 1)
+            compare(writes[0].method, "PUT"); compare(writes[0].path, "/api/books/local/readings")
+            compare(writes[0].body, {surface: "An", spoken: "Anh"})
+        }
+        function test_readingEditorRefusesRemoteAndLostAuthority() {
+            const editor = createTemporaryObject(readingEditorFactory, host)
+            editor.begin("remote", "An", function() { return false })
+            verify(!editor.open); compare(DesktopApi.requests.length, 0)
+            DesktopApi.responses = {
+                "/api/books/local/readings": {status: 200, data: {readings: []}},
+                "/api/listen/books/local": {status: 200, data: {capabilities: {readings: true, link: true}}}
+            }
+            editor.begin("local", "An", function() { return true })
+            tryVerify(() => editor.ready)
+            editor.draft = "Anh"; editor.save()
+            tryVerify(() => !editor.saving)
+            verify(editor.problem !== "")
+            compare(DesktopApi.requests.filter(r => r.method !== "GET").length, 0)
+            editor.close()
+        }
+        function test_textOnlyContextClickAndHoldSelectWordsWithoutSeeking() {
+            WidthNet.setBook({id: "localtext", title: "Text fixture", complete: true,
+                chapters: [{id: 1, index: 1, title: "One", state: "text", available: false}],
+                records: [{id: "r1", active: true}], state: {}})
+            WidthNet.setAnswer("GET /api/listen/books/localtext/chapters/1/text", {text: "Alpha beta."})
+            DesktopApi.responses = {
+                "/api/listen/books/localtext": {status: 200, data: {capabilities: {readings: true, link: false}}},
+                "/api/books/localtext/readings": {status: 200, data: {readings: []}}
+            }
+            Player.close()
+            Player.open("localtext", 1, 0, false)
+            tryVerify(() => Player.loaded && Player.speaking)
+            ReadAlong.active = true
+            tryCompare(ReadAlong, "status", "ready")
+            const reading = createTemporaryObject(readingFactory, host, {width: 1000, height: 700})
+            tryCompare(reading, "canReadings", true)
+            VisualReady.render(this, host.Window.window, host, qtVisualReady)
+            const text = Layers.findAll(host, "readAlongParagraphText")[0]
+            verify(text !== undefined)
+            const list = findChild(reading, "readAlongParagraphs"), scroll = list.contentY, before = Player.position
+            const box = text.positionToRectangle(1), x = box.x + 1, y = box.y + box.height / 2
+            mouseClick(text, x, y, Qt.RightButton)
+            const editor = Layers.findAll(host, "readAlongReadingEditor").find(item => item.open)
+            verify(editor !== undefined); compare(editor.surface, "Alpha")
+            compare(findChild(editor, "readAlongReadingLabel").text, "Cách đọc cho Alpha")
+            const priorWidth = host.width, priorMode = Theme.mode
+            for (const width of [412, 1000]) {
+                host.width = width; reading.width = width
+                for (const mode of ["light", "dark"]) {
+                    Theme.mode = mode
+                    VisualReady.render(this, host.Window.window, host, qtVisualReady)
+                    const path = Qt.resolvedUrl("../../build/d2shots/reading_editor_" + width + "_" + mode + ".png")
+                        .toString().replace(/^file:\/\/\/([A-Za-z]:)/, "$1")
+                    grabImage(host.Window.window.contentItem).save(path)
+                    verify(qtUiTree.save(path, host.Window.window.contentItem))
+                }
+            }
+            host.width = priorWidth; reading.width = priorWidth; Theme.mode = priorMode
+            editor.close()
+            VisualReady.render(this, host.Window.window, host, qtVisualReady)
+            mousePress(text, x, y, Qt.LeftButton)
+            tryVerify(() => editor.open)
+            mouseRelease(text, x, y, Qt.LeftButton)
+            compare(editor.surface, "Alpha")
+            editor.close()
+            compare(Player.position, before); compare(list.contentY, scroll)
+            compare(DesktopApi.requests.filter(r => r.method !== "GET").length, 0)
         }
         function test_realReadAlongContextGestureAndTwoPicksKeepTheCursor() {
             const row = cases[0]
