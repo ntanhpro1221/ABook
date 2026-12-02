@@ -14,6 +14,8 @@ Column {
     id: root
     UiActivity { target: root; id: activity; onResumed: { root.now = Date.now() / 1000; root.load(); root.loadBluetooth() } }
     property var view: null                // {name, computers, broken}
+    property var libraryBooks: []
+    property string booksProblem: ""
     property bool loadFailed: false
     property var bluetoothDevices: []
     property string address: ""
@@ -51,6 +53,7 @@ Column {
         root.view = result
         computerRows.update(result.computers || [])
         DesktopApi.refreshLibrary()
+        root.loadBooks()
     }
     function load() {
         quiet("GET", "/api/computers", null, function(view, error) {
@@ -58,6 +61,14 @@ Column {
             root.loadFailed = false
             root.view = view
             computerRows.update(view.computers || [])
+            root.loadBooks()
+        })
+    }
+    function loadBooks() {
+        quiet("GET", "/api/listen/library", null, function(reply, error) {
+            if (error || !Array.isArray(reply)) { root.booksProblem = error || S.s_chua_lam_duoc_luc_nay_2e7cacde; return }
+            root.booksProblem = ""
+            root.libraryBooks = reply
         })
     }
     function loadBluetooth() {
@@ -154,7 +165,7 @@ Column {
 
     Component.onCompleted: { load(); loadBluetooth() }
     // Đang chờ một máy dậy: xem lại thường xuyên để thấy nó trả lời (hay hết hạn chờ).
-    Timer { interval: 2000; running: activity.running && root.visible && root.waking !== ""; repeat: true; onTriggered: { root.now = Date.now() / 1000; root.load() } }
+    Timer { interval: 1000; running: activity.running && root.visible && (root.waking !== "" || root.refreshBusy); repeat: true; onTriggered: { root.now = Date.now() / 1000; root.load() } }
     Timer { interval: 30000; running: activity.running && root.visible; repeat: true; onTriggered: root.now = Date.now() / 1000 }
     // Một máy vừa thôi "đang ngủ" (đã trả lời, hay hết hạn): sách của nó có thể vừa hiện ra.
     onWakingChanged: { if (wasWaking !== "" && wasWaking !== waking) DesktopApi.refreshLibrary(); wasWaking = waking }
@@ -215,6 +226,7 @@ Column {
                                 rows: computerRows
                                 first: computerRows.revision >= 0 && computerRows.presentBefore(computerRow.index) === 0
                                 devices: root.bluetoothDevices
+                                books: root.libraryBooks.filter(book => book.remote && book.remote.device === computerRow.rowId)
                                 busy: root.refreshBusy || root.bluetoothBusy
                                 clock: root.now
                                 onDiagnose: target => diagnostics.openFor(target)
@@ -227,6 +239,14 @@ Column {
                         }
                     }
                 }
+            }
+            HintText {
+                width: parent.width; visible: text !== ""; text: root.booksProblem
+                color: Theme.danger
+            }
+            HintText {
+                width: parent.width; visible: root.computers.some(computer => computer.error || computer.waking)
+                text: S.s_ngoai_nha_nghe_sach_da_tai_hoac_noi_mang_r_43556c4f
             }
             DevicesFold {
                 objectName: "pairFold"

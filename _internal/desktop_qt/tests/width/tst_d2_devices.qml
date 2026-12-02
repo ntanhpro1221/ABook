@@ -121,6 +121,35 @@ Item {
         function both(make) { for (const mode of ["light", "dark"]) { Theme.mode = mode; make() } }
 
         // ---- hành vi ----
+        function test_deviceBooksKeepRowAndDownloadProgress() {
+            install(baseSync(), [computer()])
+            server.books = [{id: "fixture-book", title: "Original fixture", remote: {device: "c0ffee000001"}},
+                {id: "other-book", title: "Other peer", remote: {device: "other"}}]
+            let status = {state: "none", files: 2, filesDone: 0, bytes: 100, bytesDone: 0}
+            DesktopApi.responses["GET /api/listen/books/fixture-book/download"] = function() { return {status: 200, data: status} }
+            DesktopApi.responses["POST /api/listen/books/fixture-book/download"] = function() {
+                status = {state: "running", files: 2, filesDone: 1, bytes: 100, bytesDone: 100}
+                return {status: 200, data: status}
+            }
+            DesktopApi.responses["DELETE /api/listen/books/fixture-book/download"] = function() {
+                status = Object.assign({}, status, {state: "cancelled"}); return {status: 200, data: status}
+            }
+            Platform.setSetting("fold.other-computers.c0ffee000001", "1")
+            const page = make()
+            const row = byName(page, "deviceBook_fixture-book")
+            verify(row !== null)
+            verify(byName(page, "deviceBook_other-book") === null)
+            byText(row, S.s_tai_ve_9b5bdb44).activated()
+            compare(request("POST", "/api/listen/books/fixture-book/download").length, 1)
+            compare(row.fraction, 0.99)
+            // Re-reading the same library must not recreate an active row.
+            byName(page, "pairedComputers").loadBooks()
+            compare(byName(page, "deviceBook_fixture-book"), row)
+            byText(row, S.s_dung_11554138).activated()
+            compare(request("DELETE", "/api/listen/books/fixture-book/download").length, 1)
+            compare(row.status.state, "cancelled")
+            page.destroy()
+        }
         function test_remoteDevicesStayReachableWhenPausedOrIdle() {
             install(baseSync(), [])
             server.remote = [
