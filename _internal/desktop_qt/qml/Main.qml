@@ -200,6 +200,8 @@ Window {
                 onGenerationChanged: win.cancelPendingNowPlaying()
             }
             PendingIndicator {
+                objectName: "navigationPendingIndicator"
+                delayMs: 0
                 z: 10
                 anchors.centerIn: stack
                 pending: stack.loading
@@ -263,6 +265,8 @@ Window {
                 }
             }
             PendingIndicator {
+                objectName: "nowPlayingPendingIndicator"
+                delayMs: 0
                 anchors.centerIn: parent
                 pending: nowLoader.requestedOpen && nowLoader.status === Loader.Loading
                 visible: pending

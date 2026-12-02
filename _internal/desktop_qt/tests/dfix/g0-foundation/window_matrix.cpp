@@ -19,21 +19,25 @@ private slots:
     void matrix_data() {
         QTest::addColumn<QSize>("physical");
         QTest::addColumn<bool>("dark");
+        QTest::addColumn<bool>("offset");
         for (auto size : {QSize(1280,800), QSize(1920,1080), QSize(2560,1440)})
             for (bool dark : {false,true})
-                QTest::newRow(qPrintable(QStringLiteral("%1x%2-%3").arg(size.width()).arg(size.height()).arg(dark ? "dark" : "light"))) << size << dark;
+                for (bool offset : {false,true})
+                    QTest::newRow(qPrintable(QStringLiteral("%1x%2-%3-%4").arg(size.width()).arg(size.height()).arg(dark ? "dark" : "light").arg(offset ? "negative-origin" : "origin"))) << size << dark << offset;
     }
     void matrix() {
         QFETCH(QSize, physical);
         QFETCH(bool, dark);
+        QFETCH(bool, offset);
         auto *screen = QGuiApplication::primaryScreen();
         QVERIFY(screen);
         const qreal requested = qEnvironmentVariable("G0_MATRIX_DPR").toDouble();
         qInfo() << "G0_MATRIX_SCALE" << "requested" << requested << "actual" << screen->devicePixelRatio();
         QVERIFY(qAbs(screen->devicePixelRatio() - requested) < .001);
         const QRect original = screen->geometry(), originalAvailable = screen->availableGeometry();
-        const QRect nativeScreen(QPoint(), physical);
-        QRect nativeWork(QPoint(), QSize(physical.width(), physical.height()-48));
+        const QPoint origin = offset ? QPoint(-physical.width(), -physical.height()/2) : QPoint();
+        const QRect nativeScreen(origin, physical);
+        QRect nativeWork(origin + (offset ? QPoint(48,32) : QPoint()), QSize(physical.width()-(offset ? 48 : 0), physical.height()-48));
         // Qt's Windows platform consumes native pixels and publishes logical
         // work areas. QWindowKit and Win32 remain real throughout this test.
         QWindowSystemInterface::handleScreenGeometryChange(screen, nativeScreen, nativeWork);
@@ -90,6 +94,19 @@ private slots:
         QWindowSystemInterface::handleScreenGeometryChange(screen,nativeScreen,nativeWork);
         QWindowSystemInterface::flushWindowSystemEvents();
         QTest::qWait(20); inspect("workarea-shrink-signal");
+#ifndef G0_MATRIX_BASELINE
+        QSignalSpy changes(&chrome, &WindowChrome::workAreaChanged);
+        // Process-local notification wiring, not a claim of physical hotplug.
+        QMetaObject::invokeMethod(qGuiApp, "screenAdded", Qt::DirectConnection, Q_ARG(QScreen *, screen));
+        QCOMPARE(changes.count(), 1);
+        changes.clear();
+        QMetaObject::invokeMethod(screen, "availableGeometryChanged", Qt::DirectConnection, Q_ARG(QRect, screen->availableGeometry()));
+        QCOMPARE(changes.count(), 1); // no duplicate subscription on screenAdded
+        changes.clear();
+        QMetaObject::invokeMethod(qGuiApp, "screenRemoved", Qt::DirectConnection, Q_ARG(QScreen *, screen));
+        QCOMPARE(changes.count(), 1);
+        QTest::qWait(20); inspect("display-notification-refit");
+#endif
         window.hide();
         QWindowSystemInterface::handleScreenGeometryChange(screen,
             QRect(original.topLeft()*requested, original.size()*requested),

@@ -154,6 +154,13 @@ Item {
             property real zoom: 1
             property var capture: null
             property real pixelBytes: 0
+            function releaseCapture() {
+                const previous = capture
+                capture = null
+                pixelBytes = 0
+                if (previous) Later.releaseGrab(previous)
+            }
+            Component.onDestruction: releaseCapture()
             Image { anchors.fill: parent; source: wrapper.capture ? wrapper.capture.url : ""; cache: false }
             anchors.fill: parent
             visible: false
@@ -230,16 +237,17 @@ Item {
         if (containerMotion.running) containerMotion.pause()
         const mine = ++_captureGeneration
         const started = root.grabToImage(function(result) {
-            if (mine !== root._captureGeneration) return
+            if (mine !== root._captureGeneration) { Later.releaseGrab(result); return }
             seq.stop(); slide.stop(); containerMotion.stop()
             const retired = root._destroyOut ? root._out : null
             for (const wrapper of [root._out, root._in]) if (wrapper) wrapper.visible = false
             if (root._coverFrom) root._coverFrom.opacity = 1
             if (root._coverTo) root._coverTo.opacity = 1
             root._coverFrom = null; root._coverTo = null; root._container = false
-            if (root._composite) root._composite.destroy()
+            if (root._composite) { root._composite.releaseCapture(); root._composite.destroy() }
             if (retired && retired !== root._composite) retired.destroy()
             root._composite = wrapperComp.createObject(root, {capture: result, visible: true})
+            Later.ownGrab(root._composite, result)
             root._composite.pixelBytes = Math.ceil(root.width * Screen.devicePixelRatio) * Math.ceil(root.height * Screen.devicePixelRatio) * 4
             root._out = null; root._in = null; root._destroyOut = false
             root._stage = 2; root._capturing = false
@@ -458,7 +466,7 @@ Item {
         if (_out) {
             _out.visible = false
             _neutral(_out)
-            if (_destroyOut) _out.destroy()
+            if (_destroyOut) { _out.releaseCapture(); _out.destroy() }
             if (_out === _composite) _composite = null
         }
         _done()

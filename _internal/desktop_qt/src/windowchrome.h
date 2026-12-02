@@ -6,6 +6,7 @@
 #include <QtQuick/QQuickWindow>
 
 namespace QWK { class QuickWindowAgent; }
+class QScreen;
 
 // Khung cửa sổ tự vẽ: bỏ thanh tiêu đề hệ thống nhưng giữ hành vi gốc của Windows (kéo, nhấp đúp phóng to, Aero Snap, Snap Layouts của
 // Windows 11 khi rê vào nút phóng to, viền đổi cỡ, bóng, bo góc, Alt+Space). Phần việc nặng do QWindowKit (Apache-2.0) làm; lớp này chỉ
@@ -34,4 +35,5 @@ private:
     QQuickItem *m_titleBar = nullptr;
     QMarginsF effectiveFrameMargins(QQuickWindow *window) const;
     mutable QMarginsF m_frameMargins;
+    void watchScreen(QScreen *screen);
 };

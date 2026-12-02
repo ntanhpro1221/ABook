@@ -244,3 +244,64 @@ bytes and pending work returned to zero, which does not prove that allocator/
 render resources meet the WS budget. No working-set trim or forced collection
 was used. That soak preceded only the final FilterRow font-weight change; its
 source delta is recorded. See the delivery report for all remaining criteria.
+
+## Compatibility revision - round 4 snapshot ownership
+
+API v1 entry points and lifecycle meanings remain unchanged. Snapshot images in
+ScreenStack and ContentSlide now have an explicit QObject owner and release
+boundary. `Later.ownGrab(owner, result)` adopts a completed QQuickItemGrabResult;
+`Later.releaseGrab(result)` schedules its destruction after the current callback.
+These are internal additive helpers: ship later.h and the QML changes together.
+Clearing a QML var alone previously left the native image and grabber URL cache
+eligible for a later JavaScript collection. No forced GC or working-set trim is
+part of this fix. A snapshot stays alive throughout its visible transition,
+including interrupted replacement. Completion, replacement, cancellation and
+owner destruction release it. The weak-reference runtime regression checks actual
+QQuickItemGrabResult destruction without requesting a collection.
+
+WindowChrome also subscribes to displays added after attach, not just the screens
+present at startup. Screen removal and migration invalidate cached frame margins
+and trigger refitting. Repeated notification never duplicates screen signal
+subscriptions. The expanded matrix covers negative screen origins and work areas
+inset at the top/left. Its display notifications remain process-local; it does
+not certify physical hotplug, a real OS DPI change, or complete Main+G3 layout.
+
+The test Platform adds availableWorkArea with its previous 1920x1080 default;
+reset restores that value and keyboardNav=false. The WindowChrome stub emits
+workAreaChanged when this area changes. This enables actual Main restore/minimum
+bindings and shell controls to be tested at the 1280x800@150% client viewport
+without forcing minimumWidth=960 or changing the OS display. Native outer-frame
+checks remain independent of this client-layout stub.
+
+PendingIndicator adds delayMs=180, preserving its existing caller default.
+Main opts into delayMs=0 for navigation and NowPlaying requests: pending feedback
+is requested in the same call, rather than after the old 180 ms timer. Cancellation
+stops that timer and cannot publish stale feedback. Fades use the existing
+120/90 ms tokens (reduced <=120 ms), and UiActivity stops hidden/transparent
+spinner work. No geometry animation is added. This removes a known intentional
+delay; it does not certify changed pixels within 33 ms while non-preemptible
+compilation/construction or external CPU load blocks the UI. G3's first-painted
+criterion and G4's content-completion investigation remain open until measured.
+
+
+## Round 4 resumed Q1 validation
+
+fitRect now applies the bounded QWindow minimum before clamping the origin.
+Otherwise a 1x1 request at a work-area edge is expanded by Windows only after
+positioning, allowing its far edge to escape. The new WindowChrome regression
+fails on the preceding implementation (1x1 instead of 320x240) and passes after
+this change. No geometry assertion or minimum is disabled.
+
+The expanded negative-origin native matrix exposed a simulation limit: a
+QWindowSystemInterface geometry notification updates QScreen, but not the
+Windows QPlatformScreen monitor origin. Qt's high-DPI conversion reads the latter.
+Consequently fractional-DPR negative-origin rows do not represent a coherent
+monitor configuration. Their failures remain in the evidence; no full native
+negative-origin/DPI acceptance is claimed. The 100% native negative-origin rows,
+positive-origin fractional-DPR rows, Main software negative-origin matrix and
+notification subscriptions are separately reported. Physical OS DPI/hotplug
+and combined Main+G3 content validation remain open.
+
+G4's later REQUESTS reports that measured-height placeholders fixed its confirmed
+zero-height-delegate admission defect on its own branch. G0 does not claim that
+consumer change or its measured results. Root byte/state export is still absent.

@@ -39,6 +39,7 @@
 #include <QDateTime>
 #include <QtQuickTest/quicktest.h>
 #include <QQuickWindow>
+#include <QQuickItemGrabResult>
 #include <QGuiApplication>
 #include <QPlatformSurfaceEvent>
 #include <QWindow>
@@ -342,6 +343,8 @@ void installHandler() {
 // the object lives; tst_guard_teardown.qml uses it to show that SmoothWheel has no QML storage left to lose (gates 22/23).
 class StorageProbe : public QObject {
     Q_OBJECT
+    QList<QPointer<QQuickItemGrabResult>> grabs;
+    int observedGrabs = 0;
 public:
     using QObject::QObject;
     Q_INVOKABLE bool has(QObject *object) const {
@@ -351,6 +354,20 @@ public:
     Q_INVOKABLE void drop(QObject *object) {
         if (auto *vme = object ? QQmlVMEMetaObject::get(object) : nullptr)
             vme->propertyAndMethodStorage.set(vme->engine, QV4::Value::undefinedValue());
+    }
+    // Weak observations: never prolong a readback or request a garbage collection.
+    Q_INVOKABLE void watchGrab(QObject *object) {
+        if (auto *grab = qobject_cast<QQuickItemGrabResult *>(object)) {
+            grabs.removeIf([](const auto &item) { return item.isNull(); });
+            if (!grabs.contains(grab)) { grabs.append(grab); ++observedGrabs; }
+        }
+    }
+    Q_INVOKABLE QVariantMap grabResidency() const {
+        int alive = 0;
+        qint64 bytes = 0;
+        for (const auto &grab : grabs) if (grab) { ++alive; bytes += grab->image().sizeInBytes(); }
+        return {{QStringLiteral("observed"), observedGrabs}, {QStringLiteral("alive"), alive},
+                {QStringLiteral("bytes"), bytes}};
     }
 };
 

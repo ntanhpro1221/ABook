@@ -22,6 +22,7 @@ Item {
     Component { id: switchFactory; Switch { onToggled: value => checked = value } }
     Component { id: markFactory; ImportBox { onToggled: value => checked = value } }
     Component { id: spyFactory; SignalSpy {} }
+    Component { id: pendingFactory; PendingIndicator {} }
     Component {
         id: cachePage
         Rectangle {
@@ -304,6 +305,47 @@ Item {
             verify(qtAnimationClock.advanceUntil(() => box.route === 3 && !box.slide.running, 1500))
             compare(box.slide.image, null)
         }
+        function test_snapshotReleaseDoesNotWaitForGarbageCollection() {
+            const stack = createTemporaryObject(stackFactory, host)
+            stack._compositeChanged.connect(() => {
+                if (stack._composite) qtStorage.watchGrab(stack._composite.capture)
+            })
+            stack.show(0); tryCompare(stack, "busy", false)
+            const original = stack.topPage(0)
+            for (let cycle=0; cycle<8; ++cycle) {
+                stack.push(pageFactory); tryCompare(stack, "depth", 2)
+                wait(65)
+                verify(stack.animating)
+                stack.pop(); tryCompare(stack, "busy", false)
+                compare(stack.topPage(0), original)
+                compare(stack.livePages, 1)
+                tryCompare(stack, "compositeBytes", 0)
+                tryVerify(() => qtStorage.grabResidency().alive === 0, 5000,
+                          "retired readback must be destroyed without forcing JS GC")
+                compare(stack.children.length, stack.livePages + 1)
+            }
+            const box = createTemporaryObject(contentSlideFactory, host)
+            box.slide.imageChanged.connect(() => {
+                if (box.slide.image) qtStorage.watchGrab(box.slide.image)
+            })
+            box.slide.change(() => { box.route = 1 }, false)
+            tryCompare(box, "route", 1)
+            tryCompare(box.slide, "running", false)
+            tryVerify(() => qtStorage.grabResidency().alive === 0)
+            box.slide.change(() => { box.route = 2 }, false)
+            tryCompare(box, "route", 2)
+            box.visible = false
+            tryVerify(() => qtStorage.grabResidency().alive === 0)
+            compare(box.slide.image, null)
+            box.visible = true
+            verify(waitForRendering(box))
+            qtAnimationClock.begin()
+            box.slide.change(() => { box.route = 3 }, false)
+            tryCompare(box, "route", 3)
+            verify(qtStorage.grabResidency().alive > 0)
+            box.destroy()
+            tryVerify(() => qtStorage.grabResidency().alive === 0)
+        }
         function test_busyLayoutNeverMovesText() {
             const button = createTemporaryObject(buttonFactory, host)
             const label = button.children.find(item => item.text === "Action")
@@ -315,6 +357,29 @@ Item {
             }
             button.ownedRequest = 17; compare(label.x, x); compare(button.implicitWidth, width)
             button.ownedRequest = 0; compare(label.x, x)
+        }
+        function test_pendingFeedbackCanStartImmediatelyAndCancelDelayedIntent() {
+            const indicator = createTemporaryObject(pendingFactory, host, {delayMs:0})
+            const glyph = findChild(indicator,"pendingGlyph")
+            verify(glyph !== null)
+            const box = Qt.rect(glyph.x,glyph.y,glyph.width,glyph.height)
+            Theme.reduceMotion = true
+            qtAnimationClock.begin()
+            indicator.pending = true
+            compare(indicator.shown,true,"immediate mode has no 180 ms timer")
+            qtAnimationClock.step(1); qtAnimationClock.step(120)
+            compare(glyph.opacity,1)
+            compare(Qt.rect(glyph.x,glyph.y,glyph.width,glyph.height),box)
+            indicator.pending = false
+            qtAnimationClock.step(1); qtAnimationClock.step(120)
+            compare(glyph.opacity,0)
+            qtAnimationClock.end()
+            const delayed = createTemporaryObject(pendingFactory,host)
+            compare(delayed.delayMs,180)
+            delayed.pending = true; compare(delayed.shown,false)
+            delayed.pending = false
+            wait(200)
+            compare(delayed.shown,false,"a cancelled delayed request cannot show later")
         }
         function test_iconInterruptPreservesPaintedWeightsAndBounds() {
             const icon = createTemporaryObject(iconFactory, host)

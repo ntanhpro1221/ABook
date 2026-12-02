@@ -30,14 +30,31 @@ bool WindowChrome::attach(QQuickWindow *window, QQuickItem *titleBar, QQuickItem
     m_agent->setSystemButton(QWK::WindowAgentBase::Minimize, minimize);
     m_agent->setSystemButton(QWK::WindowAgentBase::Maximize, maximize);
     m_agent->setSystemButton(QWK::WindowAgentBase::Close, close);
-    connect(window, &QWindow::screenChanged, this, &WindowChrome::workAreaChanged);
-    for (auto *screen : QGuiApplication::screens()) {
-        connect(screen, &QScreen::availableGeometryChanged, this, &WindowChrome::workAreaChanged);
-        connect(screen, &QScreen::logicalDotsPerInchChanged, this, &WindowChrome::workAreaChanged);
-        connect(screen, &QScreen::geometryChanged, this, &WindowChrome::workAreaChanged);
-    }
+    connect(window, &QWindow::screenChanged, this, [this](QScreen *screen) {
+        m_frameMargins = {};
+        watchScreen(screen);
+        emit workAreaChanged();
+    });
+    // Displays added after startup need the same work-area/DPI subscriptions.
+    // Removal can strand a saved rectangle even before screenChanged arrives.
+    connect(qGuiApp, &QGuiApplication::screenAdded, this, [this](QScreen *screen) {
+        watchScreen(screen);
+        emit workAreaChanged();
+    });
+    connect(qGuiApp, &QGuiApplication::screenRemoved, this, [this] {
+        m_frameMargins = {};
+        emit workAreaChanged();
+    });
+    for (auto *screen : QGuiApplication::screens()) watchScreen(screen);
     emit workAreaChanged();
     return true;
+}
+
+void WindowChrome::watchScreen(QScreen *screen) {
+    if (!screen) return;
+    connect(screen, &QScreen::availableGeometryChanged, this, &WindowChrome::workAreaChanged, Qt::UniqueConnection);
+    connect(screen, &QScreen::logicalDotsPerInchChanged, this, &WindowChrome::workAreaChanged, Qt::UniqueConnection);
+    connect(screen, &QScreen::geometryChanged, this, &WindowChrome::workAreaChanged, Qt::UniqueConnection);
 }
 
 QMarginsF WindowChrome::effectiveFrameMargins(QQuickWindow *window) const {
@@ -77,8 +94,12 @@ QRectF WindowChrome::fitRect(QQuickWindow *window, const QRectF &rect) const {
     const auto *screen = QGuiApplication::screenAt(rect.center().toPoint());
     const auto margins = effectiveFrameMargins(window);
     const QRectF area = screen ? inwardRect(QRectF(screen->availableGeometry()).marginsRemoved(margins)) : clientWorkArea(window);
-    const qreal width = qBound(qreal(1), qreal(qFloor(rect.width())), area.width());
-    const qreal height = qBound(qreal(1), qreal(qFloor(rect.height())), area.height());
+    // Windows expands undersized requests to the window minimum. Include that
+    // size before choosing the origin, or the later expansion escapes an edge.
+    const qreal minWidth = window ? qMax(1, window->minimumWidth()) : 1;
+    const qreal minHeight = window ? qMax(1, window->minimumHeight()) : 1;
+    const qreal width = qBound(qMin(minWidth, area.width()), qreal(qFloor(rect.width())), area.width());
+    const qreal height = qBound(qMin(minHeight, area.height()), qreal(qFloor(rect.height())), area.height());
     return QRectF(qBound(area.left(), qreal(qRound(rect.x())), area.right() - width),
                   qBound(area.top(), qreal(qRound(rect.y())), area.bottom() - height), width, height);
 }

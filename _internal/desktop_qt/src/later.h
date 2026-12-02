@@ -6,6 +6,7 @@
 #include <QPointer>
 #include <QQmlEngine>
 #include <QQmlIncubationController>
+#include <QQuickItemGrabResult>
 #include <QTimer>
 #include <memory>
 #include <QtQml/qqmlregistration.h>
@@ -26,6 +27,24 @@ class Later : public QObject {
     QML_SINGLETON
 public:
     using QObject::QObject;
+
+    // QML grabToImage transfers the result (and its readback/cache entry) to
+    // JavaScript. A cleared var only makes it eligible for a later collection.
+    // Visual transitions instead own exactly the snapshots they still paint.
+    Q_INVOKABLE void ownGrab(QObject *owner, QObject *result) {
+        auto *grab = qobject_cast<QQuickItemGrabResult *>(result);
+        if (!owner || !grab) return;
+        grab->setParent(owner);
+        QQmlEngine::setObjectOwnership(grab, QQmlEngine::CppOwnership);
+    }
+    Q_INVOKABLE void releaseGrab(QObject *result) {
+        if (auto *grab = qobject_cast<QQuickItemGrabResult *>(result)) {
+            // Safe even inside the completion callback. Destruction also drops
+            // Qt's grabber URL cache entry, without collecting unrelated JS.
+            QQmlEngine::setObjectOwnership(grab, QQmlEngine::CppOwnership);
+            grab->deleteLater();
+        }
+    }
 
     // QQuickWindow normally spends its spare frame budget on incubation. A
     // hidden/idle secondary window can have no frame scheduled at all. One
