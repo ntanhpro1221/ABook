@@ -722,6 +722,7 @@ qt_add_executable(HitlTests tests/test_width.cpp tests/animationclock.h tests/gl
 target_include_directories(HitlTests PRIVATE src tests)
 target_compile_definitions(HitlTests PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/hitl"
     WIDTH_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_sources(HitlTests PRIVATE tests/dfix/g2-io/rastercapture.h)
 target_link_libraries(HitlTests PRIVATE Qt6::QuickTest Qt6::Quick Qt6::QuickPrivate Qt6::QmlPrivate Qt6::Network windowsapp shell32)
 set_target_properties(HitlTests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/hitl_tests")
 if(MSVC)

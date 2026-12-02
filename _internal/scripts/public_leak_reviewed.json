@@ -797,8 +797,8 @@
     "reason": "abook/worker.py: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 1: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.180: byte pin refreshed after the edits of the 0.4.180 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/desktop_qt/CMakeLists.txt": {
-    "sha256": "81db648585d8de695c0a709846ea983a11b69af0e0622dd0e85c32f86fe82557",
-    "reason": "_internal/desktop_qt/CMakeLists.txt: Individually inspected desktop integration technical spans. Both flagged Vietnamese technical comments are unchanged from exact approved source. New build/test registrations contain engineering identifiers, not narrative.",
+    "sha256": "fef3b2f46a4a28798df665c439bd748b0ef9954f06b7f489f817f29f2a53c21c",
+    "reason": "_internal/desktop_qt/CMakeLists.txt: Individually inspected desktop integration technical spans. Both flagged Vietnamese technical comments are unchanged from exact approved source. New build/test registrations contain engineering identifiers, not narrative. Pending owner and Qt harness verification: flagged technical spans match the exact approved source or differ only in numeric references; no new Corpus approval.",
     "rules": [
       "long-vietnamese"
     ]
@@ -1277,8 +1277,8 @@
     "reason": "Production interruption instructions and continuity limits; operational guidance rather than book text."
   },
   "_internal/docs/TEST_REPORT.md": {
-    "sha256": "037e9dac8955b28817b9401f49b7c2915e9a018ee100b75d5482510819e4f0c0",
-    "reason": "_internal/docs/TEST_REPORT.md: Individually inspected desktop integration technical spans. All 180 flagged Vietnamese blocks match exact approved source. New desktop test evidence and limitations are English engineering text. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval. Music focus/preview verification: flagged technical spans match the exact approved source or differ only in numeric references; no new Corpus approval.",
+    "sha256": "8a68d7adf43cfc740deba86a9b15c7d2ae75cfbe82b2ecf45088dad7a4bb22cd",
+    "reason": "_internal/docs/TEST_REPORT.md: Individually inspected desktop integration technical spans. All 180 flagged Vietnamese blocks match exact approved source. New desktop test evidence and limitations are English engineering text. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval. Music focus/preview verification: flagged technical spans match the exact approved source or differ only in numeric references; no new Corpus approval. Pending owner and Qt harness verification: flagged technical spans match the exact approved source or differ only in numeric references; no new Corpus approval.",
     "rules": [
       "long-vietnamese"
     ]

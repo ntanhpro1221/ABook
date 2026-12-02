@@ -102,6 +102,67 @@ def test_reviews_are_keyed_to_the_control_and_expire(tmp_path, monkeypatch, caps
     assert "stale review" in capsys.readouterr().out
 
 
+def test_qt_inline_component_owner_reaches_the_actual_root_request(tmp_path):
+    text = """
+    Item {
+        id: root
+        function refresh() { Api.quiet("GET", "/items", null, function() {}) }
+        function setFilter() { refresh() }
+        component Pane: Item {
+            id: pane
+            required property var screen
+            ChoiceChip { onClicked: pane.screen.setFilter() }
+            Button { onActivated: pane.screen.setFilter() }
+        }
+        Loader { sourceComponent: Pane { screen: root } }
+        Loader { sourceComponent: Pane { screen: root } }
+    }
+    """
+    assert sites(audit.qt_sites, tmp_path, "Owner.qml", text) == [("ChoiceChip", False), ("Button", True)]
+
+
+@pytest.mark.parametrize("binding", ["foreign", "root.other", "root || foreign", "root\n.other", "root\n|| foreign"])
+def test_qt_does_not_invent_local_request_ownership_for_a_foreign_receiver(tmp_path, binding):
+    text = """
+    Item {
+        id: root
+        function save() { Api.call("POST", "/local", {}, function() {}) }
+        component Pane: Item {
+            id: pane
+            required property var screen
+            Button { onActivated: pane.screen.save() }
+        }
+        Loader { sourceComponent: Pane { screen: root } }
+        Loader { sourceComponent: Pane { screen: BINDING } }
+    }
+    """.replace("BINDING", binding)
+    assert sites(audit.qt_sites, tmp_path, "Foreign.qml", text) == []
+
+
+@pytest.mark.parametrize("nested", ["id", "binding", "comment"])
+def test_qt_owner_proof_does_not_borrow_a_nested_or_commented_declaration(tmp_path, nested):
+    text = """
+    Item {
+        id: root
+        function save() { Api.call("POST", "/local", {}, function() {}) }
+        component Pane: Item {
+            ROOT_ID
+            required property var screen
+            Item { id: child; property var screen: foreign }
+            Button { onActivated: OWNER.screen.save() }
+        }
+        INSTANCE
+    }
+    """
+    if nested == "id":
+        text = text.replace("ROOT_ID", "").replace("OWNER", "child").replace("INSTANCE", "Pane { screen: root }")
+    elif nested == "binding":
+        text = text.replace("ROOT_ID", "id: pane").replace("OWNER", "pane").replace("INSTANCE", "Pane { screen: foreign; Item { property var screen: root } }")
+    else:
+        text = text.replace("ROOT_ID", "id: pane").replace("OWNER", "pane").replace("INSTANCE", "// Pane { screen: root }")
+    assert sites(audit.qt_sites, tmp_path, "Nested.qml", text) == []
+
+
 def test_every_async_control_in_the_product_shows_a_waiting_state(capsys):
     assert audit.main([]) == 0, capsys.readouterr().out
     out = capsys.readouterr().out

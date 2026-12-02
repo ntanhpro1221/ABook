@@ -268,14 +268,48 @@ QT_OWNERS = {"Button", "IconButton", "DestructiveConfirm"}
 QT_NOT_CONTROLS = {"FormField", "TextField", "TextInput", "FileDialog", "FolderDialog", "Shortcut", "Keys", "Timer"}
 
 
+def qt_own_declarations(block: str) -> str:
+    """Keep only the immediate QML object's declarations, excluding nested objects/functions."""
+    own = []
+    index = 1
+    while index < len(block) - 1:
+        if block[index] == "{":
+            index = balanced(block, index, "{", "}")
+        else:
+            own.append(block[index])
+            index += 1
+    return "".join(own)
+
+
+def qt_call_prefix(text: str) -> str:
+    """Resolve owner properties only when every inline-component instance binds them to root."""
+    owners = {"root"}
+    # A nested child's id/binding, a string or a comment cannot prove this owner's identity.
+    text = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`|//[^\n]*|/\*.*?\*/',
+                  lambda match: re.sub(r"[^\n]", " ", match.group()), text, flags=re.DOTALL)
+    for match in re.finditer(r"\bcomponent\s+(\w+)\s*:\s*\w+\s*\{", text):
+        body = qt_own_declarations(text[match.end() - 1:balanced(text, match.end() - 1, "{", "}")])
+        identity = re.search(r"\bid\s*:\s*(\w+)", body)
+        if not identity:
+            continue
+        instances = [qt_own_declarations(text[item.end() - 1:balanced(text, item.end() - 1, "{", "}")])
+                     for item in re.finditer(r"\b" + re.escape(match.group(1)) + r"\s*\{", text)]
+        for prop in re.findall(r"\brequired\s+property\s+var\s+(\w+)", body):
+            binding = r"(?:^|[;\n])\s*" + re.escape(prop) + r"\s*:\s*root\s*(?=[;]|$)"
+            if instances and all(re.search(binding, instance) for instance in instances):
+                owners.add(identity.group(1) + "." + prop)
+    return r"(?<![\w.])(?:(?:" + "|".join(re.escape(owner) for owner in sorted(owners)) + r")\.)?"
+
+
 def qt_functions(text: str) -> dict[str, str]:
     """`function name(...) { ... }` bodies of this file, with calls to other local functions inlined once."""
     bodies = {}
+    prefix = qt_call_prefix(text)
     for match in re.finditer(r"\bfunction\s+(\w+)\s*\([^)]*\)\s*\{", text):
         bodies[match.group(1)] = text[match.end() - 1:balanced(text, match.end() - 1, "{", "}")]
     for name, body in list(bodies.items()):
         for other, inner in bodies.items():
-            if other != name and re.search(r"(?<![\w.])(?:root\.)?" + re.escape(other) + r"\s*\(", body):
+            if other != name and re.search(prefix + re.escape(other) + r"\s*\(", body):
                 body += "\n" + inner
         bodies[name] = body
     return bodies
@@ -284,6 +318,7 @@ def qt_functions(text: str) -> dict[str, str]:
 def qt_sites(path: Path, rel: str) -> list[tuple[Site, bool]]:
     text = path.read_text(encoding="utf-8")
     functions = qt_functions(text)
+    prefix = qt_call_prefix(text)
     result = []
     for match in re.finditer(r"\bon(Activated|Clicked|Tapped|Accepted)\s*:\s*", text):
         start = match.end()
@@ -293,7 +328,7 @@ def qt_sites(path: Path, rel: str) -> list[tuple[Site, bool]]:
             end = text.find("\n", start)
         handler = text[start:end]
         reached = handler + "".join("\n" + body for name, body in functions.items()
-                                    if re.search(r"(?<![\w.])(?:root\.)?" + re.escape(name) + r"\s*\(", handler))
+                                    if re.search(prefix + re.escape(name) + r"\s*\(", handler))
         if not QT_ASYNC.search(reached):
             continue
         # The control is the innermost object enclosing the handler.

@@ -21,17 +21,17 @@
     "reason": "Restart closes the popover and switches Backend.state to Starting: the whole window shows the starting state (connection chip, library loading) until the host is back."
   },
   {
-    "id": "3ddd4729ae70daaac4d4",
+    "id": "a4a204503e5e1f480a27",
     "path": "desktop_qt/qml/MusicScreen.qml",
     "control": "ChoiceChip",
-    "handler": "root.setFilter(\"downloaded\", !root.filters.downloaded)",
-    "reason": "Filter chip is a query, not an action: MusicScreen.refresh sets `loading` and the track list shows its loading state until the filtered list arrives."
+    "handler": "pane.screen.setFilter(\"downloaded\", !pane.screen.filters.downloaded)",
+    "reason": "Same query-only exception as v0.4.180: the selected filter updates synchronously (clearing filters hides the clear link). Existing results remain until the generation-guarded refresh replies. This is not a destructive command or an upload/download action. Every MusicPane instance explicitly binds screen to root; reviewed against that current owner and handler, with no claim of an individual spinner."
   },
   {
-    "id": "535bf378c02dd7092b06",
+    "id": "7a22a85e467eb24a7afc",
     "path": "desktop_qt/qml/MusicScreen.qml",
     "control": "TextLink",
-    "handler": "root.clearFilters() }",
-    "reason": "Clearing filters is a query: MusicScreen.refresh sets `loading` and the list shows its loading state."
+    "handler": "pane.screen.clearFilters() }",
+    "reason": "Same query-only exception as v0.4.180: the selected filter updates synchronously (clearing filters hides the clear link). Existing results remain until the generation-guarded refresh replies. This is not a destructive command or an upload/download action. Every MusicPane instance explicitly binds screen to root; reviewed against that current owner and handler, with no claim of an individual spinner."
   }
 ]

@@ -8,6 +8,12 @@ to `26aee0e5552bae39eb99716864dc81d5a9bbaf6351dc68b3f7f3f9666b5eabf3` (85 entrie
 
 Local evidence before the release campaign:
 
+- Pending audit follows an inline component's owner only when its own declarations and every instance prove a direct root binding.
+  Sixteen regressions pass, including foreign owners, continued expressions, nested declarations and comments. The product inventory
+  sees 173 controls, 168 covered and the same five reviewed menu/query exceptions; no missing controls or stale reviews.
+- HitlTests shares test_width.cpp with WidthTests and now declares the same G2RasterCapture header for AUTOMOC;
+  omitting it caused three unresolved Qt meta-object symbols at link time.
+
 - The final gallery exposed music viewport focus outlines clipped at its horizontal edge and a device scan button with inset ink.
   The scroll gutter now reserves four pixels for focus without shifting the content column; the footer stays outside the list.
   The preview browser check verifies the complete last row, footer separation, padding hit-testing and opening the current track.
