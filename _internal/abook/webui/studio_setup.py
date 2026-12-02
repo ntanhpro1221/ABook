@@ -149,11 +149,11 @@ class PublishedModel:
     director_critic_supported: bool = True
 
     def __post_init__(self) -> None:
-        if self.analysis_output_schema not in {"v5", "B"}:
+        if self.analysis_output_schema not in {"v5", "B", "B2"}:
             raise ValueError("Unsupported analyzer output schema")
         if type(self.director_critic_supported) is not bool:
             raise ValueError("director_critic_supported must be boolean")
-        if self.analysis_output_schema == "B":
+        if self.analysis_output_schema in {"B", "B2"}:
             object.__setattr__(self, "director_critic_supported", False)
 
 

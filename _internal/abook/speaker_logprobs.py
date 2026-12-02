@@ -241,6 +241,7 @@ def _value_stats(
 
 def speaker_records(
     raw_text: str, tokens: Sequence[Mapping[str, Any]], payload: Mapping[str, Any], *, schema_b: bool = False,
+    schema_b2: bool = False,
 ) -> dict[str, dict[str, Any]]:
     """{id đoạn như model viết -> số đo của giá trị `speaker`} cho mọi đoạn thoại/nội tâm của câu trả lời `raw_text`.
 
@@ -250,6 +251,26 @@ def speaker_records(
         return {}
     located = locate_string_values(raw_text, "segments", ("id", "speaker"))
     segments = payload.get("segments")
+    if schema_b2:
+        try:
+            root, end = _scan_value(raw_text, 0)
+            wire = json.loads(raw_text)["s"]
+            nodes = root[1]["s"][1]
+            by_id = {item["id"]: item for item in segments}
+            segments, located = [], []
+            for row, node in zip(wire, nodes):
+                batch_id = f"S{row[0] + 1:03d}"
+                segments.append(by_id.get(batch_id))
+                where = {}
+                if row[1] in SPOKEN_KINDS:
+                    value = node[1][2]
+                    if value[0] == "str":
+                        start = len(raw_text[:value[1] + 1].encode("utf-8", "surrogatepass"))
+                        stop = len(raw_text[:value[2] - 1].encode("utf-8", "surrogatepass"))
+                        where = {"id": (0, 0, batch_id), "speaker": (start, stop, row[2])}
+                located.append(where)
+        except (ValueError, TypeError, KeyError, IndexError):
+            return {}
     if schema_b:
         located_b = locate_string_values(raw_text, "s", ("s",))
         if located_b is None or not isinstance(segments, list):

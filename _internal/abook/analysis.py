@@ -22,7 +22,7 @@ from . import database as _database
 from . import speaker_labels as _speaker_labels
 from . import narrator_sections as _narrator_sections
 from . import speaker_logprobs as _speaker_logprobs
-from . import schemab_codec
+from . import schemab_codec, schemab2_codec
 from .database import (
     INAUDIBLE_DELIVERY_FIELDS,
     critic_delta_fields,
@@ -5917,6 +5917,12 @@ def _analysis_policy_fingerprint(
         material["generator_schema_hash"] = sha256_text(
             json.dumps(schemab_codec.output_schema(), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         )
+    elif _generator_output_format(str(settings.get("model", ""))) == "B2":
+        material["generator_output_format"] = "B2"
+        material["generator_system_prompt_hash"] = sha256_text(SYSTEM_PROMPT + "\n" + schemab2_codec.PROMPT_B2)
+        material["generator_schema_hash"] = sha256_text(
+            json.dumps(schemab2_codec.output_schema_b2(), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        )
     if first_person_identity:
         # The batch prompt names the narrator (``_narrator_line``), so a candidate generated
         # under one identity must never be reused under another. Only added when set, so the
@@ -7052,7 +7058,9 @@ def _adjudicate_director_critic(
                 for delta in deltas
                 if delta.split(":", 1)[0] not in host_covered_fields
             ]
-            accepted = not unresolved_deltas
+            # Overrides can resolve an audible field while leaving affect differences
+            # in the audit. Apply the same blocking policy to that remainder as above.
+            accepted = _database.host_derived_accept(unresolved_deltas)
         if not accepted:
             if unresolved_deltas:
                 issues[stable_id] = "DIRECTOR_FIELD_MISMATCH fields=" + ",".join(
@@ -8498,10 +8506,14 @@ class OllamaBookAnalyzer:
                 ),
             },
         }
-        schema_b = _generator_output_format(self.model) == "B"
-        if schema_b:
+        wire_format = _generator_output_format(self.model)
+        schema_b = wire_format in {"B", "B2"}
+        if wire_format == "B":
             request["system"] += "\n" + schemab_codec.PROMPT
             request["format"] = schemab_codec.output_schema(request["format"])
+        elif wire_format == "B2":
+            request["system"] += "\n" + schemab2_codec.PROMPT_B2
+            request["format"] = schemab2_codec.output_schema_b2(request["format"])
         self._verify_locked_model_digest("before generator request")
         payload = self._stream_json_response(
             request,
@@ -8513,9 +8525,13 @@ class OllamaBookAnalyzer:
             ledger_attempt=int(request_contract["attempt"]),
         )
         self._verify_locked_model_digest("after generator request")
-        if schema_b:
+        if wire_format == "B":
             payload = schemab_codec.decode(payload, expected_count=len(group))
-        if schema_b:
+        elif wire_format == "B2":
+            payload = schemab2_codec.decode_b2(payload, expected_count=len(group))
+        if wire_format == "B2":
+            self._write_speaker_logprobs(group, batch_to_stable, payload, schema_b2=True)
+        elif schema_b:
             self._write_speaker_logprobs(group, batch_to_stable, payload, schema_b=True)
         else:
             self._write_speaker_logprobs(group, batch_to_stable, payload)
@@ -8531,6 +8547,7 @@ class OllamaBookAnalyzer:
 
     def _write_speaker_logprobs(
         self, group: list[Any], batch_to_stable: dict[str, str], payload: dict[str, Any], *, schema_b: bool = False,
+        schema_b2: bool = False,
     ) -> None:
         """Ghi độ không chắc của người nói từng đoạn thoại/nội tâm của lô (cờ ABOOK_SPEAKER_LOGPROBS) vào
         `analysis_logprobs/<chương>.jsonl`. Chỉ ghi chép: lỗi ở đây không bao giờ làm hỏng lô phân tích."""
@@ -8542,7 +8559,8 @@ class OllamaBookAnalyzer:
             return
         try:
             raw_text, tokens = capture
-            measured = _speaker_logprobs.speaker_records(raw_text, tokens, payload, schema_b=schema_b)
+            measured = (_speaker_logprobs.speaker_records(raw_text, tokens, payload, schema_b2=True)
+                        if schema_b2 else _speaker_logprobs.speaker_records(raw_text, tokens, payload, schema_b=schema_b))
             rows = {str(row["stable_id"]): row for row in group}
             by_chapter: dict[int, list[dict[str, Any]]] = defaultdict(list)
             for batch_id, record in measured.items():
