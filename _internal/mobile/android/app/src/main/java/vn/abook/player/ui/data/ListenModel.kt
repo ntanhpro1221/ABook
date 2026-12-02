@@ -120,7 +120,7 @@ class ListenBook(
     val canReadAlong: Boolean get() = textOnly || chaptersAvailable > 0
 
     /** Chuỗi tìm kiếm đã bỏ dấu (tên, tác giả, giọng kể) - tính một lần, gõ từng chữ chỉ còn `contains`. */
-    val haystack: String by lazy(LazyThreadSafetyMode.PUBLICATION) { ListenLogic.fold("$title $author $narrator") }
+    val haystack: String by lazy(LazyThreadSafetyMode.PUBLICATION) { ListenLogic.searchKey("$title $author $narrator") }
 
     /** Chỉ lưu trong bộ nhớ app: so hai cuốn bằng nội dung hiển thị (mã + mốc cập nhật + tiến độ). */
     override fun equals(other: Any?): Boolean = other is ListenBook && other.id == id && other.title == title && other.author == author &&

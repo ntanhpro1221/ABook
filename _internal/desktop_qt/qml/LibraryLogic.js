@@ -15,8 +15,10 @@ function inFilter(book, filter) {
     return state(book) === filter
 }
 function matches(book, filter, query) {
-    return inFilter(book, filter) && fold([book.title, book.author, book.narrator].join(" ")).indexOf(fold(query.trim())) >= 0
+    return inFilter(book, filter) && searchKey([book.title, book.author, book.narrator].join(" ")).indexOf(searchKey(query)) >= 0
 }
+// Search treats PDF/TXT whitespace alike without changing series identity or sorting.
+function searchKey(text) { return fold(text).replace(/\s+/g, " ").trim() }
 function compare(a, b) {
     // QML's JS localeCompare has no numeric option. Compare digit runs first.
     const left = fold(a).match(/\d+|\D+/g) || [], right = fold(b).match(/\d+|\D+/g) || []

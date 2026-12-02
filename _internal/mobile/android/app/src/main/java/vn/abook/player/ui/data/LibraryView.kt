@@ -150,7 +150,7 @@ object Library {
      * Cái màn vẽ: sách chỉ có chữ hay nghe được vào lưới; lọc theo bộ lọc + ô tìm (không dấu), xếp, gom bộ.
      */
     fun view(books: List<ListenBook>, filter: LibraryFilter, query: String, sort: LibrarySort): LibraryView {
-        val folded = ListenLogic.fold(query.trim())
+        val folded = ListenLogic.searchKey(query)
         val twins = ListenLogic.twinIds(books)
         val shown = sort(
             books.filter { inFilter(it, filter) && ListenLogic.matches(it, folded) },
