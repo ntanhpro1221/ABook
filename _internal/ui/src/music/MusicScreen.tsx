@@ -28,9 +28,11 @@ import { TickingValue } from "../shared/TickingValue";
 import { ListeningProgress } from "./ListeningProgress";
 import { Pause } from "lucide-react";
 import { isPage, scrollParent } from "../shared/scrollMemory";
+import { useFadeScroller } from "../shared/scrollFade";
 
 /** Reserve a real footer slot, including wrapped preview text, outside the list viewport. */
 export function MusicViewport({ children, footer }: { children: ReactNode; footer: ReactNode }) {
+  const fade = useFadeScroller<HTMLDivElement>();
   const root = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
   useLayoutEffect(() => {
@@ -52,7 +54,7 @@ export function MusicViewport({ children, footer }: { children: ReactNode; foote
     return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
   }, []);
   return <div ref={root} data-music-viewport className="page-x mx-auto flex min-h-0 max-w-[1180px] flex-col overflow-hidden" style={{ height }}>
-    <div data-music-scroll className="min-h-0 flex-1 overflow-y-auto pb-16">{children}</div>
+    <div ref={fade.ref} style={fade.style} data-music-scroll className="min-h-0 flex-1 overflow-y-auto pb-16">{children}</div>
     <div data-music-footer className="shrink-0">{footer}</div>
   </div>;
 }

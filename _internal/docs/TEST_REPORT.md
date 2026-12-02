@@ -106,7 +106,14 @@ Seventy-five representative narrow/wide images were inspected. The discarded Qui
 fractional-DPR software images; the accepted capture uses G2's raw Qt-window helper. A disabled-button
 layer artifact remains specific to the software capture: the current source renders the complete label
 in two private-desktop native RHI checks (four cases including setup/cleanup). The observed native DPR
-was 2.09375, so this does not certify physical 125/150% DPI or hotplug. The full final release gate is pending.
+was 2.09375, so this does not certify physical 125/150% DPI or hotplug.
+
+The full campaign on `ff16ac656` passed compile, player geometry (325.4 seconds) and typecheck, then
+Vitest found that the new web MusicViewport lacked the shared scroll-edge fade. Its own campaign Job
+was stopped before source edits. The viewport now owns useFadeScroller's ref/style while its preview
+footer remains outside the scrolling content; no detector exception was added. Typecheck and all 41
+cases across nine related files passed. Final release certification uses the complete gate receipt for
+the final release HEAD, rather than combining these partial campaign results.
 
 ## 2026-12-02 - 0.4.180, timeout pytest
 

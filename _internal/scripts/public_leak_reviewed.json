@@ -1277,8 +1277,8 @@
     "reason": "Production interruption instructions and continuity limits; operational guidance rather than book text."
   },
   "_internal/docs/TEST_REPORT.md": {
-    "sha256": "0f8fb6d7ce84c011f8b1889be78758cb61dbe0a69e5eba836479e5e0cfd6999f",
-    "reason": "_internal/docs/TEST_REPORT.md: Individually inspected desktop integration technical spans. All 180 flagged Vietnamese blocks match exact approved source. New desktop test evidence and limitations are English engineering text.",
+    "sha256": "6034a7c758dd5712bdb9b09ad8580993c3bbb64d863e3e4e0a469431dd2134de",
+    "reason": "_internal/docs/TEST_REPORT.md: Individually inspected desktop integration technical spans. All 180 flagged Vietnamese blocks match exact approved source. New desktop test evidence and limitations are English engineering text. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval.",
     "rules": [
       "long-vietnamese"
     ]
@@ -1336,14 +1336,14 @@
   },
   "_internal/docs/UI_PARITY.md": {
     "sha256": "ce7b2d5144bc8f09b879bfc755a153b5dd1a407460a1be17f9e34791677a3bce",
-    "reason": "_internal/docs/UI_PARITY.md: 0.4.181 final technical review. Thirty-two flagged blocks match the exact previously pinned 1b05b3f1c source. Three changed generated tables were compared to that approved source: their only differences are source line numbers and inventory counts; removing numeric runs proves every other character identical. The UI-label comparisons and punctuation counts contain no new narrative wording.",
+    "reason": "_internal/docs/UI_PARITY.md: 0.4.181 final technical review. Thirty-two flagged blocks match the exact previously pinned 1b05b3f1c source. Three changed generated tables were compared to that approved source: their only differences are source line numbers and inventory counts; removing numeric runs proves every other character identical. The UI-label comparisons and punctuation counts contain no new narrative wording. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval.",
     "rules": [
       "long-vietnamese"
     ]
   },
   "_internal/docs/UI_PARITY_QT.md": {
     "sha256": "e276e1fc1f0226a519a28948758c9bdf2ea6deb78dec448e5efe5ed3de0375ce",
-    "reason": "_internal/docs/UI_PARITY_QT.md: Individually inspected desktop integration technical spans. 24 flagged blocks match exact approved source; eleven change numeric references/counts only. The three remaining generated differences add the existing UI labels Nghe xong and Da luu or reorder an existing image-read error label. They are app-label inventory tables, not narrative.",
+    "reason": "_internal/docs/UI_PARITY_QT.md: Individually inspected desktop integration technical spans. 24 flagged blocks match exact approved source; eleven change numeric references/counts only. The three remaining generated differences add the existing UI labels Nghe xong and Da luu or reorder an existing image-read error label. They are app-label inventory tables, not narrative. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval.",
     "rules": [
       "long-vietnamese"
     ]
