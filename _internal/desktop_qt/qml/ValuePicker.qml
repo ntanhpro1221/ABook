@@ -320,7 +320,7 @@ Column {
                     Rectangle {
                         anchors.fill: parent; anchors.margins: -2
                         radius: Theme.radiusControl
-                        color: "transparent"; border.width: 2; border.color: Theme.accent
+                        color: "transparent"; border.width: 2; border.color: Theme.focus
                         Reveal { shown: tickLabel.activeFocus && Platform.keyboardNav }
                     }
                     MouseArea {

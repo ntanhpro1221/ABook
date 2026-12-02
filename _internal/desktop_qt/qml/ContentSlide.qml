@@ -13,6 +13,8 @@ Item {
     property var pending: null
     property int generation: 0
     property bool capturing: false
+    property var queuedApply: null
+    property bool queuedBackwards: false
     readonly property bool running: capturing || movement.running
     readonly property real incomingShift: Theme.reduceMotion ? 0 : direction * width * (1 - phase)
     clip: true
@@ -22,11 +24,17 @@ Item {
     function complete() {
         generation++
         movement.stop()
-        if (pending) { const apply = pending; pending = null; apply() }
+        const apply = queuedApply || pending
+        queuedApply = null; pending = null
+        if (apply) apply()
         capturing = false; phase = 1; image = null
     }
     function change(apply, backwards) {
-        complete()
+        if (running) {
+            queuedApply = apply
+            queuedBackwards = Boolean(backwards)
+            return
+        }
         direction = backwards ? -1 : 1
         const source = sourceItem
         if (!source || source.width <= 0 || source.height <= 0) { apply(); return }
@@ -57,6 +65,14 @@ Item {
         id: movement; target: root; property: "phase"; to: 1
         duration: Theme.reduceMotion ? Theme.motionFast : Theme.motionMedium
         easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard
-        onFinished: root.image = null
+        onFinished: {
+            root.image = null
+            if (root.queuedApply) Later.call(root, function() {
+                const apply = root.queuedApply
+                const backwards = root.queuedBackwards
+                root.queuedApply = null
+                if (apply) root.change(apply, backwards)
+            })
+        }
     }
 }

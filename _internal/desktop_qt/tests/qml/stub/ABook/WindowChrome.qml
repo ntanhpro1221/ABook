@@ -13,4 +13,11 @@ QtObject {
     function keepClickable(item) { kept = kept.concat([item]) }
     function setMini(value) { mini = value }
     function cursorInside(item) { return false }
+    signal workAreaChanged()
+    function clientWorkArea(window) { return Qt.rect(0, 0, 1920, 1080) }
+    function fitRect(window, rect) {
+        const area = clientWorkArea(window)
+        const w = Math.min(area.width, rect.width), h = Math.min(area.height, rect.height)
+        return Qt.rect(Math.max(area.x, Math.min(rect.x, area.x + area.width - w)), Math.max(area.y, Math.min(rect.y, area.y + area.height - h)), w, h)
+    }
 }

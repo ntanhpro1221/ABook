@@ -22,8 +22,10 @@ Item {
         function test_coverTracksResponsiveDestinationUntilLastFrame() {
             const stack = createTemporaryObject(stackFactory, host)
             stack.show(0)
+            tryCompare(stack, "loading", false, 5000)
             const source = stack._top(0).content.transitionCover
             stack.push(bookPage, {}, source)
+            tryCompare(stack, "loading", false, 5000)
             const destination = stack._top(0).content.transitionCover
             tryCompare(stack, "busy", false, 1500)
             verify(destination.width > 100, "The actual expanded destination must differ from its compact construction size")

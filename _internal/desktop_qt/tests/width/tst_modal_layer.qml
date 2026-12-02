@@ -120,7 +120,10 @@ Item {
         // LazyPopup builds its layer on first use; build every one so each layer is still checked
         function materialize(item) {
             if (!item) return
-            if (typeof item.ensure === "function" && item.sourceComponent !== undefined) item.ensure()
+            if (typeof item.ensure === "function" && item.sourceComponent !== undefined) {
+                item.ensure()
+                tryCompare(item, "ready", true)
+            }
             for (const child of item.children || []) materialize(child)
         }
         // Dựng `factory` trong cảnh khó và trả các lớp (Modal / Popover) mới sinh ra, dù còn dưới `made` hay đã tự dời lên gốc cửa sổ

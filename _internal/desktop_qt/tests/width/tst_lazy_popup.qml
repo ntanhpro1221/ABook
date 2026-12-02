@@ -30,6 +30,7 @@ Item {
             popup.close()
             compare(popup.item, null, "closing an unused popup creates nothing")
             popup.show()
+            tryCompare(popup, "ready", true)
             const owner = popup.item
             verify(owner !== null && owner.open)
             tryVerify(() => owner.shown === 1)

@@ -17,14 +17,43 @@ Item {
     property rect fullRect: Qt.rect(0, 0, 1280, 800)
     property bool fullMaximized: false
     property point miniPosition: Qt.point(NaN, NaN)
+    property real modeProgress: 0
+    readonly property real fullOpacity: 1 - modeProgress
+    readonly property real miniOpacity: modeProgress
+    property var fitGeometry: null
+    property rect workArea: Platform.workArea(window, Qt.point(NaN, NaN))
+    readonly property real fullMinimumWidth: Math.min(960, Math.max(1, workArea.width))
+    readonly property real fullMinimumHeight: Math.min(600, Math.max(1, workArea.height))
+    property rect _startRect: Qt.rect(0, 0, 0, 0)
+    property rect _targetRect: Qt.rect(0, 0, 0, 0)
+    property real _startMode: 0
+    property real _targetMode: 0
+    property real geometryProgress: 1
     readonly property bool transitioning: geometry.running
+    function fit(rect) {
+        if (fitGeometry) return fitGeometry(rect)
+        const area = Platform.workArea(window, Qt.point(rect.x + rect.width / 2, rect.y + rect.height / 2))
+        const w = Math.max(1, Math.min(rect.width, area.width)), h = Math.max(1, Math.min(rect.height, area.height))
+        return Qt.rect(Math.max(area.x, Math.min(rect.x, area.x + area.width - w)), Math.max(area.y, Math.min(rect.y, area.y + area.height - h)), w, h)
+    }
+    onGeometryProgressChanged: {
+        if (!window) return
+        const t = geometryProgress
+        modeProgress = _startMode + (_targetMode - _startMode) * t
+        if (!Theme.reduceMotion) {
+            window.x = Math.round(_startRect.x + (_targetRect.x - _startRect.x) * t)
+            window.y = Math.round(_startRect.y + (_targetRect.y - _startRect.y) * t)
+            window.width = Math.round(_startRect.width + (_targetRect.width - _startRect.width) * t)
+            window.height = Math.round(_startRect.height + (_targetRect.height - _startRect.height) * t)
+        }
+    }
     signal expanded()
     signal notifyTray()
     signal exitRequested()
 
     Component.onCompleted: {
         const saved = Platform.setting("window", "").split(",").map(Number)
-        fullRect = saved.length === 5 && saved.every(Number.isFinite) && saved[2] >= 960 && saved[3] >= 600
+        fullRect = saved.length === 5 && saved.every(Number.isFinite) && saved[2] > 0 && saved[3] > 0
             ? Qt.rect(saved[0], saved[1], saved[2], saved[3]) : Qt.rect(window.x, window.y, window.width, window.height)
     }
     // Ghi nhớ cỡ thường sau sự kiện hình học, tránh lấy cỡ phóng to làm cỡ khôi phục.
@@ -53,13 +82,14 @@ Item {
         Platform.setSetting("miniPosition", [window.x, window.y].join(","))
     }
     function saveFull() {
-        if (mini) return
+        if (mini || transitioning) return
         if (window.visibility !== Window.Maximized && window.visibility !== Window.Minimized && window.visible)
             Platform.setSetting("window", [window.x, window.y, window.width, window.height, 0].join(","))
         else if (window.visibility === Window.Maximized)
             Platform.setSetting("window", [fullRect.x, fullRect.y, fullRect.width, fullRect.height, 1].join(","))
     }
     function reveal() {
+        if (!transitioning && modeProgress !== (mini ? 1 : 0)) moveTo(_targetRect)
         if (window.visibility === Window.Minimized || !window.visible) {
             if (!mini && fullMaximized) window.showMaximized()
             else window.showNormal()
@@ -68,17 +98,26 @@ Item {
     }
     function moveTo(rect) {
         geometry.stop()
-        ax.to = rect.x; ay.to = rect.y; aw.to = rect.width; ah.to = rect.height
+        _startRect = Qt.rect(window.x, window.y, window.width, window.height)
+        _targetRect = fit(rect)
+        _startMode = modeProgress
+        _targetMode = mini ? 1 : 0
+        // Reset the geometry clock before changing any displayed value.
+        geometryProgress = 0
+        if (Theme.reduceMotion) {
+            window.x = _targetRect.x; window.y = _targetRect.y
+            window.width = _targetRect.width; window.height = _targetRect.height
+        }
         geometry.start()
     }
     function enter() {
         if (!loaded) return
         if (mini) { reveal(); return }
-        if (transitioning) geometry.complete()
+        const reversing = transitioning
         saveFull()
         fullMaximized = window.visibility === Window.Maximized || ((!window.visible || window.visibility === Window.Minimized) && fullMaximized)
         const saved = Platform.setting("window", "").split(",").map(Number)
-        fullRect = fullMaximized && saved.length === 5 && saved.every(Number.isFinite)
+        if (!reversing) fullRect = fullMaximized && saved.length === 5 && saved.every(Number.isFinite)
             ? Qt.rect(saved[0], saved[1], saved[2], saved[3]) : Qt.rect(window.x, window.y, window.width, window.height)
         // Một hộp có thể giữ Back để hỏi lại; đóng từng lớp một lần, không quay vô hạn.
         for (const layer of Nav.layers.slice().reverse()) {
@@ -101,8 +140,7 @@ Item {
     }
     function expand() {
         if (mini) {
-            if (transitioning) geometry.complete()
-            saveMini()
+            if (!transitioning) saveMini()
             geometry.stop()
             window.maximumWidth = 16777215; window.maximumHeight = 16777215
             mini = false
@@ -117,8 +155,9 @@ Item {
         else { fullMaximized = window.visibility === Window.Maximized; window.showMinimized() }
     }
     function hideToTray() {
-        if (transitioning) geometry.complete()
-        if (mini) saveMini(); else { fullMaximized = window.visibility === Window.Maximized; saveFull() }
+        save()
+        if (transitioning) geometry.stop()
+        if (!mini) fullMaximized = window.visibility === Window.Maximized
         Nav.hideTip()
         window.hide()
         if (!notified) {
@@ -134,7 +173,11 @@ Item {
         } else quit()
     }
     function save() {
-        if (transitioning) geometry.complete()
+        if (transitioning) {
+            if (mini) Platform.setSetting("miniPosition", [_targetRect.x, _targetRect.y].join(","))
+            else Platform.setSetting("window", [fullRect.x, fullRect.y, fullRect.width, fullRect.height, fullMaximized ? 1 : 0].join(","))
+            return
+        }
         if (mini) saveMini(); else saveFull()
     }
     function quit() {
@@ -155,15 +198,21 @@ Item {
         window.minimumHeight = miniHeight
         window.height = miniHeight
     }
-    ParallelAnimation {
+    NumberAnimation {
         id: geometry
-        NumberAnimation { id: ax; target: root.window; property: "x"; duration: Theme.reduceMotion ? 0 : Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
-        NumberAnimation { id: ay; target: root.window; property: "y"; duration: ax.duration; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
-        NumberAnimation { id: aw; target: root.window; property: "width"; duration: ax.duration; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
-        NumberAnimation { id: ah; target: root.window; property: "height"; duration: ax.duration; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
+        target: root; property: "geometryProgress"; to: 1
+        duration: Theme.reduceMotion ? Math.min(120, Theme.motionReduced) : Theme.motionMedium
+        easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard
         onFinished: {
-            if (root.mini) { root.window.minimumWidth = 360; root.window.maximumWidth = 16777215; root.window.minimumHeight = root.miniHeight; root.window.height = root.miniHeight }
-            else { root.window.minimumWidth = 960; root.window.minimumHeight = 600; if (root.fullMaximized) root.window.showMaximized() }
+            root.modeProgress = root.mini ? 1 : 0
+            if (root.mini) {
+                root.window.minimumWidth = Math.min(360, root.workArea.width)
+                root.window.minimumHeight = Math.min(root.miniHeight, root.workArea.height)
+            } else {
+                root.window.minimumWidth = root.fullMinimumWidth
+                root.window.minimumHeight = root.fullMinimumHeight
+                if (root.fullMaximized) root.window.showMaximized()
+            }
         }
     }
 }

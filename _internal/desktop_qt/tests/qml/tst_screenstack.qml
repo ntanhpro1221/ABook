@@ -30,6 +30,7 @@ Item {
             Theme.reduceMotion = false
             stack = createTemporaryObject(stackFactory, host)
             stack.show(0)
+            tryCompare(stack, "loading", false, 5000)
         }
 
         // Each transition runs on the test animation clock from its trigger until its transient was seen (mid-push dx,
@@ -41,6 +42,7 @@ Item {
             const library = stack._top(0)
             qtAnimationClock.begin()
             stack.push(page)
+            tryCompare(stack, "loading", false, 5000)
             const book = stack._top(0)
             verify(qtAnimationClock.advanceUntil(() => library.dx < 0, 1000))
             compare(library.opacity, 1)
@@ -68,6 +70,7 @@ Item {
             const library = stack._top(0)
             qtAnimationClock.begin()
             stack.show(2)
+            tryCompare(stack, "loading", false, 5000)
             const settings = stack._top(2)
             verify(qtAnimationClock.advanceUntil(() => library.dy < 0, 1000))
             verify(qtAnimationClock.advanceUntil(() => settings.visible && settings.dy > 0, 1000))
@@ -75,6 +78,7 @@ Item {
             tryCompare(stack, "busy", false, 1500)
             qtAnimationClock.begin()
             stack.show(0)
+            tryCompare(stack, "loading", false, 5000)
             verify(qtAnimationClock.advanceUntil(() => settings.dy > 0, 1000))
             verify(qtAnimationClock.advanceUntil(() => library.visible && library.dy < 0, 1000))
             qtAnimationClock.end()
@@ -86,10 +90,12 @@ Item {
         function test_popToRootKeepsBackDirection() {
             qtAnimationClock.begin()
             stack.push(page)
+            tryCompare(stack, "loading", false, 5000)
             qtAnimationClock.end()
             tryCompare(stack, "busy", false, 1500)
             qtAnimationClock.begin()
             stack.push(page)
+            tryCompare(stack, "loading", false, 5000)
             qtAnimationClock.end()
             tryCompare(stack, "busy", false, 1500)
             const outgoing = stack._top(0)
@@ -107,6 +113,7 @@ Item {
             const source = stack._top(0).content.transitionCover
             qtAnimationClock.begin()
             stack.push(bookPage, {}, source)
+            tryCompare(stack, "loading", false, 5000)
             const target = stack._top(0).content.transitionCover
             const cover = findChild(stack, "navigationCoverMorph")
             compare(stack._coverStart.x, 40)
@@ -138,6 +145,7 @@ Item {
             const source = library.content.transitionCover
             qtAnimationClock.begin()
             stack.push(bookPage, {}, source)
+            tryCompare(stack, "loading", false, 5000)
             const book = stack._top(0)
             verify(stack._container)
             compare(library.dx, 0)
@@ -166,10 +174,12 @@ Item {
             stack.destroy()
             stack = createTemporaryObject(stackFactory, host, { roots: [scrolledLibrary, page, page] })
             stack.show(0)
+            tryCompare(stack, "loading", false, 5000)
             const library = stack._top(0).content
             const source = library.transitionCover
             qtAnimationClock.begin()
             stack.push(bookPage, {}, source)
+            tryCompare(stack, "loading", false, 5000)
             compare(stack._coverStart.y, 290)
             qtAnimationClock.end()
             tryCompare(stack, "busy", false, 1500)
@@ -187,6 +197,7 @@ Item {
             const library = stack._top(0)
             qtAnimationClock.begin()
             stack.push(bookPage, {}, library.content.transitionCover)
+            tryCompare(stack, "loading", false, 5000)
             const book = stack._top(0)
             verify(stack._container)
             compare(stack._coverFrom, null)

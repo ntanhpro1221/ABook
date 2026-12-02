@@ -13,6 +13,7 @@
 #include <QGuiApplication>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QScreen>
 #include <QtTest>
 
 class WindowChromeTests : public QObject {
@@ -42,6 +43,19 @@ class WindowChromeTests : public QObject {
     }
 
 private slots:
+    void oversizedAndOffscreenRectFitsTheAvailableAreaIncludingFrame() {
+        Scene scene;
+        WindowChrome chrome;
+        QVERIFY(chrome.attach(&scene.window, scene.titleBar, scene.minimize, scene.maximize, scene.close));
+        const auto area = chrome.clientWorkArea(&scene.window);
+        const auto result = chrome.fitRect(&scene.window, QRectF(-100000, -100000, 100000, 100000));
+        QVERIFY(area.contains(result));
+        QCOMPARE(result.width(), area.width());
+        QCOMPARE(result.height(), area.height());
+        const auto small = chrome.fitRect(&scene.window, QRectF(area.topLeft() + QPointF(10, 10), QSizeF(100, 100)));
+        QCOMPARE(small.topLeft(), area.topLeft() + QPointF(10, 10));
+        QCOMPARE(small.size(), QSizeF(100, 100));
+    }
     void initTestCase() {
         // Chạy trên nền tảng thật thì cửa sổ test hiện ra màn hình chủ máy: dừng ngay.
         QCOMPARE(QGuiApplication::platformName(), QStringLiteral("offscreen"));

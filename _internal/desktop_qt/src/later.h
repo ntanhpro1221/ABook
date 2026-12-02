@@ -4,6 +4,10 @@
 #include <QList>
 #include <QObject>
 #include <QPointer>
+#include <QQmlEngine>
+#include <QQmlIncubationController>
+#include <QTimer>
+#include <memory>
 #include <QtQml/qqmlregistration.h>
 #include <QtQml/private/qqmlcontextdata_p.h>
 #include <QtQml/private/qqmldata_p.h>
@@ -22,6 +26,37 @@ class Later : public QObject {
     QML_SINGLETON
 public:
     using QObject::QObject;
+
+    // QQuickWindow normally spends its spare frame budget on incubation. A
+    // hidden/idle secondary window can have no frame scheduled at all. One
+    // shared, bounded pump guarantees progress without completing on submission.
+    Q_INVOKABLE void incubate(QObject *owner) {
+        auto *engine = owner ? qmlEngine(owner) : nullptr;
+        if (!engine) return;
+        incubationEngine = engine;
+        if (!engine->incubationController()) {
+            fallbackController = std::make_unique<QQmlIncubationController>();
+            engine->setIncubationController(fallbackController.get());
+        }
+        if (!waiting.contains(owner)) waiting.append(owner);
+        if (!pumpConnected) {
+            pumpConnected = true;
+            pump.setInterval(4);
+            connect(&pump, &QTimer::timeout, this, [this] {
+                if (!incubationEngine) { pump.stop(); waiting.clear(); return; }
+                auto *controller = incubationEngine->incubationController();
+                if (controller && controller->incubatingObjectCount()) controller->incubateFor(2);
+                waiting.removeIf([](const QPointer<QObject> &item) {
+                    if (!item) return true;
+                    // Loader::Loading is 2; custom route owners expose loading.
+                    return item->property("status").isValid() ? item->property("status").toInt() != 2
+                                                               : !item->property("loading").toBool();
+                });
+                if (waiting.isEmpty() && (!controller || !controller->incubatingObjectCount())) pump.stop();
+            });
+        }
+        if (!pump.isActive()) pump.start();
+    }
 
     Q_INVOKABLE void call(QObject *owner, const QJSValue &fn) {
         // Ngữ cảnh RIÊNG của owner (ownContext: nơi có các id root/holder... của component) - data->context và qmlContext(owner) là
@@ -51,6 +86,11 @@ public:
     Q_INVOKABLE int skipped() const { return dropped; }
 
 private:
+    QPointer<QQmlEngine> incubationEngine;
+    std::unique_ptr<QQmlIncubationController> fallbackController;
+    QList<QPointer<QObject>> waiting;
+    QTimer pump{this};
+    bool pumpConnected = false;
     struct Call {
         QQmlRefPointer<QQmlContextData> context;
         QPointer<QObject> owner;

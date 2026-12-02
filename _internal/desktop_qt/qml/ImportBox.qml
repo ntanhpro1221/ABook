@@ -12,8 +12,8 @@ Interactive {
     Accessible.name: label
     Accessible.checked: checked
     signal toggled(bool checked)
-    implicitWidth: 20
-    implicitHeight: 20
+    implicitWidth: 32
+    implicitHeight: 32
     ringMargin: 0
     ringRadius: Theme.s4 + 2
     opacity: enabled ? 1 : 0.5

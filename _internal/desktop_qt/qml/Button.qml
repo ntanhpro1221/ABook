@@ -31,7 +31,7 @@ Interactive {
     readonly property bool danger: kind === "danger"
     readonly property bool outline: kind === "outline"
     readonly property int pad: size === "sm" ? 12 : size === "lg" ? 20 : 14
-    readonly property bool showsIcon: icon !== "" || working
+    readonly property bool showsIcon: icon !== ""
     readonly property real iconBox: showsIcon ? 16 + (size === "sm" ? 6 : 8) : 0
     readonly property color ink: primary ? Theme.accentInk : danger ? Theme.danger : outline ? Theme.text : !enabled || busy ? Theme.text3 : Theme.accentText
     // `wrap`: dòng cao 1,25 mà Qt dồn phần dư xuống DƯỚI chữ - chữ nổi cao hơn tâm nút 1/8 dòng. Hạ khối chữ đúng phần ấy (leading-[1.25]
@@ -91,6 +91,17 @@ Interactive {
             color: root.ink
         }
         PendingIndicator { id: wait; anchors.centerIn: parent; width: 16; height: 16; pending: root.working || root.pending; color: root.ink }
+    }
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.height - 3
+        width: Math.max(0, root.width - 2 * root.pad)
+        height: 2
+        radius: 1
+        color: root.ink
+        opacity: !root.showsIcon && (root.working || root.pending) ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
+        PendingIndicator { anchors.centerIn: parent; width: 2; height: 2; pending: parent.opacity > 0; color: root.ink }
     }
     Text {
         id: label

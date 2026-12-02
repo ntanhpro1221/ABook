@@ -14,8 +14,9 @@ Window {
     y: Bench.hiddenDesktop ? -10000 : 0
     width: 1280
     height: 800
-    minimumWidth: 960
-    minimumHeight: 600
+    property rect clientArea: chrome.clientWorkArea(win)
+    minimumWidth: windowMode.mini || windowMode.transitioning ? 0 : Math.min(960, clientArea.width)
+    minimumHeight: windowMode.mini || windowMode.transitioning ? 0 : Math.min(600, clientArea.height)
     color: startup.revealing ? (windowMode.mini ? Theme.panel : Theme.bg) : Theme.iconBackground
 
     StartupCover {
@@ -31,6 +32,8 @@ Window {
     WindowMode {
         id: windowMode
         window: win
+        workArea: win.clientArea
+        fitGeometry: rect => chrome.fitRect(win, rect)
         miniHeight: miniPlayer.naturalHeight
         onExpanded: win.openNowPlaying()
         // Platform.exitApp = QCoreApplication::exit: Qt.quit() hỏi các cửa sổ trước, và cửa sổ đang ẩn khay / hộp đang mở có thể từ chối.
@@ -51,16 +54,39 @@ Window {
     MiniPlayer {
         id: miniPlayer
         width: 360; height: win.height
-        visible: windowMode.mini && win.uiVisible
+        visible: windowMode.miniOpacity > 0 && win.uiVisible
+        opacity: windowMode.miniOpacity
+        enabled: windowMode.mini && !windowMode.transitioning
         windowMode: windowMode
         framed: false
     }
 
     Binding { target: Theme; property: "reduceMotion"; value: Platform.reduceMotion }
     readonly property var nowPlaying: nowLoader.item          // Đang nghe (null cho tới lần mở đầu tiên)
+    property int nowRequestGeneration: 0
+    function cancelPendingNowPlaying() {
+        ++nowRequestGeneration
+        nowLoader.requestedOpen = false
+        Nav.closedLayer(nowRequestLayer)
+        if (nowLoader.status === Loader.Loading && !nowLoader.item) nowLoader.alive = false
+    }
+    function closeNowPlaying() {
+        cancelPendingNowPlaying()
+        if (nowPlaying) nowPlaying.close()
+    }
+    QtObject {
+        id: nowRequestLayer
+        function close() { win.cancelPendingNowPlaying() }
+        function dismiss() { win.cancelPendingNowPlaying() }
+    }
     function openNowPlaying() {
-        nowLoader.alive = true                               // dựng ngay (đồng bộ) rồi mở
-        if (nowPlaying) nowPlaying.show()
+        if (!Player.loaded) return
+        nowLoader.requestGeneration = ++nowRequestGeneration
+        nowLoader.requestedOpen = true
+        nowLoader.alive = true
+        dropTimer.stop()
+        if (nowLoader.status === Loader.Ready) { nowLoader.requestedOpen = false; nowPlaying.show() }
+        else if (Nav.layers.indexOf(nowRequestLayer) < 0) Nav.openLayer(nowRequestLayer)
     }
     // Lần mở khác của app (src/singleinstance.h): bấm lối tắt, bấm đúp file khi app đang mở - hiện cửa sổ rồi mở các file của nó.
     function otherLaunch(files) {
@@ -79,14 +105,15 @@ Window {
         addBook.begin(list)
     }
     function openBookId(id) {
+        cancelPendingNowPlaying()
         Api.call("GET", "/api/listen/books/" + id, null, function(data, error) {
-            if (!error) { stack.show(0); stack.push(bookPage, {book: Object.assign({}, data, {bookId: data.id, coverKey: data.cover ? data.id + "/" + (data.cover.version || 0) : ""})}) }
+            if (!error) { stack.show(0, function() { stack.push(bookPage, {book: Object.assign({}, data, {bookId: data.id, coverKey: data.cover ? data.id + "/" + (data.cover.version || 0) : ""})}) }) }
         })
     }
 
     // Tên sách ở trình phát / thanh phát: thu Đang nghe rồi tới trang của cuốn đang nghe; đang đứng ở chính trang ấy thì không đẩy trùng (DESIGN.md L3c).
     function openPlayingBook() {
-        if (nowPlaying) nowPlaying.close()
+        closeNowPlaying()
         const top = stack.topPage(0)
         if (top && top.book && top.book.bookId === Player.bookId) {
             if (stack.current !== 0) stack.show(0)
@@ -102,8 +129,8 @@ Window {
     Listen {
         target: Nav
         // Từ Bài đang phát (trong Đang nghe): đóng Đang nghe trước để thấy màn Nhạc
-        function onMusicRequested(query) { if (win.nowPlaying) win.nowPlaying.close(); stack.show(3); if (query !== "") stack.rootContent(3).search(query) }
-        function onMusicPickRequested(book, scene) { if (win.nowPlaying) win.nowPlaying.close(); stack.push(musicScreen, {pickBook: book, pickScene: scene}) }
+        function onMusicRequested(query) { win.closeNowPlaying(); stack.show(3, function(page) { if (query !== "") page.search(query) }) }
+        function onMusicPickRequested(book, scene) { win.closeNowPlaying(); stack.push(musicScreen, {pickBook: book, pickScene: scene}) }
     }
     Component { id: bookPage; BookPage { onNowPlayingRequested: win.openNowPlaying(); onEditRequested: data => editBook.begin(data); onSaveRequested: data => saveBookAs.quick(data); onSaveAsRequested: data => saveBookAs.begin(data); onRenameRequested: (data, chapter) => renameChapter.begin(data, chapter); onCastRequested: (kind, data) => castDialogs.begin(kind, data); onRecordRequested: (kind, data) => recordDialogs.begin(kind, data) } }
 
@@ -111,7 +138,9 @@ Window {
         id: shell
         objectName: "mainShell"
         anchors.fill: parent
-        visible: !windowMode.mini && win.uiVisible
+        visible: windowMode.fullOpacity > 0 && win.uiVisible
+        opacity: windowMode.fullOpacity
+        enabled: !windowMode.mini && !windowMode.transitioning
         focus: true
 
         // Người dùng bàn phím: Tab đầu tiên tới đây, bỏ qua thanh bên để vào thẳng nội dung (như web Shell). Chỉ trượt vào khi có tiêu điểm;
@@ -145,10 +174,11 @@ Window {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
+            compact: win.width < 1050
             currentSection: stack.current
-            onSectionRequested: (index) => stack.show(index)
-            onProjectRequested: id => { Nav.studioPeer = ""; stack.rootContent(1).openProject(id) }
-            onPrecastRequested: id => stack.rootContent(1).openProjectTab("precast")
+            onSectionRequested: (index) => { win.cancelPendingNowPlaying(); stack.show(index) }
+            onProjectRequested: id => { Nav.studioPeer = ""; stack.show(1, page => page.openProject(id)) }
+            onPrecastRequested: id => stack.show(1, page => { page.openProject(id); page.openProjectTab("precast") })
             openProject: stack.current === 1 && stack.rootContent(1) && stack.rootContent(1).route === "project" && !Nav.studioPeer ? stack.rootContent(1).studioStore.bookId : ""
         }
         // Khung nội dung: màn hiện tại, thanh phát ở đáy, Đang nghe phủ lên trên cả hai
@@ -167,6 +197,13 @@ Window {
                 anchors.top: parent.top
                 anchors.bottom: playerBar.top
                 roots: [libraryScreen, studioScreen, settingsScreen, musicScreen]
+                onGenerationChanged: win.cancelPendingNowPlaying()
+            }
+            PendingIndicator {
+                z: 10
+                anchors.centerIn: stack
+                pending: stack.loading
+                visible: pending
             }
             PlayerBar {
                 id: playerBar
@@ -178,19 +215,34 @@ Window {
                 contentShift: nowPlaying ? -nowPlaying.g * 12 : 0
                 onOpenRequested: win.openNowPlaying()
                 onBookRequested: win.openPlayingBook()
-                onSettingsRequested: group => { stack.show(2); stack.rootContent(2).active = group }
+                onSettingsRequested: group => { stack.show(2, page => { page.active = group }) }
             }
             // Đang nghe chỉ được dựng ở lần mở đầu tiên (thanh phát có sách nhưng chưa ai mở: không trả RAM / khung đầu của cả màn này).
             // Đã dựng thì giữ ít lâu sau khi đóng (mở lại liền không giật), rồi bỏ; cửa sổ thu nhỏ hay sách đóng thì bỏ ngay (RAM khi nghe nền).
             Loader {
                 id: nowLoader
+                objectName: "nowPlayingLoader"
                 anchors.fill: parent
                 property bool alive: false
+                property bool requestedOpen: false
+                property int requestGeneration: 0
+                asynchronous: true
                 active: alive
+                onActiveChanged: if (active) Later.incubate(nowLoader)
+                onLoaded: {
+                    const accepted = requestedOpen && requestGeneration === win.nowRequestGeneration && Player.loaded
+                    win.cancelPendingNowPlaying()
+                    if (accepted) item.show()
+                    else dropTimer.restart()
+                }
+                onStatusChanged: {
+                    if (status === Loader.Loading) Later.incubate(nowLoader)
+                    else if (status === Loader.Error) win.cancelPendingNowPlaying()
+                }
                 sourceComponent: NowPlaying {
                     bar: playerBar
                     onBookRequested: win.openPlayingBook()
-                    onSettingsRequested: group => { close(); stack.show(2); stack.rootContent(2).active = group }
+                    onSettingsRequested: group => { close(); stack.show(2, page => { page.active = group }) }
                 }
                 Timer {
                     id: dropTimer
@@ -209,6 +261,11 @@ Window {
                     target: win
                     function onVisibilityChanged() { if (win.visibility === Window.Minimized && nowLoader.item && nowLoader.item.p <= 0) nowLoader.alive = false }
                 }
+            }
+            PendingIndicator {
+                anchors.centerIn: parent
+                pending: nowLoader.requestedOpen && nowLoader.status === Loader.Loading
+                visible: pending
             }
             PlayerNotice {
                 id: notice
@@ -259,45 +316,45 @@ Window {
         anchorItem: sidebar.chip
     }
     Listen { target: Nav; function onBookRequested(id) { win.openBookId(id) } }
-    Loader {
+    Dfix0Deferred {
         id: addBook
         objectName: "addBookLoader"
         active: false
         readonly property bool opening: item ? item.opening : false
         sourceComponent: AddBook { onOpenBook: id => win.openBookId(id); onOpenStudio: id => stack.show(1) }
-        function begin(paths) { active = true; item.begin(paths) }
-        function openFile() { active = true; item.openFile() }
+        function begin(paths) { invoke(owner => owner.begin(paths)) }
+        function openFile() { invoke(owner => owner.openFile()) }
     }
     // Construct book actions on first use, then retain their state and pending
     // requests for the window's lifetime. Loading is synchronous before begin().
-    Loader {
+    Dfix0Deferred {
         id: editBook
         objectName: "editBookLoader"
         active: false
         sourceComponent: EditBook {}
-        function begin(data) { active = true; item.begin(data) }
+        function begin(data) { invoke(owner => owner.begin(data)) }
     }
-    Loader {
+    Dfix0Deferred {
         id: renameChapter
         objectName: "renameChapterLoader"
         active: false
         sourceComponent: EditBookRename {}
-        function begin(data, chapter) { active = true; item.begin(data, chapter) }
+        function begin(data, chapter) { invoke(owner => owner.begin(data, chapter)) }
     }
-    Loader {
+    Dfix0Deferred {
         id: castDialogs
         objectName: "castDialogsLoader"
         anchors.fill: parent
         active: false
         sourceComponent: CastDialogs {}
-        function begin(kind, data) { active = true; item.begin(kind, data) }
+        function begin(kind, data) { invoke(owner => owner.begin(kind, data)) }
     }
-    Loader {
+    Dfix0Deferred {
         id: recordDialogs
         objectName: "recordDialogsLoader"
         active: false
         sourceComponent: RecordDialogs { onOpenBook: id => win.openBookId(id) }
-        function begin(kind, data) { active = true; item.begin(kind, data) }
+        function begin(kind, data) { invoke(owner => owner.begin(kind, data)) }
     }
     // Câu mẫu của một người bắt đầu phát thì sách đang nghe tạm dừng (hai tiếng không chồng lên nhau)
     Listen { target: Clip;
@@ -311,13 +368,13 @@ Window {
         function onPlayingChanged() { if (Player.playing && Clip.music) Clip.stop() }
         function onBufferingChanged() { if (Player.buffering && Clip.music) Clip.stop() }
     }
-    Loader {
+    Dfix0Deferred {
         id: saveBookAs
         objectName: "saveBookAsLoader"
         active: false
         sourceComponent: EditBookSaveAs {}
-        function begin(data) { active = true; item.begin(data) }
-        function quick(data) { active = true; item.quick(data) }
+        function begin(data) { invoke(owner => owner.begin(data)) }
+        function quick(data) { invoke(owner => owner.quick(data)) }
     }
     // Cài đặt › Giao diện: "Phím tắt chữ" (M, [ ], ?), "Âm thanh chạm", "Nền đọc" - có hiệu lực ngay khi đổi (desktop/App.tsx)
     readonly property bool letterShortcuts: Api.preferences.letterShortcuts !== false
@@ -351,15 +408,18 @@ Window {
         try { allowed = JSON.parse(Api.store("abook-readaloud-online-ok") || "[]") } catch (error) {}
         Narration.configure(Api.voiceList, Array.isArray(allowed) ? allowed : [])
     }
-    Loader {
+    Dfix0Deferred {
         id: onlineVoice
         objectName: "onlineVoiceLoader"
         active: false
         sourceComponent: PlayerConsent {}
-        function ask(voice, done) { active = true; item.ask(voice, done) }
-        function dismiss() { if (item) item.dismiss() }
+        function ask(voice, done) { invoke(owner => owner.ask(voice, done)) }
     }
-    Listen { target: Player; function onLoadedChanged() { if (!Player.loaded) onlineVoice.dismiss() } }
+    Listen {
+        target: Player
+        function onBookChanged() { win.cancelPendingNowPlaying() }
+        function onLoadedChanged() { if (!Player.loaded) { win.cancelPendingNowPlaying(); onlineVoice.dismiss() } }
+    }
     Listen {
         target: Narration
         function onConsentRequested(voice) {
@@ -424,12 +484,18 @@ Window {
     function restoreGeometry() {
         const saved = Platform.setting("window", "").split(",").map(Number)
         if (saved.length !== 5 || saved.some(isNaN)) return
-        const cx = saved[0] + saved[2] / 2, cy = saved[1] + saved[3] / 2
-        // Chỉ khôi phục vị trí khi màn hình cũ còn (rút màn phụ thì cửa sổ không nằm ngoài màn)
-        const onScreen = Qt.application.screens.some(s => cx >= s.virtualX && cx < s.virtualX + s.width && cy >= s.virtualY && cy < s.virtualY + s.height)
-        if (!onScreen) return
-        x = saved[0]; y = saved[1]; width = Math.max(minimumWidth, saved[2]); height = Math.max(minimumHeight, saved[3])
+        const rect = chrome.fitRect(win, Qt.rect(saved[0], saved[1], Math.max(minimumWidth, saved[2]), Math.max(minimumHeight, saved[3])))
+        x = rect.x; y = rect.y; width = rect.width; height = rect.height
         if (saved[4] === 1) visibility = Window.Maximized
+    }
+    Listen {
+        target: chrome
+        function onWorkAreaChanged() {
+            win.clientArea = chrome.clientWorkArea(win)
+            if (windowMode.transitioning || windowMode.mini || win.visibility !== Window.Windowed) return
+            const rect = chrome.fitRect(win, Qt.rect(win.x, win.y, win.width, win.height))
+            win.x = rect.x; win.y = rect.y; win.width = rect.width; win.height = rect.height
+        }
     }
     onClosing: close => windowMode.closeRequested(close, tray && tray.available && !Bench.enabled)
     Listen {
@@ -444,7 +510,11 @@ Window {
         Theme.mode = Platform.setting("themeMode", "auto")
         Nav.stack = stack
         Nav.windowMode = windowMode
-        if (!Bench.enabled) restoreGeometry()
+        if (!Bench.enabled) {
+            restoreGeometry()
+            const rect = chrome.fitRect(win, Qt.rect(x, y, width, height))
+            x = rect.x; y = rect.y; width = rect.width; height = rect.height
+        }
         stack.show(0)
         Bench.attach(win)
         Bench.note("tray_available:" + (tray ? tray.available : false))

@@ -24,13 +24,14 @@ Item {
     readonly property real railWidth: 56            // tâm biểu tượng ở 28: lề mục 8 + lề biểu tượng 11 + nửa biểu tượng 9
     readonly property real fullWidth: 232
     property bool expanded: Platform.setting("sidebarExpanded", "1") !== "0"
+    property bool compact: false
     property bool peek: false                       // dải hẹp đang mở tạm
     property bool peekBlocked: false                // vừa bấm nút / mục: chưa mở tạm lại cho tới khi con trỏ rời thanh
     readonly property bool hovered: hover.hovered
     readonly property real overlay: Math.max(0, panel.width - width)     // phần thanh đầy đủ đang đè lên nội dung
 
     // Bề rộng chiếm chỗ trong bố cục (nội dung neo vào mép phải của nó); mở tạm KHÔNG đổi giá trị này
-    width: expanded ? fullWidth : railWidth
+    width: expanded && !compact ? fullWidth : railWidth
     Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard } }
 
     function toggle() {
@@ -70,7 +71,7 @@ Item {
     // Khung vẽ: rộng bằng thanh đầy đủ khi mở / mở tạm, bằng dải khi thu gọn. Cắt ngang nên nhãn hé ra theo bề rộng.
     Item {
         id: panel
-        width: root.expanded || root.peek ? root.fullWidth : root.railWidth
+        width: (root.expanded && !root.compact) || root.peek ? root.fullWidth : root.railWidth
         height: parent.height
         clip: true
         Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard } }
@@ -167,7 +168,7 @@ Item {
                 id: production; width: parent.width; height: implicitHeight
                 openProject: root.openProject
                 onProjectRequested: id => { root.choose(1); root.projectRequested(id) }
-                onPrecastRequested: id => { root.choose(1); root.projectRequested(id); root.precastRequested(id) }
+                onPrecastRequested: id => { root.choose(1); root.precastRequested(id) }
                 onAllRequested: root.choose(1)
             }
             Collapse {
@@ -176,7 +177,7 @@ Item {
                 Button {
                     objectName: "sidebarUpdate"; width: parent.width; wrap: true; kind: "ghost"; icon: "download"
                     text: S.s_co_abook_39ccc742 + (Api.info.update ? Api.info.update.version : "") + S.s_bam_de_cap_nhat_186823a8
-                    onActivated: { root.choose(2); if (Nav.stack) Nav.stack.rootContent(2).active = "advanced" }
+                    onActivated: { root.choose(2); if (Nav.stack) Nav.stack.show(2, page => { page.active = "advanced" }) }
                 }
             }
             Collapse {

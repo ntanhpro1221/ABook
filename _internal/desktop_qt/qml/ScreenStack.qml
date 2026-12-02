@@ -1,15 +1,10 @@
 import QtQuick
 import ABook
 
-// Ngăn xếp màn của cửa sổ. Mỗi mục thanh bên (Thư viện, Studio, Cài đặt) có ngăn xếp riêng, dựng lười và giữ nguyên khi chuyển mục
-// (Thư viện còn đúng chỗ cuộn khi quay lại). Chuyển cảnh KHÔNG bao giờ là mờ thuần và luôn đối xứng:
-//   vào sâu (push)      màn cũ trượt sang trái, màn mới vào đồng thời từ phải, qua hết bề rộng khung
-//   lùi ra (pop / Back) đúng gương: màn cũ trôi sang phải, màn mới từ trái vào
-//   đổi mục thanh bên   trượt dọc 16 px theo chiều của mục (xuống = mục dưới), vì thanh bên xếp dọc
-// A book with a measured cover uses one reversible container clock. Other Push / Back routes share a motionSlow slide.
-// Sidebar changes use 90 / 220 ms fade-through with geometry.
-// "Giảm hiệu ứng" của Windows: bỏ trượt / thu, chỉ còn mờ <= 120 ms. Bấm liên tiếp: chuyển cảnh đang dở
-// được chốt ngay rồi chuyển cảnh mới chạy.
+// Routes incubate one page at a time and retain the previous scene until ready.
+// An interrupt queues the latest intent without forcing the visible composite
+// to an endpoint. Shared-cover Push/Back keeps its reversible 350 ms clock;
+// ordinary Push/Back uses 300/200 ms. Reduced motion uses only a <=120 ms fade.
 Item {
     id: root
     clip: true
@@ -18,7 +13,24 @@ Item {
     property int current: -1
     property int depth: 0
     readonly property bool canPop: depth > 1
-    readonly property bool busy: seq.running || slide.running || containerMotion.running
+    readonly property bool animating: seq.running || slide.running || containerMotion.running
+    readonly property bool loading: _creating || _dispatching || _pending !== null
+    readonly property bool ready: !loading && current >= 0 && _top(current) !== null
+    readonly property bool busy: loading || animating
+    property var sectionOrder: [0, 3, 1, 2]
+    property int generation: 0
+    property bool _creating: false
+    property bool _dispatching: false
+    property var _incubator: null
+    property var _pending: null
+    property int maxLivePages: 16
+    readonly property int livePages: {
+        let count = 0
+        for (const key of Object.keys(_stacks)) count += _stacks[key].length
+        return count
+    }
+    signal failed(string reason)
+    function sectionDirection(from, to) { return sectionOrder.indexOf(to) > sectionOrder.indexOf(from) ? "peerDown" : "peerUp" }
     signal reselected(int index)          // chọn lại mục đang mở ở thanh bên: màn gốc tự về đầu (Studio: về danh sách dự án)
 
     property var _stacks: ({})
@@ -33,6 +45,7 @@ Item {
     property real zoomOut: 0.98
     property int outMs: Theme.motionFastOut
     property int inMs: Theme.motionMedium
+    property int slideMs: Theme.motionSlow
     property real coverT: 0
     property bool _container: false
     property bool _backward: false
@@ -90,12 +103,95 @@ Item {
         const s = _stacks[index]
         return s && s.length ? s[s.length - 1] : null
     }
-    function _wrap(comp, props) {
-        const w = wrapperComp.createObject(root)
-        const page = comp.createObject(w, props || {})
-        page.anchors.fill = w
-        w.content = page
-        return w
+    function _create(request, comp, props, done) {
+        if (!comp || livePages >= maxLivePages) { failed("Page admission limit or missing component"); return }
+        _creating = true
+        const wrapper = wrapperComp.createObject(root)
+        const incubator = comp.incubateObject(wrapper, props || {}, Qt.Asynchronous)
+        if (!incubator) {
+            _creating = false
+            wrapper.destroy()
+            failed("Component is not ready for incubation")
+            return
+        }
+        _incubator = incubator
+        Later.incubate(root)
+        let delivered = false
+        const complete = function(status) {
+            if (delivered || (status !== Component.Ready && status !== Component.Error)) return
+            delivered = true
+            root._incubator = null
+            root._creating = false
+            if (status === Component.Ready && request.generation === root.generation) {
+                wrapper.content = incubator.object
+                wrapper.content.anchors.fill = wrapper
+                done(wrapper)
+            } else {
+                wrapper.destroy()
+                if (status === Component.Error && request.generation === root.generation) root.failed("Page incubation failed")
+            }
+            root._drain()
+        }
+        incubator.onStatusChanged = complete
+        complete(incubator.status)
+    }
+    function _request(action) {
+        action.generation = ++generation
+        _pending = action
+        _drain()
+    }
+    function _drain() {
+        if (_creating || _dispatching || animating || !_pending) return
+        const request = _pending
+        _dispatching = true
+        try {
+            _pending = null
+            _execute(request)
+        } finally {
+            _dispatching = false
+            if (_pending) Later.call(root, root._drain)
+        }
+    }
+    function _execute(request) {
+        if (request.generation !== generation) return
+        if (request.kind === "show") {
+            const index = request.index
+            if (index < 0 || index >= roots.length) { failed("Unknown root"); return }
+            if (!_stacks[index]) {
+                _create(request, roots[index], {}, function(wrapper) {
+                    const stacks = Object.assign({}, root._stacks)
+                    stacks[index] = [wrapper]
+                    root._stacks = stacks
+                    root._select(request)
+                })
+            } else _select(request)
+        } else if (request.kind === "push") {
+            if (current < 0) { failed("Push requires a ready root"); return }
+            _create(request, request.component, request.props, function(wrapper) {
+                const out = root._top(root.current)
+                wrapper.transitionSource = request.source || null
+                const stacks = Object.assign({}, root._stacks)
+                stacks[root.current] = stacks[root.current].concat([wrapper])
+                root._stacks = stacks
+                root.depth = stacks[root.current].length
+                root._run(out, wrapper, "forward", false)
+            })
+        } else _pop(request.kind === "root")
+    }
+    function _select(request) {
+        const index = request.index
+        if (index === current) {
+            _pop(true)
+            reselected(index)
+        } else {
+            const outgoing = current >= 0 ? _top(current) : null
+            const incoming = _top(index)
+            const direction = current < 0 ? "none" : sectionDirection(current, index)
+            current = index
+            depth = _stacks[index].length
+            _run(outgoing, incoming, direction, false)
+        }
+        if (request.done && request.generation === generation) request.done(rootContent(index))
     }
     function _neutral(w) {
         if (!w) return
@@ -107,48 +203,25 @@ Item {
 
     // ---- API ----
     function rootContent(index) { const s = _stacks[index]; return s && s.length ? s[0].content : null }
-    function show(index) {
-        if (index === current) {
-            popToRoot()
-            reselected(index)
-            return
-        }
-        if (!_stacks[index]) _stacks[index] = [_wrap(roots[index])]
-        const outW = current >= 0 ? _top(current) : null
-        const inW = _top(index)
-        const kind = current < 0 ? "none" : (index > current ? "peerDown" : "peerUp")
-        current = index
-        depth = _stacks[index].length
-        _run(outW, inW, kind, false)
-    }
-    function push(comp, props, sourceItem) {
-        const outW = _top(current)
-        const inW = _wrap(comp, props)
-        inW.transitionSource = sourceItem || null
-        _stacks[current].push(inW)
-        depth = _stacks[current].length
-        _run(outW, inW, "forward", false)
-    }
-    function pop() {
-        const s = _stacks[current]
-        if (!s || s.length < 2) return
-        const outW = s.pop()
-        depth = s.length
-        _run(outW, s[s.length - 1], "back", true)
-    }
-    function popToRoot() {
-        const s = _stacks[current]
-        if (!s || s.length < 2) return
-        _finish()
-        const outW = s.pop()
-        while (s.length > 1) s.pop().destroy()
-        depth = 1
-        _run(outW, s[0], "back", true)
+    function show(index, done) { _request({kind: "show", index: index, done: done}) }
+    function push(comp, props, sourceItem) { _request({kind: "push", component: comp, props: props || {}, source: sourceItem}) }
+    function pop() { _request({kind: "pop"}) }
+    function popToRoot() { _request({kind: "root"}) }
+    function _pop(all) {
+        const stack = _stacks[current]
+        if (!stack || stack.length < 2) return
+        const next = stack.slice()
+        const outgoing = next.pop()
+        if (all) while (next.length > 1) next.pop().destroy()
+        const stacks = Object.assign({}, _stacks)
+        stacks[current] = next
+        _stacks = stacks
+        depth = next.length
+        _run(outgoing, next[next.length - 1], "back", true)
     }
 
     // ---- chuyển cảnh ----
     function _run(outW, inW, kind, destroyOut) {
-        _finish()
         _out = outW
         _in = inW
         _destroyOut = destroyOut
@@ -194,6 +267,7 @@ Item {
             inW.dx = inDx0
             inW.visible = true
             _stage = 1
+            slideMs = kind === "back" ? Theme.motionSlowOut : Theme.motionSlow
             slide.restart()
             return
         }
@@ -223,6 +297,7 @@ Item {
         _in = null
         _out = null
         _stage = 2
+        Later.call(root, root._drain)
     }
     function _coverBox(item, relativeTo) {
         const anchor = item.transitionAnchor || item
@@ -295,19 +370,19 @@ Item {
     ParallelAnimation {
         id: slide
         onFinished: root._slideDone()
-        NumberAnimation { target: root._out; property: "dx"; to: root.outDx; duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
-        NumberAnimation { target: root._in; property: "dx"; to: 0; duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
-        NumberAnimation { target: root; property: "coverT"; to: 1; duration: Theme.motionSlow; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
+        NumberAnimation { target: root._out; property: "dx"; to: root.outDx; duration: root.slideMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
+        NumberAnimation { target: root._in; property: "dx"; to: 0; duration: root.slideMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
+        NumberAnimation { target: root; property: "coverT"; to: 1; duration: root.slideMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
     }
 
     ParallelAnimation {
         id: seq
         onFinished: root._slideDone()
-        NumberAnimation { target: root._out; property: "opacity"; to: Theme.reduceMotion ? Theme.motionReduced : 1; duration: Theme.motionMedium }
-        NumberAnimation { target: root._out; property: "dx"; to: root.outDx; duration: Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
-        NumberAnimation { target: root._out; property: "dy"; to: root.outDy; duration: Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
-        NumberAnimation { target: root._in; property: "opacity"; to: 1; duration: Theme.motionMedium }
-        NumberAnimation { target: root._in; property: "dx"; to: 0; duration: Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
-        NumberAnimation { target: root._in; property: "dy"; to: 0; duration: Theme.motionMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
+        NumberAnimation { target: root._out; property: "opacity"; to: Theme.reduceMotion ? 0 : 1; duration: root.outMs }
+        NumberAnimation { target: root._out; property: "dx"; to: root.outDx; duration: root.inMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
+        NumberAnimation { target: root._out; property: "dy"; to: root.outDy; duration: root.inMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
+        NumberAnimation { target: root._in; property: "opacity"; to: 1; duration: root.inMs }
+        NumberAnimation { target: root._in; property: "dx"; to: 0; duration: root.inMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
+        NumberAnimation { target: root._in; property: "dy"; to: 0; duration: root.inMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeStandard }
     }
 }

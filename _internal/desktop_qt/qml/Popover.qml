@@ -11,6 +11,20 @@ WindowLayer {
     property int panelWidth: 280
     property int pad: Theme.s12
     property real maxHeight: 420
+    readonly property bool contentAlive: open || shown > 0
+    property int lifetimeGeneration: 0
+    property bool _exitPending: false
+    signal exitFinished()
+    onOpenChanged: {
+        const generation = ++lifetimeGeneration
+        _exitPending = !open
+        if (!open && shown === 0) Qt.callLater(function() { root._finishExit(generation) })
+    }
+    function _finishExit(generation) {
+        if (generation !== lifetimeGeneration || open || shown !== 0 || !_exitPending) return
+        _exitPending = false
+        exitFinished()
+    }
     property real shown: open ? 1 : 0
     property bool below: false
     property var opener: null
@@ -20,14 +34,26 @@ WindowLayer {
     readonly property real contentHeight: holder.childrenRect.height
     visible: shown > 0
     enabled: open
-    onShownChanged: if (shown > 0 && focusPending && open) {
+    onShownChanged: {
+        if (shown === 0) _finishExit(lifetimeGeneration)
+        if (shown > 0 && focusPending && open) {
         focusPending = false
         Later.call(root, function() { if (root.open) root.focusChoice(0, true) })
     }
+    }
+    signal closed()
+    function dismiss() { closeNow() }
     onContentHeightChanged: if (open) Later.call(root, place)
     onWidthChanged: if (open) Later.call(root, place)
     onHeightChanged: if (open) Later.call(root, place)
     onMaxHeightChanged: if (open) Later.call(root, place)
+    Listen {
+        target: root.anchorItem
+        function onXChanged() { if (root.open) root.place() }
+        function onYChanged() { if (root.open) root.place() }
+        function onWidthChanged() { if (root.open) root.place() }
+        function onHeightChanged() { if (root.open) root.place() }
+    }
     Component.onDestruction: Nav.closedLayer(root)
 
     Behavior on shown {
@@ -48,7 +74,11 @@ WindowLayer {
     }
     function close() {
         if (!open) return
-        if (closeGuard) { closeGuard(() => root.closeNow()); return }
+        if (closeGuard) {
+            const generation = lifetimeGeneration
+            closeGuard(function() { if (generation === root.lifetimeGeneration) root.closeNow() })
+            return
+        }
         closeNow()
     }
     function closeNow() {
@@ -58,6 +88,7 @@ WindowLayer {
         Nav.closedLayer(root)
         if (opener && opener.visible && opener.enabled) opener.forceActiveFocus(Qt.BacktabFocusReason)
         opener = null
+        closed()
     }
     function toggle() { open ? close() : show() }
     function choices() {
@@ -96,10 +127,10 @@ WindowLayer {
         const h = Math.min(maxHeight, contentHeight + 2 * pad, Math.max(0, root.height - 16))
         const aboveRoom = Math.max(0, a.y - Theme.s8 - 8)
         const belowRoom = Math.max(0, root.height - a.y - anchorItem.height - Theme.s8 - 8)
-        below = h > aboveRoom && (h <= belowRoom || belowRoom > aboveRoom)
+        if (!open) below = h > aboveRoom && (h <= belowRoom || belowRoom > aboveRoom)
         panelLimit = below ? belowRoom : aboveRoom
         panel.x = Math.max(8, Math.min(root.width - panel.width - 8, a.x + anchorItem.width / 2 - panel.width / 2))
-        panel.y = Math.max(8, Math.min(root.height - panel.height - 8, below ? a.y + anchorItem.height + Theme.s8 : a.y - panel.height - Theme.s8))
+        panel.y = Math.max(8, Math.min(root.height - h - 8, below ? a.y + anchorItem.height + Theme.s8 : a.y - Math.min(h, panelLimit) - Theme.s8))
     }
 
     Backdrop { onDismissed: root.close() }      // bấm ra ngoài chỉ đóng bảng, không tới thứ nằm dưới (như DropdownMenu của web)
@@ -110,7 +141,10 @@ WindowLayer {
         width: Math.min(root.panelWidth, Math.max(0, root.width - 16))
         height: Math.min(root.maxHeight, root.panelLimit, holder.childrenRect.height + 2 * root.pad)
         opacity: root.shown
-        transform: Translate { y: (root.below ? -8 : 8) * (1 - root.shown) }
+        Behavior on x { enabled: root.contentAlive && !Theme.reduceMotion; NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+        Behavior on y { enabled: root.contentAlive && !Theme.reduceMotion; NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+        Behavior on height { enabled: root.contentAlive && !Theme.reduceMotion; NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+        transform: Translate { y: Theme.reduceMotion ? 0 : (root.below ? -8 : 8) * (1 - root.shown) }
         scale: Theme.reduceMotion ? 1 : 0.96 + 0.04 * root.shown
         transformOrigin: root.below ? Item.Top : Item.Bottom
 

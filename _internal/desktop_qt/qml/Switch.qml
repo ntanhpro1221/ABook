@@ -13,14 +13,16 @@ Interactive {
     signal toggled(bool checked)
 
     implicitWidth: 44
-    implicitHeight: 24
+    implicitHeight: 32
     ringRadius: height / 2
     opacity: enabled ? 1 : 0.5
     Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
     onClicked: if (enabled) { Feedback.play("toggle"); root.toggled(!root.checked) }     // tiếng chạm (Switch của desktop/PhoneSync.tsx)
 
     Rectangle {
-        anchors.fill: parent
+        anchors.centerIn: parent
+        width: 44
+        height: 24
         radius: height / 2
         color: root.checked ? Theme.focus : Theme.switchOff
         Behavior on color { ColorAnimation { duration: Theme.motionFast } }
@@ -29,7 +31,7 @@ Interactive {
         width: 20
         height: 20
         radius: height / 2
-        y: 2
+        y: (root.height - height) / 2
         x: root.checked ? root.width - width - 2 : 2
         color: Theme.switchThumb
         Behavior on x {

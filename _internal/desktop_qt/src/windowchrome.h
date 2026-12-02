@@ -23,6 +23,11 @@ public:
     Q_INVOKABLE void setMini(bool mini);
     // Con trỏ thật còn nằm trên mục này không (Qt không còn nhận tin rê chuột khi Windows mở Snap Layouts trên nút phóng to).
     Q_INVOKABLE bool cursorInside(QQuickItem *item) const;
+    Q_INVOKABLE QRectF clientWorkArea(QQuickWindow *window) const;
+    Q_INVOKABLE QRectF fitRect(QQuickWindow *window, const QRectF &rect) const;
+
+signals:
+    void workAreaChanged();
 
 private:
     QWK::QuickWindowAgent *m_agent = nullptr;

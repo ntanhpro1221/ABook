@@ -11,6 +11,11 @@ Interactive {
     property string shortcut: ""
     readonly property real iconInset: 11     // tâm biểu tượng ở 28 = nửa dải thu gọn 56 (mục lệch lề 8)
 
+    Accessible.role: Accessible.PageTab
+    Accessible.name: text
+    Accessible.checkable: true
+    Accessible.checked: current
+    Accessible.selected: current
     implicitHeight: Theme.buttonHeight
     tip: shortcut ? text + " (" + shortcut + ")" : ""
 

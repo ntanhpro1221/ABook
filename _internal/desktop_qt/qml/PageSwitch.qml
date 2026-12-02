@@ -2,8 +2,8 @@ import "UiStrings.js" as S
 import QtQuick
 import ABook
 
-// Công tắc vài lựa chọn ("Nghe" / "Đọc theo"; "Chương" / "Lịch sử" / "Nhân vật" của trang sách): nền chìm, khối sáng trượt sang lựa chọn mới.
-// Mỗi lựa chọn rộng theo chữ của nó (chữ đậm vừa, để chọn rồi không làm công tắc nhảy); hai hay ba nhãn đều dùng một công tắc.
+// Navigation tabs keep their measured slots and fade an underline in place.
+// labels/index/picked and the arrow/Home/End keyboard contract stay compatible.
 Item {
     id: root
     property var labels: ["", ""]
@@ -26,35 +26,6 @@ Item {
     })
     implicitHeight: 36
 
-    Rectangle {
-        anchors.fill: parent
-        radius: Theme.radiusControl
-        color: Theme.sunken
-    }
-    Rectangle {
-        x: 2 + root.thumbX
-        y: 2
-        width: root.thumbW
-        height: root.height - 4
-        radius: Theme.radiusControl
-        color: Theme.panel
-        Behavior on x {
-            enabled: root.settled
-            NumberAnimation {
-                duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionMedium
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.easeStandard
-            }
-        }
-        Behavior on width {
-            enabled: root.settled
-            NumberAnimation {
-                duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionMedium
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.easeStandard
-            }
-        }
-    }
     Repeater {
         id: tabs
         model: root.labels
@@ -75,18 +46,19 @@ Item {
                 const after = tabs.itemAt(index + 1)
                 if (after) after.place()
             }
-            y: 2
+            y: 0
             onCurrentChanged: sync()
             onXChanged: sync()
             onWidthChanged: sync()
             Component.onCompleted: { place(); sync() }
             width: Math.max(40, metrics.advanceWidth + 2 * Theme.s12)
-            height: root.height - 4
+            height: root.height
             pressScaling: false
             Accessible.role: Accessible.PageTab
             Accessible.name: text
             Accessible.checkable: true
             Accessible.checked: current
+            Accessible.selected: current
             activeFocusOnTab: current || activeFocus
             Keys.onPressed: event => {
                 let next = -1
@@ -98,6 +70,15 @@ Item {
             }
             ringRadius: Theme.radiusControl - 2
             onClicked: root.picked(index)
+            Rectangle {
+                x: Theme.s12
+                y: tab.height - 2
+                width: Math.max(0, tab.width - 2 * Theme.s12)
+                height: 2
+                color: Theme.accentText
+                opacity: tab.current ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
+            }
             TextMetrics { id: metrics; text: tab.text; font.pixelSize: Theme.sizeBodySmall; font.weight: Theme.weightMedium }
             Text {
                 anchors.centerIn: parent
