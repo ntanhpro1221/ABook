@@ -269,7 +269,8 @@ object StudioNewLogic {
     /** Thân `POST /api/books` (web `useCreateBook`): giọng kể rỗng để máy chọn; mô hình rỗng = mặc định. */
     fun body(
         paths: List<String>, title: String, profile: NewProfile, firstPerson: String, model: String, wait: Boolean, startNow: Boolean,
-    ): JSONObject = JSONObject().put("paths", JSONArray(paths)).put("title", title.trim()).put("profile", profile.key).put("narrator", "")
+        narrator: String = "",
+    ): JSONObject = JSONObject().put("paths", JSONArray(paths)).put("title", title.trim()).put("profile", profile.key).put("narrator", narrator)
         .put("firstPerson", firstPerson.trim()).put("start", startNow).apply {
             if (model.isNotEmpty()) put("analysisModel", model)
             if (wait) put("precastWait", true)
@@ -352,6 +353,20 @@ class StudioNewState(
     val session: StudioSession,
     private val batch: String = StudioNewLogic.batchName(Calendar.getInstance(vn.abook.player.ui.data.WallClock.zone()).apply { timeInMillis = vn.abook.player.ui.data.WallClock.nowMs() }, java.lang.Long.toString(System.nanoTime() % 100_000, 36)),
 ) {
+    val templates = StudioTemplatesState(session)
+    var narrator by mutableStateOf("")
+        private set
+
+    fun applyTemplate(template: StudioBookTemplate?) {
+        narrator = template?.narrator.orEmpty()
+        profile = template?.profile ?: NewProfile.High
+        val wanted = template?.model.orEmpty()
+        model = if (wanted.isEmpty() || models?.others?.any { it.name == wanted } != false) wanted else model
+        wait = template?.wait ?: false
+        startNow = template?.startNow ?: true
+    }
+
+    fun currentTemplate(name: String) = StudioBookTemplate(name, narrator, profile, model, startNow, wait)
     var step by mutableStateOf(NewStep.Source)
         private set
 
@@ -574,6 +589,7 @@ class StudioNewState(
     }
 
     fun back() {
+        if (templates.page > 0) { if (!templates.busy) templates.page = 0; return }
         step = when (step) {
             NewStep.Source, NewStep.Chapters -> NewStep.Source
             NewStep.Start -> NewStep.Chapters
@@ -701,7 +717,7 @@ class StudioNewState(
         if (!canCreate) return
         creating = true
         problem = ""
-        val body = StudioNewLogic.body(kept.map { it.path }, title, profile, firstPerson, model, wait, startNow)
+        val body = StudioNewLogic.body(kept.map { it.path }, title, profile, firstPerson, model, wait, startNow, narrator)
         session.scope.launch {
             try {
                 created = session.source.createBook(session.computer, body)

@@ -144,6 +144,9 @@ interface StudioSource {
 
     /** Tạo sách (`POST /api/books`). */
     suspend fun createBook(computer: String, body: JSONObject): CreatedBook
+
+    suspend fun bookTemplates(computer: String): JSONObject = JSONObject()
+    suspend fun bookTemplateOp(computer: String, body: JSONObject): JSONObject = JSONObject()
 }
 
 /** Bản thật: [StudioApi] trên đường ghim vân tay của [vn.abook.player.SyncLink]. `api` đổi được để thử không cần ghép máy. */
@@ -279,6 +282,9 @@ class StudioRepo(
     override suspend fun analysisModels(computer: String): AnalysisModels = parsed { StudioNewJson.models(api(computer).getObject(StudioPaths.ANALYSIS_MODELS)) }
 
     override suspend fun createBook(computer: String, body: JSONObject): CreatedBook = parsed { StudioNewJson.created(api(computer).postSlow(StudioPaths.CREATE_BOOK, body)) }
+
+    override suspend fun bookTemplates(computer: String): JSONObject = parsed { api(computer).getObject("/api/preferences") }
+    override suspend fun bookTemplateOp(computer: String, body: JSONObject): JSONObject = parsed { api(computer).post("/api/book-templates", body) }
 
     /** Một phần phụ của lời đáp: lỗi của máy (404, 409, 5xx) thì null; mất mạng / chỉ nghe / bỏ ghép / ghim đổi vẫn ném lên. */
     private suspend fun <T> optional(block: suspend () -> T): T? = try {
