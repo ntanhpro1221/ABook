@@ -201,8 +201,16 @@ Modal {
                 if (outcome.id) DesktopApi.refreshLibrary()
                 return
             }
-            root.applyOpened(outcome)
-            done(outcome.ok, "")
+            if (result.how === "older" || result.how === "conflict") {
+                recordingReview.begin(result, function(chosen) {
+                    if (mine !== root.generation) return
+                    if (chosen) root.applyOpened(Queue.openedOutcome(chosen))
+                    done(!!chosen, "")
+                })
+            } else {
+                root.applyOpened(outcome)
+                done(outcome.ok, "")
+            }
         })
     }
     function applyOpened(outcome) {
@@ -222,13 +230,61 @@ Modal {
     // "Mở file sách" ở thư viện trống: hộp chọn file của máy chủ, nhập vào thư viện, mở trang sách
     property bool opening: false
     function openFile() {
-        if (opening) return
+        if (opening || recordingReview.open) return
         opening = true
         send("POST", "/api/listen/open-book-file", {}, function(result, error) {
             root.opening = false
             if (error) { Api.notice = Queue.said(S.s_chua_mo_duoc_file_sach_2cdc21ae, error); return }
-            root.applyOpened(Queue.openedOutcome(result))
+            if (result && (result.how === "older" || result.how === "conflict"))
+                recordingReview.begin(result, function(chosen) { if (chosen) root.applyOpened(Queue.openedOutcome(chosen)) })
+            else root.applyOpened(Queue.openedOutcome(result))
         })
+    }
+
+    Modal {
+        id: recordingReview
+        objectName: "packageRecordingReview"
+        panelWidth: 448
+        property var result: null
+        property var completed: null
+        property bool saving: false
+        property string problem: ""
+        title: result && result.how === "older" ? S.s_file_nay_cu_hon_ban_dang_co_afc4d520 : S.s_file_nay_co_ban_thu_khac_6036a451
+        description: S.s_chinh_sua_va_cho_nghe_cua_ban_van_duoc_giu_287783a6
+        dismissable: !saving
+        keepOpen: function() { return saving }
+        function begin(data, done) { result = data; completed = done; saving = false; problem = ""; show() }
+        function finish(chosen) {
+            const done = completed
+            completed = null
+            dismiss()
+            if (done) done(chosen)
+        }
+        onClosed: if (completed) finish(null)
+        function replace() {
+            if (saving || !result || !result.source) return
+            saving = true
+            root.send("POST", "/api/listen/open-book-file", {path: result.source, allowOlder: true}, function(chosen, error) {
+                recordingReview.saving = false
+                if (error || (chosen && chosen.error)) { recordingReview.problem = error || chosen.error; return }
+                recordingReview.finish(chosen)
+            })
+        }
+        Text { width: parent.width; text: recordingReview.problem; color: Theme.warning; wrapMode: Text.Wrap }
+        footer: [EditBookActions {
+            width: recordingReview.bodyWidth
+            Button {
+                objectName: "packageKeep"
+                text: S.s_giu_nguyen_1b550a12; kind: "ghost"; enabled: !recordingReview.saving
+                onActivated: recordingReview.finish({id: recordingReview.result.id, how: "existing"})
+            }
+            Button {
+                objectName: "packageReplace"
+                text: S.s_thay_bang_file_nay_3140e07e; kind: "danger"; busy: recordingReview.saving
+                enabled: !!(recordingReview.result && recordingReview.result.source)
+                onActivated: recordingReview.replace()
+            }
+        }]
     }
 
     // ---- Hàng nhiều file ----
