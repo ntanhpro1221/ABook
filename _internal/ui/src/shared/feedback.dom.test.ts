@@ -130,3 +130,28 @@ it("hẹn lại dùng tiếng xác nhận cùng một cú rung ngay cả khi sá
   expect(oscillators.map(osc => osc.frequency.value)).toEqual([1046.5, 1318.5]);
   expect(haptic).toHaveBeenCalledExactlyOnceWith("CONFIRM");
 });
+
+it.each(["constructor", "wave", "oscillator", "gain", "start"])("a Web Audio %s failure cannot prevent the user's action or haptic", failure => {
+  vi.stubGlobal("AudioContext", class extends FakeAudioContext {
+    constructor() { super(); if (failure === "constructor") throw new Error("audio unavailable"); }
+    createPeriodicWave = vi.fn(() => {
+      if (failure === "wave") throw new Error("audio unavailable");
+      return {};
+    });
+    createOscillator() {
+      if (failure === "oscillator") throw new Error("audio unavailable");
+      const node = super.createOscillator();
+      if (failure === "start") node.start.mockImplementation(() => { throw new Error("audio unavailable"); });
+      return node;
+    }
+    createGain() {
+      if (failure === "gain") throw new Error("audio unavailable");
+      return super.createGain();
+    }
+  });
+  const haptic = vi.fn(), action = vi.fn(() => "completed");
+  configureFeedback({ haptic });
+  expect(withFeedback("confirm", action)()).toBe("completed");
+  expect(action).toHaveBeenCalledOnce();
+  expect(haptic).toHaveBeenCalledExactlyOnceWith("CONFIRM");
+});

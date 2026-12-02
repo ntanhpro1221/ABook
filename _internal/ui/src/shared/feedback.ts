@@ -108,7 +108,14 @@ export function feedback(kind: FeedbackKind): void {
     }
   }
   const notes = SOUNDS[kind];
-  if (notes && options.sounds && (!bookPlaying || kind === "sleepWarn" || kind === "sleepExtend")) play(notes);
+  if (notes && options.sounds && (!bookPlaying || kind === "sleepWarn" || kind === "sleepExtend")) {
+    try {
+      play(notes);
+    } catch {
+      // Audio devices and Web Audio nodes can fail independently of the action.
+      // Feedback must never prevent a click handler from completing.
+    }
+  }
 }
 
 function context(): AudioContext | null {
