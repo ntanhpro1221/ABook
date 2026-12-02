@@ -229,6 +229,8 @@ class DlnaPlayers(
     private fun presence(renderer: Dlna.Renderer, session: Session?, sleep: JSONObject?, now: Long): JSONObject {
         val out = JSONObject().put("id", renderer.id).put("name", renderer.name).put("kind", renderer.kind)
             .put("protocol", renderer.protocol).put("stream", false).put("books", JSONArray()).put("acks", JSONArray())
+            .put("volume", session?.takeUnless { it.ended }?.volume ?: JSONObject.NULL)
+            .put("capabilities", CastCapabilities(session != null && !session.ended && session.volume != null).json())
         if (session == null || session.ended) return out.put("state", JSONObject.NULL).put("age", 0.0).put("sleep", JSONObject.NULL)
         out.put("sleep", sleep ?: JSONObject.NULL)
         val state = JSONObject().put("bookId", session.bookId).put("bookTitle", session.bookTitle)

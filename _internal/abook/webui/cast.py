@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 from xml.etree import ElementTree
 from xml.sax.saxutils import escape
+from .cast_capabilities import CastCapabilities
 
 SSDP_GROUP = ("239.255.255.250", 1900)
 MEDIA_RENDERER = "urn:schemas-upnp-org:device:MediaRenderer:1"
@@ -961,7 +962,9 @@ class CastPlayers:
     def _presence(renderer: Renderer, session: _Session | None, sleep: _Sleep | None, now: float) -> dict[str, Any]:
         """Gọi khi giữ self._lock (hẹn giờ đổi trong luồng nền)."""
         base = {"device": renderer.id, "name": renderer.name, "kind": renderer.kind, "via": "cast",
-                "protocol": renderer.protocol, "rate": 1.0, "books": [], "stream": True, "acks": []}
+                "protocol": renderer.protocol, "rate": 1.0, "books": [], "stream": True, "acks": [],
+                "capabilities": CastCapabilities(volume=session is not None and not session.ended and
+                                                   session.volume is not None).view()}
         if session is None or session.ended:
             return {**base, "bookId": "", "bookTitle": "", "chapterId": None, "chapterTitle": "", "position": 0.0,
                     "duration": 0.0, "playing": False, "buffering": False, "age": 0.0, "sleep": None, "volume": None}

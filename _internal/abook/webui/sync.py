@@ -705,7 +705,8 @@ class SyncApp:
         return [{"id": item["device"], "name": item["name"], "kind": item["kind"], "protocol": item["protocol"],
                  "stream": True, "books": [],
                  "state": {key: item[key] for key in PLAYER_STATE} if item["bookId"] else None, "acks": [],
-                 "age": item["age"], "sleep": item["sleep"], "volume": item.get("volume")} for item in self.cast.view()]
+                 "age": item["age"], "sleep": item["sleep"], "volume": item.get("volume"),
+                 "capabilities": item["capabilities"]} for item in self.cast.view()]
 
     def cast_send(self, device: str, command: dict[str, Any]) -> dict[str, Any]:
         if self.cast is None or not self.cast.owns(device):

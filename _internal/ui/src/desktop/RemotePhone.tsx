@@ -66,7 +66,11 @@ export interface RemotePhone {
   sleep?: RemoteSleep | null;
   /** Confirmed device Master volume; absent when remote control is unavailable. */
   volume?: number | null;
+  capabilities?: CastCapabilities;
 }
+
+/** Same DTO as webui.cast_capabilities and Android CastCapabilities. */
+export interface CastCapabilities { rates: number[]; volume: boolean; sleep: boolean }
 
 interface RemoteView {
   phones: RemotePhone[];
