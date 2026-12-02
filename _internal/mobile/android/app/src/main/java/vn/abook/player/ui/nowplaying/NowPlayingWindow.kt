@@ -346,7 +346,9 @@ fun NowPlayingLayer(
                     events.collect { window.dragClose(it.progress) }
                     window.settleClose(commit = true)
                 } catch (cancelled: CancellationException) {
-                    window.settleClose(commit = false)
+                    // The gesture job is already cancelled. Match the shell's
+                    // Back recovery so the return animation can still suspend.
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { window.settleClose(commit = false) }
                     throw cancelled
                 }
             }
