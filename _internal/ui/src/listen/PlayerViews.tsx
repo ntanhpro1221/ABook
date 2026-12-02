@@ -2160,7 +2160,9 @@ const NowPlayingColumn = memo(function NowPlayingColumn({
       </div>
       {/* Giữa thanh đầu và thanh tua: chế độ Nghe = bìa to + tên; chế độ Đọc theo (điện thoại) = bìa thu về ô 48 px cạnh tên, chữ mở ra bên dưới.
           Cùng một vùng co giãn trong cả hai chế độ nên thanh tua và hàng nút đứng đúng một chỗ (Android: readingModeKeepsTransportAtExactlyTheSameCoordinates). */}
-      <div data-np-stage data-reading={reading || undefined} className={cn("flex min-h-16 min-w-0 flex-1 flex-col", reading && "min-h-[16rem]")}>
+      {/* min-h-min: bìa co (tới 4rem) nhưng khối không co dưới tên + dòng sách - chữ lớn (2x, 412 px / ngang 892) tên gãy 3 dòng thì
+          tràn xuống đè thanh tua; cột vốn cuộn được nên đẩy thanh tua xuống. */}
+      <div data-np-stage data-reading={reading || undefined} className={cn("flex min-h-min min-w-0 flex-1 flex-col", reading && "min-h-[16rem]")}>
         <div className={cn("flex min-w-0", reading ? "mt-4 shrink-0 items-start gap-3" : "min-h-0 flex-1 flex-col")}>
           {/* Bìa vuông, to nhất 480px (điện thoại: cả bề ngang) nhưng co theo chỗ còn lại của khung (cả chiều cao): cqw/cqh là cỡ của chính khung này (container-type:size) -
               nút bìa không co theo chiều cao thì đè lên S.s_dang_nghe_8bb22da4 khi cửa sổ thấp (soát UX 05-10). */}
