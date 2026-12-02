@@ -76,6 +76,7 @@ it("mỗi việc gửi đúng hằng số rung của bảng 5.4, cả khi sách 
     reject: "REJECT",
     longPress: "LONG_PRESS",
     playPause: "CONTEXT_CLICK",
+    gestureThreshold: "GESTURE_THRESHOLD_ACTIVATE",
   };
   for (const [kind, effect] of Object.entries(expected)) {
     plugin.haptic.mockClear();
@@ -85,7 +86,7 @@ it("mỗi việc gửi đúng hằng số rung của bảng 5.4, cả khi sách 
 });
 
 it("lỗi, chạm giữ, phát/dừng không có tiếng (chỉ rung); mọi tiếng ngắn <= 250 ms và không to hơn -22 dB", () => {
-  for (const kind of ["reject", "longPress", "playPause", "tap"] as FeedbackKind[]) feedback(kind);
+  for (const kind of ["reject", "longPress", "playPause", "tap", "gestureThreshold"] as FeedbackKind[]) feedback(kind);
   expect(oscillators).toHaveLength(0);
   for (const notes of Object.values(SOUNDS)) {
     for (const note of notes ?? []) {
@@ -128,5 +129,30 @@ it("hẹn lại dùng tiếng xác nhận cùng một cú rung ngay cả khi sá
   expect(SOUNDS.sleepExtend).toEqual(SOUNDS.confirm);
   feedback("sleepExtend");
   expect(oscillators.map(osc => osc.frequency.value)).toEqual([1046.5, 1318.5]);
+  expect(haptic).toHaveBeenCalledExactlyOnceWith("CONFIRM");
+});
+
+it.each(["constructor", "wave", "oscillator", "gain", "start"])("a Web Audio %s failure cannot prevent the user's action or haptic", failure => {
+  vi.stubGlobal("AudioContext", class extends FakeAudioContext {
+    constructor() { super(); if (failure === "constructor") throw new Error("audio unavailable"); }
+    createPeriodicWave = vi.fn(() => {
+      if (failure === "wave") throw new Error("audio unavailable");
+      return {};
+    });
+    createOscillator() {
+      if (failure === "oscillator") throw new Error("audio unavailable");
+      const node = super.createOscillator();
+      if (failure === "start") node.start.mockImplementation(() => { throw new Error("audio unavailable"); });
+      return node;
+    }
+    createGain() {
+      if (failure === "gain") throw new Error("audio unavailable");
+      return super.createGain();
+    }
+  });
+  const haptic = vi.fn(), action = vi.fn(() => "completed");
+  configureFeedback({ haptic });
+  expect(withFeedback("confirm", action)()).toBe("completed");
+  expect(action).toHaveBeenCalledOnce();
   expect(haptic).toHaveBeenCalledExactlyOnceWith("CONFIRM");
 });

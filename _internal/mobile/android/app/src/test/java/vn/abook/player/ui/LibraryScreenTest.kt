@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.Composer
+import androidx.compose.runtime.InternalComposeTracingApi
+import vn.abook.player.CompositionCounts
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -312,6 +315,45 @@ class LibraryScreenTest {
         rule.waitForIdle()
         assertEquals(LibraryFilter.All, ui.shown)
     }
+
+    @Test
+    fun warmAdjacentTabsDoNotRecomposeRetainedBookTilesOrCovers() = assertRetainedArtworkSkips()
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w360dp-h440dp-xxhdpi")
+    fun compactAdjacentTabsDoNotRecomposeRetainedBookTilesOrCovers() = assertRetainedArtworkSkips()
+
+    @OptIn(InternalComposeTracingApi::class)
+    private fun assertRetainedArtworkSkips() {
+        val counts = CompositionCounts()
+        Composer.setTracer(counts)
+        try {
+            show(warmListeningBooks())
+            rule.waitForIdle()
+            val initial = counts.snapshot()
+            for (name in listOf("vn.abook.player.ui.screens.BookTile ", "vn.abook.player.ui.components.BookCover ")) {
+                assertTrue("The probe must observe initial $name construction: $initial", initial.any { it.key.startsWith(name) && it.value > 0 })
+            }
+            counts.clear()
+            repeat(3) {
+                rule.onNodeWithTag(LibraryFilter.Listening.tag).performClick()
+                rule.waitForIdle()
+                rule.onNodeWithTag(LibraryFilter.All.tag).performClick()
+                rule.waitForIdle()
+            }
+        } finally {
+            Composer.setTracer(null)
+        }
+        val traced = counts.snapshot()
+        assertTrue("The compiler tracing probe must be active", traced.isNotEmpty())
+        val cells = traced.filterKeys { it.startsWith("vn.abook.player.ui.screens.BookTile ") || it.startsWith("vn.abook.player.ui.components.BookCover ") }
+        assertTrue("Tab selection recomposed retained artwork: $cells", cells.isEmpty())
+    }
+
+    private fun warmListeningBooks() = List(36) { index -> ListenBook(
+        "warm-$index", "Warm library book $index", "Writer", duration = 7200.0,
+        chaptersTotal = 10, chaptersAvailable = 10, state = listening.state, progress = listening.progress,
+    ) }
 
     @Test
     fun warmTabsStartMovingWithinTwoFramesWithThirtyBooks() {

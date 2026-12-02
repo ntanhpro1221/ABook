@@ -11,6 +11,7 @@ import vn.abook.player.S
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -285,7 +286,7 @@ fun PlayerAction(label: String, glyph: String, onClick: () -> Unit, modifier: Mo
     Column(modifier.widthIn(min = 48.dp).pressable(onClick = onClick).padding(vertical = 8.dp)
         .semantics { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally) {
         // Ô trên cùng một chiều cao (= ô icon 28 dp) dù là icon hay chữ ("1×", "12:30"): nhãn dưới của cả hàng nằm trên cùng một đường.
-        Box(Modifier.heightIn(min = 28.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = actionGlyphHeight()), contentAlignment = Alignment.Center) {
             SwapContent(glyph, contentKey = { glyph -> glyph == "◷" || glyph == "☷" || glyph == MINI_WINDOW_GLYPH }, layout = ContentLayout.Box, inPlace = true) { glyph ->
                 if (glyph == "◷" || glyph == "☷" || glyph == MINI_WINDOW_GLYPH) PlayerGlyph(glyph)
                 else SwapContent(clock, contentKey = { clock -> clock }, layout = ContentLayout.Box) { clock ->
@@ -295,8 +296,37 @@ fun PlayerAction(label: String, glyph: String, onClick: () -> Unit, modifier: Mo
             }
         }
         Spacer(Modifier.height(4.dp))
-        RollingLabel(label, style = Abook.type.caption)
+        ActionLabel(label)
     }
+}
+
+/** Ô biểu tượng của hàng nút phụ: 28 dp, nhưng chữ thay biểu tượng ("1×") cao theo cỡ chữ - ở font 2x ô chữ cao hơn ô biểu tượng và nhãn dưới
+ *  của "Tốc độ" tụt thấp hơn ba nhãn kia. Mọi ô cùng cao = max(28 dp, một dòng sectionTitle) nên nhãn cả hàng nằm trên một đường. */
+@Composable
+private fun actionGlyphHeight(): androidx.compose.ui.unit.Dp {
+    val line = Abook.type.sectionTitle.lineHeight
+    return if (line.isSp) with(androidx.compose.ui.platform.LocalDensity.current) { maxOf(28.dp, line.toDp()) } else 28.dp
+}
+
+/** Nhãn dưới của ô nút phụ. Bốn ô bằng nhau (weight) chạm nhau khi chữ lớn (font 2x, 412 dp: "Hẹn giờChương"; ngang: "Chư/ơng" gãy giữa từ):
+ *  nhãn chừa một khe mỗi bên để gãy ở khoảng trắng ("Hẹn / giờ"), nhưng không bao giờ hẹp hơn từ dài nhất - một từ không vừa ô thì tràn đều
+ *  hai bên quanh tâm ô chứ không gãy giữa từ. Cùng luật với web (ACTION_LABEL + --label-cap). */
+@Composable
+private fun ActionLabel(label: String) {
+    val style = Abook.type.caption.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    val measurer = rememberTextMeasurer()
+    val word = remember(label, style, measurer) {
+        label.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width } ?: 0
+    }
+    RollingLabel(label, Modifier.layout { measurable, constraints ->
+        val max = if (constraints.hasBoundedWidth) maxOf(word, constraints.maxWidth - 2 * Dim.s4.roundToPx()) else constraints.maxWidth
+        // Hộp nhãn = dòng dài nhất sau khi gãy (không phải cả giới hạn): canh giữa đúng trong hộp, hộp không lấn khe của nhãn bên cạnh.
+        val wrapped = measurer.measure(label, style, constraints = androidx.compose.ui.unit.Constraints(maxWidth = max))
+        val tight = kotlin.math.ceil((0 until wrapped.lineCount).maxOfOrNull { wrapped.getLineRight(it) - wrapped.getLineLeft(it) } ?: 0f).toInt()
+        val placeable = measurable.measure(constraints.copy(minWidth = tight, maxWidth = tight))
+        val width = placeable.width.coerceIn(constraints.minWidth, constraints.maxWidth)
+        layout(width, placeable.height) { placeable.place((width - placeable.width) / 2, 0) }
+    }, style = style)
 }
 
 /** Ô tim của hàng nút phụ: cùng khung với [PlayerAction] (ô biểu tượng 28, nhãn dưới); viền khi chưa thả, tô đầy hổ phách khi đã thả. */
@@ -304,11 +334,11 @@ fun PlayerAction(label: String, glyph: String, onClick: () -> Unit, modifier: Mo
 fun FavoriteAction(on: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.widthIn(min = 48.dp).pressable(onClick = onClick).padding(vertical = 8.dp)
         .semantics { contentDescription = if (on) S.s_heart_unfavorite else S.s_heart_favorite }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.widthIn(min = 28.dp).heightIn(min = actionGlyphHeight()), contentAlignment = Alignment.Center) {
             vn.abook.player.ui.components.HeartIcon(on, if (on) Abook.colors.accentText else Abook.colors.text, size = 24.dp)
         }
         Spacer(Modifier.height(4.dp))
-        RollingLabel(S.s_heart_favorite, style = Abook.type.caption)
+        ActionLabel(S.s_heart_favorite)
     }
 }
 

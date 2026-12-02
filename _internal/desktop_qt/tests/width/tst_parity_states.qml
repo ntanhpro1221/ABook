@@ -129,7 +129,12 @@ Item {
             console.log("LAYOUT_AUDIT " + JSON.stringify({scene: "parity_" + d.tag, hits: hits}))
             compare(hits.length, 0, JSON.stringify(hits))
             qtGlyphAudit.scan()
-            if (qtWideShotDir !== "" && d.w !== 1440) { ready(); grabImage(host).save(qtWideShotDir + "/parity_" + d.tag + ".png") }
+            if (qtWideShotDir !== "" && d.w !== 1440) {
+                ready()
+                const path = qtWideShotDir + "/parity_" + d.tag + ".png"
+                grabImage(host).save(path)   // void; ném ngoại lệ khi không ghi được
+                verify(qtUiTree.save(path, host))   // cây UI cạnh ảnh cho scripts/design_lint.py
+            }
             if (d.screen === "now") page.close()
             page.destroy()
         }

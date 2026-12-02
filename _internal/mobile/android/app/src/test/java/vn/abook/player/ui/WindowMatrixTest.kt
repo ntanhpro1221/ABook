@@ -40,6 +40,9 @@ import vn.abook.player.ui.studio.*
 import vn.abook.player.ui.theme.AbookTheme
 import vn.abook.player.ui.theme.ThemeReveal
 import java.io.File
+import vn.abook.player.ui.snapshot.captureRoboImage
+import com.github.takahirom.roborazzi.RoborazziOptions
+import com.github.takahirom.roborazzi.RoborazziTaskType
 
 /** Exercise the actual shell, screens and sheets through resize on one retained instance. */
 @RunWith(RobolectricTestRunner::class)
@@ -49,6 +52,7 @@ class WindowMatrixTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private data class Frame(val width: Int, val height: Int, val font: Float = 1f)
     private val frame = mutableStateOf(Frame(360, 780))
+    private val dark = mutableStateOf(false)
     private lateinit var shell: ShellState
     private val model = FakeNowPlayingModel()
     private val scope = CoroutineScope(Dispatchers.Unconfined)
@@ -66,7 +70,7 @@ class WindowMatrixTest {
             }
             val density = LocalDensity.current
             CompositionLocalProvider(LocalConfiguration provides config, LocalDensity provides Density(density.density, current.font)) {
-                AbookTheme(false) {
+                AbookTheme(dark.value) {
                     val uiScope = rememberCoroutineScope()
                     shell = remember { ShellState(uiScope) }
                     val settings = remember { SettingsRepo(FakeSettingsCore(), scope, Dispatchers.Unconfined) }
@@ -117,6 +121,84 @@ class WindowMatrixTest {
     }
 
     @Test fun library() { show(); matrix("library") }
+
+    /** Export current rendered pixels and semantics without updating any tracked golden. */
+    @Test fun designCaptureMatrix() {
+        show()
+        val directory = System.getenv("ABOOK_P1_DESIGN_SHOTS")?.let { File(it).apply { mkdirs() } }
+        val frames = listOf(Frame(412, 892), Frame(412, 892, 2f), Frame(892, 412, 2f), Frame(1280, 900))
+        fun capture(name: String) {
+            for (night in listOf(false, true)) for (size in frames) {
+                rule.runOnIdle { dark.value = night; frame.value = size }
+                rule.waitForIdle()
+                rule.onNodeWithTag("matrix_frame").assertExists()
+                directory?.let {
+                    val file = File(it, "${name}_${if (night) "dark" else "light"}_${size.width}x${size.height}_font${size.font}.png")
+                    rule.onNodeWithTag("matrix_frame").captureRoboImage(file.absolutePath,
+                        roborazziOptions = RoborazziOptions(taskType = RoborazziTaskType.Record))
+                    val bitmap = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
+                    assertEquals("capture width", size.width, bitmap.width)
+                    assertEquals("capture height", size.height, bitmap.height)
+                    bitmap.recycle()
+                    val tree = vn.abook.player.ui.snapshot.UiTree.describe(
+                        rule.onNodeWithTag("matrix_frame").fetchSemanticsNode(), file.name)
+                    tree.put("image_sha256", java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(file.readBytes()).joinToString("") { "%02x".format(it) })
+                    File(it, "${file.nameWithoutExtension}.tree.json").writeText(tree.toString())
+                }
+            }
+        }
+        capture("library")
+        rule.runOnIdle { shell.library.openMenu() }; rule.waitForIdle()
+        capture("library_sort")
+        rule.runOnIdle { shell.library.closeMenu(); shell.tabs.select(Tab.Settings) }; rule.waitForIdle()
+        capture("settings")
+        rule.runOnIdle { shell.tabs.select(Tab.Library); shell.window.open() }; rule.waitForIdle()
+        capture("listen")
+        rule.runOnIdle { shell.window.reading = true }; rule.waitForIdle()
+        capture("read")
+        rule.runOnIdle { shell.window.reading = false }
+        for (sheet in PlayerSheet.entries) {
+            rule.runOnIdle { shell.window.openSheet(sheet) }; rule.waitForIdle()
+            capture("player_sheet_${sheet.name}")
+            assertEquals(sheet, shell.window.sheet)
+        }
+        assertFalse("capture/resize must not change playback", model.actions.any {
+            it == "toggle" || it.startsWith("seek") || it.startsWith("jump") || it == "restart"
+        })
+    }
+    /** Font 2 (412 dọc, 892 ngang): bốn nhãn nút phụ bằng nhau phải có khe ("Hẹn giờChương" dính nhau ở 0.4.180), chỉ gãy ở khoảng trắng
+     *  ("Chư/ơng" gãy giữa từ ở khổ ngang) và nằm trên cùng một đường ("Tốc độ" tụt thấp vì ô "1×" cao hơn ô biểu tượng). */
+    @Test fun playerActionLabelsKeepGapAtLargeFont() {
+        show()
+        val labels = listOf("Tốc độ", "Yêu thích", "Hẹn giờ", "Chương")
+        for (size in listOf(Frame(412, 892, 2f), Frame(892, 412, 2f), Frame(360, 780, 2f), Frame(412, 892))) {
+            rule.runOnIdle { frame.value = size; shell.window.open() }
+            rule.waitForIdle()
+            val nodes = labels.map { label ->
+                rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag("player_controls")), useUnmergedTree = true).fetchSemanticsNode()
+            }
+            val bounds = nodes.map { it.boundsInRoot }
+            val minGap = with(rule.density) { 4.dp.toPx() }
+            bounds.zipWithNext().forEachIndexed { i, (left, right) ->
+                assertTrue("$size: '${labels[i]}' and '${labels[i + 1]}' gap ${right.left - left.right}px < ${minGap}px",
+                    right.left - left.right >= minGap)
+            }
+            bounds.forEachIndexed { i, box ->
+                assertTrue("$size: '${labels[i]}' top ${box.top} differs from '${labels[0]}' ${bounds[0].top}", kotlin.math.abs(box.top - bounds[0].top) <= 1f)
+            }
+            nodes.forEachIndexed { i, node ->
+                val results = mutableListOf<TextLayoutResult>()
+                node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+                val text = labels[i]
+                for (result in results) for (line in 0 until result.lineCount - 1) {
+                    val end = result.getLineEnd(line)
+                    assertTrue("$size: '$text' breaks inside a word at $end", text.getOrNull(end - 1)?.isWhitespace() == true || text.getOrNull(end)?.isWhitespace() == true)
+                }
+            }
+        }
+    }
+
     @Test fun book() {
         show(); rule.runOnIdle { shell.nav.push(Destination.Book(books[1])) }; rule.waitForIdle()
         matrix("book") { rule.onNodeWithTag("book_screen").assertExists() }

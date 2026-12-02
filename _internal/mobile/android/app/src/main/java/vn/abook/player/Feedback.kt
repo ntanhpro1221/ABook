@@ -43,6 +43,7 @@ object Feedback {
         "longPress" -> "LONG_PRESS"
         "reject" -> "REJECT"
         "tap", "playPause" -> "CONTEXT_CLICK"
+        "gestureThreshold" -> "GESTURE_THRESHOLD_ACTIVATE"
         else -> null // No vibration for sleep warning or expiry.
     }
 

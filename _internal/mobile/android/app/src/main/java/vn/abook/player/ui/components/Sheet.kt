@@ -170,7 +170,11 @@ object SheetClose {
 
 /** Bảng đang bị kéo xuống bao nhiêu (px) - đọc trong pha vẽ (graphicsLayer); [close] gọi khi thả quá ngưỡng [SheetClose]. */
 @Stable
-class SheetDrag internal constructor(private val scope: kotlinx.coroutines.CoroutineScope, private val close: () -> Unit) {
+class SheetDrag internal constructor(
+    private val scope: kotlinx.coroutines.CoroutineScope,
+    private val crossedThreshold: () -> Unit = {},
+    private val close: () -> Unit,
+) {
     var offset by mutableFloatStateOf(0f)
         private set
     var height = 1f
@@ -180,6 +184,7 @@ class SheetDrag internal constructor(private val scope: kotlinx.coroutines.Corou
         settle?.cancel()
         val before = offset
         offset = (offset + delta).coerceAtLeast(0f)
+        if (before <= height * SheetClose.FRACTION && offset > height * SheetClose.FRACTION) crossedThreshold()
         return offset - before
     }
     internal fun release(velocity: Float) {
@@ -195,8 +200,9 @@ class SheetDrag internal constructor(private val scope: kotlinx.coroutines.Corou
 @Composable
 fun rememberSheetDrag(close: () -> Unit): SheetDrag {
     val scope = rememberCoroutineScope()
+    val view = androidx.compose.ui.platform.LocalView.current
     val latest by androidx.compose.runtime.rememberUpdatedState(close)
-    return remember(scope) { SheetDrag(scope) { latest() } }
+    return remember(scope, view) { SheetDrag(scope, { vn.abook.player.Feedback.play("gestureThreshold", view) }) { latest() } }
 }
 
 /**
