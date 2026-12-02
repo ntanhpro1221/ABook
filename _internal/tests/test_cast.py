@@ -335,7 +335,8 @@ def test_a_sleep_timer_pauses_the_renderer_and_keeps_the_place(tmp_path: Path, f
         players.send(speaker, {"action": "play"})
         assert _now(players)["sleep"]["counting"]
 
-        _until(lambda: _now(players)["sleep"] is None and not _now(players)["playing"], 6)
+        _until(lambda: not _now(players)["playing"], 6)
+        assert _now(players)["sleep"] == {"kind": "minutes", "minutes": 0.04, "left": 2.4, "counting": False}
         assert device.state == ("PAUSED_PLAYBACK" if pause else "STOPPED")
         assert pause or _calls(device, "Stop")
         stopped = _now(players)
@@ -346,6 +347,9 @@ def test_a_sleep_timer_pauses_the_renderer_and_keeps_the_place(tmp_path: Path, f
         players.send(speaker, {"action": "play"})
         _until(lambda: _now(players)["playing"])
         assert device.position() >= 1.5, "nghe tiếp đúng chỗ hẹn giờ đã dừng"
+        assert _now(players)["sleep"]["counting"]
+        _until(lambda: not _now(players)["playing"], 6)
+        assert _now(players)["sleep"]["left"] == 2.4
 
 
 def test_a_sleep_timer_at_the_end_of_the_chapter_waits_at_the_next_one(tmp_path: Path, fast: None) -> None:
@@ -357,7 +361,7 @@ def test_a_sleep_timer_at_the_end_of_the_chapter_waits_at_the_next_one(tmp_path:
         players.send(speaker, {"action": "sleep", "endOfChapter": True})
         assert _now(players)["sleep"] == {"kind": "chapter"}
         parked = _until(lambda: (now := _now(players))["chapterId"] == 2 and now, 10)
-        assert not parked["playing"] and parked["position"] == 0 and parked["sleep"] is None
+        assert not parked["playing"] and parked["position"] == 0 and parked["sleep"] == {"kind": "chapter"}
         assert parked["chapterTitle"] == "Chương 2: Phần 2" and parked["duration"] == 10.0
         assert ("sach", 1, 10.0, 10.0) in book.saved and book.saved[-1] == ("sach", 2, 0.0, 10.0)
         time.sleep(0.6)  # thiết bị nằm yên ở STOPPED: không tự đưa chương 2
@@ -365,6 +369,8 @@ def test_a_sleep_timer_at_the_end_of_the_chapter_waits_at_the_next_one(tmp_path:
         players.send(speaker, {"action": "play"})
         assert len(_calls(device, "SetAVTransportURI")) == 2
         _until(lambda: _now(players)["playing"] and _now(players)["chapterId"] == 2)
+        _until(lambda: _now(players)["chapterId"] == 3 and not _now(players)["playing"], 10)
+        assert _now(players)["sleep"] == {"kind": "chapter"}
 
 
 def test_a_sleep_timer_is_cancelled_and_not_carried_to_the_next_cast(tmp_path: Path, fast: None) -> None:
@@ -469,6 +475,12 @@ def test_a_paired_phone_sees_and_drives_the_speakers_of_this_computer(tmp_path: 
             _until(lambda: device.fetches)
             playing = _until(lambda: [item for item in renderers() if item["state"] and item["state"]["playing"]])[0]
             assert playing["state"]["bookId"] == book_id(project) and playing["state"]["chapterId"] == 1
+            assert playing["volume"] == 30
+            status, _data, _ = _sync_request(port, "POST", f"/sync/v1/cast/{tv['id']}", token,
+                                             body={"action": "volume", "level": 44})
+            assert status == 200 and device.volume == 44 and renderers()[0]["volume"] == 44
+            status, _data, _ = _sync_request(port, "POST", "/sync/v1/player", token, body={"action": "volume", "level": 44})
+            assert status == 400
             status, _data, _ = _sync_request(port, "POST", f"/sync/v1/cast/{tv['id']}", token,
                                              body={"action": "sleep", "minutes": 30})
             assert status == 200 and renderers()[0]["sleep"]["minutes"] == 30

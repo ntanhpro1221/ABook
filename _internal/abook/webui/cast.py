@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 from xml.etree import ElementTree
 from xml.sax.saxutils import escape
+from .cast_capabilities import CastCapabilities
 
 SSDP_GROUP = ("239.255.255.250", 1900)
 MEDIA_RENDERER = "urn:schemas-upnp-org:device:MediaRenderer:1"
@@ -63,6 +64,7 @@ END_SLACK = 4.0  # thiết bị về STOPPED khi đã tới chừng ấy giây c
 GRACE_SECONDS = 6.0  # vừa đưa chương / bấm phát: thiết bị còn báo STOPPED một lúc trước khi chạy
 SAVE_SECONDS = 10.0
 LOST_SECONDS = 60.0  # thiết bị im lặng chừng ấy giây giữa lúc phát: coi như đã tắt, bỏ phiên
+VOLUME_SECONDS = 5.0
 
 # Lỗi UPnP AVTransport (UPnP-av-AVTransport-v1 2.4) nói bằng lời người nghe hiểu.
 UPNP_ERRORS = {
@@ -420,6 +422,13 @@ class Backend:
     def status(self) -> Status:
         raise NotImplementedError
 
+    def volume(self) -> int | None:
+        """A confirmed Master volume, or None when it cannot be read."""
+        return None
+
+    def set_volume(self, percent: int) -> None:
+        raise CastError("thiết bị không chỉnh được âm lượng từ xa")
+
     def close(self, release: bool = False) -> None:
         """Bỏ kết nối; `release`: trả luôn thiết bị về nguyên trạng (Cast: đóng ứng dụng phát nếu máy này đã mở nó)."""
 
@@ -432,6 +441,23 @@ class DlnaBackend(Backend):
 
     def _call(self, action: str, *arguments: tuple[str, Any], timeout: float = 5.0) -> dict[str, str]:
         return soap(self.renderer.av_url, self.renderer.av_type, action, (("InstanceID", 0), *arguments), timeout=timeout)
+
+    def _rendering(self, action: str, *arguments: tuple[str, Any]) -> dict[str, str]:
+        if not self.renderer.rc_url or not self.renderer.rc_type:
+            raise CastError("thiết bị không chỉnh được âm lượng từ xa")
+        return soap(self.renderer.rc_url, self.renderer.rc_type, action,
+                    (("InstanceID", 0), ("Channel", "Master"), *arguments))
+
+    def volume(self) -> int | None:
+        if not self.renderer.rc_url:
+            return None
+        value = self._rendering("GetVolume").get("CurrentVolume", "").strip()
+        return int(value) if value.isascii() and value.isdecimal() and 0 <= int(value) <= 100 else None
+
+    def set_volume(self, percent: int) -> None:
+        if isinstance(percent, bool) or not isinstance(percent, int) or not 0 <= percent <= 100:
+            raise CastError("âm lượng phải từ 0 tới 100")
+        self._rendering("SetVolume", ("DesiredVolume", percent))
 
     def load(self, track: Track, seconds: float) -> float:
         metadata = didl(track.url, title=track.title, album=track.album, duration=track.duration, size=track.size,
@@ -800,6 +826,8 @@ class _Session:
     held: bool = False  # người dùng dừng hẳn (thiết bị không có Pause): STOPPED không phải hết chương
     ended: bool = False
     record: str | None = None  # hồ sơ nghe chốt lúc nhận lệnh load - đổi hồ sơ giữa chừng thì thiết bị vẫn là của người đã bấm
+    volume: int | None = None
+    volume_at: float = 0.0
 
     @property
     def token(self) -> str:
@@ -934,15 +962,17 @@ class CastPlayers:
     def _presence(renderer: Renderer, session: _Session | None, sleep: _Sleep | None, now: float) -> dict[str, Any]:
         """Gọi khi giữ self._lock (hẹn giờ đổi trong luồng nền)."""
         base = {"device": renderer.id, "name": renderer.name, "kind": renderer.kind, "via": "cast",
-                "protocol": renderer.protocol, "rate": 1.0, "books": [], "stream": True, "acks": []}
+                "protocol": renderer.protocol, "rate": 1.0, "books": [], "stream": True, "acks": [],
+                "capabilities": CastCapabilities(volume=session is not None and not session.ended and
+                                                   session.volume is not None).view()}
         if session is None or session.ended:
             return {**base, "bookId": "", "bookTitle": "", "chapterId": None, "chapterTitle": "", "position": 0.0,
-                    "duration": 0.0, "playing": False, "buffering": False, "age": 0.0, "sleep": None}
+                    "duration": 0.0, "playing": False, "buffering": False, "age": 0.0, "sleep": None, "volume": None}
         return {**base, "bookId": session.book_id, "bookTitle": session.book_title, "chapterId": session.chapter_id,
                 "chapterTitle": session.chapter_title, "position": round(session.position, 2),
                 "duration": round(session.duration, 1), "playing": session.playing, "buffering": session.buffering,
                 "age": round(max(0.0, now - session.polled), 2) if session.polled else 0.0,
-                "sleep": sleep.view(now) if sleep is not None else None}
+                "sleep": sleep.view(now) if sleep is not None else None, "volume": session.volume}
 
     # -- lệnh ---------------------------------------------------------------------------------------------------
 
@@ -991,6 +1021,15 @@ class CastPlayers:
             raise CastError("chưa phát gì từ máy này - bấm “Phát trên…” ở thanh phát")
         backend = self._backend(renderer)
         now = time.time()
+        if action == "volume":
+            level = command.get("level")
+            if isinstance(level, bool) or not isinstance(level, int) or not 0 <= level <= 100:
+                raise CastError("âm lượng phải từ 0 tới 100")
+            backend.set_volume(level)
+            # Read back the renderer's value; a successful SetVolume may be rounded.
+            session.volume = backend.volume()
+            session.volume_at = now
+            return
         if action == "stop":
             # Người nghe chuyển về máy này: dừng hẳn, trả thiết bị về nguyên trạng, chỗ nghe lưu đúng chỗ dừng. Thiết bị không
             # nhận lệnh dừng thì báo lỗi và GIỮ phiên (người nghe thử lại) - máy này không được phát thêm một nguồn nữa.
@@ -1095,6 +1134,11 @@ class CastPlayers:
                            polled=now, heard=now, saved=now, grace=now + GRACE_SECONDS, record=record)
         if resume:
             session.position = session.peak = started
+        try:
+            session.volume = backend.volume()
+        except CastError:
+            pass  # Volume failure must not fail a successfully loaded chapter.
+        session.volume_at = now
         with self._lock:
             previous = self._sessions.get(renderer.id)
             self._sessions[renderer.id] = session
@@ -1271,8 +1315,6 @@ class CastPlayers:
                 with self._lock:
                     sleep = self._sleeps.get(device)
                     asleep = sleep is not None and not sleep.minutes
-                    if asleep:
-                        del self._sleeps[device]
                 if asleep:
                     self._park(session, following)
                     return
@@ -1282,6 +1324,12 @@ class CastPlayers:
                 except CastError:
                     self._end(device, session)
                 return
+            if time.time() - session.volume_at >= VOLUME_SECONDS:
+                session.volume_at = time.time()
+                try:
+                    session.volume = backend.volume()
+                except CastError:
+                    session.volume = None
             left = self._follow_sleep(device)
             if left is not None and left <= 0 and session.playing:
                 try:
@@ -1289,7 +1337,10 @@ class CastPlayers:
                 except CastError:
                     return  # thiết bị không nhận lệnh lượt này: hẹn giờ còn đó, lượt hỏi sau thử lại
                 with self._lock:
-                    self._sleeps.pop(device, None)
+                    sleep = self._sleeps.get(device)
+                    if sleep is not None:
+                        # Keep the choice, with a full turn waiting for playback.
+                        sleep.left, sleep.since = sleep.minutes * 60.0, 0.0
         finally:
             lock.release()
 

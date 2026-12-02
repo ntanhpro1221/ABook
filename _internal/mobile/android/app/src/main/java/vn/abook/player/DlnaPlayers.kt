@@ -229,6 +229,8 @@ class DlnaPlayers(
     private fun presence(renderer: Dlna.Renderer, session: Session?, sleep: JSONObject?, now: Long): JSONObject {
         val out = JSONObject().put("id", renderer.id).put("name", renderer.name).put("kind", renderer.kind)
             .put("protocol", renderer.protocol).put("stream", false).put("books", JSONArray()).put("acks", JSONArray())
+            .put("volume", session?.takeUnless { it.ended }?.volume ?: JSONObject.NULL)
+            .put("capabilities", CastCapabilities(session != null && !session.ended && session.volume != null).json())
         if (session == null || session.ended) return out.put("state", JSONObject.NULL).put("age", 0.0).put("sleep", JSONObject.NULL)
         out.put("sleep", sleep ?: JSONObject.NULL)
         val state = JSONObject().put("bookId", session.bookId).put("bookTitle", session.bookTitle)
@@ -563,7 +565,7 @@ class DlnaPlayers(
                     finish(id, session)
                     return
                 }
-                val asleep = synchronized(lock) { sleeps[id]?.takeIf { it.minutes <= 0 }?.also { sleeps.remove(id) } != null }
+                val asleep = synchronized(lock) { sleeps[id]?.minutes == 0.0 }
                 if (asleep) {
                     park(session, following)
                     return
@@ -591,7 +593,13 @@ class DlnaPlayers(
                 } catch (_: Dlna.Failure) {
                     return // thiết bị không nhận lệnh lượt này: hẹn giờ còn đó, lượt hỏi sau thử lại
                 }
-                synchronized(lock) { sleeps.remove(id) }
+                synchronized(lock) {
+                    sleeps[id]?.let { sleep ->
+                        // Keep the choice, with a full turn waiting for playback.
+                        sleep.leftMs = sleep.minutes * 60_000
+                        sleep.since = 0L
+                    }
+                }
             }
         } finally {
             device.unlock()

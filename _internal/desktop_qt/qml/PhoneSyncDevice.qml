@@ -45,7 +45,7 @@ Collapse {
             nameTitle: true
             storageKey: "phone-sync.device." + root.rowId
             title: root.device.name || ""
-            summary: S.s_lan_cuoi_b70cb038 + Logic.formatRelative(root.device.lastSeen, root.clock)
+            summary: root.device.lastSeen ? S.s_lan_cuoi_b70cb038 + Logic.formatRelative(root.device.lastSeen, root.clock) : S.s_chua_thay_thiet_bi_192c6e9e
             Item {
                 id: body
                 width: parent.width
@@ -62,7 +62,7 @@ Collapse {
                     OneLineFit { objectName: "pairedDeviceName"; room: parent.width; text: TextWrap.keepDots(root.device.name || ""); color: Theme.text; baseSize: Theme.sizeBodySmall; font.weight: Theme.weightMedium }
                     Text {
                         width: parent.width
-                        text: S.s_ket_noi_lan_cuoi_1ffb25d2 + Logic.formatRelative(root.device.lastSeen, root.clock) + S.s_u00a0_u00a0ghep_ngay_495f597d + Logic.formatDate(root.device.pairedAt)
+                        text: (root.device.lastSeen ? S.s_ket_noi_lan_cuoi_1ffb25d2 + Logic.formatRelative(root.device.lastSeen, root.clock) : S.s_chua_thay_thiet_bi_192c6e9e) + S.s_u00a0_u00a0ghep_ngay_495f597d + Logic.formatDate(root.device.pairedAt)
                         color: Theme.text2
                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                         font.pixelSize: Theme.sizeCaption

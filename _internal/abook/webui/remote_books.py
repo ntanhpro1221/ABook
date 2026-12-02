@@ -142,6 +142,7 @@ class Computers:
         self._lock = threading.Lock()
         self._revoking = threading.Lock()  # một lượt báo thôi ghép mỗi lúc
         self.broken: str | None = None  # tên bản hỏng đã giữ lại (`broken_note`), None = không có gì hỏng
+        self._refreshing: dict[str, int] = {}
 
     def _read(self) -> dict[str, Any]:
         """Chưa có file = chưa ghép máy nào. Đọc không được (Windows: đang có người đổi tên đè lên file) thì thử lại một thoáng rồi
@@ -199,7 +200,9 @@ class Computers:
         """Cho giao diện: không bao giờ kèm mã thiết bị."""
         with self._lock:
             entries = self._read()["computers"]
+            refreshing = set(self._refreshing)
         return [{"id": key, **{field: value for field, value in entry.items() if field != "token"},
+                 **({"refreshing": True} if key in refreshing else {}),
                  **({"waking": now} if (now := waking(key)) else {})}
                 for key, entry in sorted(entries.items(), key=lambda item: str(item[1].get("name", "")).casefold())]
 
@@ -1109,6 +1112,20 @@ def refresh(library_root: Path, computers: Computers, *, asked: bool = False) ->
 
 
 def _refresh_computer(library_root: Path, computers: Computers, computer: str, report: dict[str, Any]) -> None:
+    with computers._lock:
+        computers._refreshing[computer] = computers._refreshing.get(computer, 0) + 1
+    try:
+        _refresh_computer_inner(library_root, computers, computer, report)
+    finally:
+        with computers._lock:
+            count = computers._refreshing[computer] - 1
+            if count:
+                computers._refreshing[computer] = count
+            else:
+                del computers._refreshing[computer]
+
+
+def _refresh_computer_inner(library_root: Path, computers: Computers, computer: str, report: dict[str, Any]) -> None:
     entry = computers.get(computer)
     if entry is None:
         return

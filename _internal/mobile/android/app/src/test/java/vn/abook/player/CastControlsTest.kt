@@ -78,6 +78,18 @@ class CastControlsTest {
     }
 
     @Test
+    fun computerCastVolumeUsesOnlyConfirmedDeviceValues() {
+        val entry = computer(playing())
+        Assert.assertNull(ComputerCasts.snapshot(entry, emptyList(), 0)!!.volume)
+        entry.put("volume", 37)
+        Assert.assertEquals(37, ComputerCasts.snapshot(entry, emptyList(), 0)!!.volume)
+        for (invalid in listOf(-1, 101, 3.5, "40", true, JSONObject.NULL)) {
+            entry.put("volume", invalid)
+            Assert.assertNull(ComputerCasts.snapshot(entry, emptyList(), 0)!!.volume)
+        }
+    }
+
+    @Test
     fun aCastVolumeIsAPercentUnlessTheDeviceKeepsItsOwn() {
         Assert.assertEquals(42, GCast.volumeOf(json("level" to 0.42, "muted" to false, "controlType" to "attenuation")))
         Assert.assertEquals(100, GCast.volumeOf(json("level" to 1.0)))

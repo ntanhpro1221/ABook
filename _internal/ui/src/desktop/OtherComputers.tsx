@@ -3,7 +3,7 @@ import { settled } from "@/shared/usePendingAction";
 import { S } from "../shared/strings.generated";
 import { MotionRegion } from "@/shared/MotionRegion";
 import { AnimatedRows, MotionPresence } from "@/shared/MotionPresence";
-import { Fold } from "@/shared/Collapse";
+import { Fold, writeFold } from "@/shared/Collapse";
 import * as DropdownMenu from "@/shared/DropdownMenu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bluetooth, Clapperboard, Laptop, Moon, Radar, RefreshCw, Smartphone, Stethoscope, Unplug } from "lucide-react";
@@ -19,6 +19,7 @@ import type { UnsentEdits } from "@/shared/unpair";
 import { useUnpair } from "@/shared/useUnpair";
 import { bluetoothAddress, deviceKindLabel, isBluetoothHost, routeLine, wakingLine, type PairedDevice, type Waking } from "./computerRoutes";
 import { PhoneDiagnostics } from "./PhoneDiagnostics";
+import { DeviceBooks } from "./DeviceBooks";
 import { FIRST_LINE_ICON, FIRST_LINE_ROW, FIRST_LINE_TEXT, OneLineFit } from "@/shared/OneLineFit";
 
 // Máy tính khác (webui/remote_books.py): ghép bằng địa chỉ + mã 6 số đang hiện trên máy ấy - đúng mã điện thoại dùng - rồi
@@ -43,6 +44,7 @@ interface Computer {
   kind?: "phone" | "computer";
   /** Đang chờ máy ấy dậy: nối được tới máy mà ABook bên ấy chưa trả lời (điện thoại tắt màn hình). */
   waking?: Waking;
+  refreshing?: boolean;
 }
 
 interface ComputersView {
@@ -64,11 +66,12 @@ interface FoundComputer {
 
 export function OtherComputers() {
   const client = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["computers"],
     queryFn: () => api<ComputersView>("/api/computers"),
     // Đang chờ một máy dậy: xem lại thường xuyên để thấy nó trả lời (hay hết hạn chờ).
-    refetchInterval: (query) => (query.state.data?.computers.some((computer) => computer.waking) ? 2000 : false),
+    refetchInterval: (query) => (refreshing || query.state.data?.computers.some((computer) => computer.waking || computer.refreshing) ? 1000 : false),
   });
   const waking = data?.computers.filter((computer) => computer.waking).map((computer) => computer.id).join(",") ?? "";
   const wasWaking = useRef("");
@@ -78,6 +81,7 @@ export function OtherComputers() {
     wasWaking.current = waking;
   }, [waking, client]);
   const [address, setAddress] = useState("");
+  const [pairPanel, setPairPanel] = useState(0);
   const [code, setCode] = useState("");
   const [confirmation, setConfirmation] = useState<{ fingerprint: string; short: string; address: string; code: string } | null>(null);
   const confirm = confirmation?.address === address && confirmation.code === code ? confirmation : null;
@@ -93,6 +97,7 @@ export function OtherComputers() {
   const done = (view: ComputersView) => {
     client.setQueryData(["computers"], view);
     void client.invalidateQueries({ queryKey: ["listen", "library"] });
+    void client.invalidateQueries({ queryKey: ["devices", "library"] });
   };
   const pair = useMutation({
     mutationFn: (fingerprint: string = "") => api<ComputersView>("/api/computers", { method: "POST", body: { address, code, fingerprint } }),
@@ -115,6 +120,8 @@ export function OtherComputers() {
   const refresh = useMutation({
     mutationFn: () => api<ComputersView>("/api/computers/refresh", { method: "POST" }),
     onSuccess: done,
+    onMutate: () => setRefreshing(true),
+    onSettled: () => setRefreshing(false),
   });
   const stopWaiting = useMutation({
     mutationFn: (id: string) => api<ComputersView>(`/api/computers/${id}/stop-waiting`, { method: "POST" }),
@@ -148,6 +155,7 @@ export function OtherComputers() {
     onError: (error: Error) => toast.error(S.s_chua_tim_duoc_9359cd73, { description: error.message }),
   });
   const codeInput = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (pairPanel) codeInput.current?.focus(); }, [pairPanel]);
   // Hộp "Chẩn đoán" của một điện thoại đã ghép (nhật ký + tình trạng, lấy qua kết nối đã ghép).
   const [diagnosing, setDiagnosing] = useState<Computer | null>(null);
   const lastDiagnosing = useRef(diagnosing);
@@ -180,7 +188,7 @@ export function OtherComputers() {
         <AnimatedRows className="divide-y divide-line" items={data.computers} keyOf={(computer) => computer.id}>
           {(computer) => (
             <MotionRegion>
-              <Fold storageKey={`other-computers.${computer.id}`} title={<OneLineFit>{computer.name}</OneLineFit>} heading="h3" summary={computer.waking ? S.s_dang_cho_4257d45b : computer.error ? S.s_can_kiem_tra_d549619d : S.s_da_ghep_2bd0972f} bodyClassName="flex flex-wrap items-center gap-3 pb-3">
+              <Fold storageKey={`other-computers.${computer.id}`} title={<OneLineFit>{computer.name}</OneLineFit>} heading="h3" summary={computer.refreshing ? S.s_dang_tai_465b1987 : computer.waking ? S.s_dang_cho_4257d45b : computer.error ? S.s_can_kiem_tra_d549619d : S.s_da_ghep_2bd0972f} bodyClassName="flex flex-wrap items-center gap-3 pb-3">
               <Laptop className="size-5 shrink-0 text-fg-2" />
               <div className="min-w-0 flex-1">
                 {computer.waking ? (
@@ -210,7 +218,11 @@ export function OtherComputers() {
                 )}
               </div>
               {/* Điện thoại không có chú giải khi rê chuột: ba nút chỉ có biểu tượng thành ba nút có chữ, xuống hàng riêng (soát UX a11). */}
-              <div className="ml-auto flex shrink-0 items-center gap-1 max-sm:w-full max-sm:justify-end max-sm:gap-2">
+              <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center gap-1 max-sm:w-full max-sm:justify-end max-sm:gap-2">
+              {computer.error && <Button size="sm" onClick={() => {
+                setAddress(isBluetoothHost(computer.host) ? computer.host : `${computer.host.includes(":") ? `[${computer.host}]` : computer.host}:${computer.port}`);
+                setCode(""); setConfirmation(null); writeFold("other-computers.pair", true); setPairPanel(value => value + 1);
+              }}>{S.s_ghep_may_601e4c98}</Button>}
               {/* Studio của máy tính ấy ngay trong app này, bằng ghép sẵn có - không ghép lần hai (webui/peer_studio.py). */}
               {computer.kind === "computer" && (
                 <Button
@@ -237,13 +249,14 @@ export function OtherComputers() {
               <IconButton label={S.s_bo_ghep_0_56c3fd6f(computer.name)} icon={Unplug} size="sm" onClick={() => unpair.start(computer)} className="max-sm:hidden" />
               <Button size="sm" variant="ghost" icon={Unplug} onClick={() => unpair.start(computer)} className="text-danger sm:hidden max-sm:order-first max-sm:mr-auto" aria-label={S.s_bo_ghep_0_56c3fd6f(computer.name)}>{S.s_bo_ghep_64f921f9}</Button>
               </div>
+              <DeviceBooks device={computer.id} />
               </Fold>
             </MotionRegion>
           )}
         </AnimatedRows>
         </div>
       </MotionPresence>
-      <Fold storageKey="other-computers.pair" title={S.s_ghep_may_601e4c98} summary={S.s_co_sach_tren_may_khac_3b7cdd88} bodyClassName="space-y-3 pb-3">
+      <Fold key={pairPanel} storageKey="other-computers.pair" title={S.s_ghep_may_601e4c98} summary={S.s_co_sach_tren_may_khac_3b7cdd88} bodyClassName="space-y-3 pb-3">
       <div className="space-y-2">
         <Button variant="ghost" icon={Radar} loading={discover.isPending} onClick={() => discover.mutate()}>{S.s_tu_tim_3f09ad05}</Button>
         {discover.data &&
@@ -338,6 +351,7 @@ export function OtherComputers() {
       ))}
       <p className="text-xs text-fg-2">{S.s_may_kia_cai_dat_thiet_bi_bat_daa5df50}{SYNC_SWITCH_LABEL}{S.s_de_lay_ma_ghep_mot_chieu_de_nghe_thu_vien_bea7e639}</p>
       </Fold>
+      {data.computers.some(computer => computer.error || computer.waking) && <p className="text-xs text-fg-2">{S.s_ngoai_nha_nghe_sach_da_tai_hoac_noi_mang_r_43556c4f}</p>}
       {unpair.dialog}
       {lastDiagnosing.current && <PhoneDiagnostics computer={lastDiagnosing.current} open={diagnosing !== null} onOpenChange={(open) => !open && setDiagnosing(null)} />}
     </MotionRegion>

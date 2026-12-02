@@ -284,7 +284,11 @@ class DlnaTest {
         players.send(id, command("play"))
         assertTrue(players.only().getJSONObject("sleep").getBoolean("counting"))
 
-        until(6.0) { players.only().takeIf { it.isNull("sleep") && !it.now()!!.getBoolean("playing") } }
+        until(6.0) { players.only().takeIf { !it.now()!!.getBoolean("playing") } }
+        val waiting = players.only().getJSONObject("sleep")
+        assertEquals(0.04, waiting.getDouble("minutes"), 0.0)
+        assertEquals(2.4, waiting.getDouble("left"), 0.0)
+        assertFalse(waiting.getBoolean("counting"))
         assertEquals(if (pause) "PAUSED_PLAYBACK" else "STOPPED", device.state())
         val stopped = players.only().now()!!
         assertEquals(1, stopped.getInt("chapterId"))
@@ -297,6 +301,9 @@ class DlnaTest {
         players.send(id, command("play"))
         until { players.only().now()?.takeIf { it.getBoolean("playing") } }
         assertTrue("nghe tiếp đúng chỗ hẹn giờ đã dừng", device.position() >= 1.5)
+        assertTrue(players.only().getJSONObject("sleep").getBoolean("counting"))
+        until(6.0) { players.only().takeIf { !it.now()!!.getBoolean("playing") } }
+        assertEquals(2.4, players.only().getJSONObject("sleep").getDouble("left"), 0.0)
     }
 
     @Test
@@ -315,7 +322,7 @@ class DlnaTest {
         players.send(id, command("sleep", "endOfChapter" to true))
         assertEquals("chapter", players.only().getJSONObject("sleep").getString("kind"))
         val parked = until(10.0) { players.only().takeIf { it.now()?.getInt("chapterId") == 2 } }
-        assertTrue(parked.isNull("sleep"))
+        assertEquals("chapter", parked.getJSONObject("sleep").getString("kind"))
         assertFalse(parked.now()!!.getBoolean("playing"))
         assertEquals(0.0, parked.now()!!.getDouble("position"), 0.0)
         assertEquals("Chương 2: Phần 2", parked.now()!!.getString("chapterTitle"))
@@ -325,6 +332,8 @@ class DlnaTest {
         players.send(id, command("play"))
         assertEquals(2, device.calls("SetAVTransportURI").size)
         until { players.only().now()?.takeIf { it.getBoolean("playing") && it.getInt("chapterId") == 2 } }
+        until(10.0) { players.only().now()?.takeIf { !it.getBoolean("playing") && it.getInt("chapterId") == 3 } }
+        assertEquals("chapter", players.only().getJSONObject("sleep").getString("kind"))
     }
 
     @Test
