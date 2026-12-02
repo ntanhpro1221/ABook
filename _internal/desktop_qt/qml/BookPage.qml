@@ -330,7 +330,9 @@ Item {
                 onClicked: {
                     chapterMenu.close()
                     const c = parent.c
-                    root.renameRequested(root.fullBook, {id: c.chapterId, title: c.title, subtitle: c.subtitle, fullTitle: c.fullTitle})
+                    const original = (root.fullBook.chapters || []).find(chapter => chapter.id === c.chapterId)
+                    root.renameRequested(root.fullBook, {id: c.chapterId, title: c.title, subtitle: c.subtitle, fullTitle: c.fullTitle,
+                                         sourceTitle: original ? original.sourceTitle : ""})
                 }
             }
         }

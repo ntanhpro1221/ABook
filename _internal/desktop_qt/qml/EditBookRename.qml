@@ -18,6 +18,8 @@ Modal {
     readonly property bool single: book.stage === "text" && !(book.capabilities && book.capabilities.workshop)
     title: S.s_doi_ten_chuong_4c534649
     description: S.s_chi_doi_cai_ten_hien_tren_man_hinh_audio_k_da6efdbd
+        + (chapter && chapter.sourceTitle && chapter.sourceTitle !== Logic.chapterShownName(chapter)
+           ? "\n" + S.s_ten_goc_893370ef + chapter.sourceTitle : "")
 
     function begin(data, chosen) {
         generation++

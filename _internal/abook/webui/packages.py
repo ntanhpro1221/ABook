@@ -116,6 +116,10 @@ def edited_manifest(path: Path) -> dict[str, Any]:
     if stamp is not None and cached and cached[0] == stamp:
         return cached[1]
     result = book_edits.apply_manifest(base, book_edits.load(path))
+    originals = {chapter["id"]: chapter.get("fullTitle") or chapter.get("title") or ""
+                 for chapter in base.get("chapters") or []}
+    result = {**result, "chapters": [{**chapter, "sourceTitle": originals.get(chapter["id"], "")}
+                                   for chapter in result.get("chapters") or []]}
     from .listen_view import metadata_version
     result = {**result, "metaVersion": metadata_version(result)}
     if stamp is not None:
