@@ -134,7 +134,7 @@ def remote_command(body: dict[str, Any], *, cast: bool = False) -> dict[str, Any
     if action not in REMOTE_ACTIONS:
         raise ValueError("Lệnh không hỗ trợ")
     if action in CAST_ONLY_ACTIONS and not cast:
-        raise ValueError("Hẹn giờ tắt từ xa chỉ dùng cho loa, TV")
+        raise ValueError("Hẹn giờ tắt từ xa chỉ dùng cho loa, TV" if action == "sleep" else "Âm lượng từ xa chỉ dùng cho loa, TV")
     command: dict[str, Any] = {"action": action}
     if action in ("skip", "seek", "jump", "load"):
         command["seconds"] = _number(body.get("seconds"), -3600.0 if action == "skip" else 0.0, 86_400.0)
