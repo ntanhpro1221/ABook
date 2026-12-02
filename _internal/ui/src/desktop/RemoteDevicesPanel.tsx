@@ -100,7 +100,7 @@ export function RemoteDevicesPanel() {
   };
   return <SettingsBlock title={S.s_phat_tren_681e16e1} id="remote-players">
     <div className="py-3">
-      {(problem || query.error) && <InlineError message={problem || (query.error as Error).message} onRetry={() => void scan()} />}
+      <InlineError open={Boolean(problem || query.error)} message={problem || (query.error as Error | null)?.message || ""} onRetry={() => void scan()} />
       {query.data?.phones.map((phone) => <DeviceControls key={phone.device} phone={phone} receivedAt={query.data.receivedAt} />)}
       {query.data && !query.data.phones.length && <p className="text-sm text-fg-2">{S.s_chua_thay_thiet_bi_192c6e9e}</p>}
       <Button icon={RefreshCw} loading={searching} onClick={() => void scan()}>{S.s_tim_lai_635fcbe8}</Button>

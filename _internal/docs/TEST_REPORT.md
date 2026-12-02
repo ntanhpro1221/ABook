@@ -27,6 +27,13 @@ Local evidence before the release campaign:
   Full source/Corpus review covered 597,560 Corpus files; 37 distinct contextual shingle coincidences were classified individually
   and pinned to current public file bytes. These local receipts are not a full release certificate.
 
+The first full campaign stopped after Vitest reported 3,706 passed / 6 failed (396 files). Five command-hook cases
+still expected the former toast adapter and called the new React context hook outside a component; the sixth found
+a device scan error mounted without the shared motion contract. Tests now exercise explicit Keep/Replace decisions,
+and the error uses InlineError.open. Replacement results with an error or missing book ID cannot navigate or report success.
+The related rerun passed typecheck and 37 cases across seven Vitest files. The interrupted campaign logs remain retained;
+the release requires a new full campaign on the corrected source.
+
 Private calibration sources are present (442 matching IDs/hashes). P5's replay still has 19 oracle mismatches,
 identical to v0.4.180 with zero output delta. This is not unavailable input and not a passing calibration;
 the existing opt-in policy and omission ceilings remain unchanged. No GPU/model/audio-quality result is claimed.

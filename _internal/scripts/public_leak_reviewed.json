@@ -1268,7 +1268,7 @@
     "reason": "Production interruption instructions and continuity limits; operational guidance rather than book text."
   },
   "_internal/docs/TEST_REPORT.md": {
-    "sha256": "7ec5746712ed34b1ecfd8e9b322e35cb0277a96372d3c7defc653a437fb315c4",
+    "sha256": "16f79331e4e50b7ff1cd14bcfc099d18d1775f520f1fbb5d4a1eff86b0939602",
     "reason": "_internal/docs/TEST_REPORT.md: Reviewed technical test history or generated UI wording/parity documentation; the long Vietnamese paragraphs describe app operation and checks, not story excerpts.",
     "rules": [
       "long-vietnamese"
@@ -1333,7 +1333,7 @@
     ]
   },
   "_internal/docs/UI_PARITY_QT.md": {
-    "sha256": "8116072b15d3a7dc1d375af74afb459404632e514e513f9609937618b134ef30",
+    "sha256": "6d3525e7ac0f79b1fc385187a9ae4e61e6c1c872bf7d47cd25175c2440d403a1",
     "reason": "_internal/docs/UI_PARITY_QT.md: Reviewed technical test history or generated UI wording/parity documentation; the long Vietnamese paragraphs describe app operation and checks, not story excerpts.",
     "rules": [
       "long-vietnamese"

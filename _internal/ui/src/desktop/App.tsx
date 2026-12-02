@@ -275,6 +275,7 @@ function useOpenedBook() {
       if (result.how === "older" || result.how === "conflict") {
         reviewRecording({ title: OPENED_SAID[result.how], keep: () => navigate(`/book/${result.id}`), replace: async () => {
           const next = await api<OpenedBook>("/api/listen/open-book-file", { method: "POST", body: { path: result.source, allowOlder: true } });
+          if (next.error || !next.id) throw new Error(next.error || S.s_chua_mo_duoc_file_sach_2cdc21ae);
           void client.invalidateQueries({ queryKey: ["listen"] });
           navigate(`/book/${next.id}`);
           toast.success(S.s_da_thay_ban_sach_giu_chinh_sua_va_cho_nghe_d3a95558);

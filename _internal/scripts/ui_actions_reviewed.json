@@ -6,10 +6,10 @@
     "line": 188,
     "statement": "const remove = async () => {",
     "occurrence": 1,
-    "source_sha256": "498c491c9adc5ed2d76c9e322db648362a8c5f12acdc0e1952a63f072c3f295c",
+    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "4be2c54041e9d2c14748",
@@ -18,10 +18,10 @@
     "line": 194,
     "statement": "const result = await api<{ ok: boolean; undo?: string }>(`/api/listen/books/${book.id}`, { method: \"DELETE\" });",
     "occurrence": 1,
-    "source_sha256": "498c491c9adc5ed2d76c9e322db648362a8c5f12acdc0e1952a63f072c3f295c",
+    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
     "disposition": "confirmation",
     "guard": "Delete dialog / StudioConfirm or DeleteBookPage; trashUndo / UndoDelete after acceptance",
-    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained."
+    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "5df00973536e1af29d1a",
@@ -30,10 +30,10 @@
     "line": 214,
     "statement": "<Button variant=\"danger\" icon={Trash2} loading={busy} onClick={() => remove()}>{S.s_xoa_khoi_thu_vien_79dbd32b}</Button>",
     "occurrence": 1,
-    "source_sha256": "498c491c9adc5ed2d76c9e322db648362a8c5f12acdc0e1952a63f072c3f295c",
+    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
     "disposition": "confirmation",
     "guard": "Delete dialog / StudioConfirm or DeleteBookPage; trashUndo / UndoDelete after acceptance",
-    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained."
+    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "6a3a615843c127818cd3",
@@ -42,10 +42,10 @@
     "line": 219,
     "statement": "description={book ? removeAsk(book) : \"\"}",
     "occurrence": 1,
-    "source_sha256": "498c491c9adc5ed2d76c9e322db648362a8c5f12acdc0e1952a63f072c3f295c",
+    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
     "disposition": "confirmation",
     "guard": "Delete dialog / StudioConfirm or DeleteBookPage; trashUndo / UndoDelete after acceptance",
-    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained."
+    "reason": "Book/project deletion is explicitly confirmed and the existing recoverable trash token remains available. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "5c4c955783e5a015fee5",
@@ -54,46 +54,46 @@
     "line": 276,
     "statement": "reviewRecording({ title: OPENED_SAID[result.how], keep: () => navigate(`/book/${result.id}`), replace: async () => {",
     "occurrence": 1,
-    "source_sha256": "498c491c9adc5ed2d76c9e322db648362a8c5f12acdc0e1952a63f072c3f295c",
+    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
     "disposition": "pending",
     "guard": "PackageRecordingReview queue and busy guard; explicit Replace choice",
-    "reason": "Replacement moves from toast to a modal with Keep/Replace; existing request guards retained."
+    "reason": "Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "f2521f95af40a56b9b6c",
     "kind": "pending",
     "path": "ui/src/desktop/App.tsx",
-    "line": 369,
+    "line": 370,
     "statement": "const replay = async () => {",
     "occurrence": 1,
-    "source_sha256": "498c491c9adc5ed2d76c9e322db648362a8c5f12acdc0e1952a63f072c3f295c",
+    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "7402295cdb285d6a7a23",
     "kind": "pending",
     "path": "ui/src/desktop/App.tsx",
-    "line": 419,
+    "line": 420,
     "statement": "async (path: string, session?: ReadSession) => {",
     "occurrence": 1,
-    "source_sha256": "498c491c9adc5ed2d76c9e322db648362a8c5f12acdc0e1952a63f072c3f295c",
+    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "bf19a790cd9bf0dc7ac8",
     "kind": "pending",
     "path": "ui/src/desktop/App.tsx",
-    "line": 440,
+    "line": 441,
     "statement": "const run = async () => {",
     "occurrence": 1,
-    "source_sha256": "498c491c9adc5ed2d76c9e322db648362a8c5f12acdc0e1952a63f072c3f295c",
+    "source_sha256": "bb8680e9e53625be0e109992df237a51d92c674c57a6437f932357301e2fa2dd",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; busy, loading, setBusy, trash_pending",
-    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained."
+    "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. 0.4.181 integration: Replacement moves from toast to a modal with Keep/Replace; existing request guards retained. 0.4.181 integration: Replacement uses the Keep/Replace modal. Invalid replacement results throw to the dialog owner before navigation or success; failed/cancelled operations retain their established guards."
   },
   {
     "id": "7a5c08271e7435852a97",
@@ -774,10 +774,10 @@
     "line": 42,
     "statement": "const send = async (body: Parameters<typeof command.mutate>[0][\"command\"]) => {",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "480d4e0f9dd58c62f654",
@@ -786,10 +786,10 @@
     "line": 51,
     "statement": "const load = async () => {",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "5a1a7de1e6d59f8d1f72",
@@ -798,10 +798,10 @@
     "line": 69,
     "statement": "{canLoad && <Button size=\"sm\" disabled={busy} onClick={() => void load()}>{S.s_phat_tren_0_1_757da6a7(phone.name, \"\")}</Button>}",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "ed9dd1f286ba733dec6c",
@@ -810,10 +810,10 @@
     "line": 71,
     "statement": "<Button size=\"sm\" icon={SkipBack} disabled={busy} onClick={() => void send({ action: \"previous\" })}>{S.s_chuong_truoc_4750f9e9}</Button>",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "d19715392ba665c60c37",
@@ -822,10 +822,10 @@
     "line": 72,
     "statement": "<Button size=\"sm\" disabled={busy} onClick={() => void send({ action: \"skip\", seconds: -15 })}>{S.s_lui_0_giay_tren_1_6411e9f1(15, phone.name)}</Button>",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "1eaa120dd085b99afbb3",
@@ -834,10 +834,10 @@
     "line": 73,
     "statement": "<Button size=\"sm\" disabled={busy} onClick={() => void send({ action: \"skip\", seconds: 15 })}>{S.s_toi_0_giay_tren_1_d0423a29(15, phone.name)}</Button>",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "3d857c3c1221925f0dea",
@@ -846,10 +846,10 @@
     "line": 74,
     "statement": "<Button size=\"sm\" icon={phone.playing ? Pause : Play} disabled={busy} onClick={() => void send({ action: phone.playing ? \"pause\" : \"play\" })}>",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "c76bf1409fba9396e5c6",
@@ -858,10 +858,10 @@
     "line": 77,
     "statement": "<Button size=\"sm\" icon={SkipForward} disabled={busy} onClick={() => void send({ action: \"next\" })}>{S.s_chuong_sau_17d1bd20}</Button>",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "51e13ddbdc1c1413fd19",
@@ -870,10 +870,10 @@
     "line": 94,
     "statement": "const scan = async () => {",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "83eeea0ae8417e5e5023",
@@ -882,10 +882,10 @@
     "line": 106,
     "statement": "<Button icon={RefreshCw} loading={searching} onClick={() => void scan()}>{S.s_tim_lai_635fcbe8}</Button>",
     "occurrence": 1,
-    "source_sha256": "5b5eac76042f7b38673a048eeb5224ad297b8d4911c0f6651c9158e873385f62",
+    "source_sha256": "c3254335a513eebb3a46b3a58ed88f8e1039c3b299ac64579fb7893bc6dc4696",
     "disposition": "pending",
     "guard": "mutation.isPending, ACK waiting id, searching and per-device error",
-    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x."
+    "reason": "Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. 0.4.181 integration: Command/load/scanning handlers are awaited; remote ACK expiry reports failure; rate is fixed at 1x. Global scan errors use InlineError.open so entry/exit keeps the shared motion contract."
   },
   {
     "id": "12aef537c1a20c250c7f",
