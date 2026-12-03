@@ -44,7 +44,7 @@ def test_an_advertised_service_that_rejects_volume_does_not_break_playback(tmp_p
 
 
 def test_no_rendering_service_does_not_send_volume_soap():
-    renderer = cast.Renderer("id", "name", "speaker", "192.168.1.2")
+    renderer = cast.Renderer("id", "name", "speaker", "203.0.113.2")
     backend = cast.DlnaBackend(renderer)
     assert backend.volume() is None
     with pytest.raises(cast.CastError):
@@ -53,6 +53,6 @@ def test_no_rendering_service_does_not_send_volume_soap():
 
 @pytest.mark.parametrize("reported", ["-1", "101", "not a number", "1.5"])
 def test_invalid_device_volume_never_becomes_a_capability(reported, monkeypatch):
-    renderer = cast.Renderer("id", "name", "speaker", "192.168.1.2", rc_url="http://192.168.1.2/rc", rc_type="rc")
+    renderer = cast.Renderer("id", "name", "speaker", "203.0.113.2", rc_url="http://203.0.113.2/rc", rc_type="rc")
     monkeypatch.setattr(cast, "soap", lambda *a, **kw: {"CurrentVolume": reported})
     assert cast.DlnaBackend(renderer).volume() is None

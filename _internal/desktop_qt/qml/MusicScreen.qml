@@ -117,7 +117,7 @@ FocusScope {
     PageSwitch {
         id: tabs
         objectName: "musicParts"
-        visible: !root.picking
+        Reveal { target: tabs; shown: !root.picking }
         x: root.contentX; y: header.y + header.height + Theme.s16
         labels: [S.s_da_luu_6379aeba, S.s_kho_nhac_94affa81]
         index: root.part
@@ -174,9 +174,11 @@ FocusScope {
             width: pane.screen.contentW
             spacing: Theme.s12
             Text {
-                visible: pane.part === 0 && !!pane.screen.savedList && Logic.showsSavedSize(pane.screen.savedList.saved)
+                id: savedSize
+                readonly property bool hasSavedSize: pane.part === 0 && !!pane.screen.savedList && Logic.showsSavedSize(pane.screen.savedList.saved)
+                Reveal { shown: savedSize.hasSavedSize }
                 width: parent.width; wrapMode: Text.Wrap
-                text: visible ? S.s_da_tai_0_bai_1_3cac202f(pane.screen.savedList.saved.count, Size.formatSize(pane.screen.savedList.saved.bytes)) : ""
+                text: hasSavedSize ? S.s_da_tai_0_bai_1_3cac202f(pane.screen.savedList.saved.count, Size.formatSize(pane.screen.savedList.saved.bytes)) : ""
                 color: Theme.text2; font.pixelSize: Theme.sizeBodySmall
             }
             FormField {

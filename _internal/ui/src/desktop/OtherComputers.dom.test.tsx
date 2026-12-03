@@ -32,7 +32,7 @@ async function enter(id: string, value: string) {
 
 it("offers re-pairing without revoking the existing peer or reusing its old code", async () => {
   client.setQueryData(["computers"], { name: "This computer", computers: [
-    { id: "peer-a", name: "Peer A", host: "192.168.1.20", port: 47630, error: "Certificate changed" },
+    { id: "peer-a", name: "Peer A", host: "203.0.113.20", port: 47630, error: "Certificate changed" },
   ] });
   localStorage.setItem("abook.fold.other-computers.peer-a", "1");
   localStorage.setItem("abook.fold.other-computers.pair", "0");
@@ -40,7 +40,7 @@ it("offers re-pairing without revoking the existing peer or reusing its old code
   const repair = [...host.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === S.s_ghep_may_601e4c98)!;
   vi.mocked(api).mockClear();
   await act(() => repair.click());
-  expect(host.querySelector<HTMLInputElement>("#other-computer-address")?.value).toBe("192.168.1.20:47630");
+  expect(host.querySelector<HTMLInputElement>("#other-computer-address")?.value).toBe("203.0.113.20:47630");
   expect(host.querySelector<HTMLInputElement>("#other-computer-code")?.value).toBe("");
   expect(document.activeElement).toBe(host.querySelector("#other-computer-code"));
   expect(api).not.toHaveBeenCalled();
@@ -55,23 +55,23 @@ it("shows the certificate before a manual code can be sent with confirmation", a
     return new Promise(() => {});
   });
   await act(() => root.render(<QueryClientProvider client={client}><TooltipProvider><OtherComputers /></TooltipProvider></QueryClientProvider>));
-  await enter("#other-computer-address", "192.168.1.20");
+  await enter("#other-computer-address", "203.0.113.20");
   await enter("#other-computer-code", "482913");
   await act(async () => { host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
   await act(() => eventually(() => expect(host.textContent).toContain("0123 4567 89AB CDEF")));
   const posts = () => vi.mocked(api).mock.calls.filter(([path, options]) => path === "/api/computers" && options?.method === "POST");
   expect(posts()).toHaveLength(1);
-  expect(posts()[0][1]?.body).toEqual({ address: "192.168.1.20", code: "482913", fingerprint: "" });
+  expect(posts()[0][1]?.body).toEqual({ address: "203.0.113.20", code: "482913", fingerprint: "" });
   const confirm = [...host.querySelectorAll("button")].find(button => button.textContent === S.s_pair_fingerprint_confirm)!;
   await act(async () => confirm.click());
-  expect(posts()[1][1]?.body).toEqual({ address: "192.168.1.20", code: "482913", fingerprint });
-  await enter("#other-computer-address", "192.168.1.21");
+  expect(posts()[1][1]?.body).toEqual({ address: "203.0.113.20", code: "482913", fingerprint });
+  await enter("#other-computer-address", "203.0.113.21");
   expect(host.textContent).not.toContain("0123 4567 89AB CDEF");
 });
 
 it("preserves the full SHA-256 when a pairing string is pasted", async () => {
   await act(() => root.render(<QueryClientProvider client={client}><TooltipProvider><OtherComputers /></TooltipProvider></QueryClientProvider>));
-  await enter("#other-computer-address", "192.168.1.20");
+  await enter("#other-computer-address", "203.0.113.20");
   const full = "482913-" + "abcdef0123456789".repeat(4);
   await enter("#other-computer-code", full);
   expect(host.querySelector<HTMLInputElement>("#other-computer-code")!.value).toBe(full);

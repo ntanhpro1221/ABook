@@ -76,7 +76,7 @@ export function MusicScreen() {
     <MusicViewport footer={<PreviewBar preview={preview} onOpen={setOpen} docked />}>
       {/* Offset the viewport's top focus gutter so the shared title baseline stays in place. */}
       <ScreenHeader
-        className="pt-2 sm:pt-7"
+        className="pt-2 sm:-mt-1 sm:pt-8"
         title={picking ? S.s_chon_bai_cho_doan_840afc40 : S.s_nhac_0e4413e9}
         back={picking ? { label: S.s_quay_lai_6d793582, onClick: () => navigate(-1) } : undefined}
       />

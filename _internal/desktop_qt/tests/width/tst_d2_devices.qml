@@ -27,7 +27,7 @@ Item {
         function baseSync(over) {
             return Object.assign({
                 enabled: true, wanted: true, error: "", name: "NGDtuanh-PC", port: 47630,
-                addresses: ["192.168.1.20", "100.101.102.103"], awayAddresses: ["100.101.102.103"],
+                addresses: ["203.0.113.20", "100.101.102.103"], awayAddresses: ["100.101.102.103"],
                 pairing: null, pairingBlocked: false,
                 fingerprint: "AB12CD34EF56AB12CD34EF56AB12CD34EF56AB12CD34EF56AB12CD34EF56AB12",
                 fingerprintShort: "AB12 CD34 EF56 AB12",
@@ -39,7 +39,7 @@ Item {
             }, over || {})
         }
         function computer(over) {
-            return Object.assign({id: "c0ffee000001", name: "Máy bàn phòng làm việc", host: "192.168.1.40", port: 47630, connectedVia: "192.168.1.40:47630",
+            return Object.assign({id: "c0ffee000001", name: "Máy bàn phòng làm việc", host: "203.0.113.40", port: 47630, connectedVia: "203.0.113.40:47630",
                 lastSeen: nowSeconds - 30, fingerprint: "11AA22BB33CC44DD55EE66FF77889900", kind: "computer"}, over || {})
         }
         // Máy chủ giả: giữ trạng thái, đáp đúng hình dạng của webui/server.py
@@ -63,7 +63,7 @@ Item {
                 "GET /api/computers/c0ffee000001/unsent": function() { return {status: 200, data: server.unsent} },
                 "DELETE /api/computers/c0ffee000001": function() { server.computers = server.computers.filter(c => c.id !== "c0ffee000001"); return {status: 200, data: {name: "NGDtuanh-PC", computers: server.computers}} },
                 "DELETE /api/computers/c0ffee000001?edits=discard": function() { server.computers = server.computers.filter(c => c.id !== "c0ffee000001"); return {status: 200, data: {name: "NGDtuanh-PC", computers: server.computers}} },
-                "GET /api/computers/discover": function() { return {status: 200, data: {found: [{name: "Phòng ngủ", host: "192.168.1.55", port: 47630, paired: false, kind: "phone"}, {name: "Máy bàn phòng làm việc", host: "192.168.1.40", port: 47630, paired: true, kind: "computer"}]}} },
+                "GET /api/computers/discover": function() { return {status: 200, data: {found: [{name: "Phòng ngủ", host: "203.0.113.55", port: 47630, paired: false, kind: "phone"}, {name: "Máy bàn phòng làm việc", host: "203.0.113.40", port: 47630, paired: true, kind: "computer"}]}} },
                 "POST /api/computers/c0ffee000001/bluetooth": function(body) { server.computers = server.computers.map(c => Object.assign({}, c, {bt: body.address})); return {status: 200, data: {name: "NGDtuanh-PC", computers: server.computers}} },
                 "GET /api/remote/c0ffee000003/diagnostics?lines=400": function() { return {status: 200, data: {app: {versionName: "0.4.147", versionCode: 4147}, device: {manufacturer: "Google", model: "Pixel 8", release: "15", sdk: 35}, battery: {percent: 64, charging: true}, network: {connected: true, wifi: true, validated: true}, storage: {freeBytes: 21474836480, totalBytes: 128849018880}, log: ["12:00:01 mở thư viện", "12:00:05 đồng bộ xong"], logcat: []}} }
             }
@@ -176,7 +176,7 @@ Item {
             const repair = byName(page, "repairPairing")
             repair.activated()
             compare(request("DELETE", "/api/computers/c0ffee000001").length, 0)
-            compare(byName(page, "addressField").text, "192.168.1.40:47630")
+            compare(byName(page, "addressField").text, "203.0.113.40:47630")
             compare(byName(page, "codeField").text, "")
             verify(byName(byName(page, "pairedComputers"), "pairFold").expanded)
             page.destroy()
@@ -407,7 +407,7 @@ Item {
             install(baseSync(), [computer()])
             const page = make()
             const address = byName(page, "addressField")
-            address.text = "10.0.0.5"
+            address.text = "192.0.2.5"
             const rows = byName(page, "deviceList").children
             verify(rows.length >= 2)
             const phone = rows[0]
@@ -421,7 +421,7 @@ Item {
             verify(Nav.back())
             verify(!dialog.open)
             compare(request("POST", "/api/sync/devices/aa11/name").length, 0)
-            compare(address.text, "10.0.0.5")
+            compare(address.text, "192.0.2.5")
             // mở lại: bản nháp cũ không dính sang, máy khác không đổi
             rows[1].rename("bb22", "Samsung Galaxy Tab S9 của phòng khách nhà bác Tuấn")
             compare(field.text, "Samsung Galaxy Tab S9 của phòng khách nhà bác Tuấn")
@@ -435,7 +435,7 @@ Item {
             compare(Api.notice, "Đã đổi tên thành “Điện thoại của bạn”")
             verify(!dialog.open)
             compare(Nav.layers.length, 0)
-            compare(address.text, "10.0.0.5")
+            compare(address.text, "192.0.2.5")
             tryVerify(function() { return shown(page, "Điện thoại của bạn") })
         }
         function test_renameClampsAndNeedsText() {
@@ -537,7 +537,7 @@ Item {
             const address = byName(page, "addressField"), code = byName(page, "codeField"), connect = byName(page, "connectComputer")
             tryVerify(function() { return shown(page, "Máy kia: Cài đặt › Thiết bị › bật “Kết nối Wi-Fi” để lấy mã; ghép một chiều để nghe thư viện của máy ấy.") })
             compare(connect.enabled, false)
-            address.text = "192.168.1.77"
+            address.text = "203.0.113.77"
             code.text = "12a3-45678"
             compare(code.text, "12a3-45678")
             compare(connect.enabled, false)
@@ -549,7 +549,7 @@ Item {
             connect.activated()
             const post = request("POST", "/api/computers")
             compare(post.length, 1)
-            compare(post[0].body.address, "192.168.1.77")
+            compare(post[0].body.address, "203.0.113.77")
             compare(post[0].body.code, pairString)
             compare(Api.notice, "Đã ghép Laptop của bạn")
             compare(address.text, "")
@@ -578,7 +578,7 @@ Item {
                 return {status: 200, data: {name: "NGDtuanh-PC", computers: server.computers}}
             }
             const page = make()
-            byName(page, "addressField").text = "192.168.1.77"
+            byName(page, "addressField").text = "203.0.113.77"
             byName(page, "codeField").text = "123456"
             byName(page, "connectComputer").activated()
             compare(request("POST", "/api/computers").length, 1)
@@ -620,10 +620,10 @@ Item {
             const page = make()
             byName(page, "discover").activated()
             tryVerify(function() { return shown(page, "Phòng ngủ") })
-            tryVerify(function() { return shown(page, "192.168.1.55:47630") })
+            tryVerify(function() { return shown(page, "203.0.113.55:47630") })
             tryVerify(function() { return shown(page, "Đã ghép") })
             byText(page, "Chọn").clicked()
-            compare(byName(page, "addressField").text, "192.168.1.55:47630")
+            compare(byName(page, "addressField").text, "203.0.113.55:47630")
         }
         function test_bluetoothFallbackMenu() {
             install(baseSync(), [computer()])
@@ -639,7 +639,7 @@ Item {
             verify(!menu.open)
         }
         function test_diagnosticsDialog() {
-            install(baseSync(), [computer({id: "c0ffee000003", name: "Pixel 8", kind: "phone", host: "192.168.1.60"})])
+            install(baseSync(), [computer({id: "c0ffee000003", name: "Pixel 8", kind: "phone", host: "203.0.113.60"})])
             Platform.setSetting("fold.other-computers.c0ffee000003", "1")
             const page = make()
             byName(page, "diagnose").clicked()
@@ -722,7 +722,7 @@ Item {
                 Nav.back()
                 page.destroy()
 
-                install(baseSync(), [computer({id: "c0ffee000003", name: "Pixel 8", kind: "phone", host: "192.168.1.60"})])
+                install(baseSync(), [computer({id: "c0ffee000003", name: "Pixel 8", kind: "phone", host: "203.0.113.60"})])
                 Platform.reset()
                 Platform.setSetting("fold.other-computers.c0ffee000003", "1")
                 page = make()

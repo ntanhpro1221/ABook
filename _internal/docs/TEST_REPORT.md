@@ -3680,3 +3680,14 @@ files of the owner's installed application and the registry/shortcut snapshot re
 installer hook changed. The original failed build did not record enough evidence to assign its exact canary exit
 codes retrospectively; the diagnostic controls and original failures remain in the private release evidence.
 The full release gate must run again on the final committed source before publication.
+
+
+## 0.4.181 gate19 source repairs (2026-12-03)
+
+The isolated missing-semantic-override regression failed on the old source. The database now requires expected semantic provenance even when an affect delta cannot block audio acceptance. This intentionally changes the quality implementation hash; no delivery policy, validator, threshold or timeout was relaxed.
+
+Two new reopen regressions rehash both evidence and completion after removing or forging semantic provenance. The missing override escapes the old database implementation (one failure, one pass); the repaired implementation rejects both (two passes). The negative control loads the original module in a separate interpreter without changing working-tree source bytes. Valid evidence is accepted before each mutation and segments remain pending after refusal.
+
+Device rows bind to their named Column owners, titles keep dots and middle-dot separators stay nonbreaking. Loading, saved-key and route visibility use shared motion; both floating Main indicators consume taps. Circular radii derive from height. Music header spacing uses the existing 32-pixel and 4-pixel tokens while preserving its baseline. Synthetic network fixtures use documentation addresses; the private-path ratchet was tightened only.
+
+Local verification: 697 Python passed, one existing opt-in performance skip; typecheck passed; 15 Vitest cases across three files passed. Qt Width: 1900 passed, zero failures, two original policy skips. AsyncLifecycle, ModalLayer, TrayQuit and player/music lifecycle passed; validators reported zero glyph, type, member-data or text-leak errors. Exact inputs and per-suite receipts are retained outside Git. A fresh full campaign on the committed source is still required before release.

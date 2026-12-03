@@ -133,12 +133,12 @@ Item {
             Text {
                 objectName: "savedKeyHint"
                 width: parent.width
-                visible: Boolean(root.info.hasKey)
-                text: visible ? TextWrap.pretty(S.s_da_luu_62b04ebe + (root.info.masked || "") + S.s_dan_khoa_moi_de_thay_eb5e0364) : ""
+                Reveal { shown: Boolean(root.info.hasKey) }
+                text: TextWrap.pretty(S.s_da_luu_62b04ebe + (root.info.masked || "") + S.s_dan_khoa_moi_de_thay_eb5e0364)
                 color: Theme.text2
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 font.pixelSize: Theme.sizeCaption
-                bottomPadding: visible ? Theme.s8 : 0
+                bottomPadding: Theme.s8
             }
             VoiceFlex {
                 width: parent.width

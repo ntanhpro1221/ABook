@@ -97,7 +97,7 @@ Interactive {
         y: root.height - 3
         width: Math.max(0, root.width - 2 * root.pad)
         height: 2
-        radius: 1
+        radius: height / 2
         color: root.ink
         opacity: !root.showsIcon && (root.working || root.pending) ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }

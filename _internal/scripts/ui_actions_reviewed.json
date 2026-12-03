@@ -16170,7 +16170,7 @@
     "line": 110,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + id, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "871e1978b5abd97d912bf67cfbdd5e2e1c6cf7d1b129b3ae1ceeef854db5f92e",
+    "source_sha256": "3480aa9ddbf6d83e1f56bd9e70d9b885eef22d850efc00a0401dec3a9fc870f1",
     "disposition": "pending",
     "guard": "captured book identity and read-only application refresh",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. Desktop merge 0.4.181: The inspected calls fetch book/application metadata. Screen-stack and window-mode changes preserve their existing reply identity guards. Async lifecycle review: request and confirmation statements are unchanged; owner anchors and guarded listeners survive collection; edit-layer rename preserves its close guard."
@@ -16182,7 +16182,7 @@
     "line": 450,
     "statement": "if (name === \"abook-update\") Api.call(\"GET\", \"/api/app\", null, function(data, error) { if (!error) Api.info = data })",
     "occurrence": 1,
-    "source_sha256": "871e1978b5abd97d912bf67cfbdd5e2e1c6cf7d1b129b3ae1ceeef854db5f92e",
+    "source_sha256": "3480aa9ddbf6d83e1f56bd9e70d9b885eef22d850efc00a0401dec3a9fc870f1",
     "disposition": "pending",
     "guard": "captured book identity and read-only application refresh",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 bgimport): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (trayquit): the tray binding and exit path changed; this statement and its guard are unchanged. Splash background review: startup branding and reveal preserve this action and its existing guard. Desktop merge 0.4.181: The inspected calls fetch book/application metadata. Screen-stack and window-mode changes preserve their existing reply identity guards. Async lifecycle review: request and confirmation statements are unchanged; owner anchors and guarded listeners survive collection; edit-layer rename preserves its close guard."
@@ -16278,7 +16278,7 @@
     "line": 42,
     "statement": "Api.quiet(\"GET\", \"/api/music/library\" + Logic.libraryQuery(forSaved ? Logic.noFilters() : effective, forSaved), null, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "pending",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16290,7 +16290,7 @@
     "line": 53,
     "statement": "function loadMeta() { Api.quiet(\"GET\", \"/api/music/library/meta\", null, function(data, problem) { if (!problem) meta = data }) }",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "pending",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16302,7 +16302,7 @@
     "line": 54,
     "statement": "function pollDownloads() { Api.quiet(\"GET\", \"/api/music/library/downloads\", null, function(data, problem) { if (!problem) { const was = busy; downloads = data; if (was && !busy) refresh() } }) }",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "pending",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16314,7 +16314,7 @@
     "line": 58,
     "statement": "Api.quiet(\"POST\", \"/api/music/library/save\", {links: links}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "pending",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16326,7 +16326,7 @@
     "line": 63,
     "statement": "function unsave(links) {",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "internal",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "A declaration/signature is not an executing UI action. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16338,7 +16338,7 @@
     "line": 64,
     "statement": "Api.quiet(\"POST\", \"/api/music/library/unsave\", {links: links}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "pending",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16350,7 +16350,7 @@
     "line": 70,
     "statement": "Api.quiet(\"POST\", \"/api/music/library/cancel\", {links: links}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "pending",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16362,7 +16362,7 @@
     "line": 81,
     "statement": "Api.quiet(\"PUT\", \"/api/books/\" + encodeURIComponent(pickBook) + \"/music\", {pins: (function() { const pins = {}; pins[pickScene] = link; return pins })()}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "pending",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16374,7 +16374,7 @@
     "line": 89,
     "statement": "Api.quiet(\"PUT\", \"/api/books/\" + encodeURIComponent(pickBook) + \"/music\", {ban: [link]}, function(data, problem) {",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "pending",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16386,7 +16386,7 @@
     "line": 355,
     "statement": "onUnsave: root.unsave([detail.link])",
     "occurrence": 1,
-    "source_sha256": "da07a03942b7e2dc6e84dff04772ec631b59a123d9fb87b063f4b41dea459590",
+    "source_sha256": "d864490ac2b628099b7f9feed371214d02cff4b9717766363de10bd4321a1618",
     "disposition": "confirmation",
     "guard": "per-slot requestGeneration/alive, selected book/scene and confirmed detail actions",
     "reason": "Complete music download removal is confirmed with track title and size. Cancelling an unfinished download discards partial bytes immediately. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Saved/library lists now retain keyed exit payloads. Reads reject stale generations; save/cancel/unsave/pin/ban retain their established request/error owners and detail confirmation path."
@@ -16650,7 +16650,7 @@
     "line": 38,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + Player.bookId + \"/favorite\", {favorite: favorite}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "789778f3209086a2564b20cc5bcc42de0387e155831dd0e843df82e734929105",
+    "source_sha256": "809b9e29332c1d1e63b28798813d89a1d2a5931a3c39cefc766dec9a63a9f7a7",
     "disposition": "pending",
     "guard": "existing favorite pending/captured player request",
     "reason": "Now Playing heart (Qt): one request at a time; the chip changes when the library carries the stored value. Desktop merge 0.4.181: Lazy panel and readiness work preserves the favorite request body and completion handling; no new destructive authority is added. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications peer-bar exit retention and explicit skeleton column ownership changed. Async lifecycle review: request and confirmation statements are unchanged; owner anchors and guarded listeners survive collection; edit-layer rename preserves its close guard."
@@ -16818,7 +16818,7 @@
     "line": 31,
     "statement": "signal unpair(var computer)",
     "occurrence": 1,
-    "source_sha256": "8742417e1ee34fc0b81388e96ca44d9e5eeb4557476264a285b5a96d626dcfb1",
+    "source_sha256": "68f74fe13143e9be31a7ef8a4fed4a942a5f69836e8e6f0ce72d0c717960375e",
     "disposition": "internal",
     "guard": "downloadPending, current job state and parent unpair confirmation",
     "reason": "A declaration/signature is not an executing UI action. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. Desktop merge 0.4.181: The merged row keeps P4 retained exit motion and G5 minimum hit areas. Download callbacks still own pending/errors; unpair remains a signal handled by the parent confirmation."
@@ -16830,7 +16830,7 @@
     "line": 130,
     "statement": "IconButton { objectName: \"unpairComputer\"; icon: \"unplug\"; tip: S.s_bo_ghep_9139fc92 + (root.computer.name || \"\"); Accessible.name: S.s_bo_ghep_9139fc92 + (root.computer.name || \"\"); onActivated: root.unpair(root.computer) }",
     "occurrence": 1,
-    "source_sha256": "8742417e1ee34fc0b81388e96ca44d9e5eeb4557476264a285b5a96d626dcfb1",
+    "source_sha256": "68f74fe13143e9be31a7ef8a4fed4a942a5f69836e8e6f0ce72d0c717960375e",
     "disposition": "confirmation",
     "guard": "downloadPending, current job state and parent unpair confirmation",
     "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. Desktop merge 0.4.181: The merged row keeps P4 retained exit motion and G5 minimum hit areas. Download callbacks still own pending/errors; unpair remains a signal handled by the parent confirmation."
@@ -16842,7 +16842,7 @@
     "line": 162,
     "statement": "Api.call(method, \"/api/listen/books/\" + encodeURIComponent(modelData.id) + \"/download\", method === \"POST\" ? {} : null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "8742417e1ee34fc0b81388e96ca44d9e5eeb4557476264a285b5a96d626dcfb1",
+    "source_sha256": "68f74fe13143e9be31a7ef8a4fed4a942a5f69836e8e6f0ce72d0c717960375e",
     "disposition": "pending",
     "guard": "downloadPending, current job state and parent unpair confirmation",
     "reason": "Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. Desktop merge 0.4.181: The merged row keeps P4 retained exit motion and G5 minimum hit areas. Download callbacks still own pending/errors; unpair remains a signal handled by the parent confirmation."
@@ -16854,7 +16854,7 @@
     "line": 41,
     "statement": "Api.call(method, path, body, function(data, error) { if (error) Api.notice = before; done(data, error) })",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, focusPending, pairBusy, pendingStudio, pendingWanted, renameBusy, studioBusy, studioDeviceBusy",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16866,7 +16866,7 @@
     "line": 63,
     "statement": "Api.call(\"POST\", \"/api/sync\", {enabled: enabled}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, focusPending, pairBusy, pendingStudio, pendingWanted, renameBusy, studioBusy, studioDeviceBusy",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16878,7 +16878,7 @@
     "line": 74,
     "statement": "Api.call(\"POST\", \"/api/sync/pairing\", null, function(data, error) { root.pairBusy = false; if (!error) root.take(data) })",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, focusPending, pairBusy, pendingStudio, pendingWanted, renameBusy, studioBusy, studioDeviceBusy",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16890,7 +16890,7 @@
     "line": 78,
     "statement": "Api.call(\"DELETE\", \"/api/sync/pairing\", null, function(data, error) { root.pairBusy = false; if (!error) root.take(data) })",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "confirmation",
     "guard": "PhoneSync removeDialog; DeviceSheets revoke confirmation",
     "reason": "Revoking an existing device asks first. Cancelling an unused pairing code invalidates only an ephemeral handshake. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16902,7 +16902,7 @@
     "line": 78,
     "statement": "Api.call(\"DELETE\", \"/api/sync/pairing\", null, function(data, error) { root.pairBusy = false; if (!error) root.take(data) })",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, focusPending, pairBusy, pendingStudio, pendingWanted, renameBusy, studioBusy, studioDeviceBusy",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16914,7 +16914,7 @@
     "line": 82,
     "statement": "Api.call(\"POST\", \"/api/sync/studio\", {enabled: enabled}, function(data, error) { root.pendingStudio = null; if (!error) root.take(data) })",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, focusPending, pairBusy, pendingStudio, pendingWanted, renameBusy, studioBusy, studioDeviceBusy",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16926,7 +16926,7 @@
     "line": 86,
     "statement": "Api.call(\"POST\", \"/api/sync/devices/\" + id + \"/studio\", {enabled: enabled}, function(data, error) { root.studioDeviceBusy = false; if (!error) root.take(data) })",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, focusPending, pairBusy, pendingStudio, pendingWanted, renameBusy, studioBusy, studioDeviceBusy",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16938,7 +16938,7 @@
     "line": 89,
     "statement": "Api.call(\"DELETE\", \"/api/sync/devices/\" + id, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "confirmation",
     "guard": "PhoneSync removeDialog; DeviceSheets revoke confirmation",
     "reason": "Revoking an existing device asks first. Cancelling an unused pairing code invalidates only an ephemeral handshake. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16950,7 +16950,7 @@
     "line": 89,
     "statement": "Api.call(\"DELETE\", \"/api/sync/devices/\" + id, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, focusPending, pairBusy, pendingStudio, pendingWanted, renameBusy, studioBusy, studioDeviceBusy",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16962,7 +16962,7 @@
     "line": 98,
     "statement": "Api.call(\"POST\", \"/api/sync/devices/\" + id + \"/name\", {name: name}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; busy, focusPending, pairBusy, pendingStudio, pendingWanted, renameBusy, studioBusy, studioDeviceBusy",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16974,7 +16974,7 @@
     "line": 354,
     "statement": "onAccepted: root.revoke(removeDialog.targetId, removeDialog.targetName)",
     "occurrence": 1,
-    "source_sha256": "f7457c9a555db767f63917692ab52caf64253b6b889acfdf344be2ef22d4eb52",
+    "source_sha256": "bfd7ff931fb38531f9a3a0dc83a12468e56f33aaf39606c6b29555ab34f63889",
     "disposition": "confirmation",
     "guard": "PhoneSync removeDialog; DeviceSheets revoke confirmation",
     "reason": "Revoking an existing device asks first. Cancelling an unused pairing code invalidates only an ephemeral handshake. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -17082,7 +17082,7 @@
     "line": 36,
     "statement": "Api.quiet(\"PUT\", path(), {key: secret.text.trim(), region: regionField.text.trim()}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
+    "source_sha256": "9cbaee95ec2a10bec0c05a019085ffcbadf31d53228624b495702ed3e3b81fef",
     "disposition": "pending",
     "guard": "busy disables save/check/remove and explicit key-removal confirmation",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
@@ -17094,7 +17094,7 @@
     "line": 45,
     "statement": "Api.quiet(\"POST\", path() + \"/check\", {}, function(checked, error) {",
     "occurrence": 1,
-    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
+    "source_sha256": "9cbaee95ec2a10bec0c05a019085ffcbadf31d53228624b495702ed3e3b81fef",
     "disposition": "pending",
     "guard": "busy disables save/check/remove and explicit key-removal confirmation",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
@@ -17106,7 +17106,7 @@
     "line": 58,
     "statement": "Api.quiet(\"PUT\", path(), {key: secret.text.trim() || \"\", region: regionField.text.trim()}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
+    "source_sha256": "9cbaee95ec2a10bec0c05a019085ffcbadf31d53228624b495702ed3e3b81fef",
     "disposition": "pending",
     "guard": "busy disables save/check/remove and explicit key-removal confirmation",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
@@ -17118,7 +17118,7 @@
     "line": 67,
     "statement": "Api.quiet(\"DELETE\", path(), null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
+    "source_sha256": "9cbaee95ec2a10bec0c05a019085ffcbadf31d53228624b495702ed3e3b81fef",
     "disposition": "confirmation",
     "guard": "busy disables save/check/remove and explicit key-removal confirmation",
     "reason": "Provider credentials are deleted only after the object-specific confirmation. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
@@ -17130,7 +17130,7 @@
     "line": 67,
     "statement": "Api.quiet(\"DELETE\", path(), null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
+    "source_sha256": "9cbaee95ec2a10bec0c05a019085ffcbadf31d53228624b495702ed3e3b81fef",
     "disposition": "pending",
     "guard": "busy disables save/check/remove and explicit key-removal confirmation",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
@@ -17142,7 +17142,7 @@
     "line": 191,
     "statement": "onActivated: root.remove()",
     "occurrence": 1,
-    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
+    "source_sha256": "9cbaee95ec2a10bec0c05a019085ffcbadf31d53228624b495702ed3e3b81fef",
     "disposition": "confirmation",
     "guard": "busy disables save/check/remove and explicit key-removal confirmation",
     "reason": "Provider credentials are deleted only after the object-specific confirmation. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
@@ -17154,7 +17154,7 @@
     "line": 210,
     "statement": "DestructiveConfirm { id: removeConfirm; objectName: \"keyRemoveConfirm\"; title: S.s_xoa_khoa_2ec6cb1a; description: S.s_khoa_0_se_bi_xoa_khoi_may_nay_va_cac_giong_735b6db2(root.info.name || \"\"); onAccepted: root.removeConfirmed() }",
     "occurrence": 1,
-    "source_sha256": "a8492687d45e5113f91742d7a58b355bef48d079da535a385db4546708de079b",
+    "source_sha256": "9cbaee95ec2a10bec0c05a019085ffcbadf31d53228624b495702ed3e3b81fef",
     "disposition": "confirmation",
     "guard": "busy disables save/check/remove and explicit key-removal confirmation",
     "reason": "Provider credentials are deleted only after the object-specific confirmation. Desktop merge 0.4.181: Placeholder sizing, wrapping hint and border changed. Save/check still await their own completion, clear secret input only on established outcomes, and removal still requires DestructiveConfirm."
@@ -17334,7 +17334,7 @@
     "line": 22,
     "statement": "Api.quiet(\"GET\", \"/api/listen/books/\" + encodeURIComponent(id), null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "6ef091a667e99e86c9868711369b0c47ed843fd003c74f4e1ab636027650156a",
+    "source_sha256": "68142a67df858458b0a99ee2d19a16f1c18177ecbc0e40da49051e1fc8b2dc92",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
     "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
@@ -17346,7 +17346,7 @@
     "line": 42,
     "statement": "Api.call(\"GET\", \"/api/remote\", null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "6ef091a667e99e86c9868711369b0c47ed843fd003c74f4e1ab636027650156a",
+    "source_sha256": "68142a67df858458b0a99ee2d19a16f1c18177ecbc0e40da49051e1fc8b2dc92",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
     "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
@@ -17358,7 +17358,7 @@
     "line": 69,
     "statement": "Api.call(\"POST\", \"/api/remote/\" + encodeURIComponent(device), body, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "6ef091a667e99e86c9868711369b0c47ed843fd003c74f4e1ab636027650156a",
+    "source_sha256": "68142a67df858458b0a99ee2d19a16f1c18177ecbc0e40da49051e1fc8b2dc92",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
     "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
@@ -17370,7 +17370,7 @@
     "line": 84,
     "statement": "Api.call(\"POST\", \"/api/cast/scan\", {}, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "6ef091a667e99e86c9868711369b0c47ed843fd003c74f4e1ab636027650156a",
+    "source_sha256": "68142a67df858458b0a99ee2d19a16f1c18177ecbc0e40da49051e1fc8b2dc92",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
     "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."

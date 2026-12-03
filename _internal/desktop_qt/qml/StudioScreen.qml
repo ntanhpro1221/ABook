@@ -205,8 +205,8 @@ Item {
                 setSource(Qt.resolvedUrl("ProjectsScreen.qml"), {store: dataStore, objectName: "projectsScreen"})
                 Later.incubate(projectsLoader)
             }
-            visible: root.shownKey === "route:list"
-            enabled: visible
+            Reveal { target: projectsLoader; shown: root.shownKey === "route:list" }
+            enabled: root.shownKey === "route:list"
             Component.onCompleted: if (active) beginLoad()
             onActiveChanged: if (active) beginLoad()
             onStatusChanged: if (status === Loader.Loading) Later.incubate(projectsLoader)
@@ -264,8 +264,7 @@ Item {
         PendingIndicator {
             objectName: "studioLoading"
             anchors.centerIn: parent
-            pending: visible
-            visible: (root.shownKey === "route:list" && projectsLoader.status === Loader.Loading)
+            pending: (root.shownKey === "route:list" && projectsLoader.status === Loader.Loading)
                 || (root.shownKey === "route:project" && projectLoader.status === Loader.Loading)
                 || (root.shownKey === "route:new" && (!newLoader.item || newScreenLoader.status === Loader.Loading))
         }

@@ -1,5 +1,6 @@
 import "UiStrings.js" as S
 import "ValuePickerLogic.js" as Values
+import "TextWrap.js" as TextWrap
 import QtQuick
 import QtQuick.Controls.Basic as C
 import ABook
@@ -95,6 +96,7 @@ Column {
         SettingsItem {
             width: parent.width
             Column {
+                id: remoteList
                 width: parent.width; spacing: Theme.s8
                 Text {
                     width: parent.width; text: root.remoteProblem
@@ -118,17 +120,17 @@ Column {
                         readonly property var device: JSON.parse(json)
                         readonly property bool hasBook: Boolean(device.bookId) && device.chapterId !== null
                         readonly property bool pending: Boolean(root.remotePending[device.device])
-                        width: parent.width; spacing: Theme.s8
+                        width: remoteList.width; spacing: Theme.s8
                         Reveal { target: remoteRow; shown: remoteRow.present }
                         Timer { running: !remoteRow.present; interval: (Theme.reduceMotion ? Theme.motionReduced : Theme.motionFastOut) + 80; onTriggered: remoteRows.drop(remoteRow.rowId) }
                         objectName: "remoteDevice_" + device.device
                         Text {
-                            width: parent.width; text: remoteRow.device.name
+                            width: parent.width; text: TextWrap.keepDots(remoteRow.device.name)
                             color: Theme.text; font.pixelSize: Theme.sizeBody; font.weight: Theme.weightMedium; wrapMode: Text.Wrap
                         }
                         Text {
                             width: parent.width
-                            text: remoteRow.hasBook ? remoteRow.device.chapterTitle + " · " + remoteRow.device.bookTitle : S.s_chua_co_gi_adba6b1d
+                            text: TextWrap.keepDots(remoteRow.hasBook ? remoteRow.device.chapterTitle + "\u00a0·\u00a0" + remoteRow.device.bookTitle : S.s_chua_co_gi_adba6b1d)
                             color: Theme.text2; font.pixelSize: Theme.sizeBodySmall; wrapMode: Text.Wrap
                         }
                         Text {
@@ -161,7 +163,7 @@ Column {
                             Reveal { shown: remoteRow.hasBook && remoteRow.device.via === "cast" }
                             Text {
                                 width: parent.width; wrapMode: Text.Wrap
-                                text: S.s_hen_gio_ngu_21073488 + " · " + (!remoteRow.device.sleep ? S.s_tat_3286064e : remoteRow.device.sleep.kind === "chapter" ? S.s_het_chuong_f1d590bb : S.s_0_phut_2596d212(Math.ceil(remoteRow.device.sleep.left / 60)))
+                                text: S.s_hen_gio_ngu_21073488 + "\u00a0·\u00a0" + (!remoteRow.device.sleep ? S.s_tat_3286064e : remoteRow.device.sleep.kind === "chapter" ? S.s_het_chuong_f1d590bb : S.s_0_phut_2596d212(Math.ceil(remoteRow.device.sleep.left / 60)))
                                 color: Theme.text2; font.pixelSize: Theme.sizeBodySmall
                             }
                             Text { text: Values.formatNumber(Values.SPECS.speed, 1) + "×"; color: Theme.text2; font.pixelSize: Theme.sizeCaption }

@@ -131,6 +131,7 @@ Collapse {
                 }
             }
             Column {
+                id: downloadList
                 width: parent.width; spacing: Theme.s8
                 Reveal { shown: root.books.length > 0 }
                 Text { text: S.s_thu_vien_58145555; color: Theme.text; font.pixelSize: Theme.sizeBody; font.weight: Theme.weightMedium }
@@ -152,7 +153,7 @@ Collapse {
                             const ratio = status.bytes > 0 ? status.bytesDone / status.bytes : status.files > 0 ? status.filesDone / status.files : 0
                             return Math.max(0, Math.min(running || status.filesDone < status.files ? 0.99 : 1, ratio))
                         }
-                        width: parent.width; spacing: Theme.s4
+                        width: downloadList.width; spacing: Theme.s4
                         Reveal { target: downloadRow; shown: downloadRow.present }
                         Timer { running: !downloadRow.present; interval: (Theme.reduceMotion ? Theme.motionReduced : Theme.motionFastOut) + 80; onTriggered: deviceBookRows.drop(downloadRow.rowId) }
                         objectName: "deviceBook_" + modelData.id
@@ -176,7 +177,7 @@ Collapse {
                             width: parent.width; wrapMode: Text.Wrap
                             color: downloadRow.problem || downloadRow.status.error ? Theme.danger : Theme.text2
                             font.pixelSize: Theme.sizeCaption
-                            text: downloadRow.problem || downloadRow.status.error || (downloadRow.status.state === "done" ? S.s_da_tai_b7362bbf : downloadRow.running ? S.s_dang_tai_465b1987 + " · " + Math.floor(downloadRow.fraction * 100) + "%" : "")
+                            text: downloadRow.problem || downloadRow.status.error || (downloadRow.status.state === "done" ? S.s_da_tai_b7362bbf : downloadRow.running ? S.s_dang_tai_465b1987 + "\u00a0·\u00a0" + Math.floor(downloadRow.fraction * 100) + "%" : "")
                         }
                         Button {
                             kind: "ghost"; busy: downloadRow.working; enabled: downloadRow.status.state !== "done"

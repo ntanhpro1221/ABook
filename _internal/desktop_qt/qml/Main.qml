@@ -201,12 +201,14 @@ Window {
                 onGenerationChanged: win.cancelPendingNowPlaying()
             }
             PendingIndicator {
+                id: navigationPending
                 objectName: "navigationPendingIndicator"
                 delayMs: 0
                 z: 10
                 anchors.centerIn: stack
                 pending: stack.loading
-                visible: pending
+                TapShield { }
+                Reveal { shown: navigationPending.pending }
             }
             PlayerBar {
                 id: playerBar
@@ -266,11 +268,13 @@ Window {
                 }
             }
             PendingIndicator {
+                id: nowPlayingPending
                 objectName: "nowPlayingPendingIndicator"
                 delayMs: 0
                 anchors.centerIn: parent
                 pending: nowLoader.requestedOpen && nowLoader.status === Loader.Loading
-                visible: pending
+                TapShield { }
+                Reveal { shown: nowPlayingPending.pending }
             }
             PlayerNotice {
                 id: notice

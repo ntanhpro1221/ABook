@@ -141,7 +141,7 @@ Item {
                         objectName: "syncToggle"
                         width: parent.width
                         label: root.syncLabel
-                        hint: !root.sync ? "" : root.sync.enabled ? S.s_may_cung_mang_thay_may_nay_la_d52412f1 + root.sync.name + "”." + " · " + S.s_0_thiet_bi_da_ghep_2fe2b8a5((root.sync.devices || []).length)
+                        hint: !root.sync ? "" : root.sync.enabled ? S.s_may_cung_mang_thay_may_nay_la_d52412f1 + root.sync.name + "”." + "\u00a0·\u00a0" + S.s_0_thiet_bi_da_ghep_2fe2b8a5((root.sync.devices || []).length)
                             : root.failing ? (root.sync.error || S.s_chua_mo_duoc_cong_dong_bo_8f2a1744) : S.s_dang_tat_may_khac_khong_thay_may_nay_8924a002
                         hintColor: root.failing ? Theme.danger : Theme.text2
                         checked: root.wanted

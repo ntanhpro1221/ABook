@@ -11,7 +11,7 @@ def test_capabilities_default_to_implemented_1x_without_claiming_volume():
 
 @pytest.mark.parametrize("protocol", ["dlna", "gcast"])
 def test_discovered_devices_never_imply_variable_rate(protocol):
-    renderer = Renderer("id", "device", "speaker", "192.168.1.2", protocol=protocol)
+    renderer = Renderer("id", "device", "speaker", "203.0.113.2", protocol=protocol)
     row = CastPlayers._presence(renderer, None, None, 0)
     assert row["capabilities"]["rates"] == [1.0]
     assert not row["capabilities"]["volume"]

@@ -623,8 +623,9 @@ Item {
                     objectName: "nowContentSkeleton"
                     x: root.textX; y: root.textTop
                     width: root.textW; height: 96
-                    visible: root.open && !root.contentReady
-                    opacity: root.fade
+                    visible: opacity > 0
+                    opacity: root.open && !root.contentReady ? root.fade : 0
+                    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? Theme.motionReduced : Theme.motionFastOut } }
                     Column {
                         id: loadingLines
                         width: parent.width; spacing: Theme.s12
@@ -633,7 +634,7 @@ Item {
                             Rectangle {
                                 required property int index
                                 width: loadingLines.width * (index === 2 ? 0.6 : 1)
-                                height: 12; radius: 6; color: Theme.line
+                                height: 12; radius: height / 2; color: Theme.line
                             }
                         }
                     }
@@ -694,7 +695,7 @@ Item {
     component DeferredPopup: LazyPopup {
         id: deferred
         readonly property real shown: ready ? item.shown : 0
-        visible: contentAlive
+        Reveal { target: deferred; shown: deferred.contentAlive }
         QtObject {
             id: pendingLayer
         Component.onCompleted: Keep.hold(pendingLayer)

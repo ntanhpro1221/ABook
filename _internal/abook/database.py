@@ -4955,7 +4955,9 @@ class ProjectDB:
                     and not structural_override_valid
                 )
                 or (
-                    semantic_override is not None
+                    # Provenance remains mandatory even when the delivery field
+                    # itself no longer blocks acceptance under the audio policy.
+                    (semantic_override is not None or expected_semantic_override is not None)
                     and not semantic_override_valid
                 )
                 or (
@@ -5016,7 +5018,7 @@ class ProjectDB:
                         )),
                         ("structural_override", structural_override is not None
                          and not structural_override_valid),
-                        ("semantic_override", semantic_override is not None
+                        ("semantic_override", (semantic_override is not None or expected_semantic_override is not None)
                          and not semantic_override_valid),
                         ("source_kind_override", source_kind_override is not None
                          and not source_kind_override_valid),

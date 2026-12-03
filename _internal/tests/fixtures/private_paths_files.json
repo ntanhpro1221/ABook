@@ -1,6 +1,6 @@
 {
   "note": "leftfix ratchet: lines per tracked file that name the owner's machine (projects folder, profile folder, computer name, LAN address); counts only go down (tests/test_private_paths_ratchet.py)",
-  "count": 613,
+  "count": 595,
   "files": {
     ".claude/agents/abook-dev.md": {
       "folder": 1
@@ -34,9 +34,6 @@
     },
     "_internal/desktop_qt/tests/test_backend.cpp": {
       "folder": 1
-    },
-    "_internal/desktop_qt/tests/width/tst_d2_devices.qml": {
-      "lan": 13
     },
     "_internal/desktop_qt/tests/width/tst_d3.qml": {
       "lan": 1
@@ -583,9 +580,6 @@
     },
     "_internal/ui/scripts/prepare_ui.mjs": {
       "folder": 1
-    },
-    "_internal/ui/src/desktop/OtherComputers.dom.test.tsx": {
-      "lan": 5
     },
     "_internal/ui/src/desktop/computerRoutes.test.ts": {
       "lan": 3
