@@ -53,11 +53,11 @@ Item {
             const closed = createTemporaryObject(spyFactory, host, {target: modal, signalName: "closed"})
             const exited = createTemporaryObject(spyFactory, host, {target: modal, signalName: "exitFinished"})
             compare(exited.count, 0)
-            modal.show(); tryCompare(modal, "shown", 1)
+            modal.show(); tryVerify(() => modal.shown === 1)
             modal.close()
             compare(closed.count, 1); verify(modal.contentAlive); compare(exited.count, 0)
             modal.show()
-            tryCompare(modal, "shown", 1)
+            tryVerify(() => modal.shown === 1)
             compare(exited.count, 0)
             modal.close(); tryCompare(modal, "contentAlive", false)
             compare(exited.count, 1)
@@ -76,7 +76,7 @@ Item {
         }
         function test_popoverRelayoutAndStaleGuard() {
             const popup = createTemporaryObject(popFactory, host)
-            popup.show(); tryCompare(popup, "shown", 1)
+            popup.show(); tryVerify(() => popup.shown === 1)
             const panel = findChild(popup, "popoverPanel")
             const y = panel.y, height = panel.height, side = popup.below
             popup.bodyHeight = 470
@@ -94,7 +94,7 @@ Item {
         function test_reducedPopoverRelayoutFadesWithoutGeometryTween() {
             Theme.reduceMotion = true
             const popup = createTemporaryObject(popFactory, host)
-            popup.show(); tryCompare(popup, "shown", 1)
+            popup.show(); tryVerify(() => popup.shown === 1)
             const panel = findChild(popup, "popoverPanel")
             const y = panel.y, height = panel.height
             const geometryAlphas = []
@@ -127,11 +127,11 @@ Item {
             popup.show(); verify(popup.open)
             const owner = popup.item
             owner.retained = 7
-            tryCompare(owner, "shown", 1)
+            tryVerify(() => owner.shown === 1)
             popup.close(); verify(popup.contentAlive)
             tryCompare(popup, "contentAlive", false)
             popup.toggle(); compare(popup.item, owner); compare(owner.retained, 7)
-            tryCompare(owner, "shown", 1)
+            tryVerify(() => owner.shown === 1)
             owner.dismiss()
             tryCompare(popup, "contentAlive", false)
         }
@@ -148,7 +148,7 @@ Item {
             compare(Nav.layers.length,1)
             tryCompare(popup,"ready",true)
             compare(popup.item.open,false)
-            popup.show(); tryCompare(popup.item,"shown",1)
+            popup.show(); tryVerify(() => popup.item.shown === 1)
             compare(Nav.layers.length,2)
             Nav.back(); compare(underlyingClosed,0)
             tryCompare(popup,"contentAlive",false)
@@ -313,10 +313,11 @@ Item {
             stack.show(0); tryCompare(stack, "busy", false)
             const original = stack.topPage(0)
             for (let cycle=0; cycle<8; ++cycle) {
+                qtAnimationClock.begin()
                 stack.push(pageFactory); tryCompare(stack, "depth", 2)
-                wait(65)
+                verify(qtAnimationClock.advanceUntil(() => stack.animating, 1000))
                 verify(stack.animating)
-                stack.pop(); tryCompare(stack, "busy", false)
+                stack.pop(); qtAnimationClock.end(); tryCompare(stack, "busy", false)
                 compare(stack.topPage(0), original)
                 compare(stack.livePages, 1)
                 tryCompare(stack, "compositeBytes", 0)
@@ -378,7 +379,7 @@ Item {
             compare(delayed.delayMs,180)
             delayed.pending = true; compare(delayed.shown,false)
             delayed.pending = false
-            wait(200)
+            wait(200) // fixed: proves absence - cancelled feedback never appears
             compare(delayed.shown,false,"a cancelled delayed request cannot show later")
         }
         function test_iconInterruptPreservesPaintedWeightsAndBounds() {
@@ -396,11 +397,12 @@ Item {
         function test_activityTracksAncestorOpacityAndWanted() {
             const box = createTemporaryObject(vuFactory, host)
             tryVerify(() => box.vu.phase > 0)
-            box.opacity = 0; wait(50)
-            const phase = box.vu.phase; wait(60); compare(box.vu.phase, phase)
-            box.opacity = 1; tryVerify(() => box.vu.phase !== phase)
-            box.vu.wanted = false; wait(50)
-            const stopped = box.vu.phase; wait(60); compare(box.vu.phase, stopped)
+            box.opacity = 0
+            qtAnimationClock.begin()
+            const phase = box.vu.phase; qtAnimationClock.step(60); compare(box.vu.phase, phase)
+            box.opacity = 1; qtAnimationClock.step(60); verify(box.vu.phase !== phase)
+            box.vu.wanted = false
+            const stopped = box.vu.phase; qtAnimationClock.step(60); compare(box.vu.phase, stopped)
         }
         function test_windowModeReversalUsesCurrentClock() {
             const window = createTemporaryObject(windowFactory, host)

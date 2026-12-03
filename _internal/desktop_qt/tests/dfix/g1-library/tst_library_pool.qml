@@ -45,10 +45,10 @@ Item {
             tryVerify(() => page.shownSections.length === 1 && page.shownSections[0].books[0].bookId === "two")
             page.queueQuery("tap 10"); page.queueQuery("other"); page.queueQuery("tap 2")
             tryCompare(page, "query", "tap 2")
-            wait(100)
+            wait(100) // fixed: proves absence - superseded or cancelled queries never publish
             compare(page.shownSections[0].books[0].bookId, "two")
             page.books = books.concat(Array.from({length: 200}, (_, i) => ({bookId: "extra" + i, title: "Unrelated"})))
-            page.queueQuery("other"); page.cancelQuery(); wait(100)
+            page.queueQuery("other"); page.cancelQuery(); wait(100) // fixed: proves absence - superseded or cancelled queries never publish
             compare(page.query, "tap 2")
             const filters = findChild(page, "libraryFilters")
             verify(filters !== null); verify(findChild(filters, "filterUnderline") !== null)
@@ -123,7 +123,7 @@ Item {
             tryVerify(() => list.itemAtIndex(0) !== null)
             const anchor = findChild(list.itemAtIndex(0), "chapterMore")
             page.openChapterMenu(anchor, {chapterId: 1, title: "Chapter 1", fullTitle: "Chapter 1", playable: true, done: false})
-            tryCompare(menu, "shown", 1)
+            tryVerify(() => menu.shown === 1)
             const loader = findChild(page, "chapterMenuContent"), first = loader.item
             verify(first !== null)
             qtAnimationClock.begin()

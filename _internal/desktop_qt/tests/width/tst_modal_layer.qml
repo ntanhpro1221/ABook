@@ -130,6 +130,10 @@ Item {
         // LazyPopup builds its layer on first use; build every one so each layer is still checked
         function materialize(item) {
             if (!item) return
+            // An active Loader can expose a partially built root before its
+            // nested layers have completed. Inspect only completed owners.
+            if (item instanceof Loader && item.active && (item.sourceComponent !== null || String(item.source) !== ""))
+                tryCompare(item, "status", Loader.Ready)
             if (typeof item.ensure === "function" && item.sourceComponent !== undefined) {
                 item.ensure()
                 tryCompare(item, "ready", true)
@@ -146,7 +150,10 @@ Item {
             if (made.width === 0) { made.width = host.width; made.height = host.height }      // màn dựng riêng không có chỗ neo: cho đủ khổ cửa sổ
             if (factory === studioScreen) {
                 made.openProject("layer-fixture")
-                tryVerify(function() { return findChild(made, "projectScreen") !== null })
+                const projectOwner = findChild(made, "studioProjectLoader")
+                verify(projectOwner !== null)
+                tryCompare(projectOwner, "status", Loader.Ready)
+                verify(findChild(made, "projectScreen") !== null)
             }
             materialize(made)
             const own = ModalLayer.layersIn(root(), []).filter(layer => known.indexOf(layer) < 0)

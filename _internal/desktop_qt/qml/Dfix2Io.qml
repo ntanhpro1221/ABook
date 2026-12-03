@@ -4,6 +4,7 @@ import ABook
 // One replaceable operation per owner; the shared DesktopApi bounds physical workers.
 QtObject {
     id: root
+        Component.onCompleted: Keep.hold(root)
     objectName: "g2Io"
     property var api: DesktopApi
     property int generation: 0

@@ -83,17 +83,17 @@ private slots:
             QVERIFY2(outer.right <= nativeWork.x()+nativeWork.width() && outer.bottom <= nativeWork.y()+nativeWork.height(), "outer edge escapes the work area");
         };
         apply(QRectF(-2000,-2000,1280,800));
-        window.show(); QTest::qWait(30);
-        apply(window.geometry()); QTest::qWait(20); inspect("open");
-        apply(QRectF(6000,6000,8000,8000)); QTest::qWait(20); inspect("oversize-offscreen-restore");
-        window.showMinimized(); QTest::qWait(10); window.showNormal();
-        apply(QRectF(-900,-900,1280,800)); QTest::qWait(20); inspect("minimize-restore");
-        apply(QRectF(0,0,1,1)); QTest::qWait(20); inspect("minimum-resize");
+        window.show(); QVERIFY(QTest::qWaitForWindowExposed(&window));
+        apply(window.geometry()); QCoreApplication::processEvents(); inspect("open");
+        apply(QRectF(6000,6000,8000,8000)); QCoreApplication::processEvents(); inspect("oversize-offscreen-restore");
+        window.showMinimized(); QTRY_COMPARE(window.visibility(), QWindow::Minimized); window.showNormal(); QVERIFY(QTest::qWaitForWindowExposed(&window));
+        apply(QRectF(-900,-900,1280,800)); QCoreApplication::processEvents(); inspect("minimize-restore");
+        apply(QRectF(0,0,1,1)); QCoreApplication::processEvents(); inspect("minimum-resize");
         apply(QRectF(0,0,8000,8000));
         nativeWork.setSize(QSize(physical.width()-180,physical.height()-100));
         QWindowSystemInterface::handleScreenGeometryChange(screen,nativeScreen,nativeWork);
         QWindowSystemInterface::flushWindowSystemEvents();
-        QTest::qWait(20); inspect("workarea-shrink-signal");
+        QCoreApplication::processEvents(); inspect("workarea-shrink-signal");
 #ifndef G0_MATRIX_BASELINE
         QSignalSpy changes(&chrome, &WindowChrome::workAreaChanged);
         // Process-local notification wiring, not a claim of physical hotplug.
@@ -105,7 +105,7 @@ private slots:
         changes.clear();
         QMetaObject::invokeMethod(qGuiApp, "screenRemoved", Qt::DirectConnection, Q_ARG(QScreen *, screen));
         QCOMPARE(changes.count(), 1);
-        QTest::qWait(20); inspect("display-notification-refit");
+        QCoreApplication::processEvents(); inspect("display-notification-refit");
 #endif
         window.hide();
         QWindowSystemInterface::handleScreenGeometryChange(screen,

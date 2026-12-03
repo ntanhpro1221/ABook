@@ -30,6 +30,7 @@ Item {
     function cancelVoiceAlert() { ++voiceAlertGeneration; voice.dismiss(); Nav.closedLayer(voiceAlertPending) }
     QtObject {
         id: voiceAlertPending
+        Component.onCompleted: Keep.hold(voiceAlertPending)
         function close() { root.cancelVoiceAlert() }
         function dismiss() { root.cancelVoiceAlert() }
     }
@@ -173,6 +174,7 @@ Item {
         id: deferred
         QtObject {
             id: pendingLayer
+        Component.onCompleted: Keep.hold(pendingLayer)
             function close() { deferred.close() }
             function dismiss() { deferred.dismiss() }
         }

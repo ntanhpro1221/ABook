@@ -22,6 +22,17 @@ Item {
     property bool _creating: false
     property bool _dispatching: false
     property var _incubator: null
+    property bool _disposing: false
+    Component.onDestruction: {
+        _disposing = true
+        ++generation
+        ++_captureGeneration
+        _pending = null
+        // The wrapper is owned by this stack. Its destruction retires the
+        // unfinished tree; the JS incubator must stop calling into this context.
+        if (_incubator) _incubator.onStatusChanged = null
+        _incubator = null
+    }
     property var _pending: null
     property bool _capturing: false
     property Item _composite: null
@@ -194,8 +205,10 @@ Item {
         Later.incubate(root)
         let delivered = false
         const complete = function(status) {
+            if (!root || root._disposing || !wrapper) return
             if (delivered || (status !== Component.Ready && status !== Component.Error)) return
             delivered = true
+            incubator.onStatusChanged = null
             root._incubator = null
             root._creating = false
             if (status === Component.Ready && request.generation === root.generation) {
@@ -209,6 +222,7 @@ Item {
                     } catch (error) {
                         wrapper.destroy(); root.failed("Cache state restore failed: " + error); root._drain(); return
                     }
+                    if (!root || root._disposing) return
                     if (request.generation !== root.generation) { wrapper.destroy(); root._drain(); return }
                     const states = Object.assign({}, root._savedStates); delete states[request.index]; root._savedStates = states
                 }
@@ -217,7 +231,7 @@ Item {
                 wrapper.destroy()
                 if (status === Component.Error && request.generation === root.generation) root.failed("Page incubation failed")
             }
-            root._drain()
+            if (root && !root._disposing) root._drain()
         }
         incubator.onStatusChanged = complete
         complete(incubator.status)
@@ -237,7 +251,7 @@ Item {
         if (containerMotion.running) containerMotion.pause()
         const mine = ++_captureGeneration
         const started = root.grabToImage(function(result) {
-            if (mine !== root._captureGeneration) { Later.releaseGrab(result); return }
+            if (!root || root._disposing || mine !== root._captureGeneration) { Later.releaseGrab(result); return }
             seq.stop(); slide.stop(); containerMotion.stop()
             const retired = root._destroyOut ? root._out : null
             for (const wrapper of [root._out, root._in]) if (wrapper) wrapper.visible = false

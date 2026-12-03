@@ -18,7 +18,7 @@ WindowLayer {
     onOpenChanged: {
         const generation = ++lifetimeGeneration
         _exitPending = !open
-        if (!open && shown === 0) Qt.callLater(function() { root._finishExit(generation) })
+        if (!open && shown === 0) Later.call(root, function() { root._finishExit(generation) })
     }
     function _finishExit(generation) {
         if (generation !== lifetimeGeneration || open || shown !== 0 || !_exitPending) return

@@ -14,6 +14,8 @@ Loader {
     property int generation: 0
     property bool _requestedOpen: false
     property var _callbacks: []
+    property bool _disposing: false
+    Component.onCompleted: Keep.hold(root)
     // Opt in only when the caller does not already own a pending Back layer.
     // Ready owners still register/close their own Nav layer and close guard.
     property bool capturePendingBack: false
@@ -24,7 +26,12 @@ Loader {
         } else Nav.closedLayer(_pendingBackLayer)
     }
     onCapturePendingBackChanged: _syncPendingBack()
-    Component.onDestruction: Nav.closedLayer(_pendingBackLayer)
+    Component.onDestruction: {
+        _disposing = true
+        ++generation
+        _callbacks = []
+        Nav.closedLayer(_pendingBackLayer)
+    }
     signal failed()
     function ensure(done) {
         if (ready) { if (done) done(item); return item }
@@ -60,7 +67,8 @@ Loader {
         _syncPendingBack()
         const callbacks = _callbacks
         _callbacks = []
-        for (const callback of callbacks) if (callback.generation === generation) callback.done(item)
+        for (const callback of callbacks)
+            if (root && !root._disposing && root.ready && callback.generation === root.generation) callback.done(root.item)
     }
     onStatusChanged: {
         if (status === Loader.Loading) Later.incubate(root)

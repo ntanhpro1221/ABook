@@ -67,7 +67,7 @@ private slots:
             const auto callback = engine.evaluate(QStringLiteral("(function(r) { ioCount++; ioResult = r; ioGui = ioProbe.ioOnGui(); })"));
             QVERIFY(api->fileBase64Async(path, callback, this) > 0);
             QCOMPARE(engine.globalObject().property(QStringLiteral("ioCount")).toInt(), 0);
-            QTRY_COMPARE_WITH_TIMEOUT(engine.globalObject().property(QStringLiteral("ioCount")).toInt(), 1, 10000);
+            QTRY_COMPARE(engine.globalObject().property(QStringLiteral("ioCount")).toInt(), 1);
             const auto result = engine.globalObject().property(QStringLiteral("ioResult"));
             QVERIFY(result.property(QStringLiteral("ok")).toBool());
             QVERIFY(engine.globalObject().property(QStringLiteral("ioGui")).toBool());
@@ -102,7 +102,6 @@ private slots:
     void ioErrorsAndImageParity() {
         QTemporaryDir dir;
         auto waitResult = [&](int) {
-            QTest::qWait(1);
             QTRY_VERIFY(!engine.globalObject().property(QStringLiteral("ioResult")).isNull());
         };
         const auto callback = engine.evaluate(QStringLiteral("(function(r) { ioResult = r; })"));

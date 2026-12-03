@@ -7,6 +7,8 @@
 #include "timing.h"
 
 #include "keep.h"
+#include "uiactivitystate.h"
+#include "windowlayerhost.h"
 #include "later.h"
 #include "fakes.h"
 #include "player.h"
@@ -41,6 +43,8 @@ int main(int argc, char **argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     qputenv("QML_IMPORT_PATH", QUICK_TEST_SOURCE_DIR "/stub");
     qmlRegisterSingletonType<Keep>("ABook", 1, 0, "Keep", [](QQmlEngine *, QJSEngine *) -> QObject * { return new Keep; });
+        qmlRegisterType<UiActivityState>("ABook", 1, 0, "UiActivityState");
+        qmlRegisterType<WindowLayerHost>("ABook", 1, 0, "WindowLayerHost");
     qmlRegisterSingletonType<Later>("ABook", 1, 0, "Later", [](QQmlEngine *, QJSEngine *) -> QObject * { return new Later; });
     qmlRegisterType<SmoothWheel>("ABook", 1, 0, "SmoothWheel");
     SidebarSetup setup;

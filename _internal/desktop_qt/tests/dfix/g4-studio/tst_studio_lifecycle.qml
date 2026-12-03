@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../../width/VisualReady.js" as VisualReady
 import ABook
 import "../../../qml" as App
 import "../../../qml/ScriptLogic.js" as Script
@@ -115,12 +116,12 @@ Item {
             store.libraryData = {books: [book("a"), book("b"), book("c")], rootMissing: false}
             store.libraryLoading = false
             const page = createTemporaryObject(projectsFactory, host, {store: store})
-            wait(100)
+            VisualReady.waitForSettledFrame(this, host.Window.window, page, qtVisualReady)
             const row = findChild(page, "projectCell_book:a"), neighbor = findChild(page, "projectCell_book:b")
             verify(row && neighbor); const y = neighbor.y, title = row.row.book.title
             qtAnimationClock.begin()
             store.libraryData = {books: [book("b"), book("c")], rootMissing: false}
-            wait(0)
+            page.list.forceLayout()
             compare(row.row.book.title, title); fuzzyCompare(neighbor.y, y, 1)
             tick(24)
             if (row.opacity > 0) compare(row.row.book.title, title)
@@ -129,7 +130,9 @@ Item {
             if (row.opacity > 0) compare(row.row.book.title, title)
             tick(300)
             store.libraryData = {books: [Object.assign(book("b"), {title: "Updated"}), book("c")], rootMissing: false}
-            compare(neighbor.row.book.title, "Updated")
+            tryVerify(() => neighbor.row.book.title === "Updated")
+            compare(findChild(page, "projectCell_book:b"), neighbor, "the surviving key keeps its owner")
+            compare(neighbor.retiring, false)
             compare(page.rowKeys.count, 2)
         }
         function cells(item) {
@@ -152,7 +155,7 @@ Item {
             const started = Date.now()
             while (loader.status !== Loader.Ready && Date.now() - started < 10000) {
                 largest = Math.max(largest, cells(loader).length)
-                wait(1)
+                wait(1) // fixed: samples timing - sample delegate residency or retained content during each real fade/incubation poll
             }
             compare(loader.status, Loader.Ready)
             const page = loader.item, list = page.list
@@ -197,7 +200,7 @@ Item {
             let started = Date.now()
             while (normal.opacity > 0 && Date.now() - started < 3000) {
                 compare(normal.item, original, "Normal content must outlive every positive fade sample")
-                wait(1)
+                wait(1) // fixed: samples timing - sample delegate residency or retained content during each real fade/incubation poll
             }
             compare(normal.opacity, 0); compare(normal.item, null)
             const outgoing = broken.item
@@ -207,7 +210,7 @@ Item {
             started = Date.now()
             while (broken.opacity > 0 && Date.now() - started < 3000) {
                 compare(broken.item, outgoing, "Broken content must outlive every positive fade sample")
-                wait(1)
+                wait(1) // fixed: samples timing - sample delegate residency or retained content during each real fade/incubation poll
             }
             compare(broken.opacity, 0); compare(broken.item, null)
             verify(normal.item)
@@ -232,7 +235,7 @@ Item {
             findChild(page, "projectMenu").picked("rename")
             verify(Nav.layers.length > 0)
             verify(Nav.back())
-            wait(200)
+            wait(200) // fixed: proves absence - cancelled dialog cannot publish a late owner
             compare(page.dialogs, null); compare(Nav.layers.length, 0)
         }
         function test_precastAndSourcePrimaryOwnership() {

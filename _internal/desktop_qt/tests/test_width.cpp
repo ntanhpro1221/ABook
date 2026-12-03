@@ -7,6 +7,8 @@
 #include "readalong.h"
 #include "glyphaudit.h"
 #include "keep.h"
+#include "uiactivitystate.h"
+#include "windowlayerhost.h"
 #include "smoothwheel.h"
 #include "later.h"
 #include "appfonts.h"
@@ -448,6 +450,8 @@ public slots:
         qmlRegisterType<BookDetail>("ABook", 1, 0, "BookDetail");
         qmlRegisterSingletonType<Later>("ABook", 1, 0, "Later", [](QQmlEngine *, QJSEngine *) -> QObject * { return new Later; });
         qmlRegisterSingletonType<Keep>("ABook", 1, 0, "Keep", [](QQmlEngine *, QJSEngine *) -> QObject * { return new Keep; });
+        qmlRegisterType<UiActivityState>("ABook", 1, 0, "UiActivityState");
+        qmlRegisterType<WindowLayerHost>("ABook", 1, 0, "WindowLayerHost");
         qmlRegisterType<SmoothWheel>("ABook", 1, 0, "SmoothWheel");
         qmlRegisterSingletonInstance("ABook", 1, 0, "Player", player.get());
         qmlRegisterSingletonInstance("ABook", 1, 0, "ReadAlong", read.get());

@@ -75,8 +75,8 @@ Item {
             if (root.peer === "" && (!item || item.reveal === 0)) retainDuringExit = false
         }
         onLoaded: { retainDuringExit = true; releaseIfClosed() }
-        Connections { target: root; function onPeerChanged() { bar.releaseIfClosed() } }
-        Connections { target: bar.item; function onRevealChanged() { bar.releaseIfClosed() } }
+        Listen { target: root; function onPeerChanged() { bar.releaseIfClosed() } }
+        Listen { target: bar.item; function onRevealChanged() { bar.releaseIfClosed() } }
         sourceComponent: PeerBar {
             objectName: "peerBar"
             width: root.width
@@ -190,7 +190,7 @@ Item {
                 root.applyNewIntent()
             }
         }
-        Connections {
+        Listen {
             target: newLoader.item
             function onCreated(id) { root.openProject(id) }
             function onLeaveRequested(id) { if (id) root.openProject(id); else root.goList() }
@@ -211,7 +211,7 @@ Item {
             onActiveChanged: if (active) beginLoad()
             onStatusChanged: if (status === Loader.Loading) Later.incubate(projectsLoader)
         }
-        Connections {
+        Listen {
             target: projectsLoader.item
             function onProjectOpened(id) { root.openProject(id) }
             function onNewRequested() { root.openNew("", "") }
@@ -234,7 +234,7 @@ Item {
                 if (root.pendingTab !== "") { item.pickTab(root.pendingTab); root.pendingTab = "" }
             }
         }
-        Connections {
+        Listen {
             target: projectLoader.item
             function onBackRequested() { root.goList() }
             function onListenRequested(id) { root.listen(id) }
@@ -255,7 +255,7 @@ Item {
             onActiveChanged: if (active) beginLoad()
             onStatusChanged: if (status === Loader.Loading) Later.incubate(newScreenLoader)
         }
-        Connections {
+        Listen {
             target: newScreenLoader.item
             function onSetupRequested() { root.goList() }
             function onProjectRequested(id) { root.openProject(id) }

@@ -76,6 +76,7 @@ Window {
     }
     QtObject {
         id: nowRequestLayer
+        Component.onCompleted: Keep.hold(nowRequestLayer)
         function close() { win.cancelPendingNowPlaying() }
         function dismiss() { win.cancelPendingNowPlaying() }
     }
@@ -330,7 +331,7 @@ Window {
         function openFile() { invoke(owner => owner.openFile()) }
     }
     // Construct book actions on first use, then retain their state and pending
-    // requests for the window's lifetime. Loading is synchronous before begin().
+    // requests for the window's lifetime. Invocation waits for the async owner before begin().
     Dfix0Deferred {
         id: editBook
         objectName: "editBookLoader"

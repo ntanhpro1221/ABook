@@ -114,6 +114,21 @@ def test_shared_anchors_hold_themselves():
         assert f"Keep.hold({owner})" in (QML / name).read_text(encoding="utf-8"), name
 
 
+def layer_name_collisions(root=QML):
+    """Item.layer is Qt's rendering API, so an id must not reuse that name."""
+    return [f"{path.name}:{text.count(chr(10), 0, match.start()) + 1}"
+            for path in sorted(root.glob("*.qml"))
+            for text in [_strip(path.read_text(encoding="utf-8"))]
+            for match in re.finditer(r"\bid\s*:\s*layer\b", text)]
+
+
+def test_qml_ids_do_not_shadow_the_native_layer_api(tmp_path):
+    assert layer_name_collisions() == []
+    (tmp_path / "Bad.qml").write_text("Item { QtObject { id: layer } }", encoding="utf-8")
+    (tmp_path / "Good.qml").write_text("Item { QtObject { id: editLayer } } // id: layer", encoding="utf-8")
+    assert layer_name_collisions(tmp_path) == ["Bad.qml:1"]
+
+
 HANDLER_ROOT = re.compile(r"^(\w*Handler)\s*\{", re.M)
 
 

@@ -106,6 +106,7 @@ Rectangle {
         id: output
         QtObject {
             id: pendingOutput
+        Component.onCompleted: Keep.hold(pendingOutput)
             function close() { output.close() }
             function dismiss() { output.dismiss() }
         }

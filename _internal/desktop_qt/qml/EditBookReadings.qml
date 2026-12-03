@@ -51,17 +51,17 @@ Column {
         })
     }
     QtObject {
-        id: layer
-        Component.onCompleted: Keep.hold(layer)
+        id: editLayer
+        Component.onCompleted: Keep.hold(editLayer)
         property bool on: false
         function close() { root.closeEdit() }
     }
     function openEdit(item) {
         if (editing === item.surface) { closeEdit(); return }
         editing = item.surface; draft = item.spoken
-        if (!layer.on) { layer.on = true; Nav.openLayer(layer) }
+        if (!editLayer.on) { editLayer.on = true; Nav.openLayer(editLayer) }
     }
-    function closeEdit() { editing = ""; if (layer.on) { layer.on = false; Nav.closedLayer(layer) } }
+    function closeEdit() { editing = ""; if (editLayer.on) { editLayer.on = false; Nav.closedLayer(editLayer) } }
     Component.onCompleted: load()
     Component.onDestruction: closeEdit()
 

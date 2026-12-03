@@ -47,7 +47,9 @@ FocusScope {
         // Chỉ thêm / bỏ / dời đúng hàng đổi: hàng còn lại giữ nguyên bản (chỗ cuộn, rê chuột, phần đang mở)
         for (let i = rowModel.count - 1; i >= 0; --i) if (!byKey[rowModel.get(i).key]) {
             const outgoing = list.itemAtIndex(i)
-            if (outgoing) outgoing.retiring = true
+            // Model notifications can precede ListView's next layout. An old
+            // index may still name a survivor; only retire the removed key.
+            if (outgoing && outgoing.key === rowModel.get(i).key) outgoing.retiring = true
             rowModel.remove(i)
         }
         tableData = {rows: rows, byKey: byKey}
@@ -343,7 +345,7 @@ FocusScope {
         Component.onDestruction: if (layerOpen) Nav.closedLayer(pendingDialog)
     }
     onVisibleChanged: if (!visible) dialogsLoader.cancel()
-    Connections {
+    Listen {
         target: dialogsLoader.item
         function onListenRequested(id) { root.listenRequested(id) }
         function onNewProjectRequested(mode, id) { root.newProjectRequested(mode, id) }

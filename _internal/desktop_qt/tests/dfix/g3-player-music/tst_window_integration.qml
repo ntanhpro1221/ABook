@@ -42,8 +42,8 @@ TestCase {
         compare(win.nowPlaying,originalNow,"warm expansion reuses the current owner")
         compare(Player.bookId,book);compare(Player.chapterId,chapter);compare(Player.clock.position,cursor)
         win.closeNowPlaying()
-        tryCompare(originalNow,"p",0)
-        wait(10100)
+        tryVerify(() => originalNow.p === 0)
+        tryVerify(()=>win.nowPlaying === null, 10100)
         compare(win.nowPlaying,null,"the closed owner must leave after Main's 8000 ms TTL")
         verify(Player.loaded);compare(Player.bookId,book);compare(Player.clock.position,cursor)
     }

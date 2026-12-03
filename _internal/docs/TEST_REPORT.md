@@ -1,12 +1,30 @@
 # Test report
 
-## 2026-12-02 - 0.4.181 integration validation
+## 2026-12-02 to 2026-12-03 - 0.4.181 integration validation
 
 P4 starts from v0.4.180 and integrates devices/cast, Studio/books, quality and UI/player in a separate worktree.
 The quality implementation changes intentionally from `87aeb22a5ad5ccd33f9eb7f865f30dffb1d1a60785df01a22da70b36de6fa476`
 to `26aee0e5552bae39eb99716864dc81d5a9bbaf6351dc68b3f7f3f9666b5eabf3` (85 entries). Version bump to 0.4.181 preserves the latter hash.
 
 Local evidence before the release campaign:
+
+- Async Qt teardown: ScreenStack disconnects incubation completion and rejects callbacks after disposal; ContentSlide retires
+  pending readbacks and LazyPopup discards callbacks whose owner has unloaded. Interactive no longer stores its scan API in a
+  nonvisual object named like Item.layer. EditBookReadings uses an explicit edit-layer identity. UiActivity keeps target guards,
+  exposure and resume state in native storage, including when QML MemberData has gone. WindowLayer resolves the window through
+  its visual ancestors outside a binding, preserving its declaration owner while an asynchronous creator changes its parent.
+  The shared ownership scan also covers pending Back layers and loader signal listeners; Popover schedules exit work with its owner.
+  Both asynchronous action/popup wrappers retain their own JS state when a loaded layer leaves their visual children and release
+  that anchor with the declaring owner.
+  The lifecycle suite exercises real incubation/readback interruption, collection, lost storage, popup invalidation and all five
+  asynchronously created cast dialogs. Activity signal callbacks may replace the target or cancel resumption; state is read again
+  after those callbacks. WindowLayerHost observes native parent/window signals through the ancestry, including a declaration
+  that joins a window after incubation. The repository scan rejects QML ids that shadow the native layer API.
+  Layer audits wait for every active Loader to reach Ready; finding an incubating root is insufficient. Studio tab selection
+  waits for its control within the existing shared budget. The desktop diagnostic tests use visual readiness or the test clock
+  instead of sleeps; explicitly timed absence and residency sampling windows keep their original duration.
+  Rapid project-list updates validate the removed key before marking a delegate retired, so a stale ListView index cannot freeze
+  a surviving row's payload. The regression checks the retained owner, its updated payload and its nonretiring state.
 
 - Cold Qt route and popup tests wait for the real asynchronous owner before checking actions, geometry and pixels.
   Regression controls reject an abruptly released peer bar, a missing initial export underline and fewer than four complete

@@ -13,6 +13,7 @@ Item {
     property var pending: null
     property int generation: 0
     property bool capturing: false
+    property bool disposing: false
     property var queuedApply: null
     property bool queuedBackwards: false
     readonly property bool running: capturing || movement.running
@@ -20,7 +21,12 @@ Item {
     clip: true
     z: 90
     onVisibleChanged: if (!visible) complete()
-    Component.onDestruction: if (image) Later.releaseGrab(image)
+    Component.onDestruction: {
+        disposing = true
+        ++generation
+        pending = null; queuedApply = null
+        if (image) Later.releaseGrab(image)
+    }
 
     function _setImage(next) {
         const previous = image
@@ -57,7 +63,7 @@ Item {
         capturing = true
         const mine = ++generation
         const started = source.grabToImage(function(result) {
-            if (mine !== root.generation) { Later.releaseGrab(result); return }
+            if (!root || root.disposing || mine !== root.generation) { Later.releaseGrab(result); return }
             movement.stop()
             root.direction = root.queuedBackwards ? -1 : 1
             root.from = nextFrom
@@ -65,6 +71,7 @@ Item {
             root.phase = 0
             const next = root.pending; root.pending = null
             if (next) next()
+            if (!root || root.disposing) return
             root.capturing = false
             movement.restart()
         })

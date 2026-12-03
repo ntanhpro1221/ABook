@@ -697,6 +697,7 @@ Item {
         visible: contentAlive
         QtObject {
             id: pendingLayer
+        Component.onCompleted: Keep.hold(pendingLayer)
             function close() { deferred.close() }
             function dismiss() { deferred.dismiss() }
         }

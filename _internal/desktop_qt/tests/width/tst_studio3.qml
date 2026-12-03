@@ -17,6 +17,22 @@ Item {
     // Hộp / bảng nổi và hộp chọn đều nằm dưới gốc cửa sổ (WindowLayer, Overlay)
     readonly property var overlay: Window.window ? Window.window.contentItem : null
     Component { id: studioFactory; StudioScreen {} }
+    Component {
+        id: deferredTabFactory
+        Item {
+            id: page
+            width: 300; height: 100
+            property string shownTab: "overview"
+            property alias projectScreenList: list
+            Item { id: list }
+            Timer { interval: 50; running: true; onTriggered: tabs.active = true }
+            Loader {
+                id: tabs
+                active: false
+                sourceComponent: Button { objectName: "tab_work"; text: "Work"; onClicked: page.shownTab = "work" }
+            }
+        }
+    }
 
     TestCase {
         id: test
@@ -264,14 +280,23 @@ Item {
         }
         function screenOf(page) { return page.projectScreenList.parent }
         function pickTab(page, tab) {
+            const deadline = Date.now() + 3000
+            tryVerify(function() { return has(page, "tab_" + tab) }, Math.max(0, deadline - Date.now()), "tab owner must be ready")
             one(page, "tab_" + tab).clicked()
-            tryCompare(screenOf(page), "shownTab", tab, 3000)
+            tryCompare(screenOf(page), "shownTab", tab, Math.max(0, deadline - Date.now()))
         }
         function counts(page) { return one(page, "projectTabs").counts }
         function cards(page) { return all(page, "workCard").filter(shown) }
         function titles(page) { return cards(page).map(c => one(c, "workTitle").text) }
         function reviewRows(page) { return all(page, "reviewRow").filter(shown) }
         function inboxOf(page) { return one(page, "workInbox") }
+
+        function test_tabSelectionWaitsForItsOwner() {
+            const page = createTemporaryObject(deferredTabFactory, host)
+            compare(all(page, "tab_work").length, 0)
+            pickTab(page, "work")
+            compare(page.shownTab, "work")
+        }
 
         // ================= 1. ba con số trên nhãn tab =================
         function test_tabCountsFollowOpenWorkReviewAndInbox() {

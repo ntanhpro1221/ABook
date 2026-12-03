@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../../width/VisualReady.js" as VisualReady
 import ABook
 
 Item {
@@ -38,10 +39,10 @@ Item {
         function test_removeKeepsPayloadAndAnimatesDisplacement() {
             const screen = createTemporaryObject(musicFactory, host)
             verify(screen !== null)
-            wait(150)
+            VisualReady.waitForSettledFrame(this, host.Window.window, host, qtVisualReady)
             screen.savedList = {tracks: tracks(), count: 4}
             const view = savedView(screen)
-            tryCompare(view, "count", 4); wait(250)
+            tryCompare(view, "count", 4); VisualReady.waitForSettledFrame(this, host.Window.window, view, qtVisualReady)
             const removed = view.itemAtIndex(1), survivor = view.itemAtIndex(2)
             verify(removed !== null && survivor !== null)
             const oldY = survivor.y, payload = removed.track.title
@@ -63,7 +64,7 @@ Item {
         }
         function test_tabPreservesOutgoingGeometryAndReducedFade() {
             const screen = createTemporaryObject(musicFactory, host)
-            verify(screen !== null); wait(150)
+            verify(screen !== null); VisualReady.waitForSettledFrame(this, host.Window.window, host, qtVisualReady)
             screen.savedList = {tracks: tracks(), count: 4}
             const view = savedView(screen), oldY = view.mapToItem(host,0,0).y
             const oldModel = view.model
@@ -108,7 +109,7 @@ Item {
             Player.open("width",1,0,true); Player.pause()
             const page = createTemporaryObject(nowFactory,host,{width:792})
             verify(page !== null)
-            page.show(); tryCompare(page,"p",1)
+            page.show(); tryVerify(() => page.p === 1)
             tryCompare(page,"contentReady",true)
             Theme.reduceMotion = true
             const title = findChild(page,"nowChapterTitle")
@@ -139,7 +140,7 @@ Item {
             const generation = bar.voiceAlertGeneration
             Player.close()
             verify(bar.voiceAlertGeneration > generation)
-            wait(300)
+            wait(300) // fixed: proves absence - a stale voice alert cannot open a popup
             verify(!Nav.popupOpen, "a stale alert must not open over a closed/new session")
         }
         function test_backCancelsPendingPopupWithoutClosingNowPlaying() {
@@ -156,7 +157,7 @@ Item {
             compare(page.open,true)
             compare(more.open,false)
             tryCompare(page,"contentReady",true)
-            wait(200)
+            wait(200) // fixed: proves absence - Back keeps the pending popup closed
             compare(more.open,false)
             compare(Nav.layers.length,1)
             page.close()
@@ -169,7 +170,7 @@ Item {
             const generation=bar.voiceAlertGeneration
             Player.open("width",1,0,true);Player.pause()
             verify(bar.voiceAlertGeneration>generation,"bookChanged must invalidate an alert even when bookId is unchanged")
-            wait(300)
+            wait(300) // fixed: proves absence - a stale voice alert cannot open a popup
             verify(!Nav.popupOpen)
         }
         function test_detailKeepsExitPayloadAndRejectsAnOlderSameLinkReply() {
@@ -183,7 +184,7 @@ Item {
             DesktopApi.responses[path]={status:200,data:{title:"Latest request",link:"fixture"}}
             detail.reload();DesktopApi.finish();old()
             compare(detail.detail.title,"Latest request")
-            tryCompare(detail,"shown",1)
+            tryVerify(() => detail.shown === 1)
             qtAnimationClock.begin();detail.close();qtAnimationClock.step(1);qtAnimationClock.step(60)
             verify(detail.shown>0 && detail.shown<1)
             compare(detail.detail.title,"Latest request","closing must keep the payload throughout exit")

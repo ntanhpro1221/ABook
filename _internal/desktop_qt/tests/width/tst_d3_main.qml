@@ -94,7 +94,7 @@ TestCase {
             verify(Nav.back())
             compare(loader.requestedOpen, false)
             compare(loader.active, false)
-            wait(100) // fixed: cancelled creation must not publish a late owner
+            wait(100) // fixed: proves absence - cancelled creation must not publish a late owner
             compare(loader.item, null)
         } else {
             win.closeNowPlaying()

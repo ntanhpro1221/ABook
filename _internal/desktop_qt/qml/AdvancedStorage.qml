@@ -34,7 +34,7 @@ Collapse {
         })
     }
     Component.onCompleted: load()
-    Timer { objectName: "storagePoll"; interval: 15000; running: activity.running && root.visible; repeat: true; onTriggered: root.load() }
+    Timer { objectName: "storagePoll"; interval: 15000; running: activity.running; repeat: true; onTriggered: root.load() }
     onHasStorageChanged: if (!hasStorage && dialog.open) dialog.dismiss()
 
     SettingRow {

@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../../width/VisualReady.js" as VisualReady
 import ABook
 
 Item {
@@ -36,7 +37,7 @@ Item {
             const item = createTemporaryObject(providerFactory, host, {width: d.width, open: true,
                 info: {id: "azure", name: "Azure Speech", hasKey: d.saved, masked: "••••abcd", region: "", limits: {region: true, free: "Fixture", timings: "exact"}}})
             verify(item !== null)
-            wait(300)
+            VisualReady.waitForSettledFrame(this, host.Window.window, item, qtVisualReady)
             const region = findChild(item, "regionInput")
             verify(region !== null)
             let placeholders = 0
@@ -62,7 +63,7 @@ Item {
             region.forceActiveFocus(Qt.TabFocusReason)
             tryCompare(region, "activeFocus", true)
             item.width = Math.max(280, d.width - 40)
-            wait(150); compare(region.activeFocus, true)
+            VisualReady.waitForSettledFrame(this, host.Window.window, item, qtVisualReady); compare(region.activeFocus, true)
             compare(region.background.border.color, Theme.focus)
         }
         function test_switchEdges() {
@@ -77,7 +78,7 @@ Item {
             const link = findChild(item, "aboutSourceLink")
             verify(link !== null && link.width >= 32 && link.height >= 32)
             link.forceActiveFocus(Qt.TabFocusReason); tryCompare(link, "activeFocus", true)
-            item.width = 200; wait(150); compare(link.activeFocus, true)
+            item.width = 200; VisualReady.waitForSettledFrame(this, host.Window.window, item, qtVisualReady); compare(link.activeFocus, true)
         }
         function test_asyncSettingsChoicesKeepTheirMeasuredWidth() {
             const page = createTemporaryObject(settingsFactory, host, {width: 560, height: 800, active: "look"})
@@ -101,12 +102,12 @@ Item {
         }
         function test_unanchoredPopoverRetainsUsableContent() {
             const popup = createTemporaryObject(popoverFactory, host)
-            popup.show(); tryCompare(popup, "shown", 1)
+            popup.show(); tryVerify(() => popup.shown === 1)
             const panel = findChild(popup, "popoverPanel")
             verify(panel.height > 24 && panel.width > 0)
             const action = findChild(popup, "unanchoredAction")
             mouseClick(action); compare(popup.activations, 1)
-            popup.close(); tryCompare(popup, "shown", 0)
+            popup.close(); tryVerify(() => popup.shown === 0)
         }
         function test_sharedIoFixtureDefersSnapshotsAndCancelsOwners() {
             let calls = 0, data = ""
@@ -122,7 +123,7 @@ Item {
             DesktopApi.clipboardImageAsync(() => { ownerCalls++; deliveredAfterDestruction = gone }, owner)
             // destroy() queues deletion. A callback before physical destruction
             // is valid; a callback after the destruction signal is not.
-            owner.destroy(); wait(30); verify(gone); compare(calls, 1)
+            owner.destroy(); tryVerify(() => gone); compare(calls, 1)
             compare(deliveredAfterDestruction, false); verify(ownerCalls <= 1)
             compare(Object.keys(DesktopApi.ioJobs).length, 0)
         }
