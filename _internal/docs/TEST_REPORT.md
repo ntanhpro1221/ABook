@@ -8,6 +8,13 @@ to `26aee0e5552bae39eb99716864dc81d5a9bbaf6351dc68b3f7f3f9666b5eabf3` (85 entrie
 
 Local evidence before the release campaign:
 
+- Geometry capture separates pointer preparation from dispatch. Under delayed CDP input setup, arming before target lookup can
+  exhaust the existing 2.5-second recording window while the real animation is still moving. The recorder now prepares the
+  hit-tested target and hover, then arms immediately before trusted press/release. Comparators, frame-count requirements,
+  animation duration, recording deadline and result checks are byte-identical. A browser regression delays preparation beyond
+  that existing budget; the repaired order passes, the old order fails, and restoring the repaired bytes passes again.
+  CPU-affinity experiments are separate diagnostics and have not been adopted as a release-gate exception.
+
 - Async Qt teardown: ScreenStack disconnects incubation completion and rejects callbacks after disposal; ContentSlide retires
   pending readbacks and LazyPopup discards callbacks whose owner has unloaded. Interactive no longer stores its scan API in a
   nonvisual object named like Item.layer. EditBookReadings uses an explicit edit-layer identity. UiActivity keeps target guards,

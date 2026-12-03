@@ -204,18 +204,28 @@ async function pointerCenter(cdp, session, selector, { throughShield = false } =
     await new Promise(resolve => setTimeout(resolve, 40));
   }
 }
-export async function pointerClick(cdp, session, selector, options = {}) {
+export async function preparePointerClick(cdp, session, selector, options = {}) {
   const point = await pointerCenter(cdp, session, selector, options);
   await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...point }, session);
-  await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...point, button: "left", buttons: 1, clickCount: 1 }, session);
-  await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...point, button: "left", buttons: 0, clickCount: 1 }, session);
+  return async () => {
+    await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...point, button: "left", buttons: 1, clickCount: 1 }, session);
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...point, button: "left", buttons: 0, clickCount: 1 }, session);
+  };
+}
+export async function pointerClick(cdp, session, selector, options = {}) {
+  await (await preparePointerClick(cdp, session, selector, options))();
 }
 
 /** Same hit-test as mouse input, with native touch for phone fixture journeys. */
-export async function pointerTouch(cdp, session, selector) {
+export async function preparePointerTouch(cdp, session, selector) {
   const point = await pointerCenter(cdp, session, selector);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...point, id: 1 }] }, session);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, session);
+  return async () => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...point, id: 1 }] }, session);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, session);
+  };
+}
+export async function pointerTouch(cdp, session, selector) {
+  await (await preparePointerTouch(cdp, session, selector))();
 }
 
 export async function stable(cdp, session, options = {}) {

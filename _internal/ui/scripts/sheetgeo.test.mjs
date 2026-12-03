@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { checkMorph, checkUnderlay, installPlayerProbe } from './sheetgeo.mjs';
+import { checkMorph, checkUnderlay, installPlayerProbe, record } from './sheetgeo.mjs';
 import { browserAvailable, launch, findBrowser, connect, openPage, evaluate } from './gallery_browser.mjs';
 
 it.skipIf(!browserAvailable)('records trusted Escape before a dialog stops propagation', async () => {
@@ -11,6 +11,27 @@ it.skipIf(!browserAvailable)('records trusted Escape before a dialog stops propa
     await evaluate(cdp, page.sessionId, `(${installPlayerProbe.toString()})();window.addEventListener('keydown',e=>e.stopImmediatePropagation(),true);__playerProbe.arm();true`);
     for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, page.sessionId);
     const result = await evaluate(cdp, page.sessionId, `new Promise(resolve=>{const tick=()=>__playerProbe.done?resolve({timedOut:__playerProbe.timedOut,events:__playerProbe.events}):requestAnimationFrame(tick);tick()})`);
+    expect(result.timedOut).toBe(false);
+    expect(result.events).toContainEqual({ type: 'keydown', trusted: true });
+  } finally { cdp?.close(); await browser?.close(); }
+}, 30000);
+
+it.skipIf(!browserAvailable)('prepares input before arming the unchanged capture budget', async () => {
+  let browser, cdp;
+  try {
+    browser = await launch(findBrowser(), { disableGpu: true });
+    cdp = await connect(browser.endpoint);
+    const page = await openPage(cdp, { width: 1000, height: 700, scale: 1, mobile: false, theme: 'light', isolated: true });
+    await evaluate(cdp, page.sessionId, `(${installPlayerProbe.toString()})();true`);
+    const result = await record(cdp, page.sessionId, async () => {
+      // Fixed fault injection: target preparation outlasts the 2.5s recording
+      // window. It must not consume any of that animation-measurement budget.
+      await new Promise(resolve => setTimeout(resolve, 2700));
+      return async () => {
+        for (const type of ['keyDown', 'keyUp'])
+          await cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, page.sessionId);
+      };
+    });
     expect(result.timedOut).toBe(false);
     expect(result.events).toContainEqual({ type: 'keydown', trusted: true });
   } finally { cdp?.close(); await browser?.close(); }

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connect, evaluate, launch, openPage, serve } from './gallery_browser.mjs';
-import { installGeometryProbe, pointerClick, pointerTouch, stable as galleryStable, visit } from './gallery_inspect_sheet.mjs';
+import { installGeometryProbe, pointerClick, pointerTouch, preparePointerClick, preparePointerTouch, stable as galleryStable, visit } from './gallery_inspect_sheet.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const WIDTHS = [390, 840, 1080, 1280, 1440, 1840];
@@ -161,7 +161,10 @@ const stable = async (cdp, session) => {
   if (await ev(cdp, session, 'Boolean(window.__playerProbe && document.querySelector(".now-playing:not([data-state=warm])"))'))
     await ev(cdp, session, '__playerProbe.ready()');
 };
-async function record(cdp, session, action) {
+export async function record(cdp, session, prepare) {
+  // Resolve targets, hover and wait out an obscuring toast before the existing
+  // capture budget starts. Only trusted input and its animation are measured.
+  const action = await prepare();
   await ev(cdp, session, '__playerProbe.arm()');
   await action();
   await ev(cdp, session, 'new Promise((resolve,reject)=>{const start=performance.now();const tick=()=>__playerProbe.done?resolve(true):performance.now()-start>3000?reject(Error("rAF sampling timeout")):requestAnimationFrame(tick);tick()})');
@@ -189,20 +192,21 @@ async function widthRun(cdp, base, width, injected, classes) {
     return trial;
   };
   const click = selector => (width < 768 ? pointerTouch : pointerClick)(cdp, session, selector);
-  const closeSurface = async () => {
+  const prepareClick = selector => (width < 768 ? preparePointerTouch : preparePointerClick)(cdp, session, selector);
+  const prepareCloseSurface = async () => {
     const handle = await ev(cdp, session, `(()=>{const e=[...document.querySelectorAll('[role="dialog"][data-state="open"] [data-sheet-handle]')].at(-1);if(!e)return null;e.dataset.sheetgeoClose='';return '[data-sheetgeo-close]'})()`);
-    if (handle) await click(handle);
-    else await key(cdp, session);
+    return handle ? prepareClick(handle) : () => key(cdp, session);
   };
+  const closeSurface = async () => (await prepareCloseSurface())();
   const sheetTrial = async (name, selector, mode) => {
     await stable(cdp, session);
     const before = await ev(cdp, session, '__playerProbe.pin()');
-    const opened = await record(cdp, session, () => click(selector));
+    const opened = await record(cdp, session, () => prepareClick(selector));
     const surface = await ev(cdp, session, '__playerProbe.snapshot().surface');
     const checks = checkUnderlay(opened.frames, before, { vertical: surface?.sheet });
     checks.push({ name: 'requested surface is open', pass: surface?.state === 'open' });
     add(`${mode}: ${name} open`, checks, { before, ...opened });
-    const closed = await record(cdp, session, closeSurface);
+    const closed = await record(cdp, session, prepareCloseSurface);
     add(`${mode}: ${name} close`, checkUnderlay(closed.frames, before, { vertical: surface?.sheet, closing: true }), { before, ...closed });
   };
   try {
@@ -229,7 +233,7 @@ async function widthRun(cdp, base, width, injected, classes) {
       report.contentWidth = contentWidth;
       report.widthClass = classes.filter(c => contentWidth >= c.from).at(-1).name;
       const mini = await ev(cdp, session, '(()=>{const r=document.querySelector("[data-np-source]").getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()');
-      const opening = await record(cdp, session, () => click('[data-np-source] [aria-label="Mở trình phát"]'));
+      const opening = await record(cdp, session, () => prepareClick('[data-np-source] [aria-label="Mở trình phát"]'));
       const full = await ev(cdp, session, '__playerProbe.snapshot().player.raw');
       add(`${story}: mini → player`, checkMorph(opening.frames, mini, full, true), { mini, full, ...opening });
       const layout = await ev(cdp, session, `(()=>{const p=document.querySelector('.now-playing'),a=p.querySelector('[data-player-column]'),panel=p.querySelector('[data-player-panel]'),r=a.getBoundingClientRect(),s=getComputedStyle(a),left=parseFloat(s.marginLeft),right=parseFloat(s.marginRight);return {column:r.toJSON(),columnMarginBox:{x:r.x-left,width:r.width+left+right},panel:panel?.getBoundingClientRect().toJSON()??null,stacked:!!p.querySelector('[data-player-mode]')}})()`);
@@ -244,7 +248,7 @@ async function widthRun(cdp, base, width, injected, classes) {
       for (const mode of ['Nghe', 'Đọc theo']) {
         const before = await ev(cdp, session, '__playerProbe.snapshot().player.raw');
         const selector = phone ? `[data-player-mode] [data-mode="${mode === 'Nghe' ? 'listen' : 'read'}"]` : `#now-tab-${mode === 'Nghe' ? 'chapters' : 'text'}`;
-        const switched = await record(cdp, session, () => click(selector));
+        const switched = await record(cdp, session, () => prepareClick(selector));
         const modeDelta = Math.max(...switched.frames.map(f => delta(f.player?.raw, before)));
         const readingInside = await ev(cdp, session, 'Boolean(document.querySelector(".now-playing [data-read-along], .now-playing #now-panel-text"))');
         add(`${story}: switch to ${mode}`, [{ name: 'player frame fixed throughout mode switch', pass: modeDelta <= 0.5, maxDelta: modeDelta }, { name: 'read along is inside player', pass: mode !== 'Đọc theo' || readingInside }], switched);
@@ -263,11 +267,11 @@ async function widthRun(cdp, base, width, injected, classes) {
         for (const target of inline) {
           const label = await ev(cdp, session, `document.querySelector(${JSON.stringify(target)}).getAttribute('aria-label')`);
           const pinned = await ev(cdp, session, '__playerProbe.pin()');
-          const expanded = await record(cdp, session, () => click(target));
+          const expanded = await record(cdp, session, () => prepareClick(target));
           add(`${mode}: inline ${label}`, checkUnderlay(expanded.frames, pinned, { vertical: false }), { before: pinned, ...expanded });
           const collapsed = await record(cdp, session, async () => {
             const back = await ev(cdp, session, `(()=>{const e=[...document.querySelectorAll('[role="dialog"] .back-button')].find(e=>e.getClientRects().length && !e.closest('[hidden],[inert]'));if(!e)return null;e.dataset.sheetgeoBack='';return '[data-sheetgeo-back]'})()`);
-            if (back) await click(back); else await key(cdp, session);
+            return back ? prepareClick(back) : () => key(cdp, session);
           });
           add(`${mode}: inline ${label} close`, checkUnderlay(collapsed.frames, pinned, { vertical: false }), { before: pinned, ...collapsed });
         }
@@ -275,7 +279,7 @@ async function widthRun(cdp, base, width, injected, classes) {
         if (await ev(cdp, session, 'Boolean(document.querySelector("[data-player-more]"))')) throw new Error('More surface did not close through its control');
       }
       if (phone) { await click('[data-player-mode] [data-mode="listen"]'); await stable(cdp, session); }
-      const closing = await record(cdp, session, () => click('.now-playing button[aria-label^="Thu nhỏ"]'));
+      const closing = await record(cdp, session, () => prepareClick('.now-playing button[aria-label^="Thu nhỏ"]'));
       add(`${story}: player → mini`, checkMorph(closing.frames, mini, full, false), { mini, full, ...closing });
       const diagnostics = await ev(cdp, session, 'window.__gallery');
       report.checks.push({ name: `${story}: no gallery errors/missing APIs`, pass: !diagnostics.errors.length && !diagnostics.missing.length, diagnostics });
