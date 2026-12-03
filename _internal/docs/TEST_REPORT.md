@@ -11,8 +11,9 @@ Local evidence before the release campaign:
 - Geometry capture separates pointer preparation from dispatch. Under delayed CDP input setup, arming before target lookup can
   exhaust the existing 2.5-second recording window while the real animation is still moving. The recorder now prepares the
   hit-tested target and hover, then arms immediately before trusted press/release. Comparators, frame-count requirements,
-  animation duration, recording deadline and result checks are byte-identical. A browser regression delays preparation beyond
-  that existing budget; the repaired order passes, the old order fails, and restoring the repaired bytes passes again.
+  animation duration, recording deadline and result checks are byte-identical. A browser regression advances an empty fixture's
+  controlled clock beyond that budget during preparation; the repaired order passes, the old order fails, and restoring the
+  repaired bytes passes again. It uses trusted native input without a fixed real-time sleep or overriding production animations.
   CPU-affinity experiments are separate diagnostics and have not been adopted as a release-gate exception.
 
 - Async Qt teardown: ScreenStack disconnects incubation completion and rejects callbacks after disposal; ContentSlide retires

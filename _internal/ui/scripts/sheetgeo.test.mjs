@@ -22,14 +22,28 @@ it.skipIf(!browserAvailable)('prepares input before arming the unchanged capture
     browser = await launch(findBrowser(), { disableGpu: true });
     cdp = await connect(browser.endpoint);
     const page = await openPage(cdp, { width: 1000, height: 700, scale: 1, mobile: false, theme: 'light', isolated: true });
-    await evaluate(cdp, page.sessionId, `(${installPlayerProbe.toString()})();true`);
+    await evaluate(cdp, page.sessionId, `
+      window.__probeClock = {now: 0, frames: []};
+      Object.defineProperty(performance, 'now', {value: () => __probeClock.now});
+      window.requestAnimationFrame = callback => __probeClock.frames.push(callback);
+      window.__advanceProbeClock = milliseconds => {
+        const end = __probeClock.now + milliseconds;
+        while (__probeClock.now < end) {
+          __probeClock.now = Math.min(end, __probeClock.now + 16);
+          for (const frame of __probeClock.frames.splice(0)) frame(__probeClock.now);
+        }
+        return true;
+      };
+      (${installPlayerProbe.toString()})();true
+    `);
     const result = await record(cdp, page.sessionId, async () => {
-      // Fixed fault injection: target preparation outlasts the 2.5s recording
-      // window. It must not consume any of that animation-measurement budget.
-      await new Promise(resolve => setTimeout(resolve, 2700));
+      // Advance only this empty fixture's clock beyond the recording budget
+      // during preparation. Production animation time is never overridden.
+      await evaluate(cdp, page.sessionId, '__advanceProbeClock(2700)');
       return async () => {
         for (const type of ['keyDown', 'keyUp'])
           await cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, page.sessionId);
+        await evaluate(cdp, page.sessionId, '__advanceProbeClock(240)');
       };
     });
     expect(result.timedOut).toBe(false);
