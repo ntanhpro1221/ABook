@@ -8,6 +8,10 @@ to `26aee0e5552bae39eb99716864dc81d5a9bbaf6351dc68b3f7f3f9666b5eabf3` (85 entrie
 
 Local evidence before the release campaign:
 
+- Chapter-menu geometry waits for the rendered layout and all finite panel transitions. The opening `shown` value can
+  reach one while a Loader-driven height Behavior is still moving; that endpoint alone is not a geometry-ready signal.
+  A controlled animation-clock regression changes the content height after opening and preserves the existing 0.5px checks.
+
 - Geometry capture separates pointer preparation from dispatch. Under delayed CDP input setup, arming before target lookup can
   exhaust the existing 2.5-second recording window while the real animation is still moving. The recorder now prepares the
   hit-tested target and hover, then arms immediately before trusted press/release. Comparators, frame-count requirements,

@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "ShadowBand.js" as ShadowBand
+import "VisualReady.js" as VisualReady
 import ABook
 
 // Bóng lớp nổi mượt như box-shadow của web: dải ngoài mép khung giảm đều, không bậc (máy dò ShadowBand.js). Kiểm lực: cảnh bóng
@@ -52,7 +53,10 @@ Item {
             const p = item.mapToItem(host, 0, 0)
             return {x: p.x, y: p.y, width: item.width, height: item.height}
         }
-        function shot() { host.Window.window.update(); waitForRendering(host); return grabImage(host.Window.window.contentItem) }
+        function shot() {
+            VisualReady.waitForSettledFrame(this, host.Window.window, host, qtVisualReady)
+            return grabImage(host.Window.window.contentItem)
+        }
         // Ngưỡng: shadow-float dốc nhất ~1 mức/px; shadow-card có lớp 1 px (0 1px 2px) dốc ~5 mức/px như web.
         function verdictOf(kind, width, height) {
             const scene = createTemporaryObject(frame, host, {width: width, height: height, kind: kind})

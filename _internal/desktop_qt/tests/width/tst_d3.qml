@@ -301,13 +301,38 @@ Item {
             menu.close()
             tryVerify(function() { return menu.shown === 0 }, 2000)
         }
+        function waitChapterMenuGeometry(menu) {
+            VisualReady.waitForSettledFrame(this, host.Window.window, menu, qtVisualReady)
+        }
+        function test_chapterMenuHeightCanChangeAfterTheOpenAnimation() {
+            const page = makeBook()
+            one(rowOf(page, 2), "chapterMore").clicked()
+            const menu = one(page, "chapterMenu")
+            waitChapterMenuGeometry(menu)
+            const panel = one(menu, "popoverPanel")
+            const content = one(menu, "chapterMenuContent").item
+            const wanted = content.height + Theme.buttonHeight
+            qtAnimationClock.begin()
+            try {
+                // Model a later Loader/layout update while the opening value
+                // remains at its endpoint. The panel has its own Behavior.
+                content.height = wanted
+                menu.place()
+                compare(menu.shown, 1)
+                verify(Math.abs(panel.height - wanted - 2 * menu.pad) > 0.5)
+                waitChapterMenuGeometry(menu)
+                fuzzyCompare(panel.height, wanted + 2 * menu.pad, 0.5)
+            } finally {
+                qtAnimationClock.end()
+            }
+        }
         function test_chapterMenuDoesNotCoverItsButton() {
             const page = makeBook()
             for (const number of [2, 9]) {
                 const more = one(rowOf(page, number), "chapterMore")
                 more.clicked()
                 const menu = one(page, "chapterMenu")
-                tryVerify(() => menu.shown === 1)
+                waitChapterMenuGeometry(menu)
                 const panel = menu.children[menu.children.length - 1]
                 const a = more.mapToItem(menu, 0, 0)
                 verify(panel.y + panel.height <= a.y + 0.5 || panel.y >= a.y + more.height - 0.5,
