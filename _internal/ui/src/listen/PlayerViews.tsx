@@ -2274,7 +2274,9 @@ export function NowPlaying({ mobile = false, stacked = mobile, actions, edit }: 
   const readingNow = useRef(false);
   readingNow.current = reading;
   const open = expanded && Boolean(track);
-  const presence = usePresence(open, MORPH.close);
+  const morph = useRef<Morph | null>(null);
+  const morphCompletion = useRef<Promise<void> | null>(null);
+  const presence = usePresence(open, MORPH.close, morphCompletion);
   // Điện thoại (plain): mở = vỏ màn (nền + trượt/mờ chạy trên GPU) lên trước ở khung chạm, phần ruột (~120 thành phần, đo 100+ ms ở 6x chậm) dựng ở lượt render
   // hoãn ngay sau, chia nhỏ theo khung - màn đang trượt thì luồng chính không bị một khối dựng cả màn chặn. Đóng: ruột ở lại tới khi trượt xuống xong.
   const deferredOpen = useDeferredValue(open);
@@ -2284,7 +2286,6 @@ export function NowPlaying({ mobile = false, stacked = mobile, actions, edit }: 
   if (fill !== filled) setFilled(fill);
   // Mở: cả màn nở ra từ thanh phát nhỏ, bìa / tên chương / tên sách / nút phát bay từ thanh sang chỗ mới; đóng: thu về đúng thanh ấy
   // (nowPlayingMorph.ts). Đo trước khi trình duyệt vẽ khung đầu; không có thanh để nở từ đó thì hoạt ảnh CSS .now-playing lo.
-  const morph = useRef<Morph | null>(null);
   const shownOpen = useRef(false);
   useLayoutEffect(() => {
     const screen = section.current;
@@ -2293,6 +2294,7 @@ export function NowPlaying({ mobile = false, stacked = mobile, actions, edit }: 
     morph.current?.cancel();
     screen.dataset.morph = ""; // tắt hoạt ảnh CSS dự phòng trước khi đo - nó dịch màn khỏi chỗ thật
     morph.current = morphNowPlaying(screen, open ? "open" : "close");
+    morphCompletion.current = morph.current?.finished ?? null;
     if (!morph.current) delete screen.dataset.morph;
   }, [open]);
   // Ruột màn điện thoại dựng hoãn một nhịp: phần chung của nó vào bay cùng nhịp đang chạy.
@@ -2303,6 +2305,7 @@ export function NowPlaying({ mobile = false, stacked = mobile, actions, edit }: 
     if (presence.mounted) return;
     morph.current?.cancel();
     morph.current = null;
+    morphCompletion.current = null;
     if (section.current) delete section.current.dataset.morph;
   }, [presence.mounted]);
   // Register the overlay on desktop too, above any open state layer in the underlying page.

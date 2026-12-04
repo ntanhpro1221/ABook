@@ -67,3 +67,24 @@ it("không có thanh nhỏ (chưa dựng / cao 0): trả null để đường CS
   boxes.set("bar", new DOMRect(0, 851, 412, 0));
   expect(morphNowPlaying(screen, "open")).toBeNull();
 });
+
+it("closing completion leaves the destination available for a rendered frame before removal", async () => {
+  const { screen, animate } = stage();
+  let finish!: () => void;
+  const timeline = new Promise<void>(resolve => { finish = resolve; });
+  animate.mockImplementationOnce(() => ({ currentTime: 0, cancel: vi.fn(), finished: timeline }) as unknown as Animation);
+  const frames: FrameRequestCallback[] = [];
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation(callback => { frames.push(callback); return frames.length; });
+  const morph = morphNowPlaying(screen, "close")!;
+  let completed = false;
+  void morph.finished.then(() => { completed = true; });
+  finish();
+  await Promise.resolve();
+  expect(completed).toBe(false);
+  frames.shift()!(340);
+  await Promise.resolve();
+  expect(completed).toBe(false);
+  frames.shift()!(356);
+  await morph.finished;
+  expect(completed).toBe(true);
+});

@@ -2010,7 +2010,7 @@
     "line": 809,
     "statement": "onClick={() => (playing ? sample.stop() : void sample.play(voice.id))}",
     "occurrence": 1,
-    "source_sha256": "f20ddccab7d150bb10d4093b36d221ed7def30c5ce1beb44aeb3c949d52a31fc",
+    "source_sha256": "b3d46b943559edd1ae3c64a83d83e2ec8441ea1ecc2e7288b5fb61796d1e8530",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; BookProgressLine, CompactProgress, PendingIndicator, bookProgressText, busy, busyClick, isLoading, isPending, levelBusy, loading, musicLoading, pending",
     "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru 18-11 round 4): only the Popover import moved to @/shared/Popover (outside taps only close); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for titlewrap174: the edit only makes the Now Playing chapter title wrap in a two-line box (marqueeLine/wrapLines, min-h-[2lh]); this statement and its guard are unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Large-font action labels and stage geometry preserve menu command guards."
@@ -2022,7 +2022,7 @@
     "line": 892,
     "statement": "const start = async () => {",
     "occurrence": 1,
-    "source_sha256": "f20ddccab7d150bb10d4093b36d221ed7def30c5ce1beb44aeb3c949d52a31fc",
+    "source_sha256": "b3d46b943559edd1ae3c64a83d83e2ec8441ea1ecc2e7288b5fb61796d1e8530",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; BookProgressLine, CompactProgress, PendingIndicator, bookProgressText, busy, busyClick, isLoading, isPending, levelBusy, loading, musicLoading, pending",
     "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru 18-11 round 4): only the Popover import moved to @/shared/Popover (outside taps only close); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for titlewrap174: the edit only makes the Now Playing chapter title wrap in a two-line box (marqueeLine/wrapLines, min-h-[2lh]); this statement and its guard are unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Large-font action labels and stage geometry preserve menu command guards."
@@ -2034,7 +2034,7 @@
     "line": 920,
     "statement": "<button type=\"button\" data-focus-next className=\"touch-hit -ml-2 rounded-control px-2 py-1 font-medium text-fg hover:bg-hover\" onClick={() => void source.readAloudPrepareCancel?.().then(settle)}>{S.s_dung_lam_truoc_632af923}</button>",
     "occurrence": 1,
-    "source_sha256": "f20ddccab7d150bb10d4093b36d221ed7def30c5ce1beb44aeb3c949d52a31fc",
+    "source_sha256": "b3d46b943559edd1ae3c64a83d83e2ec8441ea1ecc2e7288b5fb61796d1e8530",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; BookProgressLine, CompactProgress, PendingIndicator, bookProgressText, busy, busyClick, isLoading, isPending, levelBusy, loading, musicLoading, pending",
     "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru 18-11 round 4): only the Popover import moved to @/shared/Popover (outside taps only close); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for titlewrap174: the edit only makes the Now Playing chapter title wrap in a two-line box (marqueeLine/wrapLines, min-h-[2lh]); this statement and its guard are unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Large-font action labels and stage geometry preserve menu command guards."
@@ -2046,7 +2046,7 @@
     "line": 923,
     "statement": "<button type=\"button\" data-focus-next aria-disabled={busy || undefined} aria-busy={busy || undefined} className=\"touch-hit -ml-2 rounded-control px-2 py-1 font-medium text-accent-text hover:bg-hover aria-disabled:opacity-45\" onClick={busyClick(busy, () => void start())}>",
     "occurrence": 1,
-    "source_sha256": "f20ddccab7d150bb10d4093b36d221ed7def30c5ce1beb44aeb3c949d52a31fc",
+    "source_sha256": "b3d46b943559edd1ae3c64a83d83e2ec8441ea1ecc2e7288b5fb61796d1e8530",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; BookProgressLine, CompactProgress, PendingIndicator, bookProgressText, busy, busyClick, isLoading, isPending, levelBusy, loading, musicLoading, pending",
     "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru 18-11 round 4): only the Popover import moved to @/shared/Popover (outside taps only close); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for titlewrap174: the edit only makes the Now Playing chapter title wrap in a two-line box (marqueeLine/wrapLines, min-h-[2lh]); this statement and its guard are unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Large-font action labels and stage geometry preserve menu command guards."
@@ -2058,7 +2058,7 @@
     "line": 951,
     "statement": "const clear = async () => {",
     "occurrence": 1,
-    "source_sha256": "f20ddccab7d150bb10d4093b36d221ed7def30c5ce1beb44aeb3c949d52a31fc",
+    "source_sha256": "b3d46b943559edd1ae3c64a83d83e2ec8441ea1ecc2e7288b5fb61796d1e8530",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; BookProgressLine, CompactProgress, PendingIndicator, bookProgressText, busy, busyClick, isLoading, isPending, levelBusy, loading, musicLoading, pending",
     "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru 18-11 round 4): only the Popover import moved to @/shared/Popover (outside taps only close); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for titlewrap174: the edit only makes the Now Playing chapter title wrap in a two-line box (marqueeLine/wrapLines, min-h-[2lh]); this statement and its guard are unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Large-font action labels and stage geometry preserve menu command guards."
@@ -2070,7 +2070,7 @@
     "line": 1529,
     "statement": "return switchRecord(bookId, async () => undefined).then(() =>",
     "occurrence": 1,
-    "source_sha256": "f20ddccab7d150bb10d4093b36d221ed7def30c5ce1beb44aeb3c949d52a31fc",
+    "source_sha256": "b3d46b943559edd1ae3c64a83d83e2ec8441ea1ecc2e7288b5fb61796d1e8530",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; BookProgressLine, CompactProgress, PendingIndicator, bookProgressText, busy, busyClick, isLoading, isPending, levelBusy, loading, musicLoading, pending",
     "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru 18-11 round 4): only the Popover import moved to @/shared/Popover (outside taps only close); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for titlewrap174: the edit only makes the Now Playing chapter title wrap in a two-line box (marqueeLine/wrapLines, min-h-[2lh]); this statement and its guard are unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Large-font action labels and stage geometry preserve menu command guards."
@@ -2082,7 +2082,7 @@
     "line": 2065,
     "statement": "function PlayerModeSwitch({ reading, onSelect }: { reading: boolean; onSelect: (reading: boolean) => void }) {",
     "occurrence": 1,
-    "source_sha256": "f20ddccab7d150bb10d4093b36d221ed7def30c5ce1beb44aeb3c949d52a31fc",
+    "source_sha256": "b3d46b943559edd1ae3c64a83d83e2ec8441ea1ecc2e7288b5fb61796d1e8530",
     "disposition": "pending",
     "guard": "Button/IconButton usePendingAction or query/mutation owner; BookProgressLine, CompactProgress, PendingIndicator, bookProgressText, busy, busyClick, isLoading, isPending, levelBusy, loading, musicLoading, pending",
     "reason": "Returned promises are retained by common controls. Existing query/mutation state owns fire-and-forget loads and content skeleton/error/retry rendering. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Gate repair: reviewed identity-key motion, explicit layout, token spacing or semantic navigation changes; existing guard retained. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers) leave this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru 18-11 round 4): only the Popover import moved to @/shared/Popover (outside taps only close); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only moves book/user text off truncate/line-clamp onto OneLineFit or wrapping; this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 sleeplast): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for titlewrap174: the edit only makes the Now Playing chapter title wrap in a two-line box (marqueeLine/wrapLines, min-h-[2lh]); this statement and its guard are unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Large-font action labels and stage geometry preserve menu command guards."
@@ -3582,7 +3582,7 @@
     "line": 66,
     "statement": "removeMotionSnapshot(departure); departure = undefined;",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3594,7 +3594,7 @@
     "line": 84,
     "statement": "if (!nav || !page || typeof page.animate !== \"function\") { removeMotionSnapshot(old); prepared?.(); return; }",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3606,7 +3606,7 @@
     "line": 102,
     "statement": "if (animation) { animation.onfinish = () => removeMotionSnapshot(old); animation.oncancel = () => removeMotionSnapshot(old); }",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3618,7 +3618,7 @@
     "line": 246,
     "statement": "if (source !== target && source.contains?.(target)) { removeMotionSnapshot(clone); return; }",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3630,7 +3630,7 @@
     "line": 247,
     "statement": "if (source === target || target.contains?.(source)) removeMotionSnapshot(image);",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3642,7 +3642,7 @@
     "line": 261,
     "statement": "else clone.remove();",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3654,7 +3654,7 @@
     "line": 298,
     "statement": "clone.querySelectorAll(\".motion-snapshot\").forEach(node => node.remove());",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3666,7 +3666,7 @@
     "line": 299,
     "statement": "clone.querySelectorAll(\"[id], [autofocus]\").forEach((node) => { node.removeAttribute(\"id\"); node.removeAttribute(\"autofocus\"); });",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3678,7 +3678,7 @@
     "line": 300,
     "statement": "clone.removeAttribute(\"id\");",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3690,7 +3690,7 @@
     "line": 301,
     "statement": "clone.removeAttribute(\"role\");",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3702,7 +3702,7 @@
     "line": 302,
     "statement": "clone.querySelectorAll(\"[role]\").forEach((node) => node.removeAttribute(\"role\"));",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3714,7 +3714,7 @@
     "line": 303,
     "statement": "clone.querySelectorAll(\"[name]\").forEach((node) => node.removeAttribute(\"name\"));",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3726,7 +3726,7 @@
     "line": 383,
     "statement": "let timer = window.setTimeout(() => removeMotionSnapshot(clone), MOTION.fastOut + 80);",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3738,7 +3738,7 @@
     "line": 384,
     "statement": "snapshotLife.set(clone, (ms) => { window.clearTimeout(timer); timer = window.setTimeout(() => removeMotionSnapshot(clone), ms); });",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3750,7 +3750,7 @@
     "line": 387,
     "statement": "removeMotionSnapshot(clone);",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3762,7 +3762,7 @@
     "line": 392,
     "statement": "snapshotCleanups.delete(clone);",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "In-memory collection entry lifecycle",
     "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3774,7 +3774,7 @@
     "line": 393,
     "statement": "snapshotPlacements.delete(clone);",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "In-memory collection entry lifecycle",
     "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3786,7 +3786,7 @@
     "line": 394,
     "statement": "if (snapshotTargets.get(target) === clone) snapshotTargets.delete(target);",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "In-memory collection entry lifecycle",
     "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3798,7 +3798,7 @@
     "line": 396,
     "statement": "clone.remove();",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "Temporary DOM/audio/image lifecycle or string/UI bookkeeping",
     "reason": "Only a transient node, source attribute, cache image, listener, collection entry or display text is affected. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3810,7 +3810,7 @@
     "line": 519,
     "statement": "surfacePlacements.delete(place);",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "In-memory collection entry lifecycle",
     "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -3819,10 +3819,10 @@
     "id": "0260c031c483fd510bbd",
     "kind": "destructive",
     "path": "ui/src/shared/motion.ts",
-    "line": 800,
+    "line": 809,
     "statement": "detailsAnimations.delete(details);",
     "occurrence": 1,
-    "source_sha256": "7b2904b09f151902780af01e253c8506e4c5968a4b4661b5700a74617b76e750",
+    "source_sha256": "84ab7ee5c4d1506ba61d5e3da015efda80affa070241da2cb6658c41b674eb98",
     "disposition": "internal",
     "guard": "In-memory collection entry lifecycle",
     "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."

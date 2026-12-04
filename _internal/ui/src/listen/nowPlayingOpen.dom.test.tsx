@@ -89,6 +89,28 @@ const render = async (node: ReactNode) => {
 const screen = () => host.querySelector<HTMLElement>("section[role=main]");
 const css = readFileSync(`${cwd()}/src/styles.css`, "utf8");
 
+it("Now Playing retains its closing screen until the delayed morph reaches and renders its destination", async () => {
+  vi.useFakeTimers();
+  try {
+    const bar = document.createElement("div"); bar.dataset.npSource = ""; document.body.append(bar);
+    let finish!: () => void;
+    const completion = new Promise<void>(resolve => { finish = resolve; });
+    animate.mockImplementation(function (this: HTMLElement) {
+      return { currentTime: 0, cancel: vi.fn(), finished: this.matches(".now-playing") && !state.expanded ? completion : Promise.resolve() } as unknown as Animation;
+    });
+    state.expanded = true;
+    await render(<NowPlaying />);
+    expect(screen()).not.toBeNull();
+    state.expanded = false;
+    await render(<NowPlaying />);
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen()?.dataset.state).toBe("closed");
+    await act(() => finish());
+    await act(() => vi.advanceTimersByTimeAsync(50));
+    expect(screen()).toBeNull();
+  } finally { vi.useRealTimers(); }
+});
+
 it("opening Now Playing focuses Play without scrolling the underlying document", async () => {
   const focus = vi.spyOn(HTMLElement.prototype, "focus");
   state.expanded = true;

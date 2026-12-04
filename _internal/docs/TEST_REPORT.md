@@ -1,5 +1,24 @@
 # Test report
 
+## 2026-12-05 - player morph completion owns removal
+
+The restarted gate24 rejected real geometry: at 1440 px the closing screen
+disappeared with 4.103 px still left before its destination. The presence timer
+can expire before the WAAPI timeline finishes under load. Presence now follows
+the actual morph completion, leaves the destination a rendering opportunity,
+and ignores stale completion after reopening. CSS-only exits retain their
+existing bounded fallback. The 420/340 ms morph durations are unchanged.
+
+Typecheck and 80 related checks pass. Restoring the three original product
+files makes both delayed-exit controls fail; recovery passes all 80 again.
+The unchanged full six-width geometry wrapper and injected 32 px negative
+control pass both pytest cases in 312.67 seconds. Comparators and the 2.5 second
+capture deadline are unchanged. A separate original-source diagnostic slice
+passed 44 trials at each of 1440/1840 px and did not reproduce either failure.
+The gate24 1840 px opening timeout remains unclassified; no capture timeout or
+measurement rule was changed to hide it. Final certification requires a new
+complete gate on the committed repair. No device/GPU performance claim is made.
+
 ## 2026-12-05 - script owner restore boundary
 
 Nested asynchronous ScriptTab construction now restores the saved chapter and

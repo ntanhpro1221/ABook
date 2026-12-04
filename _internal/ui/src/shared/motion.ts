@@ -664,20 +664,29 @@ export function exitCompletion(done: () => void, duration: number, schedule: (ru
  *  Radix: `mounted` để dựng, `state` ("open" / "closed") cho data-state + lớp .motion-panel, `onAnimationEnd` gắn vào chính phần tử ấy.
  *  Hẹn giờ dự phòng (thời lượng đóng + 80 ms) gỡ lớp cả khi animationend không tới (phần tử ẩn, trình duyệt bỏ hoạt ảnh) - không bao giờ
  *  kẹt một lớp vô hình chắn chạm. Lớp đóng thì ngăn Back (useBackLayer theo `open`) gỡ NGAY: Back kế tiếp đi tiếp được. */
-export function usePresence(open: boolean, exitMs: number = MOTION.mediumOut) {
+export function usePresence(open: boolean, exitMs: number = MOTION.mediumOut, animationCompletion?: RefObject<Promise<unknown> | null>) {
   const [mounted, setMounted] = useState(open);
   const exit = useRef<ReturnType<typeof exitCompletion> | null>(null);
   if (open && !mounted) setMounted(true);
   useEffect(() => {
     if (open || !mounted) return;
+    const completion = animationCompletion?.current;
+    if (completion) {
+      // A real WAAPI timeline may start after its creation task. Its completion,
+      // rather than the CSS fallback timer, owns removal of the animated layer.
+      let active = true;
+      const finish = () => { if (active) setMounted(false); };
+      void completion.then(finish, finish);
+      return () => { active = false; };
+    }
     exit.current = exitCompletion(() => setMounted(false), exitMs);
     return () => { exit.current?.cancel(); exit.current = null; };
-  }, [open, mounted, exitMs]);
+  }, [open, mounted, exitMs, animationCompletion]);
   const onAnimationEnd = useCallback(
     (event: AnimationEvent<HTMLElement>) => {
-      if (!open) exit.current?.end(event);
+      if (!open && !animationCompletion?.current) exit.current?.end(event);
     },
-    [open],
+    [open, animationCompletion],
   );
   return { mounted: open || mounted, state: (open ? "open" : "closed") as "open" | "closed", onAnimationEnd };
 }

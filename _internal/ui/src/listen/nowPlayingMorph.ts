@@ -44,6 +44,8 @@ export function unsharedBlocks(root: Element, shared: ReadonlySet<Element>): Ele
 }
 
 export interface Morph {
+  /** Resolves after the final geometry has a rendering opportunity, or cancellation. */
+  finished: Promise<void>;
   /** Thêm các phần chung vừa dựng (ruột màn điện thoại dựng hoãn một nhịp): bay cùng nhịp với màn, không bắt đầu lại từ đầu. */
   parts(): void;
   cancel(): void;
@@ -114,7 +116,13 @@ export function morphNowPlaying(screen: HTMLElement, direction: "open" | "close"
   parts();
   // Mở xong thì trả mọi thứ về CSS (hover, đổi giao diện sáng / tối...); đóng xong thì giữ khung cuối tới khi màn được gỡ.
   if (opening) void frame.finished.then(() => { for (const animation of running) animation.cancel(); }, () => undefined);
+  const finished = frame.finished.then(() => opening ? undefined : new Promise<void>(resolve => {
+    // Leave the destination visible for a rendered frame before presence removes
+    // the screen. A wall timer can fire while the browser is still interpolating.
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }), () => undefined);
   return {
+    finished,
     parts,
     cancel: () => { for (const animation of running) animation.cancel(); },
   };
