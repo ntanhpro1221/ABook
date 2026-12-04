@@ -225,12 +225,14 @@ Item {
             active: root.shownKey === "route:project"
             asynchronous: true
             function beginLoad() {
-                setSource(Qt.resolvedUrl("ProjectScreen.qml"), {store: dataStore, objectName: "projectScreen"})
+                setSource(Qt.resolvedUrl("ProjectScreen.qml"), {store: dataStore, objectName: "projectScreen", contentReady: false})
                 Later.incubate(projectLoader)
             }
             onActiveChanged: if (active) beginLoad()
             onStatusChanged: if (status === Loader.Loading) Later.incubate(projectLoader)
             onLoaded: {
+                // Nested row delegates must not extend this owner's incubation.
+                item.contentReady = true
                 if (root.pendingTab !== "") { item.pickTab(root.pendingTab); root.pendingTab = "" }
             }
         }

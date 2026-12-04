@@ -63,6 +63,57 @@ def test_ui_parity_qt_is_deterministic():
     assert tool.render_body() == tool.render_body()
 
 
+def test_qt_scan_keeps_snapshots_fresh_after_a_file_changes(tmp_path, monkeypatch):
+    tool = _tool()
+    monkeypatch.setattr(tool, "QML", tmp_path)
+    source = tmp_path / "Example.qml"
+    source.write_text('import QtQuick\nText { text: "First label" }', encoding="utf-8")
+    first = tool.qt_scan()
+    assert "First label" in {item.text for item in first.items}
+    source.write_text('import QtQuick\nText { text: "Second label" }', encoding="utf-8")
+    second = tool.qt_scan()
+    assert "Second label" in {item.text for item in second.items}
+    assert "First label" not in {item.text for item in second.items}
+    assert "First label" in {item.text for item in first.items}
+
+
+def test_qt_scan_parses_each_source_once(tmp_path, monkeypatch):
+    tool = _tool()
+    monkeypatch.setattr(tool, "QML", tmp_path)
+    (tmp_path / "Example.qml").write_text('import QtQuick\nText { text: "Label" }', encoding="utf-8")
+    parse = tool.parse_qml
+    calls = []
+
+    def observed(source):
+        calls.append(source)
+        return parse(source)
+
+    monkeypatch.setattr(tool, "parse_qml", observed)
+    assert "Label" in {item.text for item in tool.qt_scan().items}
+    assert len(calls) == 1
+
+
+def test_main_reuses_each_platform_scan_for_report_and_hard_rules(tmp_path, monkeypatch):
+    tool = _tool()
+    calls = {side: 0 for side in ("web", "qt", "native")}
+
+    def scan(side, kind):
+        calls[side] += 1
+        return kind()
+
+    monkeypatch.setattr(tool, "web_scan", lambda: scan("web", tool.Scan))
+    monkeypatch.setattr(tool, "qt_scan", lambda: scan("qt", tool.QtScan))
+    monkeypatch.setattr(tool.up, "native_scan", lambda: scan("native", tool.Scan))
+    monkeypatch.setattr(tool, "mode_switch_findings", lambda: ({}, []))
+    monkeypatch.setattr(tool, "ACTION_CONTRACTS", ())
+    document = tmp_path / "parity.md"
+    document.write_bytes(tool.render_doc(None).encode("utf-8"))
+    monkeypatch.setattr(tool, "DOC", document)
+    calls.update(dict.fromkeys(calls, 0))
+    assert tool.main(["--check"]) == 0
+    assert calls == {"web": 1, "qt": 1, "native": 1}
+
+
 @pytest.mark.perf
 def test_ui_parity_qt_renders_fast():
     tool = _tool()

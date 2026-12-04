@@ -142,9 +142,14 @@ export function installPlayerProbe() {
         stableFrames = current === previous ? stableFrames + 1 : 0; previous = current;
         // Word highlights / toasts can keep starting finite animations during playback.
         // Wait for the measured boxes (and the view-transition), not unrelated content.
-        const targets = new Set([player(), ...Object.values(refs), ...document.querySelectorAll('[role="dialog"]')]);
+        // A capped popover may hold its bounds while a Collapse child is still
+        // moving. Its descendants must settle before preparing the next input.
+        // Keep unrelated underlay word highlights outside this dependency.
+        const surfaces = [...document.querySelectorAll('[role="dialog"]')];
+        const targets = new Set([player(), ...Object.values(refs), ...surfaces]);
         const moving = document.getAnimations().some(a => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity
           && (targets.has(a.effect?.target) || [...targets].some(node => node && a.effect?.target?.contains?.(node))
+            || surfaces.some(surface => a.effect?.target && surface.contains(a.effect.target))
             || a.effect?.pseudoElement?.startsWith('::view-transition')));
         const settled = triggeredAt !== null && performance.now() - triggeredAt >= 180 && stableFrames >= 3 && !moving;
         if (!settled && performance.now() - begin < 2500) requestAnimationFrame(tick);

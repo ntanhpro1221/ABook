@@ -52,6 +52,43 @@ it.skipIf(!browserAvailable)('prepares input before arming the unchanged capture
 }, 30000);
 
 const mini = { x: 0, y: 800, width: 390, height: 60 };
+it('waits for finite descendants of a measured surface before declaring capture settled', async () => {
+  let browser, cdp;
+  try {
+    expect(browserAvailable).toBe(true);
+    browser = await launch(findBrowser(), { disableGpu: true });
+    cdp = await connect(browser.endpoint);
+    const page = await openPage(cdp, { width: 1000, height: 700, scale: 1, mobile: false, theme: 'light', isolated: true });
+    await evaluate(cdp, page.sessionId, `
+      document.body.innerHTML='<div role="dialog" data-state="open" style="height:100px;overflow:hidden"><div id="collapse">Panel</div></div>';
+      window.__probeClock = {now: 0, frames: []};
+      Object.defineProperty(performance, 'now', {value: () => __probeClock.now});
+      window.requestAnimationFrame = callback => __probeClock.frames.push(callback);
+      window.__advanceProbeClock = milliseconds => {
+        const end = __probeClock.now + milliseconds;
+        while (__probeClock.now < end) {
+          __probeClock.now = Math.min(end, __probeClock.now + 16);
+          for (const frame of __probeClock.frames.splice(0)) frame(__probeClock.now);
+        }
+        return true;
+      };
+      // A capped popover can keep the same bounds while its child is collapsing.
+      // Only this synthetic fixture controls the clock and animation inventory.
+      document.getAnimations = () => __probeClock.now < 400 ? [{playState:'running',effect:{target:document.querySelector('#collapse'),getComputedTiming:()=>({endTime:400})}}] : [];
+      (${installPlayerProbe.toString()})();__playerProbe.arm();true
+    `);
+    for (const type of ['keyDown', 'keyUp'])
+      await cdp.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, page.sessionId);
+    await evaluate(cdp, page.sessionId, '__advanceProbeClock(240)');
+    expect(await evaluate(cdp, page.sessionId, '__playerProbe.done')).toBe(false);
+    await evaluate(cdp, page.sessionId, '__advanceProbeClock(240)');
+    const result = await evaluate(cdp, page.sessionId, '({done:__playerProbe.done,timedOut:__playerProbe.timedOut,events:__playerProbe.events})');
+    expect(result.done).toBe(true);
+    expect(result.timedOut).toBe(false);
+    expect(result.events).toContainEqual({ type: 'keydown', trusted: true });
+  } finally { cdp?.close(); await browser?.close(); }
+}, 30000);
+
 const full = { x: 0, y: 0, width: 390, height: 900 };
 const frames = Array.from({ length: 11 }, (_, i) => ({ t: i * 16, player: { opacity: 1, visible: Object.fromEntries(Object.keys(mini).map(k => [k, mini[k] + (full[k] - mini[k]) * i / 10])) } }));
 it('accepts geometric opening and reversed closing', () => {

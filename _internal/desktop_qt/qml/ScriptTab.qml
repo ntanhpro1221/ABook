@@ -50,7 +50,7 @@ Item {
         store: root.store
         work: root.work
         bookId: root.bookId
-        wanted: root.visible
+        wanted: root.initialized && root.visible
         chapterId: Script.startChapter(scripts.chapters, root.asked)
     }
     readonly property var chapters: scripts.chapters
@@ -92,8 +92,8 @@ Item {
         Later.call(root, root.openWanted)
     }
     onTargetChanged: if (initialized && target) restorePosition(target)
-    Component.onCompleted: { initialized = true; restorePosition(target || remembered) }
-    onActiveChanged: if (!restoring && script) positionChanged(script.chapterId, active)
+    Component.onCompleted: { restorePosition(target || remembered); initialized = true }
+    onActiveChanged: if (initialized && !restoring && script) positionChanged(script.chapterId, active)
     // Đổi chương thì bỏ chọn, bỏ menu (useEffect theo chapterId)
     Listen {
         target: scripts
@@ -272,7 +272,9 @@ Item {
     }
     // Câu được mở từ thẻ việc: tới đó một lần (giữa khung) và mở ô chọn người nói (tìm được mọi người trong truyện)
     function openWanted() {
-        if (!script) return
+        // Nested incubation can deliver data before this owner's completion.
+        // Its initial chapter must not overwrite the parent's saved position.
+        if (!initialized || !script) return
         if (restoreLine) {
             const line = script.lines.find(item => item.stableId === restoreLine)
             if (line) {

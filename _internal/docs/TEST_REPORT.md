@@ -1,5 +1,100 @@
 # Test report
 
+## 2026-12-05 - script owner restore boundary
+
+Nested asynchronous ScriptTab construction now restores the saved chapter and
+line before enabling its queries or publishing a position. ProjectScreen also
+waits for its Loader to publish it before activating the heavy script graph.
+Diagnostic tracing preserved chapter 2/saved90 while its 120 rows were created
+inside the outer asynchronous incubation; the owning Loader remained Loading.
+The publication control rejects that premature nested graph. Parent readiness
+alone cannot establish the child's completion. Three lifecycle controls simulate
+the unfinished owner: the fixed source passes all three, the original source/predicate fails
+all three for premature query/publication, and the restored complete module passes
+55 assertions. A fresh full Width run passes 1928 assertions with zero failures
+and two existing policy skips. The 3000 ms readiness and 1800 second full Width
+deadlines are unchanged. A fresh CPU production compile uses the same source.
+
+An intermediate complete Studio module still failed reopen (53 pass, one fail)
+and was rejected. Host-publication tracing identified the nested graph above.
+The first two focused attempts failed in the existing projectHeader readiness helper
+before reaching the publishing control. Their failed receipts are retained and is
+not accepted as QA. Rejected batch and Set-based collection experiments remain
+outside the candidate. The original-source full Width diagnostic passed 1925
+assertions and did not reproduce the gate22 failure.
+
+An exact-order Python replay through the continuation module passed 3882 tests
+with one existing performance skip. The UNC-hint HTTP test completed in 32 ms;
+the earlier timeout has not reproduced and its cause remains unresolved. This
+diagnostic does not replace final full-gate certification on the committed tree.
+
+## 2026-12-05 - verbose pytest case names are not empty-run evidence
+
+Gate22 retained six failed steps. The Python log actually finished with 15,597
+passes, one HTTP timeout failure, 17 skips and two deselections in 6579.52 seconds.
+The original parser rejected its real summary because verbose parameterized
+case names contained the phrases used by the empty-collection negative tests.
+
+Empty-run detection now requires a standalone console line. Two controls cover
+both successful and failing verbose summaries: the fixed parser passed both,
+the original source failed both, and recovery passed all 155 release-gate tests
+without failures, errors or skips. Four genuine empty/missing-output controls
+remain rejected. Parsing the original complete gate log preserves its one real
+failure; no test deadline, threshold or skip allowance changed.
+
+The continuation module passed all seven tests on unchanged source in a separate
+diagnostic. Its full-context HTTP timeout and the Studio script reopen failure
+remain under investigation; this local result does not certify either full gate.
+Quality implementation bytes remain unchanged. Publication still requires a
+fresh full gate on the final clean commit and reviewed final-head images.
+
+## 2026-12-04 - one fresh parity source snapshot per invocation
+
+Gate22 rejected ui-parity-qt after its unchanged 120-second deadline with an
+empty diagnostic log. Profiling the original checker found two scans of each
+platform and two QML parses per file per scan. The diagnostic original run
+completed in 105.032 seconds; this is not an accepted gate result.
+
+The checker now reuses a fresh web, Qt and Android scan between report rendering
+and hard-rule enforcement. Qt also reuses its per-invocation parsed trees for
+forwarded icons and label extraction. No process-global source cache is added.
+Complete scan fields, generated document bytes and hard findings match the old
+implementation exactly. The three candidate CLI runs took 11.344, 10.953, 11.469 seconds,
+each under the original 120-second deadline.
+
+Two focused controls reject the original implementation for duplicate platform
+scans and duplicate per-file parses. The full recovered parity module passed
+21 tests with no failures, errors or skips (the existing optional
+performance marker was not selected). A separate regression proves a subsequent
+scan observes edited source without changing an already returned snapshot.
+No rules, allowances, thresholds or gate timeouts changed; quality hash is exact.
+Release still requires a fresh full gate on the final commit.
+
+## 2026-12-04 - measured surface descendants in the geometry recorder
+
+Gate22 rejected the sheet geometry wrapper: the real application passed all six
+widths and 296 trials. The injected control detected the intended 32-pixel
+underlay displacement, but its 1840-pixel journey lost the More popover before
+the voice action and subsequently closed the player. That execution error is
+retained as a gate failure. Three diagnostic fault slices and one real slice at
+1840 pixels completed 44 trials each without reproducing the execution error.
+
+The recorder could declare a capped popover settled while a finite descendant
+Collapse animation was still active. A browser regression with a controlled
+fixture clock rejects the old predicate at 240 ms while its child remains active
+until 400 ms. The candidate waits for finite descendants of measured dialogs;
+unrelated underlay word highlights remain outside this dependency. No geometry
+comparator, width selection, threshold, sampling deadline or timeout was relaxed.
+
+Local validation: the complete module passed 17 tests with no skips; restoring
+the original source failed the selected new regression; recovery passed all 17
+with no skips. The old-source control deliberately selected just that regression,
+so its 16 other tests were unselected rather than accepted as skipped coverage.
+The unchanged six-width real-app and fault wrapper then passed both tests in
+337.203 seconds, with the required underlay failure and no execution error at
+every fault width. Source bytes were restored and quality implementation hash
+was unchanged. Release still requires a fresh full gate on the final commit.
+
 ## 2026-12-04 - lazy editor ownership and asynchronous restore
 
 Gate21 was rejected: D3 editor readiness failed and the full Python check reached

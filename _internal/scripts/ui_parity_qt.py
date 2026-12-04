@@ -488,8 +488,12 @@ def forwarded_icons(trees: dict[str, QmlObject]) -> dict[str, dict[str, str]]:
 def qml_scan_file(path: Path, scan: QtScan, forwards: dict[str, dict[str, str]] | None = None) -> None:
     raw = up.expand(path.read_bytes().decode("utf-8"), "qml")
     src = up.blank_comments(raw)
+    _scan_prepared_qml(path, scan, src, parse_qml(src), forwards)
+
+
+def _scan_prepared_qml(path: Path, scan: QtScan, src: str, root: QmlObject,
+                       forwards: dict[str, dict[str, str]] | None = None) -> None:
     file = up.rel(path) if path.is_relative_to(ROOT) else f"desktop_qt/qml/{path.name}"  # test đọc file tạm ngoài repo
-    root = parse_qml(src)
     forwards = forwards or {}
     seen: set[tuple[int, str]] = set()
 
@@ -569,10 +573,12 @@ def qml_scan_file(path: Path, scan: QtScan, forwards: dict[str, dict[str, str]] 
 def qt_scan() -> QtScan:
     scan = QtScan()
     paths = [p for p in sorted(QML.glob("*.qml")) if p.name not in QML_SKIP]
-    trees = {p.stem: parse_qml(up.blank_comments(up.expand(p.read_bytes().decode("utf-8"), "qml"))) for p in paths}
+    # Keep this snapshot local: subsequent calls must observe source edits.
+    sources = {p: up.blank_comments(up.expand(p.read_bytes().decode("utf-8"), "qml")) for p in paths}
+    trees = {p.stem: parse_qml(src) for p, src in sources.items()}
     forwards = forwarded_icons(trees)
     for path in paths:
-        qml_scan_file(path, scan, forwards)
+        _scan_prepared_qml(path, scan, sources[path], trees[path.stem], forwards)
     for path in sorted(QML.glob("*.js")):
         if path.name not in ("LucidePaths.js", "UiStrings.js"):
             js_scan_file(path, scan)
@@ -699,7 +705,7 @@ def render_body() -> str:
     return render_report(web_scan(), qt_scan())
 
 
-def render_report(web: Scan, qt: QtScan) -> str:
+def render_report(web: Scan, qt: QtScan, native: Scan | None = None) -> str:
     w_items = sorted(set(web.items), key=lambda i: (i.file, i.line, i.text))
     q_items = sorted(set(qt.items), key=lambda i: (i.file, i.line, i.text))
     w_pairs = sorted(set(web.pairs), key=lambda p: (p.file, p.line, p.label, p.icon))
@@ -721,7 +727,7 @@ def render_report(web: Scan, qt: QtScan) -> str:
     out += section_e(q_items, w_by)
     out += section_f(qt.shortcuts, qt.spaced)
     out += section_g(*mode_switch_findings())
-    out += section_h(action_findings(web, qt))
+    out += section_h(action_findings(web, qt, native))
     out += ["", END, ""]
     return "\n".join(out)
 
@@ -1096,8 +1102,8 @@ icon `LucidePaths.js` sinh bởi `scripts/gen_lucide_icons.py --qml`. Bảng dư
 """
 
 
-def render_doc(current: str | None) -> str:
-    body = render_body()
+def render_doc(current: str | None, *, body: str | None = None) -> str:
+    body = render_body() if body is None else body
     if current and BEGIN in current and END in current:
         head = current[:current.index(BEGIN)]
         tail = current[current.index(END) + len(END):].lstrip("\n")
@@ -1113,9 +1119,12 @@ def ellipsis_findings(qt: QtScan) -> list[str]:
 
 def main(argv: list[str]) -> int:
     current = DOC.read_bytes().decode("utf-8") if DOC.is_file() else None
-    text = render_doc(current)
+    # Render and enforce the hard rules against one fresh source snapshot.
+    web = web_scan()
     qt = qt_scan()
-    problems = mode_switch_findings()[1] + action_findings(web_scan(), qt) + ellipsis_findings(qt)
+    native = up.native_scan()
+    text = render_doc(current, body=render_report(web, qt, native))
+    problems = mode_switch_findings()[1] + action_findings(web, qt, native) + ellipsis_findings(qt)
     if '| CHƯA GIẢI THÍCH |' in text:
         problems.append('cặp chữ mới chưa được giải thích trong ui_strings/qt_wording_review.json')
     for problem in problems:

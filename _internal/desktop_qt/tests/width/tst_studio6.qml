@@ -19,6 +19,29 @@ Item {
     readonly property var overlay: Window.window ? Window.window.contentItem : null
     Component { id: studioFactory; StudioScreen {} }
     Component { id: toastFactory; ToastStack {} }
+    // The owner lifecycle controls use real query stores without compiling the
+    // unrelated Studio route shell before their first assertion.
+    Component {
+        id: scriptOwnerFactory
+        Item {
+            id: owner
+            width: host.width
+            property var saved: null
+            readonly property alias tab: script
+            StudioStore { id: sourceStore }
+            WorkStore { id: sourceWork; store: sourceStore; bookId: "a"; counting: false }
+            ScriptTab {
+                id: script
+                width: owner.width
+                store: sourceStore
+                work: sourceWork
+                bookId: "a"
+                overlay: host.overlay
+                remembered: owner.saved
+                onPositionChanged: (chapter, line) => owner.saved = {chapter: chapter, line: line}
+            }
+        }
+    }
     property var frameSamples: []
     property var frameTab: null
     FrameAnimation {
@@ -746,6 +769,57 @@ Item {
             tryCompare(tabOf(page), "active", "x1")
             compare(tabOf(page).scriptStore.chapterId, 2)
             qtGlyphAudit.scan()
+        }
+        function test_positionWaitsForThePublishedProjectOwner() {
+            serve()
+            const page = openScript(), screen = screenOf(page)
+            ready(page, 6)
+            const loader = one(page, "scriptTab")
+            screen.contentReady = false
+            tryVerify(function() { return loader.item === null }, 3000, "an unpublished project owner must not build heavy script rows")
+            screen.viewState = {tab: "script", script: {chapter: 2, line: "x1"}}
+            screen.contentReady = true
+            ready(page, 2)
+            tryCompare(tabOf(page), "active", "x1")
+            compare(tabOf(page).scriptStore.chapterId, 2)
+        }
+        function test_positionWaitsForItsOwnRestoreBeforeQuerying() {
+            serve()
+            const page = createTemporaryObject(scriptOwnerFactory, host)
+            verify(page !== null)
+            ready(page, 6)
+            const tab = page.tab
+            tab.initialized = false
+            const before = DesktopApi.requests.length
+            tab.scriptStore.contents.invalidate()
+            compare(DesktopApi.requests.length, before, "an unfinished script owner must not query its default chapter")
+            tab.restorePosition({chapter: 2, line: "x1"})
+            tab.initialized = true
+            ready(page, 2)
+            tryCompare(tab, "active", "x1")
+            compare(tab.scriptStore.chapterId, 2)
+        }
+        function test_positionWaitsForItsOwnRestoreBeforePublishing() {
+            serve()
+            const page = createTemporaryObject(scriptOwnerFactory, host)
+            verify(page !== null)
+            ready(page, 6)
+            const tab = page.tab
+            tab.initialized = false
+            page.saved = {chapter: 2, line: "x1"}
+            tab.restoring = true
+            const saved = JSON.stringify(page.saved)
+            tab.openWanted()
+            compare(JSON.stringify(page.saved), saved, "an early chapter response must not replace the saved chapter")
+            verify(tab.restoring, "the unfinished owner cannot publish a completed restore")
+            tab.restoring = false
+            tab.active = "d2"
+            compare(JSON.stringify(page.saved), saved, "selection callbacks also wait for the owner's restored state")
+            tab.restorePosition(tab.remembered)
+            tab.initialized = true
+            ready(page, 2)
+            tryCompare(tab, "active", "x1")
+            compare(page.saved.chapter, 2)
         }
         function test_positionMissingLineKeepsChapterAndNoSelection() {
             serve()

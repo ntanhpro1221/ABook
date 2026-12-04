@@ -7,7 +7,7 @@ bằng chứng đo đạc của từng thay đổi dây chuyền nằm ở `VERS
 
 ## [Chưa phát hành]
 
-## [0.4.181] - 2026-12-04
+## [0.4.181] - 2026-12-05
 
 ### Cải thiện
 

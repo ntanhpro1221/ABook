@@ -30,12 +30,12 @@ Mỗi cặp còn lại phải có giải thích trong ui_strings/qt_wording_revi
 | Cài đặt | Địa chỉ: {} | Địa chỉ: | 1.00 | `qt/PhoneSyncPairing.qml:59` ~ `desktop/PhoneSync.tsx:158` | Same address label; web renders its address value as a JSX child. |
 | Cài đặt | Xoá file ({}) | Xoá: {} | 0.67 | `qt/MyMusicModule.qml:188` ~ `listen/MyMusic.tsx:168` | Different controls: Qt removes the optional emotion module files; the web phrase is the accessible name of deleting an imported music track. Both actions show their own object-specific confirmation. |
 | Cài đặt | Khoá | Chưa có khoá | 0.50 | `qt/ProviderKey.qml:154` ~ `listen/VoiceSettings.tsx:127` | Different roles: Qt labels the provider key input and appends its provider name; the web phrase describes an empty provider key status. |
-| Studio dự án | Chưa khởi động được: {} | Chưa khởi động được: | 1.00 | `qt/ProjectScreen.qml:501` ~ `studio/ProjectScreen.tsx:200` | Same start error; web renders the error after the heading as a JSX child. |
+| Studio dự án | Chưa khởi động được: {} | Chưa khởi động được: | 1.00 | `qt/ProjectScreen.qml:503` ~ `studio/ProjectScreen.tsx:200` | Same start error; web renders the error after the heading as a JSX child. |
 | Studio dự án | Chưa dừng được | Chưa tải được | 0.74 | `qt/StudioStore.qml:161` ~ `studio/ProjectScreen.tsx:1377` | Different operations: Qt reports a failed stop request, the matched web text reports a failed load. Do not rename a stop failure to a load failure. |
 | Studio dự án | Đang làm tiếp | Làm tiếp từ chỗ ấy | 0.52 | `qt/StudioLogic.js:228` ~ `studio/ProjectScreen.tsx:372` | Different roles: Qt status after resuming versus the web resume action. Both phrases already exist in the shared catalog. |
 | Studio kịch bản | Gán cho {} | Gán cho | 1.00 | `qt/ScriptRow.qml:259` ~ `studio/ScriptTab.tsx:1129` | Same attribution action; web renders the selected speaker after the label. |
-| Studio kịch bản | Đang chọn {} câu | Đang chọn | 0.82 | `qt/ScriptTab.qml:479` ~ `studio/ScriptTab.tsx:1419` | Same selection count; web uses separate TickingValue and unit children. |
-| Studio kịch bản | Duyệt {} câu | Chưa có câu: {} | 0.50 | `qt/ScriptTab.qml:603` ~ `studio/ScriptTab.tsx:243` | Different states: Qt opens review for a selected count; web is the empty result of filtering by a speaker. Not a wording pair. |
+| Studio kịch bản | Đang chọn {} câu | Đang chọn | 0.82 | `qt/ScriptTab.qml:481` ~ `studio/ScriptTab.tsx:1419` | Same selection count; web uses separate TickingValue and unit children. |
+| Studio kịch bản | Duyệt {} câu | Chưa có câu: {} | 0.50 | `qt/ScriptTab.qml:605` ~ `studio/ScriptTab.tsx:243` | Different states: Qt opens review for a selected count; web is the empty result of filtering by a speaker. Not a wording pair. |
 | Studio tạo sách | Bản thử nghiệm | Bản thử nghiệm{} | 1.00 | `qt/NewProjectLogic.js:371` ~ `studio/AnalysisModelPicker.tsx:55` | Same model qualifier; web appends an optional model-description value. |
 | Studio tạo sách | Có file không gửi{} | Có file không gửi | 1.00 | `qt/NewProjectStore.qml:282` ~ `studio/NewProjectScreen.tsx:313` | Same upload warning; Qt appends a detail list in the expression, web uses a separate child. |
 | Studio tạo sách | Không gửi hết các chương{} {} | Không gửi hết các chương | 1.00 | `qt/NewProjectStore.qml:335` ~ `studio/NewProjectScreen.tsx:320` | Same upload warning; the two Qt slots are file count and detail, rendered separately on web. |
@@ -124,15 +124,15 @@ Mỗi cặp còn lại phải có giải thích trong ui_strings/qt_wording_revi
 | Cài đặt | refresh-cw | Làm mới | Hỏi lại, Hỏi lại thư viện | `qt/PhoneDiagnostics.qml:68` |
 | Cài đặt | save | Lưu nhật ký | Gửi nhật ký | `qt/PhoneDiagnostics.qml:69` |
 | Đọc theo | user-round | Ai nói câu này | Ai nghĩ câu này | `qt/PlayerLineEditor.qml:138` |
-| Studio dự án | ellipsis | Thêm tuỳ chọn | Thêm tuỳ chọn Studio, Thêm tuỳ chọn: {} | `qt/ProjectScreen.qml:354` |
-| Studio dự án | circle-alert | Chưa khởi động được: {} | Chưa mở được sách, Cuốn này đã bị xoá hoặc chuyển đi khỏi thư … | `qt/ProjectScreen.qml:497` |
+| Studio dự án | ellipsis | Thêm tuỳ chọn | Thêm tuỳ chọn Studio, Thêm tuỳ chọn: {} | `qt/ProjectScreen.qml:356` |
+| Studio dự án | circle-alert | Chưa khởi động được: {} | Chưa mở được sách, Cuốn này đã bị xoá hoặc chuyển đi khỏi thư … | `qt/ProjectScreen.qml:499` |
 | Studio việc duyệt | list-music | Nghe liền {} câu | Nghe liền câu | `qt/ReviewQueue.qml:254` |
 | Studio việc duyệt | rotate-ccw | Cần thu lại | Cần thu lại / Thu lại câu này, Hoàn tác, Khôi phục tất cả | `qt/ReviewRow.qml:282` |
 | Studio việc duyệt | rotate-ccw | Thu lại câu này | Cần thu lại / Thu lại câu này, Hoàn tác, Khôi phục tất cả | `qt/ReviewRow.qml:282` |
 | Studio kịch bản | refresh-cw | Thu lại | Thu lại câu: {}, Thu lại {} câu / Chưa có bản thu | `qt/ScriptRow.qml:311` |
-| Studio kịch bản | refresh-cw | Chưa có bản thu | Thu lại câu: {}, Thu lại {} câu / Chưa có bản thu | `qt/ScriptTab.qml:497` |
-| Studio kịch bản | refresh-cw | Thu lại {} câu | Thu lại câu: {}, Thu lại {} câu / Chưa có bản thu | `qt/ScriptTab.qml:497` |
-| Studio kịch bản | check | Duyệt {} câu | Duyệt câu | `qt/ScriptTab.qml:601` |
+| Studio kịch bản | refresh-cw | Chưa có bản thu | Thu lại câu: {}, Thu lại {} câu / Chưa có bản thu | `qt/ScriptTab.qml:499` |
+| Studio kịch bản | refresh-cw | Thu lại {} câu | Thu lại câu: {}, Thu lại {} câu / Chưa có bản thu | `qt/ScriptTab.qml:499` |
+| Studio kịch bản | check | Duyệt {} câu | Duyệt câu | `qt/ScriptTab.qml:603` |
 | Cài đặt | trash | Gỡ Studio | Bỏ cách đọc “{}”, Xoá, Xoá khoá | `qt/StudioSettings.qml:124` |
 | Cài đặt | trash | Xác nhận gỡ | Bỏ cách đọc “{}”, Xoá, Xoá khoá | `qt/StudioSettings.qml:124` |
 | Cài đặt | trash | Đang gỡ | Bỏ cách đọc “{}”, Xoá, Xoá khoá | `qt/StudioSettings.qml:124` |
@@ -217,7 +217,7 @@ Nhãn ngắn (<= 6 chữ). **Chỉ Qt**: không có ở web cùng màn; `*` = we
 
 ### Studio dự án
 
-- chỉ Qt (43): Làm* (`qt/OnComputerPill.qml:10`); Chưa gộp được* (`qt/ProjectScreen.qml:159`); Chưa làm được lúc này. (`qt/ProjectScreen.qml:159`); Thêm tuỳ chọn* (`qt/ProjectScreen.qml:356`); Chưa khởi động được: {} (`qt/ProjectScreen.qml:501`); Chưa có chương nào (`qt/ProjectScreen.qml:767`); Đang tải nhật ký (`qt/ProjectScreen.qml:789`); Không thấy thư viện* (`qt/ProjectsScreen.qml:266`); Chọn thư mục* (`qt/ProjectsScreen.qml:269`); Chọn lại thư viện* (`qt/ProjectsScreen.qml:270`); Mở dự án có sẵn (`qt/ProjectsScreen.qml:303`); Nghe* (`qt/StudioChapterRow.qml:49`); Chi tiết lỗi (`qt/StudioChapterRow.qml:122`); Đóng* (`qt/StudioDialogs.qml:63`); 0 phút* (`qt/StudioLogic.js:21`); Còn* (`qt/StudioLogic.js:95`); Sắp tới lượt (`qt/StudioLogic.js:95`); Chờ bạn duyệt (`qt/StudioLogic.js:100`); Mất kết nối tới ABook. (`qt/StudioLogic.js:120`); Đang tạm dừng* (`qt/StudioLogic.js:217`); Sách vẫn đang tạm dừng (`qt/StudioLogic.js:222`); Đang làm tiếp (`qt/StudioLogic.js:228`); Card đồ hoạ hết bộ nhớ.* (`qt/StudioLogic.js:263`); Ổ đĩa hết chỗ trống.* (`qt/StudioLogic.js:277`); Có lỗi khi làm sách.* (`qt/StudioLogic.js:294`); Cài Studio* (`qt/StudioLogic.js:429`); Cập nhật Studio* (`qt/StudioLogic.js:429`); Sửa Studio* (`qt/StudioLogic.js:429`); Bộ phân tích bản {}* (`qt/StudioLogic.js:491`); Bộ phân tích tuỳ chọn* (`qt/StudioLogic.js:491`); Tạo {} (`qt/StudioLogic.js:504`); Mất file audio (`qt/StudioLogic.js:528`); Lỗi {} (`qt/StudioStore.qml:49`); Chưa bắt đầu được (`qt/StudioStore.qml:132`); Chưa làm tiếp được (`qt/StudioStore.qml:150`); Chưa tạm dừng được (`qt/StudioStore.qml:150`); Chưa dừng được (`qt/StudioStore.qml:161`); Chưa bỏ xếp hàng được (`qt/StudioStore.qml:172`); Chưa mở được thư mục (`qt/StudioStore.qml:180`); Hoàn tác* (`qt/StudioStore.qml:195`); Chưa hoàn tác được* (`qt/StudioStore.qml:206`); Đã khôi phục “{}”* (`qt/StudioStore.qml:206`); Chưa đổi được* (`qt/StudioStore.qml:243`)
+- chỉ Qt (43): Làm* (`qt/OnComputerPill.qml:10`); Chưa gộp được* (`qt/ProjectScreen.qml:161`); Chưa làm được lúc này. (`qt/ProjectScreen.qml:161`); Thêm tuỳ chọn* (`qt/ProjectScreen.qml:358`); Chưa khởi động được: {} (`qt/ProjectScreen.qml:503`); Chưa có chương nào (`qt/ProjectScreen.qml:769`); Đang tải nhật ký (`qt/ProjectScreen.qml:791`); Không thấy thư viện* (`qt/ProjectsScreen.qml:266`); Chọn thư mục* (`qt/ProjectsScreen.qml:269`); Chọn lại thư viện* (`qt/ProjectsScreen.qml:270`); Mở dự án có sẵn (`qt/ProjectsScreen.qml:303`); Nghe* (`qt/StudioChapterRow.qml:49`); Chi tiết lỗi (`qt/StudioChapterRow.qml:122`); Đóng* (`qt/StudioDialogs.qml:63`); 0 phút* (`qt/StudioLogic.js:21`); Còn* (`qt/StudioLogic.js:95`); Sắp tới lượt (`qt/StudioLogic.js:95`); Chờ bạn duyệt (`qt/StudioLogic.js:100`); Mất kết nối tới ABook. (`qt/StudioLogic.js:120`); Đang tạm dừng* (`qt/StudioLogic.js:217`); Sách vẫn đang tạm dừng (`qt/StudioLogic.js:222`); Đang làm tiếp (`qt/StudioLogic.js:228`); Card đồ hoạ hết bộ nhớ.* (`qt/StudioLogic.js:263`); Ổ đĩa hết chỗ trống.* (`qt/StudioLogic.js:277`); Có lỗi khi làm sách.* (`qt/StudioLogic.js:294`); Cài Studio* (`qt/StudioLogic.js:429`); Cập nhật Studio* (`qt/StudioLogic.js:429`); Sửa Studio* (`qt/StudioLogic.js:429`); Bộ phân tích bản {}* (`qt/StudioLogic.js:491`); Bộ phân tích tuỳ chọn* (`qt/StudioLogic.js:491`); Tạo {} (`qt/StudioLogic.js:504`); Mất file audio (`qt/StudioLogic.js:528`); Lỗi {} (`qt/StudioStore.qml:49`); Chưa bắt đầu được (`qt/StudioStore.qml:132`); Chưa làm tiếp được (`qt/StudioStore.qml:150`); Chưa tạm dừng được (`qt/StudioStore.qml:150`); Chưa dừng được (`qt/StudioStore.qml:161`); Chưa bỏ xếp hàng được (`qt/StudioStore.qml:172`); Chưa mở được thư mục (`qt/StudioStore.qml:180`); Hoàn tác* (`qt/StudioStore.qml:195`); Chưa hoàn tác được* (`qt/StudioStore.qml:206`); Đã khôi phục “{}”* (`qt/StudioStore.qml:206`); Chưa đổi được* (`qt/StudioStore.qml:243`)
 - chỉ web (6): Chưa khởi động được: (`200`); Làm tiếp từ chỗ ấy (`372`); Phân tích của “ (`372`); Chờ lượt (`766`); Chưa tải được (`1377`); Chưa đọc được dự án này (`43`)
 
 ### Studio tạo sách
@@ -237,7 +237,7 @@ Nhãn ngắn (<= 6 chữ). **Chỉ Qt**: không có ở web cùng màn; `*` = we
 
 ### Studio kịch bản
 
-- chỉ Qt (7): Người nghĩ (`qt/ScriptRow.qml:98`); Người nói (`qt/ScriptRow.qml:98`); Gán cho {} (`qt/ScriptRow.qml:259`); Thu lại* (`qt/ScriptRow.qml:305`); Lấy của máy kia (`qt/ScriptStore.qml:54`); Đang chọn {} câu (`qt/ScriptTab.qml:479`); Duyệt {} câu (`qt/ScriptTab.qml:603`)
+- chỉ Qt (7): Người nghĩ (`qt/ScriptRow.qml:98`); Người nói (`qt/ScriptRow.qml:98`); Gán cho {} (`qt/ScriptRow.qml:259`); Thu lại* (`qt/ScriptRow.qml:305`); Lấy của máy kia (`qt/ScriptStore.qml:54`); Đang chọn {} câu (`qt/ScriptTab.qml:481`); Duyệt {} câu (`qt/ScriptTab.qml:605`)
 - chỉ web (9): Vui (`192`); Chưa có câu: {} (`243`); Nam (`874`); Đổi {}: {} (`932`); Đang chọn. (`1077`); Cách đọc mới không áp được: (`1115`); Gán cho (`1129`); Yêu cầu (`1154`); Thu lại (R) (`1162`)
 
 ### Studio xuất và áp dụng
@@ -247,7 +247,7 @@ Nhãn ngắn (<= 6 chữ). **Chỉ Qt**: không có ở web cùng màn; `*` = we
 
 ### Studio máy khác
 
-- chỉ Qt (2): Studio* (`qt/StudioScreen.qml:285`); Đang tải dự án (`qt/StudioScreen.qml:286`)
+- chỉ Qt (2): Studio* (`qt/StudioScreen.qml:287`); Đang tải dự án (`qt/StudioScreen.qml:288`)
 - chỉ web (0): (không có)
 
 ### Thanh tiêu đề

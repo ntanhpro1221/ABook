@@ -17060,8 +17060,8 @@
     "occurrence": 1,
     "disposition": "pending",
     "guard": "metadata pending owner and active project",
-    "reason": "Only optional descriptive fields are submitted. Failure stays in the open editor; success refreshes project metadata without changing audio. Desktop merge 0.4.181: Only pending-indicator presentation changed; project metadata PUT retains the original draft and request owner. Source review 22: unchanged action statement; native image picker is lazy and saved script position waits for parent state.",
-    "source_sha256": "30a87c12599bc9abc2c347bbb4f58e5af79746a558e621f5287dabeb414419c1"
+    "reason": "Only optional descriptive fields are submitted. Failure stays in the open editor; success refreshes project metadata without changing audio. Desktop merge 0.4.181: Only pending-indicator presentation changed; project metadata PUT retains the original draft and request owner. Source review 22: unchanged action statement; native image picker is lazy and saved script position waits for parent state. Host-publication lifecycle guard; user action statement unchanged.",
+    "source_sha256": "c7e89c3a91ecd0b305358010088c9c46a0275cb275a0418653007d25f792f6f3"
   },
   {
     "id": "399cc97220efcde0e94a",
@@ -17322,10 +17322,10 @@
     "line": 122,
     "statement": "for (let i = lineModel.count - 1; i >= 0; --i) if (!next[lineModel.get(i).key]) lineModel.remove(i)",
     "occurrence": 1,
-    "source_sha256": "f436ff3418f68a017aeecb7d91d7be30e4fa9be7e8401fa183581cfef71b34e6",
+    "source_sha256": "8160e05f33c8b038ffbda45191029c0ab94827816933b6c7a436e3d50ac35831",
     "disposition": "internal",
     "guard": "keyed lineModel reconciliation only",
-    "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru2): exclusiveTap lines removed (buttons in a TapShield layer hold their tap on their own); this action and its guard are unchanged. 0.4.181 integration: Empty chapter and empty filter are distinguished; edit actions unchanged. Desktop merge 0.4.181: Removing a stale view entry does not remove a source sentence or recording; retained delegates preserve their exit payload while Studio mutation commands remain unchanged."
+    "reason": "The statement releases a listener, request, UI row, selection or cache entry; it does not delete its persisted source. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review: floating layers now swallow taps (tapthru: preview bar opens its track, TapShield / floatingLayer); this action and its guard are unchanged. Combined-source review (merge174 tapthru): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (tapthru2): exclusiveTap lines removed (buttons in a TapShield layer hold their tap on their own); this action and its guard are unchanged. 0.4.181 integration: Empty chapter and empty filter are distinguished; edit actions unchanged. Desktop merge 0.4.181: Removing a stale view entry does not remove a source sentence or recording; retained delegates preserve their exit payload while Studio mutation commands remain unchanged. Script owner restore review: identical user action; queries and position publication wait for the owner completion after saved-state restore."
   },
   {
     "id": "94b8138f1ea118beca2f",

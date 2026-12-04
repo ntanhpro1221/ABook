@@ -447,6 +447,21 @@ def test_pytest_requires_summary_and_collection(output):
         gate.parse_pytest(output)
 
 
+@pytest.mark.parametrize("summary,passed,failed", [
+    ("2 passed in 1s", 2, 0),
+    ("1 failed, 15597 passed, 17 skipped in 6579.52s", 15597, 1),
+])
+def test_pytest_verbose_case_names_do_not_report_an_empty_collection(summary, passed, failed):
+    output = (
+        "tests/test_release_gate.py::test_pytest_requires_summary_and_collection[no tests ran in 0.01s] PASSED [ 72%]\n"
+        "tests/test_release_gate.py::test_pytest_requires_summary_and_collection[collected 0 items\\n1 passed in 1s] PASSED [ 72%]\n"
+        "= " + summary + " =\n"
+    )
+    counts = gate.parse_pytest(output)
+    assert counts["passed"] == passed
+    assert counts["failed"] == failed
+
+
 @pytest.mark.parametrize("output", ["", "Test Files 1 passed (1)", "Tests 2 passed (3)", "Tests 1 passed (1)\nTests 1 passed (1)"])
 def test_vitest_requires_real_test_summary(output):
     with pytest.raises(ValueError):

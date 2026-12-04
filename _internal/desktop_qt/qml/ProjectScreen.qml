@@ -78,6 +78,8 @@ FocusScope {
     readonly property string viewKey: store && store.bookId ? "studio.view." + encodeURIComponent(store.peer || "local") + "." + encodeURIComponent(store.bookId) : ""
     property string loadedViewKey: ""
     property var viewState: ({})
+    // The host publishes an asynchronously created page before its heavy tab.
+    property bool contentReady: true
     property bool viewReady: false
     property bool viewDirty: false
     function flushView() {
@@ -839,7 +841,7 @@ FocusScope {
                 width: root.contentW
                 // Parent completion restores the saved chapter/line. A child
                 // must not initialize against the parent's unfinished state.
-                active: root.viewReady && root.shownTab === "script" && !!root.book
+                active: root.contentReady && root.viewReady && root.shownTab === "script" && !!root.book
                 sourceComponent: ScriptTab {
                     store: root.store
                     work: studioWork

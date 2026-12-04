@@ -102,7 +102,9 @@ def parse_pytest(output: str) -> dict[str, int]:
     lines = ANSI.sub("", output).splitlines()
     summaries = [line.strip("= ") for line in lines
                  if re.fullmatch(r"[= ]*\d+ (?:passed|failed|errors?|skipped|deselected|xfailed|xpassed|warnings?)\b.* in .+[= ]*", line)]
-    if not summaries or re.search(r"\b(?:no tests ran|collected 0 items)\b", output):
+    empty_collection = any(re.fullmatch(r"[= ]*(?:no tests ran|collected 0 items)\b.*", line)
+                           for line in lines)
+    if not summaries or empty_collection:
         raise ValueError("pytest: không có summary hoặc không thu được test")
     counts = {"passed": 0, "failed": 0, "error": 0, "skipped": 0, "xfailed": 0, "xpassed": 0}
     for number, kind in re.findall(r"(\d+) (passed|failed|errors?|skipped|xfailed|xpassed)\b", summaries[-1]):
