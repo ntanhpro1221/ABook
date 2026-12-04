@@ -1,5 +1,22 @@
 # Test report
 
+## 2026-12-04 - async selection and installer preparation
+
+The gate20 UI build lives in its isolated run's `ui-static` directory; the
+native packaging harness previously treated that as a canonical
+`abook/webui/static` build and incorrectly passed `-SkipUi`. Preparation now
+builds the current worktree's UI explicitly before that call. The package
+entrypoint check, packaged smoke and installer checks remain required.
+
+ChoiceRow, StudioTabs and FilterRow observe actual Repeater delegate insertion
+and removal when resolving their selected underline. Repeater count alone can
+change before asynchronous delegate creation completes, leaving the selected
+label with no painted action cue. FilterRow also recomputes its measured width
+from the available delegates. The async-selection regression covers all three
+components, both themes and reduced/full motion, rendered underline pixels,
+selection changes and replacement delegates. Validation receipts are retained
+outside Git; this description does not certify a pending full release gate.
+
 ## 2026-12-02 to 2026-12-03 - 0.4.181 integration validation
 
 P4 starts from v0.4.180 and integrates devices/cast, Studio/books, quality and UI/player in a separate worktree.

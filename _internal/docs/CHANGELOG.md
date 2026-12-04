@@ -7,7 +7,7 @@ bằng chứng đo đạc của từng thay đổi dây chuyền nằm ở `VERS
 
 ## [Chưa phát hành]
 
-## [0.4.181] - 2026-12-03
+## [0.4.181] - 2026-12-04
 
 ### Cải thiện
 
@@ -18,6 +18,7 @@ bằng chứng đo đạc của từng thay đổi dây chuyền nằm ở `VERS
 - Nút và tên chương trên màn Đang nghe giữ khoảng cách ở cỡ chữ lớn; huỷ thao tác Back trên Android trả trình phát về trạng thái mở đầy đủ.
 - Máy tính Qt giữ hình và nội dung khi đổi màn, đóng hộp hoặc chuyển trình phát thu nhỏ; hàng thư viện và dự án giữ chỗ khi cập nhật. Chọn ảnh và gửi chương xử lý đọc file ở nền.
 - Củng cố việc mở hộp thoại và thoát từ khay trên máy tính, kể cả khi nội dung màn hình còn đang nạp.
+- Hàng tab dự án và lựa chọn trong Cài đặt luôn hiện rõ mục đang chọn, kể cả khi màn hình đang nạp.
 - Sửa ô khoá giọng, viền ô nhập, vòng focus, vùng bấm nhỏ và thanh nghe thử tên dài trên máy tính; ô chọn giọng/đầu ra không có điểm neo vẫn mở và dùng được.
 
 ### Lưu ý khi nâng cấp

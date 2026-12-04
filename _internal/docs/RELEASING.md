@@ -176,6 +176,13 @@ các dependency đã kiểm. Ghi file tạm riêng, flush/fsync rồi atomic rep
 
 ## Đóng gói và đăng
 
+`ui-build` của release gate dựng trong workspace cô lập và ghi ra
+`runtime/release_gate/<run>/ui-static`; bước đó không tạo `abook/webui/static`
+trong worktree phát hành. Trước khi đóng gói Qt với `-SkipUi`, phải dựng UI
+từ chính worktree hiện tại vào đích mặc định (`npm run build` trong `_internal/ui`),
+hoặc bỏ `-SkipUi` để `build_windows_qt.ps1` dựng UI. Giữ kiểm tra
+`abook/webui/static/index.html` và các phép thử packaged smoke/installer.
+
 Từ 01-10 cả bốn bước dưới đây là một script (`scripts/release.py`, chạy bằng `runtime/.venv`, từ worktree có commit phát
 hành); mỗi bước dừng ở chỗ đầu tiên không đúng:
 

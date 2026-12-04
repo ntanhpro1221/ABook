@@ -10,6 +10,9 @@ Item {
     Component { id: voice; PlayerVoicePopover {} }
     Component { id: footer; InlineActionRow {} }
     Component { id: choices; ChoiceRow { options: [{value:"all",label:"Tất cả"},{value:"speech",label:"Chỉ lời nói"}]; value:"all" } }
+    Component { id: projectTabs; StudioTabs { width: 320; counts: ({chapters: 3}) } }
+    Component { id: filters; FilterRow { width: 320; options: [{value:"all",label:"Tất cả"},{value:"speech",label:"Chỉ lời nói"}]; value:"all" } }
+    Component { id: asynchronous; Loader { width: 320; asynchronous: true } }
     SignalSpy { id: settingsSpy }
     TestCase {
         name: "Affordance"
@@ -24,7 +27,7 @@ Item {
             DesktopApi.responses["POST /api/readaloud/clip"] = {status: 200, data: {url: "/media/sample.mp3", duration_ms: 4000}}
             Player.open("width", 1, 0, false); Player.pause()
         }
-        function cleanup() { settingsSpy.target = null; Nav.layers = []; Theme.reduceMotion = false }
+        function cleanup() { settingsSpy.target = null; Nav.layers = []; Theme.reduceMotion = false; Theme.mode = "auto" }
         function test_voice_data() { return [{tag: "light"}, {tag: "dark"}] }
         function test_voice(data) {
             Theme.mode = data.tag
@@ -77,6 +80,59 @@ Item {
             const marks = row.children.filter(child => child.height === 2 && child.width > 0 && String(child.color) === String(Theme.accent))
             compare(marks.length, 1)
             verify(marks[0].visible)
+        }
+        function test_async_selection_has_a_painted_underline_data() {
+            const rows = []
+            for (const kind of ["choices", "tabs", "filters"])
+                for (const mode of ["light", "dark"])
+                    for (const reduced of [false, true])
+                        rows.push({tag: kind + "_" + mode + "_" + reduced, kind, mode, reduced})
+            return rows
+        }
+        function test_async_selection_has_a_painted_underline(data) {
+            Theme.mode = data.mode; Theme.reduceMotion = data.reduced
+            const loader = createTemporaryObject(asynchronous, host)
+            loader.sourceComponent = data.kind === "choices" ? choices : data.kind === "tabs" ? projectTabs : filters
+            tryCompare(loader, "status", Loader.Ready)
+            const row = loader.item
+            ready()
+            function marks(item) {
+                let result = []
+                for (const child of item.children) {
+                    if (child.height === 2 && child.width > 0 && String(child.color) === String(Theme.accent)) result.push(child)
+                    result = result.concat(marks(child))
+                }
+                return result
+            }
+            const lines = marks(row)
+            compare(lines.length, 1, "the initial selected action must paint its underline after asynchronous creation")
+            const line = lines[0]
+            verify(line.visible); compare(line.opacity, 1)
+            compare(line.color, Theme.accent)
+            verify(line.width >= 32)
+            const at = line.mapToItem(host, line.width / 2, 1)
+            const image = grabImage(host)
+            const pixel = image.pixel(Math.round(at.x), Math.round(at.y))
+            // Check the configured color exactly above, and paint against its
+            // rendered background here. Software alpha composition can round
+            // the final fade's channels by one even when Item.opacity is 1.
+            const background = image.pixel(Math.round(at.x), Math.round(at.y) + 3)
+            verify(!Qt.colorEqual(pixel, background), "the selection cue must exist in rendered pixels")
+            if (data.kind === "tabs") {
+                compare(line.width, findChild(row, "tab_chapters").width)
+                row.tab = "cast"
+                ready()
+                compare(line.width, findChild(row, "tab_cast").width)
+            } else {
+                // Replace the delegates while retaining the selected value.
+                row.options = [{value:"all",label:"Mọi chương trong cuốn sách"},{value:"speech",label:"Lời nói"}]
+                ready()
+                verify(line.visible); compare(line.opacity, 1)
+                verify(line.width > 100, "replacement delegates must replace the underline target too")
+                row.value = "speech"
+                ready()
+                verify(line.visible); verify(line.width >= 32); verify(line.width < 100)
+            }
         }
     }
 }

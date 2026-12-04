@@ -11,6 +11,7 @@ Item {
     property string tab: "chapters"
     property bool precast: false
     property var counts: ({})
+    property int itemRevision: 0
     signal picked(string key)
     signal moreRequested(Item anchor)
 
@@ -40,6 +41,8 @@ Item {
             spacing: 20
             Repeater {
                 id: tabs
+                onItemAdded: ++root.itemRevision
+                onItemRemoved: ++root.itemRevision
                 model: Logic.MAIN_TABS
                 delegate: Interactive {
                     id: tabButton
@@ -80,7 +83,8 @@ Item {
     Rectangle {
         id: underline
         objectName: "tabUnderline"
-        property Item holder: { tabs.count; return root.inMore ? moreTab : tabs.itemAt(Math.max(0, Logic.MAIN_TABS.indexOf(root.tab))) }
+        // Delegate insertion can finish after count changes during incubation.
+        property Item holder: { root.itemRevision; return root.inMore ? moreTab : tabs.itemAt(Math.max(0, Logic.MAIN_TABS.indexOf(root.tab))) }
         x: holder ? holder.x - scroller.contentX : 0
         width: holder ? holder.width : 0
         y: parent.height - 2

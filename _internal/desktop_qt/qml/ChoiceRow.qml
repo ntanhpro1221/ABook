@@ -9,6 +9,7 @@ Item {
     property var options: []          // [{value, label}]
     property var value: ""
     property string label: ""
+    property int itemRevision: 0
     signal picked(var value)
     readonly property int currentIndex: {
         for (let i = 0; i < options.length; ++i) if (String(options[i].value) === String(value)) return i
@@ -41,6 +42,8 @@ Item {
         spacing: 24
         Repeater {
             id: repeater
+            onItemAdded: ++root.itemRevision
+            onItemRemoved: ++root.itemRevision
             model: root.options
             Interactive {
                 id: choice
@@ -77,8 +80,8 @@ Item {
     }
     // Gạch chân của mục đang chọn: trượt (x, bề ngang) khi đổi mục; giảm chuyển động thì nhảy, chỉ mờ.
     Rectangle { id: rectangleItem;
-        // repeater.count trong biểu thức: tính lại khi các mục vừa dựng xong (itemAt không báo đổi)
-        readonly property Item target: repeater.count > 0 && root.currentIndex >= 0 ? repeater.itemAt(root.currentIndex) : null
+        // Count can precede asynchronous delegates; itemAt has no change signal.
+        readonly property Item target: { root.itemRevision; return root.currentIndex >= 0 ? repeater.itemAt(root.currentIndex) : null }
         Reveal { shown: rectangleItem.target !== null }
         x: target ? target.x : 0
         y: target ? target.y + target.height - height : 0

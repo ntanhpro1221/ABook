@@ -13,6 +13,7 @@ Item {
     property var options: []          // [{value, label}]
     property var value: ""
     property string label: ""
+    property int itemRevision: 0
     property color fadeColor: Theme.bg  // nền dưới hàng (hộp thoại: Theme.panel) - mép mờ vẽ bằng màu này
     signal picked(var value)
     readonly property int currentIndex: {
@@ -21,6 +22,7 @@ Item {
     }
     // Tổng bề ngang chữ; khe co từ 24 xuống 8 trước khi cả hàng phải cuộn
     readonly property real ink: {
+        root.itemRevision
         let w = 0
         for (let i = 0; i < repeater.count; ++i) { const it = repeater.itemAt(i); if (it) w += it.implicitWidth }
         return w
@@ -72,6 +74,8 @@ Item {
             spacing: root.gap
             Repeater {
                 id: repeater
+                onItemAdded: ++root.itemRevision
+                onItemRemoved: ++root.itemRevision
                 model: root.options
                 Interactive {
                     id: choice
@@ -108,8 +112,8 @@ Item {
         Rectangle {
             id: underline
             objectName: "filterUnderline"
-            // repeater.count trong biểu thức: tính lại khi các mục vừa dựng xong (itemAt không báo đổi)
-            readonly property Item target: repeater.count > 0 && root.currentIndex >= 0 ? repeater.itemAt(root.currentIndex) : null
+            // Count can precede asynchronous delegates; itemAt has no change signal.
+            readonly property Item target: { root.itemRevision; return root.currentIndex >= 0 ? repeater.itemAt(root.currentIndex) : null }
             Reveal { shown: underline.target !== null }
             x: target ? target.x : 0
             y: root.height - height
