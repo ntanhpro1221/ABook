@@ -1,5 +1,21 @@
 # Test report
 
+## 2026-12-04 - lazy editor ownership and asynchronous restore
+
+Gate21 was rejected: D3 editor readiness failed and the full Python check reached
+its unchanged 7200-second deadline without a summary. An exact fresh collection
+matched every progress boundary in the partial log; the seven mapped modules
+passed 143 tests on unchanged source. This diagnostic is not a full-gate pass.
+
+EditBook creates workshop controls only for workshop books and creates native
+image pickers on the pick action. The shared deferred picker retires cancelled
+opens and duplicate acceptances. Project script content waits for the parent's
+restored view state. Seed folder copy uses seed data, independent of Reveal's
+visibility during construction and collapse. Regression controls reinstate the
+old predicates, require the corresponding failure, restore bytes and rerun.
+No assertion, threshold, test deadline or skip allowance was relaxed. Final
+release certification still requires a fresh complete gate on the committed tree.
+
 ## 2026-12-04 - async selection and installer preparation
 
 The gate20 UI build lives in its isolated run's `ui-static` directory; the

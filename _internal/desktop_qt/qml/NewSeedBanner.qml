@@ -46,13 +46,16 @@ Item {
                 }
                 // Khung "chưa có chương mới" tắt ngay khi đã chọn / thêm được file
                 Prose {
-                    Reveal { shown: Boolean(box.seed && box.seed.folder) }
-                    topPadding: visible ? 4 : 0
-                    text: visible ? S.s_continuation_hint(box.seed.folder) : ""
+                    id: folderHint
+                    objectName: "newSeedFolder"
+                    readonly property bool hasFolder: Boolean(box.seed && box.seed.folder)
+                    Reveal { shown: folderHint.hasFolder }
+                    topPadding: hasFolder ? 4 : 0
+                    text: hasFolder ? S.s_continuation_hint(box.seed.folder) : ""
                 }
                 Prose {
                     objectName: "newSeedEmpty"
-                    Reveal { shown: Boolean(box.seed) && box.seed.empty && !root.hasFiles }
+                    Reveal { shown: Boolean(box.seed) && Boolean(box.seed.empty) && !root.hasFiles }
                     topPadding: visible ? 4 : 0
                     text: box.seed ? (box.seed.folder ? S.s_chon_file_moi_sau_5b6856da + (box.seed.lastChapter || S.s_chuong_cuoi_phan_truoc_7e3d0c5b) + S.s_o_duoi_a9e009c8 : S.s_chon_file_chuong_moi_o_duoi_0af6839c) : ""
                 }

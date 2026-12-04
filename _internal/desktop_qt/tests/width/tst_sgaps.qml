@@ -107,8 +107,10 @@ Item {
             page.openProject(b.id)
             tryCompare(page, "shownKey", "route:project")
             tryCompare(page, "phase", 1)
+            // A partially incubated header does not publish the screen API or
+            // guarantee that its note delegates exist yet.
+            tryVerify(function() { return page.projectScreenList !== null && all(page, "projectHeader").filter(shown).length > 0 }, 3000)
             VisualReady.waitForSettledFrame(this, host.Window.window, host, qtVisualReady)
-            tryVerify(function() { return all(page, "projectHeader").filter(shown).length > 0 }, 3000)
             return page
         }
         function setBook(page, b) { reply("GET /api/books/" + b.id, detail(b, page.studioStore.chapters)); page.studioStore.loadBook() }

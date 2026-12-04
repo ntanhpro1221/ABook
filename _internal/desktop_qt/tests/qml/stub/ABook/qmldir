@@ -325,3 +325,4 @@ SheetRow 1.0 ../../../../qml/SheetRow.qml
 SheetSection 1.0 ../../../../qml/SheetSection.qml
 
 Dfix0Deferred 1.0 ../../../../qml/Dfix0Deferred.qml
+DeferredFileDialog 1.0 ../../../../qml/DeferredFileDialog.qml

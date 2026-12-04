@@ -837,7 +837,9 @@ FocusScope {
                 x: 8
                 y: backWrap.height + parent.innerHeight + panels.height
                 width: root.contentW
-                active: root.shownTab === "script" && !!root.book
+                // Parent completion restores the saved chapter/line. A child
+                // must not initialize against the parent's unfinished state.
+                active: root.viewReady && root.shownTab === "script" && !!root.book
                 sourceComponent: ScriptTab {
                     store: root.store
                     work: studioWork

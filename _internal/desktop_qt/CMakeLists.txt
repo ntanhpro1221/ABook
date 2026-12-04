@@ -208,6 +208,7 @@ qt_add_qml_module(ABookDesk
         qml/InlineActionRow.qml
         qml/SelectionMark.qml
         qml/Dfix0Deferred.qml
+        qml/DeferredFileDialog.qml
         qml/Dfix2Io.qml
         qml/ScreenStack.qml
         qml/ContentSlide.qml

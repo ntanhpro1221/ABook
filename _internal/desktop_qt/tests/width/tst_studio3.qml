@@ -33,6 +33,30 @@ Item {
             }
         }
     }
+    Component {
+        id: unpublishedListFactory
+        Item {
+            id: page
+            width: 300; height: 100
+            property string shownTab: "overview"
+            property var projectScreenList: null
+            property int clicks: 0
+            property bool publishedBeforeAnyClick: false
+            Item { id: list }
+            Button {
+                objectName: "tab_work"
+                text: "Work"
+                onClicked: { ++page.clicks; page.shownTab = "work" }
+            }
+            Timer {
+                interval: 0; running: true
+                onTriggered: {
+                    page.publishedBeforeAnyClick = page.clicks === 0
+                    page.projectScreenList = list
+                }
+            }
+        }
+    }
 
     TestCase {
         id: test
@@ -273,15 +297,17 @@ Item {
             page.openProject("a")
             tryCompare(page, "shownKey", "route:project")
             tryCompare(page, "phase", 1)
+            // An incubating header can exist before Loader.item publishes the
+            // screen API. Require both within the existing header deadline.
+            tryVerify(function() { return page.projectScreenList !== null && all(page, "projectHeader").filter(shown).length > 0 }, 3000)
             VisualReady.waitForSettledFrame(this, host.Window.window, host, qtVisualReady)
-            tryVerify(function() { return all(page, "projectHeader").filter(shown).length > 0 }, 3000)
             if (tab) pickTab(page, tab)
             return page
         }
         function screenOf(page) { return page.projectScreenList.parent }
         function pickTab(page, tab) {
             const deadline = Date.now() + 3000
-            tryVerify(function() { return has(page, "tab_" + tab) }, Math.max(0, deadline - Date.now()), "tab owner must be ready")
+            tryVerify(function() { return page.projectScreenList !== null && has(page, "tab_" + tab) }, Math.max(0, deadline - Date.now()), "tab owner must be ready")
             one(page, "tab_" + tab).clicked()
             tryCompare(screenOf(page), "shownTab", tab, Math.max(0, deadline - Date.now()))
         }
@@ -296,6 +322,16 @@ Item {
             compare(all(page, "tab_work").length, 0)
             pickTab(page, "work")
             compare(page.shownTab, "work")
+        }
+        function test_tabSelectionWaitsForThePublishedScreenApi() {
+            const page = createTemporaryObject(unpublishedListFactory, host)
+            compare(page.projectScreenList, null)
+            compare(all(page, "tab_work").length, 1)
+            qtGlyphAudit.scan()
+            pickTab(page, "work")
+            compare(page.shownTab, "work")
+            compare(page.clicks, 1)
+            verify(page.publishedBeforeAnyClick)
         }
 
         // ================= 1. ba con số trên nhãn tab =================

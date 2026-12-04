@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 import ABook
 import "UiStrings.js" as S
 
@@ -50,7 +49,7 @@ Column {
             title: S.s_volume_number(rows.length + 1), start: start}])
     }
     function save() {
-        if (imageIo.loading) return
+        if (imageIo.loading || images.loading) return
         const starts = rows.map(v => Number(v.start))
         if (!rows.length || starts[0] !== 1 || rows.some((v, i) => !v.title.trim() || v.title.length > 240
             || !Number.isInteger(Number(v.number)) || Number(v.number) < 1 || Number(v.number) > 9999
@@ -102,7 +101,7 @@ Column {
                 FormField { width: parent.width; label: S.s_volume_first_chapter; text: String(modelData.start || 1); enabled: modelData.id !== root.rows[0]?.id; inputMethodHints: Qt.ImhDigitsOnly; onTextChanged: if (modelData.id && text !== String(modelData.start || 1)) root.change(modelData.id, "start", text) }
                 Flow {
                     width: parent.width; spacing: Theme.s8
-                    Button { text: S.s_volume_cover; kind: "ghost"; onActivated: { root.picking = modelData.id; images.open() } }
+                    Button { text: S.s_volume_cover; kind: "ghost"; busy: images.loading && root.picking === modelData.id; enabled: !images.loading; onActivated: { root.picking = modelData.id; images.open() } }
                     Button { text: S.s_volume_book_cover; kind: "ghost"; onActivated: root.useBookCover(modelData.id) }
                     Button { text: S.s_xoa_777195ab; kind: "ghost"; Reveal { shown: modelData.id !== root.rows[0]?.id } onActivated: { imageIo.cancel(); root.rows = root.rows.filter(v => v.id !== modelData.id) } }
                 }
@@ -111,8 +110,8 @@ Column {
     }
     Button { text: S.s_volume_add; kind: "ghost"; enabled: !root.busy && root.rows.length < Math.min(99, root.chapters.length); onActivated: root.add() }
     Prose { width: parent.width; text: root.problem; tone: Theme.danger; Reveal { shown: root.problem !== "" } }
-    Button { text: S.s_volume_save; busy: root.busy; enabled: !root.busy && !imageIo.loading && root.rows.length > 0; onActivated: root.save() }
-    FileDialog {
+    Button { text: S.s_volume_save; busy: root.busy; enabled: !root.busy && !imageIo.loading && !images.loading && root.rows.length > 0; onActivated: root.save() }
+    DeferredFileDialog {
         id: images
         title: S.s_volume_cover
         nameFilters: [S.s_anh_png_jpg_jpeg_webp_gif_bmp_8ce57f5a]

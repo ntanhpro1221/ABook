@@ -1,6 +1,5 @@
 import "UiStrings.js" as S
 import QtQuick
-import QtQuick.Dialogs
 import ABook
 import "EditBookLogic.js" as Logic
 
@@ -33,7 +32,7 @@ Modal {
     readonly property string bookId: book.id || book.bookId || ""
     readonly property bool workshop: Boolean(book.capabilities && book.capabilities.workshop)
     readonly property bool textBook: book.stage === "text"
-    readonly property bool busy: renaming || savingMetadata || settingCover || removingCover || coverSearch.choosing || imageIo.loading
+    readonly property bool busy: renaming || savingMetadata || settingCover || removingCover || coverSearch.choosing || imageIo.loading || images.loading
     readonly property string shownTitle: book.title || ""
     // Tên sách đổi (lưu xong, nạp lại): chỉ nạp lại ô ấy
     // Chữ trong ô theo bản nháp kể cả khi ô đã bị gán tay (gán tay làm đứt ràng buộc `text:`)
@@ -258,7 +257,13 @@ Modal {
                         title: S.s_volume_manage
                         fold: "edit-book.volumes"
                         shown: root.workshop
-                        VolumeEditor { width: parent.width; book: root.book }
+                        // Hidden studio controls must not join a listening-only
+                        // editor's incubation. A studio draft remains alive on close.
+                        Loader {
+                            width: parent.width
+                            active: root.workshop
+                            sourceComponent: VolumeEditor { book: root.book }
+                        }
                     }
                     EditBookSection {
                         width: parent.width
@@ -282,6 +287,7 @@ Modal {
                                     text: root.book.cover ? S.s_doi_anh_bia_7889ff91 : S.s_chon_anh_bia_207ac182
                                     icon: "image-plus"
                                     kind: "ghost"
+                                    busy: images.loading
                                     enabled: !root.busy
                                     onActivated: images.open()
                                 }
@@ -442,8 +448,9 @@ Modal {
         }
     }
 
-    FileDialog {
+    DeferredFileDialog {
         id: images
+        objectName: "editImagePicker"
         title: S.s_chon_anh_bia_207ac182
         nameFilters: [S.s_anh_png_jpg_jpeg_webp_gif_bmp_8ce57f5a]
         onAccepted: root.loadCoverImage(selectedFile)

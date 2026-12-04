@@ -15951,49 +15951,49 @@
     "id": "63be433d1ccda08ccf66",
     "kind": "pending",
     "path": "desktop_qt/qml/EditBook.qml",
-    "line": 105,
+    "line": 104,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + id, null, function(fresh, error) {",
     "occurrence": 1,
-    "source_sha256": "f5e5feec2d0c1e01ca76e6c32db95d9f0e08ca5ba375d94c38bc5abc98610fd7",
+    "source_sha256": "98dc4c15b6d609f8d2e7d92a850e105ec6c4109da8bbc1ae89e9e891717a423a",
     "disposition": "pending",
     "guard": "current book generation, request pending and cover confirmation",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation. Source review 22: action statements are unchanged; native picker creation is deferred, cancelled opens are retired, and workshop-only volume drafts remain alive on close."
   },
   {
     "id": "7d61c4ce9b357f430ab1",
     "kind": "pending",
     "path": "desktop_qt/qml/EditBook.qml",
-    "line": 115,
+    "line": 114,
     "statement": "Api.call(method, \"/api/books/\" + bookId + suffix, body, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "f5e5feec2d0c1e01ca76e6c32db95d9f0e08ca5ba375d94c38bc5abc98610fd7",
+    "source_sha256": "98dc4c15b6d609f8d2e7d92a850e105ec6c4109da8bbc1ae89e9e891717a423a",
     "disposition": "pending",
     "guard": "current book generation, request pending and cover confirmation",
-    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation."
+    "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation. Source review 22: action statements are unchanged; native picker creation is deferred, cancelled opens are retired, and workshop-only volume drafts remain alive on close."
   },
   {
     "id": "245ccc206eb79582a95b",
     "kind": "destructive",
     "path": "desktop_qt/qml/EditBook.qml",
-    "line": 306,
+    "line": 312,
     "statement": "onActivated: root.removeCover()",
     "occurrence": 1,
-    "source_sha256": "f5e5feec2d0c1e01ca76e6c32db95d9f0e08ca5ba375d94c38bc5abc98610fd7",
+    "source_sha256": "98dc4c15b6d609f8d2e7d92a850e105ec6c4109da8bbc1ae89e9e891717a423a",
     "disposition": "confirmation",
     "guard": "current book generation, request pending and cover confirmation",
-    "reason": "Cover removal and discarding saved edits have explicit object-specific confirmations. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation."
+    "reason": "Cover removal and discarding saved edits have explicit object-specific confirmations. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation. Source review 22: action statements are unchanged; native picker creation is deferred, cancelled opens are retired, and workshop-only volume drafts remain alive on close."
   },
   {
     "id": "16933171519c1e852e5e",
     "kind": "destructive",
     "path": "desktop_qt/qml/EditBook.qml",
-    "line": 451,
+    "line": 458,
     "statement": "DestructiveConfirm { id: removeConfirm; objectName: \"editCoverRemoveConfirm\"; title: S.s_bo_anh_bia_696c6692; description: S.s_irreversible_detail(root.book ? root.book.title || \"\" : \"\"); onAccepted: root.removeCoverConfirmed() }",
     "occurrence": 1,
-    "source_sha256": "f5e5feec2d0c1e01ca76e6c32db95d9f0e08ca5ba375d94c38bc5abc98610fd7",
+    "source_sha256": "98dc4c15b6d609f8d2e7d92a850e105ec6c4109da8bbc1ae89e9e891717a423a",
     "disposition": "confirmation",
     "guard": "current book generation, request pending and cover confirmation",
-    "reason": "Cover removal and discarding saved edits have explicit object-specific confirmations. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation."
+    "reason": "Cover removal and discarding saved edits have explicit object-specific confirmations. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review: the metadata field delegate now sizes from its column by id (null parent during Repeater teardown); this action and its guard are unchanged. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Desktop merge 0.4.181: Deferred image reads and close invalidation retain the existing request owner and explicit cover-removal confirmation. Source review 22: action statements are unchanged; native picker creation is deferred, cancelled opens are retired, and workshop-only volume drafts remain alive on close."
   },
   {
     "id": "253585c3c7f1d48cd2a3",
@@ -17060,8 +17060,8 @@
     "occurrence": 1,
     "disposition": "pending",
     "guard": "metadata pending owner and active project",
-    "reason": "Only optional descriptive fields are submitted. Failure stays in the open editor; success refreshes project metadata without changing audio. Desktop merge 0.4.181: Only pending-indicator presentation changed; project metadata PUT retains the original draft and request owner.",
-    "source_sha256": "6d8a3d1b7180e8580351106116d4849a21c89e1f12d68ed52eb0102aefbe4c48"
+    "reason": "Only optional descriptive fields are submitted. Failure stays in the open editor; success refreshes project metadata without changing audio. Desktop merge 0.4.181: Only pending-indicator presentation changed; project metadata PUT retains the original draft and request owner. Source review 22: unchanged action statement; native image picker is lazy and saved script position waits for parent state.",
+    "source_sha256": "30a87c12599bc9abc2c347bbb4f58e5af79746a558e621f5287dabeb414419c1"
   },
   {
     "id": "399cc97220efcde0e94a",
@@ -17823,25 +17823,25 @@
     "id": "23495db38cef9c887345",
     "kind": "pending",
     "path": "desktop_qt/qml/VolumeEditor.qml",
-    "line": 64,
+    "line": 63,
     "statement": "Api.call(\"PUT\", \"/api/books/\" + id + \"/volumes\", {volumes: definitions}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "fcf916211e43d602e8a17c64107cb62ba04a9b549a0652cde12f42564e4ee384",
+    "source_sha256": "f0c50187eaa826e59d61d346e0f52c997dd6a7cafd3296674d45b12c1c75dabc",
     "disposition": "pending",
     "guard": "imageIo loading, busy, generation and loaded book identity",
-    "reason": "Volume writes serialize under the editor busy owner; QML generation guards reject stale callbacks. Draft removal changes only local boundaries before explicit save. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Desktop merge 0.4.181: Sequential volume/cover writes capture the validated draft/book and reject stale generations. Async image completion checks book and volume identity before changing only the draft."
+    "reason": "Volume writes serialize under the editor busy owner; QML generation guards reject stale callbacks. Draft removal changes only local boundaries before explicit save. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Desktop merge 0.4.181: Sequential volume/cover writes capture the validated draft/book and reject stale generations. Async image completion checks book and volume identity before changing only the draft. Source review 22: action statements are unchanged; native picker creation is deferred, cancelled opens are retired, and workshop-only volume drafts remain alive on close."
   },
   {
     "id": "de5e0e3e0affa68b7ad2",
     "kind": "pending",
     "path": "desktop_qt/qml/VolumeEditor.qml",
-    "line": 77,
+    "line": 76,
     "statement": "Api.call(\"PUT\", \"/api/books/\" + id + \"/volumes/\" + v.id + \"/cover\", {image: v.image}, function(saved, failure) {",
     "occurrence": 1,
-    "source_sha256": "fcf916211e43d602e8a17c64107cb62ba04a9b549a0652cde12f42564e4ee384",
+    "source_sha256": "f0c50187eaa826e59d61d346e0f52c997dd6a7cafd3296674d45b12c1c75dabc",
     "disposition": "pending",
     "guard": "imageIo loading, busy, generation and loaded book identity",
-    "reason": "Volume writes serialize under the editor busy owner; QML generation guards reject stale callbacks. Draft removal changes only local boundaries before explicit save. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Desktop merge 0.4.181: Sequential volume/cover writes capture the validated draft/book and reject stale generations. Async image completion checks book and volume identity before changing only the draft."
+    "reason": "Volume writes serialize under the editor busy owner; QML generation guards reject stale callbacks. Draft removal changes only local boundaries before explicit save. 0.4.173 fixes (sleep stopped line, activity-off extend, night continue, word reading row, per-book timers, volume editor id and add rule) leave this statement and its guard unchanged. Desktop merge 0.4.181: Sequential volume/cover writes capture the validated draft/book and reject stale generations. Async image completion checks book and volume identity before changing only the draft. Source review 22: action statements are unchanged; native picker creation is deferred, cancelled opens are retired, and workshop-only volume drafts remain alive on close."
   },
   {
     "id": "5e7c03e5aab0c23affa4",

@@ -733,6 +733,20 @@ Item {
             verify(!screen.viewDirty)
             compare(Platform.writes, before + 1)
         }
+        function test_positionWaitsForTheParentViewState() {
+            serve()
+            const page = openScript(), screen = screenOf(page)
+            ready(page, 6)
+            const loader = one(page, "scriptTab")
+            screen.viewReady = false
+            tryVerify(function() { return loader.item === null }, 3000, "unfinished parent state retires the script owner")
+            screen.viewState = {tab: "script", script: {chapter: 2, line: "x1"}}
+            screen.viewReady = true
+            ready(page, 2)
+            tryCompare(tabOf(page), "active", "x1")
+            compare(tabOf(page).scriptStore.chapterId, 2)
+            qtGlyphAudit.scan()
+        }
         function test_positionMissingLineKeepsChapterAndNoSelection() {
             serve()
             Platform.setSetting("studio.view.local.a", JSON.stringify({tab: "script", script: {chapter: 2, line: "gone"}}))
