@@ -1034,7 +1034,7 @@
     ],
     "corpus_review": {
       "classification": "i",
-      "file_sha256": "2794a711ebeebaf894eccfe0bf2ccc54b965a1326cfe866108e5488a0f87c717",
+      "file_sha256": "8fea93a63fb9f139607a08c0561b832b7a67a05740b883368f2ae82e64e0fb7d",
       "reason": "The match juxtaposes the ordinary UI choices for the same person and two different people. This unchanged operation-label context is a category-i coincidence, not a story passage.",
       "shingles": [
         "a427005770c2fa6d"
