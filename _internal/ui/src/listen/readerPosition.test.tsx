@@ -1,3 +1,4 @@
+vi.mock('@/listen/useListenFrom', () => ({ useListenFrom: () => ({canSpeak:false,canListen:false,listenFrom:()=>false}) }));
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { textScript } from '@/listen/textScript';
@@ -17,7 +18,7 @@ vi.mock('@/listen/source', () => ({ useSource: () => h.source, useListenBook: ()
   useChapterScript: (_id: any, chapter: any) => { h.chapterQuery(chapter); return {data:h.script,isLoading:false}; } }));
 vi.mock('@/listen/player', () => ({ usePlayer: () => ({track:null,playing:false}) }));
 vi.mock('@/listen/ReadAlongText', () => ({ ReadAlongText: () => null, JumpToPlaying: () => null,
-  usePlayingSentence: () => -1, useListenFrom: () => ({canSpeak:false,canListen:false,listenFrom:()=>false}),
+  usePlayingSentence: () => -1,
   useFollowVoice: () => ({input:{},onScroll:()=>{},follow:()=>{},showJump:false}) }));
 vi.mock('@/listen/SentenceMenu', () => ({ useSentenceMenu: () => ({lineEdit:null,readingEdit:false,selected:null,select:vi.fn()}) }));
 vi.mock('@/listen/FindInBook', () => ({ FindInBook: () => null }));

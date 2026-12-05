@@ -1,3 +1,4 @@
+import { useListenFrom } from "./useListenFrom";
 import { Presence } from "../shared/MotionPresence";
 import { S } from "../shared/strings.generated";
 import { ValuePicker } from "@/shared/ValuePicker";
@@ -19,7 +20,7 @@ import { FindInBook } from "./FindInBook";
 import { chapterToFollow, firstVisibleIndex, SCROLL_KEYS } from "./follow";
 import { chapterOpenProblem, readerHint } from "./labels";
 import { usePlayer } from "./player";
-import { JumpToPlaying, ReadAlongText, useFollowVoice, useListenFrom, usePlayingSentence } from "./ReadAlongText";
+import { JumpToPlaying, ReadAlongText, useFollowVoice, usePlayingSentence } from "./ReadAlongText";
 import { useSentenceMenu, type SentenceEditing } from "./SentenceMenu";
 import { useChapterScript, useListenBook, useSource } from "./source";
 import { makeAnchor, textFingerprint } from "./readingAnchor";

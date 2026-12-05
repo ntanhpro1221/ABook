@@ -178,17 +178,17 @@ Nhãn ngắn (<= 6 chữ). **Chỉ Qt**: không có ở web cùng màn; `*` = we
 ### Thanh phát
 
 - chỉ Qt (11): Không có mạng - (`qt/PlayerAlert.qml:10`); Giọng {} đang không dùng được.* (`qt/PlayerAlert.qml:25`); Cửa sổ mini (`qt/PlayerBar.qml:149`); Chỉnh* (`qt/PlayerBar.qml:194`); Âm thanh* (`qt/PlayerBar.qml:194`); Hẹn giờ* (`qt/PlayerBar.qml:195`); Giọng đọc* (`qt/PlayerBar.qml:198`); Hẹn lại {} phút* (`qt/PlayerFade.qml:16`); Bấm chuột phải vào chữ (`qt/PlayerLabels.js:18`); Thêm giọng* (`qt/PlayerVoicePopover.qml:49`); Tua nhạc (`qt/SeekBar.qml:29`)
-- chỉ web (7): Shift+← (`287`); Sắp tắt · (`1287`); Chưa nghe · {} chương (`69`); Nghe tiếp · {} (`88`); Shift+→ (`106`); Chưa có audio (`116`); Chạm (`127`)
+- chỉ web (7): Shift+← (`288`); Sắp tắt · (`1288`); Chưa nghe · {} chương (`69`); Nghe tiếp · {} (`88`); Shift+→ (`106`); Chưa có audio (`116`); Chạm (`127`)
 
 ### Đang nghe
 
 - chỉ Qt (17): Tạm dừng {}* (`qt/ChapterList.qml:35`); Đọc {}* (`qt/ChapterList.qml:35`); Đọc chương này* (`qt/ChapterList.qml:56`); Đọc* (`qt/ChapterReader.qml:15`); Chưa có chương để đọc. (`qt/ChapterReader.qml:35`); Đã nghe* (`qt/ChapterRow.qml:130`); Thêm tuỳ chọn: {}* (`qt/ChapterRow.qml:181`); Thêm tuỳ chọn* (`qt/NowPlaying.qml:282`); Giọng {}* (`qt/NowPlaying.qml:345`); Thử lại* (`qt/NowPlaying.qml:405`); Nhạc nền* (`qt/NowPlaying.qml:565`); Chỉnh* (`qt/NowPlaying.qml:760`); Âm thanh* (`qt/NowPlaying.qml:760`); Cửa sổ mini (`qt/NowPlaying.qml:769`); Gợi ý phần đọc* (`qt/ReadingSuggestions.qml:9`); Bỏ dòng (`qt/ReadingSuggestions.qml:58`); Đóng* (`qt/ReadingSuggestions.qml:81`)
-- chỉ web (15): Shift+← (`287`); Đã chọn tốc độ đọc {} (`522`); Phím (`525`); Đã chọn giọng {} (`789`); Hẹn giờ đã tắt tiếng lúc (`984`); Tiếng nhỏ dần (`1004`); Hẹn giờ ngủ trên {} (`1084`); Về chế độ nghe (`2170`); Chưa nghe · {} chương (`69`); Nghe tiếp · {} (`88`); Shift+→ (`106`); Chưa có audio (`116`); Chạm (`127`); Hẹn giờ ngủ: còn {} giây (`134`); Hẹn giờ ngủ: còn {} phút (`134`)
+- chỉ web (15): Shift+← (`288`); Đã chọn tốc độ đọc {} (`523`); Phím (`526`); Đã chọn giọng {} (`790`); Hẹn giờ đã tắt tiếng lúc (`985`); Tiếng nhỏ dần (`1005`); Hẹn giờ ngủ trên {} (`1085`); Về chế độ nghe (`2171`); Chưa nghe · {} chương (`69`); Nghe tiếp · {} (`88`); Shift+→ (`106`); Chưa có audio (`116`); Chạm (`127`); Hẹn giờ ngủ: còn {} giây (`134`); Hẹn giờ ngủ: còn {} phút (`134`)
 
 ### Đọc theo
 
 - chỉ Qt (2): Đang tải kịch bản* (`qt/PlayerLineEditor.qml:119`); Đang mở văn bản chương (`qt/ReadAlongView.qml:506`)
-- chỉ web (9): Người nói: {} (`102`); Cách đọc câu - {} (`105`); Cách đọc “{}”: “{}” (`403`); Đang chờ máy làm sách (`423`); Sửa cách đọc “{}” (`429`); Bỏ: {} (`442`); Đang tải chữ (`1773`); Nghe từ “{}” (`59`); Shift F10: sửa cách đọc. (`423`)
+- chỉ web (9): Người nói: {} (`102`); Cách đọc câu - {} (`105`); Cách đọc “{}”: “{}” (`403`); Đang chờ máy làm sách (`423`); Sửa cách đọc “{}” (`429`); Bỏ: {} (`442`); Đang tải chữ (`1774`); Shift F10: sửa cách đọc. (`384`); Nghe từ “{}” (`36`)
 
 ### Trang sách
 

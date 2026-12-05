@@ -1,6 +1,11 @@
 import { renderToString } from "react-dom/server";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Script } from "./model";
+
+// Rendering chapter text must not initialize library navigation or playback.
+// These throwing factories also reject transitive imports of either runtime.
+vi.mock("./LibraryScreen", () => { throw new Error("Text rendering imported library navigation"); });
+vi.mock("./player", () => { throw new Error("Text rendering imported the playback runtime"); });
 
 // Soát a31 A5: mỗi câu của trình đọc chương là <span role="button"> - chương 22.000 câu thành 22.000 "nút", trình đọc màn hình đọc "nút"
 // trước từng câu. Giờ: đoạn là <p>, câu là chữ thường; một câu nhận Tab (mũi tên đi tiếp) và mang lời chỉ cách dùng phím.

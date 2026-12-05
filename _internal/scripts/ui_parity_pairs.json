@@ -29,6 +29,7 @@
         "listen/PlayerViews.tsx",
         "listen/AudioFxPanel.tsx",
         "listen/ReadAlongText.tsx",
+        "listen/useListenFrom.ts",
         "listen/TonePage.tsx",
         "shared/ValuePicker.tsx",
         "shared/SheetControls.tsx",

@@ -7,7 +7,7 @@ import { sentenceIndexAt } from '@/listen/words';
 const h=vi.hoisted(()=>({playBook:vi.fn(), jumpTo:vi.fn(), track:{bookId:'a'}}));
 vi.mock('@/listen/LibraryScreen',()=>({usePlayListenBook:()=>h.playBook}));
 vi.mock('@/listen/player',()=>({usePlayer:()=>({track:h.track,jumpTo:h.jumpTo})}));
-import { useListenFrom } from '@/listen/ReadAlongText';
+import { useListenFrom } from '@/listen/useListenFrom';
 it('sentence jump carries identity across different voice timelines',()=>{
   const plain=textScript(1,'Một','Đoạn một dài vừa đủ.\n\nĐoạn hai dài vừa đủ.\n\nĐoạn ba cần nghe.');
   const starts=estimatedStarts(plain.segments);

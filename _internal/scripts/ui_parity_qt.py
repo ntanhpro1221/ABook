@@ -81,7 +81,7 @@ SCREENS: list[tuple[str, tuple[str, ...], tuple[tuple[str, tuple[str, ...] | Non
                                   "VoiceMenu", "VolumeControl", "SleepRing", "Transport")),
       ("listen/BookScreen.tsx", ("ChapterRow",)), ("listen/labels.ts", None), ("listen/sleep.ts", None), ("listen/FavoriteButton.tsx", None))),
     ("Đọc theo", ("ReadAlongView.qml", "PlayerLineEditor.qml"),
-     (("listen/ReadAlongText.tsx", None), ("listen/PlayerViews.tsx", ("ReadAlong",)), ("listen/LineWishes.tsx", None))),
+     (("listen/ReadAlongText.tsx", None), ("listen/useListenFrom.ts", None), ("listen/PlayerViews.tsx", ("ReadAlong",)), ("listen/LineWishes.tsx", None))),
     ("Trang sách", ("BookPage.qml", "BookMetadataDetails.qml", "Cast*.qml", "Clip.qml", "History*", "Record*"),
      (("listen/BookScreen.tsx", None), ("listen/BookMetadata.tsx", None), ("listen/labels.ts", None), ("listen/FavoriteButton.tsx", None))),
     ("Cài đặt", ("SettingsScreen.qml", "SettingsBody.qml", "Settings*.qml", "Voice*.qml", "VoiceLogic.js", "ProviderKey.qml",

@@ -1,5 +1,25 @@
 # Test report
 
+## 2026-12-05 - reader import boundary
+
+Gate26's full Vitest run rejected the first readAlongSemantics test at its
+unchanged 30000 ms deadline (43474 ms observed), while 3725 other tests passed.
+The same case took 373 ms in gate25. The timeout alone does not establish
+whether module loading, rendering or machine pressure caused the delay.
+
+The candidate separates useListenFrom from ReadAlongText without changing the
+hook body. Rendering text therefore no longer imports library navigation and
+the playback runtime. A static TypeScript import inventory falls from 110 to
+44 internal modules; this is structural evidence, not a runtime benchmark.
+The existing SSR assertions are preserved, with throwing runtime factories
+to detect both direct and transitive imports. Local SSR checks pass all three assertions. Restoring the original renderer
+fails all three because it imports a forbidden runtime, without a timeout.
+Recovery passes 50 checks in ten related files; TypeScript passes.
+The validated renderer bytes are restored after the negative control. These
+local results are not a release certificate; a fresh complete gate is required.
+The gate26 timeout was not reproduced in a matched-load experiment, so no
+device performance or definitive timing-cause claim is made.
+
 ## 2026-12-05 - audio digest fixture owns file age
 
 Gate25 compared all 448 Android goldens with zero differences, but its full
