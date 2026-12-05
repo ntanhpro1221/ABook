@@ -1304,8 +1304,15 @@ object Store {
 
     fun audioSha256(file: File): String = audioSha256s(listOf(file)).single()
 
+    internal fun audioSha256(file: File, nowMillis: () -> Long): String =
+        audioSha256s(listOf(file), nowMillis).single()
+
     /** Mã băm của từng file, theo thứ tự `files`; file đã nhớ (cỡ + mtime khớp) không bị đọc lại. Ghi bản ghi mới MỘT lần cho mỗi cuốn. */
-    fun audioSha256s(files: List<File>): List<String> {
+    fun audioSha256s(files: List<File>): List<String> = audioSha256s(files, System::currentTimeMillis)
+
+    // Read time at the existing decision point; fixtures can own this clock
+    // without changing the public API or the production settlement policy.
+    internal fun audioSha256s(files: List<File>, nowMillis: () -> Long): List<String> {
         val result = arrayOfNulls<String>(files.size)
         val fresh = HashMap<String, MutableMap<String, JSONObject>>()
         val prints = HashMap<String, JSONObject>()
@@ -1321,7 +1328,7 @@ object Store {
             val modified = file.lastModified()
             val sha256 = AudioRevision.sha256(file)
             result[index] = sha256
-            if (place != null && file.length() == size && file.lastModified() == modified && System.currentTimeMillis() - modified > SETTLE_MS) {
+            if (place != null && file.length() == size && file.lastModified() == modified && nowMillis() - modified > SETTLE_MS) {
                 fresh.getOrPut(place.first) { LinkedHashMap() }[place.second] = JSONObject().put("size", size).put("modified", modified).put("sha256", sha256)
             }
         }

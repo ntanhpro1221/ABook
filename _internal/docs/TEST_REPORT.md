@@ -1,5 +1,24 @@
 # Test report
 
+## 2026-12-05 - audio digest fixture owns file age
+
+Gate25 compared all 448 Android goldens with zero differences, but its full
+JVM snapshot invocation rejected AudioDigestMemoTest's recent-file assertion.
+That test took 34.17 seconds while assuming a file stamped with real wall time
+was still less than 2000 ms old. The production guard correctly admitted an
+unchanged file after that interval. No golden or settlement threshold changed.
+
+The public Store API still supplies System.currentTimeMillis at the original
+decision point. An internal overload lets the actual Store implementation use
+the fixture's clock without global clock mutation. The decision body is exact
+after substituting that callback. Fixtures assert their actual file timestamps,
+preserve the same timestamp across equal-size rewrites, reject memoization at
+0 and exactly 2000 ms, and require memoization at 2001 ms. Bypassing the fixture
+clock must fail two controls; changing the strict boundary to >= must fail one.
+The original source is restored after each control before related recovery.
+The failed full-gate25 remains rejected. A fresh complete gate is required
+after the committed repair; local checks are not a release certificate.
+
 ## 2026-12-05 - player morph completion owns removal
 
 The restarted gate24 rejected real geometry: at 1440 px the closing screen

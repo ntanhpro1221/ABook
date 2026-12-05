@@ -15,11 +15,16 @@ class AudioDigestMemoTest {
         BookEditsFixtures.useStoreRoot(root)
     }
 
-    private fun chapter(text: String, age: Long = 60_000): File {
+    private fun chapter(text: String, age: Long = 60_000, now: Long? = null): File {
         val file = File(root, "books/b1/chapters/1.mp3")
         file.parentFile.mkdirs()
         file.writeText(text)
-        file.setLastModified(System.currentTimeMillis() - age)
+        if (now == null) {
+            file.setLastModified(System.currentTimeMillis() - age)
+        } else {
+            assertTrue(file.setLastModified(now - age))
+            assertEquals(now - age, file.lastModified())
+        }
         return file
     }
 
@@ -54,11 +59,36 @@ class AudioDigestMemoTest {
     }
 
     @Test fun a_file_written_a_moment_ago_is_not_trusted_yet() {
-        val file = chapter("old", age = 0)
-        Store.audioSha256(file)
+        // File age is input to this policy, not the time the test runner needs
+        // for I/O or scheduling. Keep both the file timestamp and clock owned.
+        val now = 1_000_000L
+        val file = chapter("old", age = 0, now = now)
+        Store.audioSha256(file) { now }
         assertNull(recorded())
         file.writeText("new")
-        assertEquals(AudioRevision.sha256(file), Store.audioSha256(file))
+        assertTrue(file.setLastModified(now))
+        assertEquals(now, file.lastModified())
+        assertEquals(AudioRevision.sha256(file), Store.audioSha256(file) { now })
+        assertNull(recorded())
+    }
+
+    @Test fun a_file_exactly_at_the_settlement_boundary_is_not_memoized() {
+        val now = 1_000_000L
+        val file = chapter("old", age = 2_000, now = now)
+        Store.audioSha256(file) { now }
+        assertNull(recorded())
+    }
+
+    @Test fun a_file_beyond_the_settlement_boundary_is_memoized() {
+        val now = 1_000_000L
+        val file = chapter("old", age = 2_001, now = now)
+        val digest = Store.audioSha256(file) { now }
+        assertEquals(digest, recorded()!!.getString("sha256"))
+        val stamp = file.lastModified()
+        file.writeText("new")
+        assertTrue(file.setLastModified(stamp))
+        assertEquals(stamp, file.lastModified())
+        assertEquals(digest, Store.audioSha256(file) { now })
     }
 
     @Test fun a_finished_download_is_recorded_without_hashing_it_again() {
