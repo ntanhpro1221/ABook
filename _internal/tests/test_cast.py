@@ -355,11 +355,16 @@ def test_a_sleep_timer_pauses_the_renderer_and_keeps_the_place(tmp_path: Path, f
 def test_a_sleep_timer_at_the_end_of_the_chapter_waits_at_the_next_one(tmp_path: Path, fast: None) -> None:
     """Như trình phát trong app: dừng khi hết chương, nhưng chỗ nghe tiếp là chương kế ở 0:00 - bấm phát là vào chương mới."""
     book = Book(tmp_path)
-    with _renderer(speed=5.0) as device, _players(book, device) as players:
+    with _renderer(speed=0.0) as device, _players(book, device) as players:
         speaker = _found(players)["device"]
         players.send(speaker, {"action": "load", "bookId": "sach", "chapterId": 1, "seconds": 0.0})
         players.send(speaker, {"action": "sleep", "endOfChapter": True})
         assert _now(players)["sleep"] == {"kind": "chapter"}
+        # The controller must observe the final seconds before the device resets
+        # to STOPPED/0. CPU load must not consume that observation window.
+        device.advance(9.0)
+        _until(lambda: _now(players)["position"] >= 9.0 and not _now(players)["buffering"])
+        device.advance(1.0)
         parked = _until(lambda: (now := _now(players))["chapterId"] == 2 and now, 10)
         assert not parked["playing"] and parked["position"] == 0 and parked["sleep"] == {"kind": "chapter"}
         assert parked["chapterTitle"] == "Chương 2: Phần 2" and parked["duration"] == 10.0
@@ -369,6 +374,9 @@ def test_a_sleep_timer_at_the_end_of_the_chapter_waits_at_the_next_one(tmp_path:
         players.send(speaker, {"action": "play"})
         assert len(_calls(device, "SetAVTransportURI")) == 2
         _until(lambda: _now(players)["playing"] and _now(players)["chapterId"] == 2)
+        device.advance(9.0)
+        _until(lambda: _now(players)["position"] >= 9.0 and not _now(players)["buffering"])
+        device.advance(1.0)
         _until(lambda: _now(players)["chapterId"] == 3 and not _now(players)["playing"], 10)
         assert _now(players)["sleep"] == {"kind": "chapter"}
 

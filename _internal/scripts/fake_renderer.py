@@ -139,6 +139,17 @@ class FakeRenderer:
         with self._lock:
             return self._position()
 
+    def advance(self, seconds: float) -> None:
+        """Advance a manually driven renderer (speed=0) after its controller observes a position."""
+        if self.speed != 0 or seconds < 0:
+            raise ValueError("Manual advancement requires speed=0 and nonnegative seconds")
+        with self._lock:
+            if self._state != "PLAYING":
+                raise ValueError("The renderer must be playing before advancing")
+            self._offset += seconds
+            if self._duration and self._offset >= self._duration:
+                self._state, self._offset = "STOPPED", 0.0
+
     def _position(self) -> float:
         if self._state != "PLAYING":
             return self._offset

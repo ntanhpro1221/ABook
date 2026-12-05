@@ -1,5 +1,35 @@
 # Test report
 
+## 2026-12-05 - voice removal and explicit renderer progression
+
+Gate27 rejected two pytest cases (15601 passed, two failed, 17 skipped,
+two deselected): the chapter-end Cast fixture timed out waiting for chapter2,
+and Supertonic removal left model/onnx/tts.json. Both original cases pass in
+an isolated rerun (42.69 seconds), so the gate's exact timing cause remains
+unproven. No timeout or existing behavioral assertion was relaxed.
+
+The Cast fixture now advances a speed0 renderer only after the controller
+has observed its final seconds. Real SSDP, SOAP and HTTP transport remains.
+An external diagnostic finishes automatic playback before the first status
+sample: the original fixture fails its existing deadline, the explicit
+fixture passes, then recovery passes. Cast product bytes are unchanged.
+
+Voice removal retries transient permission failures for the same bounded
+12-attempt/0.05-second policy used by atomic writes. It reports persistent
+and unrelated filesystem failures without forgetting the pin or benchmark.
+Five focused checks pass; restoring the original source gives four failures
+and one pass. The initial Cast diagnostic attached to a separate imported
+test module and was rejected, with its logs retained and sources restored.
+The corrected diagnostic binds request.module. A second diagnostic was also
+rejected because two removal controls failed at a missing new import; the
+final controls patch the standard time module and reject import failures.
+The whole final chain is rerun after the source bytes are restored.
+
+Related Cast, Supertonic, VieNeu and removal suites: {'tests': 162, 'failures': 0, 'errors': 0, 'skipped': 1}.
+Any optional vendor-package skip retains its existing reason. These local
+checks do not replace a fresh complete release gate or certify a device gain.
+Quality implementation hash remains acb1b1058df4d8fbeb83f1c0eaaf5bb1fa2a79b8f883d85d2cd80ce845e7c422.
+
 ## 2026-12-05 - reader import boundary
 
 Gate26's full Vitest run rejected the first readAlongSemantics test at its

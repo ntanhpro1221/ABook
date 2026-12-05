@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import shutil
 import threading
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -18,6 +19,25 @@ STAMP_FILE = "module.json"
 DOWNLOADS = "dl"
 # Model do app tự làm từ model của hãng (bộ khử nhiễu + bộ tạo sóng int8 của Supertonic, bộ giải mã int8 của Nano; THIRD_PARTY.md): repo Hugging Face của app, ghim commit.
 APP_MODELS = "https://huggingface.co/NGDtuanh/abook-music-student/resolve/b784077fa29764e6eff0b093721627e1f53add93/"
+
+REMOVE_RETRY_ATTEMPTS = 12
+REMOVE_RETRY_DELAY_SECONDS = 0.05
+
+
+def _remove_directory(directory: Path) -> None:
+    """Retry brief file-reader conflicts; report persistent failures before forgetting the model pin."""
+    for attempt in range(REMOVE_RETRY_ATTEMPTS):
+        try:
+            shutil.rmtree(directory)
+            return
+        except FileNotFoundError:
+            if not directory.exists():
+                return
+            raise
+        except PermissionError:
+            if attempt == REMOVE_RETRY_ATTEMPTS - 1:
+                raise
+            time.sleep(REMOVE_RETRY_DELAY_SECONDS)
 
 
 # Ai cần biết một mô-đun giọng vừa tự đo xong (sau khi tải / cập nhật / "Đo lại"): voice_pick đo lại cả các máy đọc nếu số đo của nó đã cũ.
@@ -251,7 +271,7 @@ class ModuleCore:
             if self._after is not None:
                 self._after()
             gc.collect()  # phiên onnxruntime cuối cùng buông file thì Windows mới cho xoá
-            shutil.rmtree(directory, ignore_errors=True)
+            _remove_directory(directory)
             stamp = self.read_stamp()
             stamp["pins"] = {key: value for key, value in self.pins().items() if key != part}
             stamp["benchmark"] = {key: value for key, value in self.benchmarks().items() if key != tier}

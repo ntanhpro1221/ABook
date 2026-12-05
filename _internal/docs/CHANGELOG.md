@@ -11,6 +11,7 @@ bằng chứng đo đạc của từng thay đổi dây chuyền nằm ở `VERS
 
 ### Cải thiện
 
+- Gỡ giọng đọc trên máy thử lại khi file đang được đọc; nếu chưa gỡ được thì báo lỗi và giữ dấu của model để bạn thử lại.
 - Hộp Sửa sách trên máy tính chỉ chuẩn bị bộ chọn ảnh khi bạn bấm chọn; Studio giữ đúng chương và câu đã nhớ khi mở lại.
 - Điều khiển riêng từng máy phát trong Thiết bị, kể cả khi đang dừng: chuyển nơi phát, tìm lại, đổi chương, hẹn giờ ngủ và chỉnh âm lượng khi loa hỗ trợ. Chuyển phát giữ đúng hồ sơ nghe; điện thoại nhận lệnh thành công rồi mới đóng phiên trên máy này.
 - Khi nhập một bản thu khác của sách đã có, chọn rõ Giữ nguyên hoặc Thay bằng file này. Xuất MP3 phần thay đổi kiểm lại cả nội dung file đích trước khi bỏ qua chương đã xuất.
