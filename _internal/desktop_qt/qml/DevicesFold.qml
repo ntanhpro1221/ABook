@@ -9,6 +9,7 @@ Column {
     property string storageKey: ""
     property string title: ""
     property string summary: ""
+    property alias summaryFont: disclosure.summaryFont
     property bool defaultOpen: false
     property bool nameTitle: false          // tiêu đề là tên máy / thiết bị (DisclosureRow.nameTitle)
     property real bottomGap: 12
@@ -19,6 +20,7 @@ Column {
     default property alias content: inner.data
 
     DisclosureRow {
+        id: disclosure
         width: parent.width
         section: true
         title: root.title

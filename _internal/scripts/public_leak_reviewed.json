@@ -812,7 +812,7 @@
     "reason": "desktop_qt/installer/minisign_verify.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/desktop_qt/qml/DisclosureRow.qml": {
-    "sha256": "494630197bae2e3592676d1f5144e16f35b1c25627bc9b65ef2ee4b7d84443a6",
+    "sha256": "56618296da6f4a6a1f25159393efe0eec1bf9efb6252c36e84aeda294767d105",
     "reason": "desktop_qt/qml/DisclosureRow.qml: all flagged strings match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Integration phase 2: combined authored implementation, expectations or technical documentation; exact inherited Corpus sequences rechecked; no new Corpus approval. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/desktop_qt/qml/NameEdit.qml": {
@@ -1342,7 +1342,7 @@
     ]
   },
   "_internal/docs/UI_PARITY_QT.md": {
-    "sha256": "d1301b51a6c4ad9251ed8f8ef6c02717350a1f82ea97ca3a5bf61c31a0c7df72",
+    "sha256": "fa909e8ceb38a4f83e1f81baa7b7a04a4c5850a5cbfaa09758440a5a63dfe960",
     "reason": "_internal/docs/UI_PARITY_QT.md: Individually inspected desktop integration technical spans. 24 flagged blocks match exact approved source; eleven change numeric references/counts only. The three remaining generated differences add the existing UI labels Nghe xong and Da luu or reorder an existing image-read error label. They are app-label inventory tables, not narrative. Scroll-fade correction: all flagged spans match the exact approved source or differ only in generated numeric references; no new Corpus approval. Qt regression review: technical code/test changes read directly; non-ASCII public text is unchanged except removal of the obsolete indicator comment and stale lint allowance. Existing Corpus evidence is exact; no new Corpus approval. Qt regression review: technical code/test changes read directly; non-ASCII public text is unchanged except removal of the obsolete indicator comment and stale lint allowance. Existing Corpus evidence is exact; no new Corpus approval. Async lifecycle fix reviewed directly: technical ownership/callback code and test evidence; original user-facing dialog/tray note and release date updated in the changelog. Existing Corpus contexts are unchanged. No new Corpus approval. Reviewed regenerated gate20 parity: unchanged prose outside the generated radius table, numeric source references only; two resolved radius rows replaced by the empty marker. Source review 22: exact prior approved contexts retained; lazy native picker, parent state and seed data guards. No new Corpus waiver. Generated location refresh: only changed QML file line references differ; wording and existing Corpus contexts exact. No new Corpus approval. Reader module boundary: exact hook extraction and imports, original English technical QA/invariant, or regenerated source references with the same existing labels and allowances. All prior Corpus context and shingle approvals unchanged. No new Corpus approval.",
     "rules": [
       "long-vietnamese"
@@ -4624,7 +4624,7 @@
     "reason": "tests/test_qt_size_format.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data."
   },
   "_internal/tests/test_qt_tabular_digits.py": {
-    "sha256": "4a6c3b11c20b343932f0f95510f5c2c404008425fcc87eeced1310301372cb4c",
+    "sha256": "8bd0c50061019ffb7c5183c9b11c3c63930448cfcdc80ea74ea0647ae48687d0",
     "reason": "tests/test_qt_tabular_digits.py: file bytes match the scrubbed 0.4.167 baseline 645239bda; inherited technical documentation or synthetic test data. Release 0.4.174: byte pin refreshed after the edits of the 0.4.174 line; flagged strings rechecked as authored technical text or synthetic fixtures; inherited Corpus shingles proven identical, new ones only where read by hand."
   },
   "_internal/tests/test_quality_policy.py": {

@@ -9,6 +9,7 @@ Interactive {
     id: root
     property string title: ""
     property string summary: ""
+    property alias summaryFont: summaryLabel.font
     property string icon: ""
     // undefined = hàng đi tới (mũi tên phải); true / false = hàng gập mở tại chỗ (mũi tên xuống), như `expanded` của bản web
     property var expanded: undefined
@@ -69,6 +70,7 @@ Interactive {
             lineHeightMode: root.section ? Text.FixedHeight : Text.ProportionalHeight
         }
         Text {
+            id: summaryLabel
             width: parent.width
             Reveal { shown: root.summary !== "" }
             text: TextWrap.pretty(root.summary)

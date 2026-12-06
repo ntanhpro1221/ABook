@@ -130,6 +130,7 @@ Modal {
         Text {
             objectName: "findStatus"
             width: parent.width
+            font.features: {"tnum": 1} // tnum-ok: asynchronous search scanned/found counts
             text: Find.findStatus(root.query, root.progress, root.hits.length)
             color: Theme.text2
             wrapMode: Text.Wrap

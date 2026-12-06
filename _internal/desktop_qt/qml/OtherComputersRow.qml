@@ -71,7 +71,7 @@ Collapse {
                         Reveal { shown: Boolean(root.computer.waking) }
                         spacing: 0
                         Item { width: 20; height: 16; Icon { x: 0; y: (parent.height - 14) / 2; name: "moon"; size: 14; color: Theme.text2 } }
-                        Text { id: status; text: root.computer.waking ? Logic.wakingLine(root.computer, root.clock) : ""; color: Theme.text2; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; font.pixelSize: Theme.sizeCaption; width: Math.min(implicitWidth, parent.width - 20) }
+                        Text { id: status; font.features: {"tnum": 1}; text: root.computer.waking ? Logic.wakingLine(root.computer, root.clock) : ""; color: Theme.text2; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; font.pixelSize: Theme.sizeCaption; width: Math.min(implicitWidth, parent.width - 20) } // tnum-ok: wake countdown
                         Interactive {
                             id: stopLink
                             x: 8
@@ -90,6 +90,7 @@ Collapse {
                     Text {
                         width: parent.width
                         Reveal { shown: !root.computer.waking }
+                        font.features: {"tnum": 1} // tnum-ok: last-seen clock
                         text: root.computer.error ? root.computer.error
                             : Logic.connectionRoute(root.computer.connectedVia) + (root.computer.lastSeen ? S.s_u00a0_u00a0thay_f7bb91c5 + Logic.formatRelative(root.computer.lastSeen, root.clock) : "")
                         color: root.computer.error ? Theme.danger : Theme.text2
@@ -177,6 +178,7 @@ Collapse {
                             width: parent.width; wrapMode: Text.Wrap
                             color: downloadRow.problem || downloadRow.status.error ? Theme.danger : Theme.text2
                             font.pixelSize: Theme.sizeCaption
+                            font.features: {"tnum": 1} // tnum-ok: download progress
                             text: downloadRow.problem || downloadRow.status.error || (downloadRow.status.state === "done" ? S.s_da_tai_b7362bbf : downloadRow.running ? S.s_dang_tai_465b1987 + "\u00a0·\u00a0" + Math.floor(downloadRow.fraction * 100) + "%" : "")
                         }
                         Button {

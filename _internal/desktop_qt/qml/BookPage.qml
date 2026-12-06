@@ -468,6 +468,7 @@ Item {
                     objectName: "bookProgressLine"
                     Reveal { shown: root.loaded && !root.textOnly }
                     width: parent.width
+                    font.features: {"tnum": 1} // tnum-ok: heard and remaining listening time
                     text: root.loaded ? BookText.progressLine(root.fullBook, root.listening, Player.error !== "") : ""
                     color: Theme.text2
                     wrapMode: Text.Wrap

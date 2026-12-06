@@ -15714,7 +15714,7 @@
     "line": 65,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + id, null, function(data, error) { if (!error && id === root.book.bookId) root.fullBook = data })",
     "occurrence": 1,
-    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
+    "source_sha256": "2a8b4b40ad7721e8a76d61f53d7b7daa08b5b95255fb51d89fd0a8e77e8742b8",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
@@ -15726,7 +15726,7 @@
     "line": 73,
     "statement": "Api.call(\"GET\", \"/api/listen/books/\" + bookId, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
+    "source_sha256": "2a8b4b40ad7721e8a76d61f53d7b7daa08b5b95255fb51d89fd0a8e77e8742b8",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
@@ -15738,7 +15738,7 @@
     "line": 152,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + id + \"/finished\", active ? {finished: finished, record: active.id} : {finished: finished}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
+    "source_sha256": "2a8b4b40ad7721e8a76d61f53d7b7daa08b5b95255fb51d89fd0a8e77e8742b8",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
@@ -15750,7 +15750,7 @@
     "line": 167,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + id + \"/favorite\", active ? {favorite: favorite, record: active.id} : {favorite: favorite}, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
+    "source_sha256": "2a8b4b40ad7721e8a76d61f53d7b7daa08b5b95255fb51d89fd0a8e77e8742b8",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
     "reason": "Book page heart (Qt): writes the shown listening record, the heart follows the server state after the reply. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
@@ -15762,7 +15762,7 @@
     "line": 299,
     "statement": "Api.call(\"POST\", \"/api/listen/books/\" + id + \"/chapters/\" + chapterId + \"/done\", body, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "0b1ebbe5332b461885a548cd353d84868f83692bf8f4c83734e3cbdd32636940",
+    "source_sha256": "2a8b4b40ad7721e8a76d61f53d7b7daa08b5b95255fb51d89fd0a8e77e8742b8",
     "disposition": "pending",
     "guard": "captured book/record and existing mutation pending owners",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (merge174 integ173): both sides' changes to this file keep this statement and its guard unchanged. Re-pinned for left174: the edit only restyles the volume rows (initials cover, medium title, heard bar); this statement and its guard are unchanged. Combined-source review (merge174 left174): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (fix174b): both sides' changes to this file keep this statement and its guard unchanged. Combined-source review (heart): adding the favorite toggle keeps this statement and its guard unchanged. 0.4.181 integration: Return-to-playing scroll and title display do not change write or deletion authority. Desktop merge 0.4.181: Chapter-list lifecycle and geometry changed; existing fetch, favorite, finished and chapter-done request bodies and completion guards are preserved. Qt regression review: action statements and their request/confirmation guards are byte-identical; only compact cover geometry, export indicator delegate notifications and peer-bar exit retention changed."
@@ -16122,7 +16122,7 @@
     "line": 83,
     "statement": "Api.quiet(\"GET\", path, null, function(data, error) {",
     "occurrence": 1,
-    "source_sha256": "37976e693f1757f63f8609eecedc3d9d2511f12d885f79b0e147b4b18ec01550",
+    "source_sha256": "6243911cadf4552fc32262bc032fffd8722f5dbc2624bbf6658cf9f1238e3aca",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; progress",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -16134,7 +16134,7 @@
     "line": 96,
     "statement": "Api.quiet(\"GET\", path, null, function(data, error) {",
     "occurrence": 2,
-    "source_sha256": "37976e693f1757f63f8609eecedc3d9d2511f12d885f79b0e147b4b18ec01550",
+    "source_sha256": "6243911cadf4552fc32262bc032fffd8722f5dbc2624bbf6658cf9f1238e3aca",
     "disposition": "pending",
     "guard": "Button/IconButton ownedRequest + Api requestStarted/requestFinished; progress",
     "reason": "Activation retains its request synchronously. The shared indicator appears after 180 ms; existing models own multi-step/background loads. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard."
@@ -16818,7 +16818,7 @@
     "line": 31,
     "statement": "signal unpair(var computer)",
     "occurrence": 1,
-    "source_sha256": "68f74fe13143e9be31a7ef8a4fed4a942a5f69836e8e6f0ce72d0c717960375e",
+    "source_sha256": "9f0eb55eaba8039e95b59d5c07e2d341668e4194eb32571aa8caadd41cadbbe4",
     "disposition": "internal",
     "guard": "downloadPending, current job state and parent unpair confirmation",
     "reason": "A declaration/signature is not an executing UI action. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. Desktop merge 0.4.181: The merged row keeps P4 retained exit motion and G5 minimum hit areas. Download callbacks still own pending/errors; unpair remains a signal handled by the parent confirmation."
@@ -16830,7 +16830,7 @@
     "line": 130,
     "statement": "IconButton { objectName: \"unpairComputer\"; icon: \"unplug\"; tip: S.s_bo_ghep_9139fc92 + (root.computer.name || \"\"); Accessible.name: S.s_bo_ghep_9139fc92 + (root.computer.name || \"\"); onActivated: root.unpair(root.computer) }",
     "occurrence": 1,
-    "source_sha256": "68f74fe13143e9be31a7ef8a4fed4a942a5f69836e8e6f0ce72d0c717960375e",
+    "source_sha256": "9f0eb55eaba8039e95b59d5c07e2d341668e4194eb32571aa8caadd41cadbbe4",
     "disposition": "confirmation",
     "guard": "downloadPending, current job state and parent unpair confirmation",
     "reason": "The preflight names unsent edits and cached books; even an empty device now asks before forgetting its identity. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. Desktop merge 0.4.181: The merged row keeps P4 retained exit motion and G5 minimum hit areas. Download callbacks still own pending/errors; unpair remains a signal handled by the parent confirmation."
@@ -16842,7 +16842,7 @@
     "line": 162,
     "statement": "Api.call(method, \"/api/listen/books/\" + encodeURIComponent(modelData.id) + \"/download\", method === \"POST\" ? {} : null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "68f74fe13143e9be31a7ef8a4fed4a942a5f69836e8e6f0ce72d0c717960375e",
+    "source_sha256": "9f0eb55eaba8039e95b59d5c07e2d341668e4194eb32571aa8caadd41cadbbe4",
     "disposition": "pending",
     "guard": "downloadPending, current job state and parent unpair confirmation",
     "reason": "Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. 0.4.181 integration: Download/cancel/retry operates on the row peer and book, with pending reset and visible errors. Desktop merge 0.4.181: The merged row keeps P4 retained exit motion and G5 minimum hit areas. Download callbacks still own pending/errors; unpair remains a signal handled by the parent confirmation."
@@ -16986,7 +16986,7 @@
     "line": 24,
     "statement": "signal remove(string id, string name)",
     "occurrence": 1,
-    "source_sha256": "9ded6e7160448e8a1e24d500b911a2603297ac6a6614c281c3b121e756b38510",
+    "source_sha256": "7976c6c76503f0e4fa085f2414d630b31342bbd5e0fb1e3c49156b3a4342dc84",
     "disposition": "internal",
     "guard": "Declaration; the invoked call site is independently inventoried",
     "reason": "A declaration/signature is not an executing UI action. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -16998,7 +16998,7 @@
     "line": 96,
     "statement": "Button { size: \"sm\"; kind: \"ghost\"; text: S.s_bo_ghep_64f921f9; onActivated: root.remove(root.rowId, root.device.name || \"\") }",
     "occurrence": 1,
-    "source_sha256": "9ded6e7160448e8a1e24d500b911a2603297ac6a6614c281c3b121e756b38510",
+    "source_sha256": "7976c6c76503f0e4fa085f2414d630b31342bbd5e0fb1e3c49156b3a4342dc84",
     "disposition": "confirmation",
     "guard": "PhoneSync removeDialog; DeviceSheets revoke confirmation",
     "reason": "Revoking an existing device asks first. Cancelling an unused pairing code invalidates only an ephemeral handshake. Combined-source review: volume/avatar additions and layout/scroll changes preserve this action and its existing guard. Combined-source review (merge174 lintfix): both sides' changes to this file keep this statement and its guard unchanged. 0.4.181 integration: Device route, pairing and capability presentation reviewed against the 180 diff; existing confirmations and pending owners retained."
@@ -17334,7 +17334,7 @@
     "line": 22,
     "statement": "Api.quiet(\"GET\", \"/api/listen/books/\" + encodeURIComponent(id), null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "68142a67df858458b0a99ee2d19a16f1c18177ecbc0e40da49051e1fc8b2dc92",
+    "source_sha256": "9d7db932d397a5fb8e7b813bbb8bb3e728cf131e0229276c110b679a03839a76",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
     "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
@@ -17346,7 +17346,7 @@
     "line": 42,
     "statement": "Api.call(\"GET\", \"/api/remote\", null, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "68142a67df858458b0a99ee2d19a16f1c18177ecbc0e40da49051e1fc8b2dc92",
+    "source_sha256": "9d7db932d397a5fb8e7b813bbb8bb3e728cf131e0229276c110b679a03839a76",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
     "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
@@ -17358,7 +17358,7 @@
     "line": 69,
     "statement": "Api.call(\"POST\", \"/api/remote/\" + encodeURIComponent(device), body, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "68142a67df858458b0a99ee2d19a16f1c18177ecbc0e40da49051e1fc8b2dc92",
+    "source_sha256": "9d7db932d397a5fb8e7b813bbb8bb3e728cf131e0229276c110b679a03839a76",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
     "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."
@@ -17370,7 +17370,7 @@
     "line": 84,
     "statement": "Api.call(\"POST\", \"/api/cast/scan\", {}, function(reply, error) {",
     "occurrence": 1,
-    "source_sha256": "68142a67df858458b0a99ee2d19a16f1c18177ecbc0e40da49051e1fc8b2dc92",
+    "source_sha256": "9d7db932d397a5fb8e7b813bbb8bb3e728cf131e0229276c110b679a03839a76",
     "disposition": "pending",
     "guard": "per-device remotePending including ACK, loadingBook snapshot, remoteSearching",
     "reason": "Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer. 0.4.181 integration: Command callbacks retain the target device; player closes/resumes only for the captured book; scan has a pending timer."

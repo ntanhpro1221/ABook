@@ -204,6 +204,7 @@ Column {
                             }
                             Text {
                                 Reveal { shown: typeof remoteRow.device.volume === "number" && (!remoteRow.device.capabilities || remoteRow.device.capabilities.volume) }
+                                font.features: {"tnum": 1} // tnum-ok: remote volume percentage
                                 text: S.s_am_luong_0_0a64b489(Math.round(remoteVolume.value))
                                 color: Theme.text2; font.pixelSize: Theme.sizeCaption
                             }
